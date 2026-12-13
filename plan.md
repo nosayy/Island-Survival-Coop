@@ -90,6 +90,16 @@ This file is the source of truth for project progress and confirmed design decis
 - Defensive structures and security systems can protect the shared base.
 - Exact room requirements, facility functions, upgrade tiers and power/utility dependencies remain to be designed.
 
+### Shared storage and resource management
+- Both players have equal access to all shared storage and its contents.
+- Storage is divided into specialized categories or containers, such as wood, stone, food and metals.
+- Each storage container has a limited capacity.
+- The system can automatically sort items into suitable categories.
+- Players can name and label storage containers and create their own categories.
+- Players can manually carry items from storage into their personal inventory or directly to a workstation when needed.
+- The selected design also calls for connected storage access, allowing crafting to draw resources from other storage containers without manual transport. The exact distinction between connected production access and manual item handling must be clarified.
+- Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
@@ -135,7 +145,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 3. [x] Construction materials: technological progression from natural materials through metal and concrete to advanced materials, combined with salvage and recycling from wrecks, ruins and abandoned facilities.
 4. [x] Structural rules: buildings need foundations and supports; badly built sections can be damaged or collapse; stronger materials can reinforce structures later.
 5. [x] Base facilities: living quarters, kitchen and food storage, workshops, warehouses, electrical room, laboratory, farming area, garage/dock/boat repair, decoration/furniture/lighting and base defenses.
-6. Storage: shared containers, sorting, capacity, access and organization.
+6. [~] Storage: shared access, automatic sorting, specialized limited-capacity containers, labels/custom names and manual carrying are confirmed; clarify how connected storage supplies crafting without manual transfer.
 7. Crafting: recipe discovery, manual crafting, workstations and production dependencies.
 8. Resource gathering: wood, stone, ores, rare resources, renewable sources and extraction tools.
 9. Farming detail: crop selection, planting, growth, irrigation, harvesting and animal husbandry if included.
