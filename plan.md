@@ -2354,7 +2354,7 @@ Every child task below is handled separately, in this order:
 - [x] P4.1.4 Verify all developer dependencies (Vite, TypeScript, Vitest, Playwright, ESLint, typescript-eslint, Prettier) support Node 24. **Evidence:** run `49150263103` on source commit `47c3b78fd4937b63a2f718ba68085fc6032ee3b7`; web job `151195331742` and Android job `151195679013` both succeeded. CI printed Vite 8.4.2, TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.65.2, ESLint 10.17.0, Prettier 3.10.2 and typescript-eslint 8.75.0 on Node `v24.24.0` / npm `11.21.3`. npm audit reported zero vulnerabilities; format, lint, typecheck, 3 Vitest tests, Playwright Chromium smoke test, production build and Android debug APK build passed. APK uploaded as artifact `island-survival-coop-debug-apk`; run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49150263103. **Follow-up:** log exposed `actions/cache@v4` running on Node 20 under forced Node 24; replace with a Node 24-compatible cache action in the CI action-maintenance task.
 - [x] P4.1.5 Verify Capacitor-generated Android template versions for AGP, Gradle wrapper, JDK and Android plugin dependencies. **Evidence:** clean generation in run 49151958132 / Android job 151200985004 inspected Capacitor 9.2.0 output: AGP 9.4.1 in both root and Cordova plugin builds, Gradle wrapper 9.8.2, minSdk 26, compileSdk/targetSdk 37; CI aligned every generated AGP reference to stable 9.5.3 and wrapper to Gradle 9.9.3, then assembled the APK successfully on JDK 21.
 - [x] P4.1.6 Verify API 37 platform and Build Tools package availability on the selected Ubuntu runner. **Evidence:** run 49151958132 / Android job 151200985004 installed `platforms;android-37.0`, `build-tools;37.0.0` and `platform-tools`; the debug APK build passed with these packages.
-- [ ] P4.1.7 Confirm both phones' Android version, API level and WebView baseline from available device information. **Test:** record a compatibility table; ask the user only for missing Settings → About phone values if unavailable.
+- [ ] P4.1.7 (deferred — native milestone) Confirm both phones' Android version, API level and WebView baseline. Both devices are confirmed on Android 16; API/WebView values remain unverified. Do not interrupt Pages-first work or ask the user now. **Test at native milestone:** record the remaining values from device diagnostics before APK/WebView acceptance.
 - [ ] P4.1.8 Create a single version matrix in the plan and make CI print the actual installed toolchain. **Test:** compare CI log output against the matrix; no undocumented version may be used.
 
 #### P4.2 — Repository structure and engineering boundaries
@@ -2685,10 +2685,10 @@ Every child task below is handled separately, in this order:
 
 - **Current approved state:** P3 approval is complete. Toolchain preparation and implementation are authorized; no paid services or physical-device testing are assumed.
 - **Current runtime baseline:** Node.js 24.24.0 LTS + npm 11.21.3. The .nvmrc, package engines, lockfile and both Actions jobs must match. Node 26 run results are historical only.
-- **Current phase:** P4 — toolchain and CI. The broad runtime/dependency/GitHub Actions/Android toolchain refresh passed in run 49151958132 (web job 151200655472, Android job 151200985004); APK artifact 16692745509 is available until 2026-12-16. Remaining P4.1.7 device baseline, P4.1.8 version matrix, security, reproducible artifact/rebuild and two-phone checks remain open.
+- **Current phase:** P4 — toolchain and CI. The broad runtime/dependency/GitHub Actions/Android toolchain refresh passed in run 49151958132 (web job 151200655472, Android job 151200985004). P4.1.7 API/WebView details are deferred until a native milestone; P4.1.8 version matrix, security/reliability and reproducibility checks remain open. Routine APK and two-phone native tests are deferred under the user-approved Pages-first workflow.
 - **Device baseline update (2026-12-13):** the user confirmed that **both Android test devices run Android 16**. API level and WebView versions are not yet recorded. Keep P4.1.7 open only for those technical details; do not ask the user to collect them now or let this block Pages-first gameplay development. Revisit them when native APK/WebView validation becomes an active milestone.
 - **Latest verified baseline before refresh:** run 49150263103 (web job 151195331742, Android job 151195679013) from commit 47c3b78fd4937b63a2f718ba68085fc6032ee3b7 passed. The old actions/cache@v4 Node 20 warning has been addressed by upgrading workflow actions; the refreshed action set is being validated in run 49150896595.
-- **Then:** P4.1.6–P4.1.8 compatibility verification; P4.3.8–P4.3.9; P4.4 security/reliability; P4.5 reproducible APK/artifact inspection; P4.6 two-phone smoke test.
+- **Then:** complete P4.1.8 version matrix and CI reporting; P4.2 architecture boundaries; P4.3.8–P4.3.9; P4.4 security/reliability; P4.5 web-first clean-build/reproducibility checks. Keep P4.1.7 and P4.6 native-only checks deferred until the planned APK milestone.
 - **User action now:** none. Both devices are confirmed on Android 16. Continue ordinary development and testing through GitHub Pages in the Android browser; do not ask for APK installation, API-level or WebView details during current Pages-first work.
 - **Commit discipline:** one meaningful commit after the coherent task's checks pass; no commits for intermediate or failing states. Record exact task IDs, tests, CI run, commit SHA, fresh-fetch verification and remaining limitations.
 - **Latest verified CI evidence:** run `49150263103` on source `47c3b78fd4937b63a2f718ba68085fc6032ee3b7`; web job `151195331742` and Android job `151195679013` both succeeded. Node 24 developer CLI verification, quality checks, browser smoke test, production build and Android debug APK build passed. Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49150263103. Earlier clean Node 24 baseline run `49148152995` is retained as historical evidence.
@@ -2725,3 +2725,31 @@ Every child task below is handled separately, in this order:
 - Before any future APK milestone, run the web quality suite and Pages deployment as usual; only then trigger the manual Android build if the milestone actually needs it. Never imply that a Pages browser test proves native APK behavior.
 - **Device fact supplied by the user:** both test devices run Android 16. API levels and Android System WebView versions have not been verified. This is recorded as partial device baseline only; it is not a blocker for current Pages-first work and must not trigger repeated requests to the user now.
 - **Current working mode:** Pages-first development and user testing. Continue the detailed task register in order, while keeping native-only checks deferred until they are relevant. Do not mark Android packaging or two-phone native acceptance complete.
+
+
+## Toolchain version matrix and verification policy — 2026-12-13
+
+| Layer | Selected version | Verification source / when logged |
+|---|---:|---|
+| Node.js | 24.24.0 | Every web-quality run; exact assertion |
+| npm | 11.21.3 | Every web-quality run; exact assertion |
+| Phaser | 4.3.0 | `npm ls --depth=0` |
+| Capacitor core / Android / CLI | 9.2.0 | `npm ls --depth=0` and `npx cap --version` |
+| Vite | 8.4.2 | `npx vite --version` |
+| TypeScript | 6.0.3 | `npx tsc --version` |
+| Vitest | 5.1.2 | `npx vitest --version` |
+| Playwright Test | 1.66.0 | `npx playwright --version` |
+| ESLint | 10.17.0 | `npx eslint --version` |
+| typescript-eslint | 8.75.0 | `npm ls --depth=0` |
+| Prettier | 3.10.2 | `npx prettier --version` |
+| GitHub Actions | checkout v7; setup-node v7; cache v6; upload-artifact v7; configure-pages v5; upload-pages-artifact v4; deploy-pages v4; setup-java v6; Gradle setup v6 | Workflow source review; these are action major pins, not immutable SHA pins |
+| JDK | Temurin 21.0.13+2 | Manual Android milestone job: `java -version` |
+| Android Gradle Plugin | 9.5.3 | Manual Android milestone job inspects generated Gradle declarations and asserts all references |
+| Gradle wrapper | 9.9.3 | Manual Android milestone job: `./gradlew --version` |
+| Android compile / target API | 37 | Manual Android milestone job; generated Capacitor template and SDK installation |
+| Android Build Tools | 37.0.0 | Manual Android milestone job; installed-package listing |
+| Android minSdk | 26 | Generated Capacitor 9.2.0 template inspection |
+| Android System WebView | Not yet measured on either device | Deferred until native APK/WebView milestone; both phones are Android 16 |
+
+The routine Pages-first workflow must report and assert the JavaScript toolchain without invoking Android Gradle. Native-only versions are printed only when the manual Android milestone job is intentionally run. Updating any row requires a compatibility review and a passing clean CI run; do not silently upgrade a single related tool.
+

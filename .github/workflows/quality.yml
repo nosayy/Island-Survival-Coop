@@ -60,7 +60,8 @@ jobs:
           npx playwright --version
           npx eslint --version
           npx prettier --version
-          npm ls typescript-eslint --depth=0
+          npm ls --depth=0
+          npx cap --version
 
       - name: Capture dependency audit
         run: npm audit --json > npm-audit.json || true
@@ -200,6 +201,7 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list_installed | grep -E "platforms;android-37|build-tools;37.0.0|platform-tools"
 
       - name: Generate Capacitor Android project
         run: |
@@ -223,6 +225,7 @@ jobs:
           test "$(grep -R "com.android.tools.build:gradle:" android --include="*.gradle" | grep -v "com.android.tools.build:gradle:9.5.3" | wc -l)" -eq 0
           grep -q "gradle-9.9.3-all.zip" android/gradle/wrapper/gradle-wrapper.properties
           chmod +x android/gradlew
+          ./android/gradlew --version
 
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v6
