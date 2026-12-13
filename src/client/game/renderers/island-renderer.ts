@@ -5,6 +5,10 @@ import {
   type IslandDefinition,
   type TerrainKind,
 } from "../../../shared/world/island";
+import {
+  createStarterIslandDecorations,
+  type IslandDecoration,
+} from "../../../shared/world/island-decoration";
 import { worldToIsometric, type IsometricDimensions } from "../../../shared/math";
 import { getIslandDrawOrder } from "./island-render-order";
 
@@ -14,14 +18,12 @@ const TERRAIN_COLORS: Readonly<Record<TerrainKind, readonly number[]>> = {
   jungle: [0x36734e, 0x3e8056, 0x326b49],
   rock: [0x697b73, 0x75877e, 0x61736b],
 };
-
 const TERRAIN_SIDE_COLORS: Readonly<Record<TerrainKind, number>> = {
   water: 0x0d303a,
   sand: 0x98865d,
   jungle: 0x28583e,
   rock: 0x43554d,
 };
-
 const ELEVATION_STEP_RATIO = 0.75;
 
 type RenderLayout = Readonly<{
@@ -31,7 +33,7 @@ type RenderLayout = Readonly<{
   offsetY: number;
 }>;
 
-function createRenderLayout(
+export function createRenderLayout(
   island: IslandDefinition,
   viewportWidth: number,
   viewportHeight: number,
@@ -65,10 +67,23 @@ function createRenderLayout(
   };
 }
 
+export function projectDecorationAnchor(
+  decoration: IslandDecoration,
+  layout: RenderLayout,
+): Readonly<{ x: number; y: number }> {
+  const projected = worldToIsometric(
+    { x: decoration.x, y: decoration.y },
+    layout.dimensions,
+  );
+  return {
+    x: projected.x + layout.offsetX,
+    y: projected.y + layout.offsetY - decoration.elevation * layout.elevationStep,
+  };
+}
+
 function getTerrainColor(cell: IslandCell): number {
   const colors = TERRAIN_COLORS[cell.terrain];
   const variant = (cell.x * 17 + cell.y * 31) % colors.length;
-
   return colors[variant] ?? colors[0] ?? 0xffffff;
 }
 
@@ -86,16 +101,27 @@ function createDiamondPoints(
   ];
 }
 
+function getDecorationDrawOrder(
+  decorations: readonly IslandDecoration[],
+): IslandDecoration[] {
+  return [...decorations].sort((first, second) => {
+    const depth = first.x + first.y - (second.x + second.y);
+    return depth || first.x - second.x || first.id.localeCompare(second.id);
+  });
+}
+
 export class IslandRenderer {
   private readonly graphics: Phaser.GameObjects.Graphics;
+  private readonly decorationGraphics: Phaser.GameObjects.Graphics;
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.graphics = scene.add.graphics();
-    this.graphics.setDepth(0);
+    this.graphics = scene.add.graphics().setDepth(0);
+    this.decorationGraphics = scene.add.graphics().setDepth(1);
   }
 
   render(island: IslandDefinition, viewportWidth: number, viewportHeight: number): void {
     this.graphics.clear();
+    this.decorationGraphics.clear();
 
     const layout = createRenderLayout(island, viewportWidth, viewportHeight);
     const orderedCells = getIslandDrawOrder(island);
@@ -107,12 +133,56 @@ export class IslandRenderer {
       this.drawCell(cell, cellsByPosition, layout);
     }
 
+    const decorations = getDecorationDrawOrder(createStarterIslandDecorations(island));
+    for (const decoration of decorations) {
+      this.drawDecoration(decoration, layout);
+    }
+
     this.scene.game.canvas.dataset.islandId = island.id;
     this.scene.game.canvas.dataset.worldTiles = String(orderedCells.length);
+    this.scene.game.canvas.dataset.worldDecorations = String(decorations.length);
   }
 
   destroy(): void {
     this.graphics.destroy();
+    this.decorationGraphics.destroy();
+  }
+
+  private drawDecoration(decoration: IslandDecoration, layout: RenderLayout): void {
+    const anchor = projectDecorationAnchor(decoration, layout);
+    const scale = layout.dimensions.tileHeight / 16;
+    const graphics = this.decorationGraphics;
+
+    graphics.fillStyle(0x102b20, 0.22);
+    graphics.fillEllipse(anchor.x, anchor.y - 2 * scale, 18 * scale, 7 * scale);
+
+    if (decoration.kind === "palm") {
+      graphics.fillStyle(0x795438, 1);
+      graphics.fillRoundedRect(
+        anchor.x - 2 * scale,
+        anchor.y - 27 * scale,
+        4 * scale,
+        27 * scale,
+        2 * scale,
+      );
+      graphics.fillStyle(0x2d7048, 1);
+      graphics.fillEllipse(anchor.x, anchor.y - 31 * scale, 25 * scale, 12 * scale);
+      graphics.fillStyle(0x438b55, 1);
+      graphics.fillEllipse(anchor.x - 7 * scale, anchor.y - 35 * scale, 17 * scale, 8 * scale);
+      graphics.fillEllipse(anchor.x + 8 * scale, anchor.y - 34 * scale, 16 * scale, 8 * scale);
+      graphics.fillEllipse(anchor.x, anchor.y - 40 * scale, 13 * scale, 8 * scale);
+    } else if (decoration.kind === "boulder") {
+      graphics.fillStyle(0x465b54, 1);
+      graphics.fillEllipse(anchor.x, anchor.y - 8 * scale, 19 * scale, 14 * scale);
+      graphics.fillStyle(0x819087, 1);
+      graphics.fillEllipse(anchor.x - 3 * scale, anchor.y - 12 * scale, 10 * scale, 6 * scale);
+    } else {
+      graphics.fillStyle(0x286b45, 1);
+      graphics.fillEllipse(anchor.x, anchor.y - 7 * scale, 17 * scale, 8 * scale);
+      graphics.fillStyle(0x4c9859, 1);
+      graphics.fillEllipse(anchor.x - 5 * scale, anchor.y - 10 * scale, 9 * scale, 6 * scale);
+      graphics.fillEllipse(anchor.x + 5 * scale, anchor.y - 11 * scale, 9 * scale, 6 * scale);
+    }
   }
 
   private drawCell(
@@ -132,7 +202,6 @@ export class IslandRenderer {
     if (cell.elevation > 0) {
       this.drawVisibleSides(cell, cellsByPosition, points, elevationOffset);
     }
-
     this.graphics.fillStyle(getTerrainColor(cell), 1);
     this.graphics.fillPoints(points, true, true);
   }
@@ -146,38 +215,23 @@ export class IslandRenderer {
     const right = points[1];
     const bottom = points[2];
     const left = points[3];
-
-    if (!right || !bottom || !left) {
-      return;
-    }
+    if (!right || !bottom || !left) return;
 
     const positiveXNeighbor = cellsByPosition.get(`${cell.x + 1},${cell.y}`);
-
     if (!positiveXNeighbor || positiveXNeighbor.elevation < cell.elevation) {
       this.graphics.fillStyle(TERRAIN_SIDE_COLORS[cell.terrain], 1);
       this.graphics.fillPoints(
-        [
-          right,
-          bottom,
-          new Phaser.Math.Vector2(bottom.x, bottom.y + drop),
-          new Phaser.Math.Vector2(right.x, right.y + drop),
-        ],
+        [right, bottom, new Phaser.Math.Vector2(bottom.x, bottom.y + drop), new Phaser.Math.Vector2(right.x, right.y + drop)],
         true,
         true,
       );
     }
 
     const positiveYNeighbor = cellsByPosition.get(`${cell.x},${cell.y + 1}`);
-
     if (!positiveYNeighbor || positiveYNeighbor.elevation < cell.elevation) {
       this.graphics.fillStyle(TERRAIN_SIDE_COLORS[cell.terrain], 1);
       this.graphics.fillPoints(
-        [
-          bottom,
-          left,
-          new Phaser.Math.Vector2(left.x, left.y + drop),
-          new Phaser.Math.Vector2(bottom.x, bottom.y + drop),
-        ],
+        [bottom, left, new Phaser.Math.Vector2(left.x, left.y + drop), new Phaser.Math.Vector2(bottom.x, bottom.y + drop)],
         true,
         true,
       );
