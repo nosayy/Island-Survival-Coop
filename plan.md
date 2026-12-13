@@ -2360,7 +2360,7 @@ Every child task below is handled separately, in this order:
 
 #### P4.2 — Repository structure and engineering boundaries
 - [x] P4.2.1 Define final top-level folders for client, shared contracts, backend, assets, tests and build scripts. **Evidence:** architecture document and actual folder layout committed in `adf6ddb9f0581cd298e94178998408243411df98`, stale test path removed in `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; Node 24 CI run `49155817655`, web job `151213004100`, passed formatting, lint, strict typecheck, unit tests (3/3), Playwright browser smoke (1/1) and production Pages build. The Pages deployment is handled by the same run. No gameplay behavior was changed.
-- [ ] P4.2.2 Define and enforce import boundaries: rendering cannot own authoritative game rules; UI cannot import server internals; shared code cannot depend on Phaser, DOM or server adapters. **Test:** automated ESLint boundary fixtures reject deliberate forbidden imports. **Deferred:** user reprioritized the playable game core ahead of further architecture guardrails; revisit after the core prototype.
+- [x] P4.2.2 Define and enforce import boundaries: rendering cannot own authoritative game rules; UI cannot import server internals; shared code cannot depend on Phaser, DOM or server adapters. **Evidence:** ESLint flat-config restrictions plus 9 programmatic boundary cases in `tests/unit/architecture.test.ts`; CI run `49156930895`, web job `151216544764` passed Prettier, ESLint, strict TypeScript, 12/12 unit tests (including allowed and forbidden import/global cases), Playwright 1/1 and Pages production build. Implementation commit `bf06ea011f02b885bde41dfc32ac75e82bb2408e`; strict-test correction `6a5de05d50310c2376a2ef5ba3e345faad8f16a6`.
 - [ ] P4.2.3 Define naming, error handling, logging, units, coordinate conventions and serialization conventions. **Test:** representative modules follow the rules and lint catches violations where possible.
 - [ ] P4.2.4 Add typed configuration loading and safe defaults. **Test:** missing, malformed and out-of-range configuration is rejected with a useful error.
 - [ ] P4.2.5 Add a minimal application bootstrap with explicit lifecycle states. **Test:** start, shutdown, restart and failed initialization do not create duplicate scenes/listeners.
@@ -2799,4 +2799,16 @@ The user correctly clarified that the game must have a real playable core before
 
 **User burden:** no more routine questions. The assistant owns implementation, testing, plan updates and Pages deployment. Ask only if a real product decision cannot be derived from the already approved design.
 
-**P4.2.2 status:** its unfinished ESLint fixture experiment is reverted in the same cleanup that restores the last known-good lint configuration. The task remains open and deferred; no failed experiment is counted as completion.
+**P4.2.2 status correction:** the ESLint boundary rules and their nine positive/negative fixtures were implemented and verified in run `49156930895`; the earlier deferred/reverted note is obsolete.
+
+
+### P4.2.2 task card and verification record — 2026-12-13
+
+- **Behavior:** make dependency direction executable rather than relying on documentation.
+- **Rules:** client may depend on shared contracts/utilities but not server internals; shared and server layers may not import Phaser/Capacitor or use browser globals; shared cannot import client/server modules.
+- **Tests:** ESLint's programmatic API exercises nine virtual TypeScript fixtures, including an allowed client-to-shared import and forbidden cross-layer imports/browser globals.
+- **Result:** 12/12 Vitest tests passed across 2 files; Prettier, ESLint, strict TypeScript, Playwright and production Pages build passed in run `49156930895`, web job `151216544764`. No test was weakened. The first attempts exposed formatter and strict TypeScript issues, both fixed before the passing run.
+
+## Latest user instruction — complete technical foundations without further questions (2026-12-13)
+
+The user explicitly instructed the assistant to finish all technical foundations autonomously and not ask further technical questions. Continue the approved technical task register, use existing decisions and current evidence, and ask only if a genuine product decision cannot be resolved from approved requirements. Keep Pages-first development and defer APK/API/WebView collection until a native milestone. Preserve the single-device playable-core priority before the two-device multiplayer implementation.
