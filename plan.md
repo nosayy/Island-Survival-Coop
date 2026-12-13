@@ -101,6 +101,14 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Crafting recipes and discovery
+- New crafting recipes can unlock naturally as players progress and gain experience through gameplay.
+- Players can discover recipes by exploring ruins, laboratories and old documents.
+- Research and the shared technology tree can unlock additional recipes.
+- Players can learn through experimentation and combining materials.
+- Rare discoveries and recovered devices can reveal special recipes or production methods.
+- Exact recipe categories, experimentation rules, shared unlock behavior and progression balance remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
@@ -147,7 +155,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 4. [x] Structural rules: buildings need foundations and supports; badly built sections can be damaged or collapse; stronger materials can reinforce structures later.
 5. [x] Base facilities: living quarters, kitchen and food storage, workshops, warehouses, electrical room, laboratory, farming area, garage/dock/boat repair, decoration/furniture/lighting and base defenses.
 6. [x] Storage: shared access, automatic sorting, specialized limited-capacity containers, custom labels/names; personal use requires manual carrying, while production workstations can draw materials automatically from connected shared storage.
-7. Crafting: recipe discovery, manual crafting, workstations and production dependencies.
+7. [x] Recipe discovery: natural progression and experience, exploration of ruins/labs/documents, shared research, experimentation and rare finds/devices. Workstation and production details remain open.
 8. Resource gathering: wood, stone, ores, rare resources, renewable sources and extraction tools.
 9. Farming detail: crop selection, planting, growth, irrigation, harvesting and animal husbandry if included.
 10. Food management: spoilage, preservation, cooking benefits and expedition rations.
