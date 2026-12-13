@@ -802,3 +802,92 @@ Required security tests:
 - Verify reinstall/new-device login restores membership without uploading stale local world data.
 - Verify a compromised/revoked session cannot continue sending commands and that secrets never appear in logs, builds or repository history.
 
+### Proposed deterministic archipelago and island generation design (2026-12-13)
+
+Status: proposal for review; no generator code or map assets have been created. The confirmed target is an archipelago of approximately 20–30 islands, with a hybrid procedural layout/terrain system and handcrafted story landmarks.
+
+Design goals:
+- Generate one coherent tropical archipelago, not a random scatter of identical island stamps.
+- Preserve the confirmed mix of small, medium and a few large islands, with varied coastlines, elevation, vegetation, beaches, cliffs and navigable water.
+- Keep the opening shipwreck beach and major narrative locations deliberately authored so the opening and mystery beats remain readable and reliable.
+- Ensure both phones see exactly the same world layout, resource-node identities and persistent discoveries.
+- Keep generation, simulation and rendering separate; a graphics-quality setting must not change gameplay geography or resource outcomes.
+
+Deterministic world identity:
+- At world creation, the authoritative service creates and stores a high-entropy world seed plus explicit world-generator, content and ruleset versions.
+- Use a documented deterministic pseudo-random generator and stable generation order. Avoid platform-dependent floating-point decisions for authoritative placement where they could produce divergent results; use quantized/fixed-point decisions or server-authored results for critical placements.
+- The seed alone is not enough: persist generator version, biome/content definitions version and relevant generation parameters. A later game update must not silently regenerate an existing world differently.
+- The server owns the canonical generated world and persistent changes. Clients may reproduce static visual terrain from the same seed/version for efficiency, but must verify version and load authoritative changes for resources, buildings, discoveries and other mutable entities.
+- Assign stable IDs to islands, regions, landmarks and generated resource nodes so save files and network deltas remain valid across reconnects and app restarts.
+
+Macro archipelago layout proposal:
+- Generate a broad archipelago shape using a few large-scale spatial influences (for example, island clusters, gaps, sheltered channels and open-water routes) rather than uniform random positions.
+- Place approximately 20–30 islands using size classes: many small islands, a substantial number of medium islands and a few large islands. Exact counts and world dimensions remain open.
+- Apply minimum separation and navigable-channel constraints so islands do not overlap and boats can pass through meaningful routes.
+- Create a few natural clusters and distinctive travel corridors, with some remote islands reserved for later progression and higher-risk expeditions.
+- Use authored placement constraints for the starting island, story-critical islands and major facilities; procedural placement fills the remaining space around those anchors.
+- Avoid hard-coded progression walls in the world layout. Equipment-gated hazards and deep-water routes may provide progression, but players should retain freedom to explore accessible areas.
+
+Island shape and terrain proposal:
+- Generate island outlines from a small number of broad shape controls combined with multi-scale noise and erosion-like smoothing. Avoid obvious repeated circles, square edges or noisy coastlines.
+- Build terrain from a low-frequency elevation field, then add localized ridges, hills, cliffs, valleys, beaches and sheltered coves. Use slope and elevation masks to guide vegetation, rock exposure, beaches and buildable areas.
+- Use distinct coastline profiles: shallow sandy beaches, rocky shore, steep volcanic edges and mangrove wetlands where biome rules call for them.
+- Use deterministic drainage/lowland rules to place streams, ponds or wet ground only where the island's elevation and rainfall support them; do not scatter water features without terrain logic.
+- Keep freeform building placement compatible with terrain queries, slope checks and collision/navigation data. Visual terrain detail must not create invisible gameplay blockers.
+- Generate underwater terrain as a continuation of island bathymetry, with reefs, shelves, drop-offs, underwater caves and deeper regions placed according to authored constraints and biome rules.
+
+Biome assignment and transitions:
+- Use the confirmed biome families: tropical jungle, white-sand beaches, volcanic, rocky, mangrove, mountainous, abandoned technological islands and underwater environments.
+- Smaller islands are generally dominated by one primary biome; larger islands can contain multiple connected biome zones and gradual transitions.
+- Select biome using island role, latitude/region, elevation, moisture, geology and authored story constraints rather than a single random label.
+- Biome rules define vegetation palettes, ground materials, wildlife pools, resource families, weather modifiers and environmental hazards.
+- Underwater is treated as a connected marine environment with depth zones, not as a normal land biome.
+- Keep transitions blended through terrain/material/vegetation rules so biome boundaries do not appear as abrupt square patches.
+
+Handcrafted content and points of interest:
+- Reserve authored anchor locations for the starting shipwreck beach, major story labs, key ruins, unique landmarks and critical progression discoveries.
+- Procedural placement may vary the surrounding terrain and secondary details, but must preserve required approach paths, interaction spaces, sightlines and quest prerequisites for authored locations.
+- Use a set of designed landmark modules with constrained placement rules for secondary ruins, wrecks, caves, small camps and resource sites. Rotate/reflect only where the design remains valid; do not randomize away authored storytelling.
+- Ensure critical story objects and required progression resources have guaranteed reachable placements. Optional rare loot and minor points of interest may use weighted random placement.
+- Record each generated landmark's stable ID and seed-derived placement in world metadata so both clients and future saves refer to the same object.
+
+Resources, ecology and navigation:
+- Place resource nodes using biome suitability, terrain slope, water proximity, rarity and spacing rules. Avoid dense clumps beside empty expanses; use spatial distribution constraints and local density targets.
+- Critical early-game resources must be available near the starting area in sufficient quantities, while rare materials can require expeditions and technology.
+- Resource placement must respect traversal and construction: do not place harvestable nodes inside essential paths, story interactions or impossible-to-reach terrain.
+- Generate wildlife habitat zones and initial populations from biome suitability and carrying-capacity rules. Persistent population changes are saved by the authoritative world, not regenerated on reconnect.
+- Generate navigation data alongside terrain: walkable regions, steep-slope restrictions, water/boat passages, shoreline transitions, cave entrances and underwater access points.
+- Discoverable map information can be shared by both players while unexplored regions remain hidden until discovered, consistent with the shared-map design.
+
+Performance and streaming:
+- Partition the archipelago into island/region chunks with stable coordinates and IDs. Load nearby high-detail terrain/entities and use progressively simpler representations for distant islands and inactive wildlife.
+- Separate generation data from render assets. The same world data must support different graphics quality levels without changing collision, resource locations or gameplay.
+- Generate static terrain in deterministic stages and cache reusable results locally; stream or activate only the regions needed around the players and relevant simulation.
+- Keep expensive erosion, vegetation scattering and mesh construction out of the per-frame loop. Profile generation time, memory, draw calls, asset size, thermal load and battery use on both target phones.
+- If generation is too expensive for an older device, the server can provide canonical compact island data or precomputed region data; do not require both phones to perform heavy identical generation at join time.
+
+Generation and validation pipeline proposal:
+1. Create world seed and pin generator/content versions.
+2. Generate macro island positions and validate spacing, channels and required story anchors.
+3. Generate island elevation/coastline and underwater bathymetry.
+4. Assign biome zones and transition masks.
+5. Place handcrafted landmarks and validate access/progression prerequisites.
+6. Place resources, wildlife habitats and navigation/collision data.
+7. Run deterministic validation checks and store canonical world metadata.
+8. Stream the same versioned world to both clients and compare world/region hashes in development builds.
+
+Required generation tests:
+- Same seed and versions produce identical island IDs, positions, terrain decisions, landmark placements and resource IDs across repeated runs and both device classes.
+- Different seeds produce meaningful variety without breaking required starting resources, story landmarks, boat routes or island count bounds.
+- Automated checks detect overlapping islands, blocked required routes, unreachable mandatory items, malformed coastlines, invalid slopes, misplaced biome transitions and impossible spawn points.
+- Stress-test large and dense islands, many active entities and region transitions for memory, frame-time spikes and battery/thermal behavior on both Android test phones.
+- Verify that updating generator/content versions does not alter existing saved worlds and that migrations or explicit world-version compatibility rules are applied safely.
+
+Open decisions before implementation:
+- Exact total world dimensions, island count distribution and approximate travel distances.
+- Whether world generation is fully server-computed or uses deterministic client-side reconstruction with server verification.
+- Exact biome climate parameters, island size classes, terrain resolution and chunk dimensions.
+- Which landmarks are fixed across all worlds and which are selected from authored variants.
+- Starting island size/biome details and exact guaranteed early-resource quantities.
+- How much procedural variation is acceptable before it harms navigation, building freedom or authored story pacing.
+
