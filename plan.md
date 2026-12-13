@@ -2216,8 +2216,8 @@ Open decisions before implementation:
 - **After P4.1:** create the minimal modular project and quality-check configuration, then GitHub Actions; commit only coherent verified batches under the direct-commit policy. P4.5 must prove a clean checkout and reproducible Android debug build before P4.6 asks the user to install on both phones.
 - **User action currently required:** none during P4.1–P4.5. At P4.6 provide the exact APK and short device test steps.
 - **Remaining blockers:** provider/free-tier validation, formal technical contracts, measurable budgets and representative two-device performance proof. Approval does not waive these checks or authorize paid services.
-- **Last verified plan commit before this handoff:** update this field in the same commit that records the new approval.
-- **Handoff rule:** the next conversation must fetch the current complete `plan.md` from `main`, confirm this handoff against the master register, then continue with P1.10. If work changes the handoff, update it in the same commit and verify by fetching the saved file again.
+- **Last verified plan commit:** `b8f575aec21a168484d49ff8a76bc76b09fd010c` (approval and P4 authorization recorded; the saved file was fetched again and its blob SHA verified).
+- **Handoff rule:** the next conversation must fetch the current complete `plan.md` from `main`, confirm this handoff against the master register, then continue with P4.1 version/compatibility validation. P1.10–P1.12 remain open for dependency-safe parallel completion. If work changes the handoff, update it in the same commit and verify by fetching the saved file again.
 
 ## Verified direct-commit policy — avoid commit noise (2026-12-13)
 
