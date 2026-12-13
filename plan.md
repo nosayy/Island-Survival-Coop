@@ -36,6 +36,7 @@ This file is the source of truth for project progress and confirmed design decis
 
 ### World generation, scale and environments
 - Large archipelago target: approximately 20–30 islands.
+- The archipelago will contain a varied mix of small, medium and a few very large islands; exact counts and size ranges remain to be designed.
 - Hybrid world creation:
   - Procedural generation varies the island layout and natural environment between world seeds.
   - Important story locations, laboratories, ruins and other key landmarks are hand-designed.
@@ -58,7 +59,7 @@ This file is the source of truth for project progress and confirmed design decis
 
 ### 1. Complete design and technical foundations
 - [ ] Finish the full game design before coding.
-- [ ] Define island sizes, proportions, biome transitions, world scale and exploration progression.
+- [ ] Define island size categories and approximate proportions, biome transitions, world scale and exploration progression.
 - [ ] Define survival, gathering, crafting, building, combat/threats and progression systems.
 - [ ] Define co-op session, shared-world persistence, hosting and recovery requirements.
 - [ ] Choose an engine and Android-compatible rendering/networking approach.
@@ -103,7 +104,7 @@ This file is the source of truth for project progress and confirmed design decis
 - [ ] Advanced diving equipment and underwater expeditions.
 
 ### 7. Procedural archipelago
-- [ ] Generate a large archipelago of approximately 20–30 islands.
+- [ ] Generate a large archipelago of approximately 20–30 islands with a mix of small, medium and a few very large islands.
 - [ ] Combine procedural terrain/layout variation with hand-designed landmarks and story locations.
 - [ ] Place resources, wildlife and points of interest consistently.
 - [ ] Persist generated world state so both players see the same world.
