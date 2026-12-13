@@ -101,6 +101,17 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Online multiplayer a spoločný svet
+- Svet je súkromný a prístupný iba týmto dvom hráčom; cudzí hráči sa doň nepripájajú.
+- Hráči sa pozývajú do sveta cez herný zoznam priateľov alebo pomocou kódu.
+- Pri výpadku internetu sa môže odpojený hráč po obnovení pripojenia vrátiť do spoločného sveta.
+- Keď odídu obaja hráči, svet sa uloží a pozastaví; neprebieha v ňom trvalá simulácia počas neprítomnosti.
+- Obaja hráči majú rovnaké vlastnícke, stavebné a správcovské práva.
+- Zmeny sveta a hráčsky pokrok sa priebežne synchronizujú, aby obaja videli rovnaký stav sveta.
+- Systém umožní obnoviť poslednú uloženú verziu pri chybe alebo poškodení sveta.
+- Samostatné spustenie sveta jedným hráčom, kedykoľvek otvorené pripájanie a pokračovanie druhého hráča bez prerušenia po odpojení neboli v tejto otázke vybrané ako samostatné požiadavky; presné pravidlá hostiteľa a prítomnosti hráčov treba ešte zosúladiť s predchádzajúcim rozhodnutím o spoločnom svete.
+- Pozvánky, autentifikácia, reconnect, synchronizačný protokol, zálohovanie a riešenie konfliktov zostávajú predmetom technického plánovania.
+
 ### Zručnosti a technologický výskum
 - Každá činnosť má vlastnú zručnosť, napríklad ťažba, lov, rybolov, stavanie a varenie.
 - Zručnosti sa zlepšujú prirodzene používaním príslušnej činnosti.
@@ -332,7 +343,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 18. [x] Exploration rewards: treasures, story clues, rare resources, technology/blueprints/research data, secret locations, unique biology, repairable facilities, newly unlocked regions, cosmetic/gear rewards and higher-risk expeditions.
 19. [x] Story delivery: shared automatic journal, found documents/letters/recordings, major location/technology milestones, environmental storytelling, co-op secrets, shared story progress and non-linear discovery without time pressure.
 20. [x] Skills and research: activity-specific skills improve through use and unlock efficiency/options; shared lab-based research tree consumes data, samples, plans and special resources; technology progresses from primitive to advanced, some unlocks require discoveries, and optional specialization never restricts the other player.
-21. Multiplayer sessions: invitations, reconnecting, player absence, ownership and what happens if one player is offline.
+21. [x] Multiplayer sessions: private two-player world, invitations by friends list/code, reconnect after internet loss, pause/save when both leave, equal rights, continuous shared-world synchronization and restore from last saved version. Exact host/session ownership and solo continuation rules still need reconciliation.
 22. World saving and recovery: save frequency, backups, conflicts, rollback and protection against lost progress.
 23. Interface and controls: HUD, inventory screens, interaction, accessibility and touch/keyboard layouts.
 24. Android presentation and performance targets: camera occlusion, visual settings, device performance and battery/network behavior.
