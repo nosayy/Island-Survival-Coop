@@ -101,6 +101,19 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Odmeny za prieskum
+- Prieskum môže odhaliť skryté poklady, vzácne predmety a staré zásoby.
+- Záznamy, dokumenty a ďalšie stopy postupne odhaľujú príbeh a tajomstvo udalosti na mori.
+- Ostrovy, jaskyne, vraky a ruiny ukrývajú vzácne suroviny a materiály na výrobu.
+- Hráči môžu objavovať nové technológie, výrobné plány a výskumné dáta.
+- Svet obsahuje tajné miesta, skryté jaskyne a podzemné priestory.
+- Expedície môžu priniesť unikátne zvieratá, rastliny a biologické vzorky.
+- Opustené budovy a zariadenia možno nájsť, opraviť a znovu využívať.
+- Prieskum a technologický postup môžu sprístupniť nové ostrovy a oblasti.
+- Odmenami môžu byť aj vzácne dekorácie, oblečenie a vybavenie.
+- Nebezpečnejšie expedície môžu ponúkať hodnotnejšie odmeny.
+- Presné odmeny, ich vzácnosť, umiestnenie a podmienky získania zostávajú na neskoršie doladenie.
+
 ### Potápanie a podmorský svet
 - Hráči môžu začať so základným potápaním bez špeciálnej výstroje v plytkých vodách.
 - Potápačské obleky a kyslíkové fľaše sa postupne odomykajú a umožňujú dlhšie a náročnejšie ponory.
@@ -292,7 +305,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 15. [x] Navigation: world map, compass, markers, coordinates, discovered locations and shared map information.
 16. [x] Boats and sea travel: start with a rowboat; expand cargo, repair parts, upgrade speed/handling/durability, add navigation/lights/communications/safety, build a larger cabin/work boat, shared operation and research-unlocked vessels.
 17. [x] Diving: shallow early dives, unlockable suits and oxygen tanks, underwater caves/wrecks/ruins/labs, deep-sea access, marine life/resources/hazards, later submersibles and co-op rescue.
-18. Exploration rewards: points of interest, secrets, wrecks, ruins, rare finds and island access conditions.
+18. [x] Exploration rewards: treasures, story clues, rare resources, technology/blueprints/research data, secret locations, unique biology, repairable facilities, newly unlocked regions, cosmetic/gear rewards and higher-risk expeditions.
 19. Story delivery: journal, clues, optional tasks, major story milestones and how discoveries are shared.
 20. Skills and research detail: skill categories, progression rates, research resources, unlock trees and technology tiers.
 21. Multiplayer sessions: invitations, reconnecting, player absence, ownership and what happens if one player is offline.
