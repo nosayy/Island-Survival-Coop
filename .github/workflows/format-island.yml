@@ -1,0 +1,26 @@
+name: Temporary island formatter diagnostic
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  format-island:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci
+      - name: Format and print island files
+        run: |
+          npx prettier --write src/shared/world/island.ts tests/unit/island.test.ts
+          echo '--- ISLAND SOURCE ---'
+          cat src/shared/world/island.ts
+          echo '--- ISLAND TESTS ---'
+          cat tests/unit/island.test.ts
