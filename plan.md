@@ -2795,3 +2795,6 @@ The routine Pages-first workflow must report and assert the JavaScript toolchain
 
 
 - **P4.2.2 second verification attempt:** the simplified fixture still failed the repository-wide Prettier check in run `49156299371`; no later checks ran. Replacing the fixture with short, isolated cases to remove formatting ambiguity before the next CI run.
+
+
+- **P4.2.2 formatter diagnosis:** two consecutive runs failed only on the architecture fixture's formatting. A temporary CI diagnostic will print Prettier's canonical output so the exact difference can be corrected; it will be removed immediately afterward.
