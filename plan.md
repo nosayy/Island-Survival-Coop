@@ -701,3 +701,55 @@ Open questions before approval:
 - How to handle temporary network partitions, duplicate commands, out-of-order messages and simultaneous disconnects.
 - Exact server tick rate, snapshot/delta cadence, transform batching, interpolation delay and traffic budgets; these must be measured, not guessed.
 
+### Proposed world persistence, checkpoints and recovery design (2026-12-13)
+
+Status: design proposal only. No database, save system, backup job or code has been installed or configured.
+
+Goals:
+- The canonical shared world belongs to the online service, not to either phone. Both players can recover the same world from either device after authentication.
+- A phone is a client/cache, never the sole owner of the only valid save. A stale or damaged local cache must never overwrite a newer server revision.
+- Preserve shared base construction, storage/inventory, crafting queues, research, discoveries, world seed/generator version, player state and relevant environment/wildlife state.
+- When both players leave, finish/verify a durable checkpoint and pause world simulation. If one player remains connected, the active session continues and the other can reconnect later.
+
+Proposed write model:
+- Treat important player actions as validated, idempotent commands with unique command IDs and expected world/entity revisions. Examples: build/remove, move item, consume resource, start/claim crafting, contribute research, revive.
+- The authoritative server validates permissions and game rules, applies each accepted mutation atomically, advances the world revision and emits a compact durable change record.
+- Duplicate command IDs return the original result rather than applying the action twice. Conflicting commands are rejected or serialized; clients receive the authoritative result and reconcile.
+- Do not persist every rendered frame or every movement transform as an individual database transaction. Use a measured cadence for player/world transforms and immediate durable writes for important discrete mutations. Define acceptable recovery-point loss for transient movement separately from critical inventory/building actions.
+- Use a hybrid persistence approach: durable ordered change records for important mutations plus periodic full canonical checkpoints. Keep the event/change history bounded by checkpointing and pruning only after verifying the checkpoint is durable and restorable.
+
+Checkpoint proposal:
+- Each checkpoint has world ID, monotonically increasing world revision, schema version, world-generation version and seed, creation time, entity/system state, and integrity metadata (checksum or equivalent).
+- Create checkpoints periodically, after safe shutdown when both players leave, and before risky schema migrations or major world operations where practical.
+- Checkpoint creation must be atomic from the reader's perspective: clients should see either the previous complete checkpoint or the new complete checkpoint, never a partially written save.
+- Save metadata and data with a clear committed marker/revision. Validate integrity before marking a checkpoint current.
+- Keep a small rolling set of recent checkpoints plus selected milestone/manual backups. Exact count, cadence and retention are open until storage and cost budgets are calculated.
+
+Recovery proposal:
+- On reconnect, authenticate and verify membership, fetch current world revision and compare the client's cached revision.
+- If the cache is behind, apply missing ordered changes when available; otherwise download the latest valid checkpoint and subsequent changes.
+- If local cache is corrupt or incompatible, discard/rebuild it from the canonical server state. Never upload an old full client snapshot as a recovery shortcut.
+- If a save transaction is interrupted, use transaction boundaries/committed revision metadata to ignore incomplete writes and recover the last valid checkpoint plus committed changes.
+- If the latest checkpoint fails integrity validation, fall back to the newest earlier valid checkpoint and replay only verified committed changes after it. Record diagnostics for the failure.
+- Provide an explicit user-confirmed restore flow for manual backups; restoring an older backup should create a new world revision/restore point and must not silently erase the current state.
+
+Schema evolution and operations:
+- Every save has an explicit schema version. Migrations are ordered, testable and preferably run on a copy or transaction before becoming current.
+- Keep a backup before migration. If migration fails validation, retain the previous version and do not mark the migrated state current.
+- Define limits for save size, checkpoint duration, write rate, recovery time and retention. Monitor storage, SQL rows/reads/writes, server compute and network traffic against the provider's actual free quotas.
+- Use privacy-safe diagnostic logs: record world/revision/command IDs and error categories, not secrets or unnecessary personal data.
+- The exact Cloudflare storage layout, SQLite transaction behavior, backup export/restore path and free-tier cost must be validated before selecting the provider as final.
+
+Open decisions:
+- Autosave/checkpoint cadence and the maximum acceptable loss of transient movement state.
+- Number and retention period of automatic, manual and milestone backups.
+- Whether manual backups are stored in the same provider or exported to a separate user-controlled location; avoid a single-provider-only recovery assumption if feasible.
+- Exact world-save schema, event/change record format, transaction boundaries and maximum save size.
+- What happens if a player requests restore while the other player is online; proposed default is to require both players to leave and explicit confirmation from the world owners.
+- Recovery-time target and user-facing messaging after corruption or a failed migration.
+
+Required persistence tests before release:
+- Kill the app during a save, disconnect during a mutation, force duplicate/out-of-order commands, simulate database/write failure and reconnect both devices.
+- Verify that accepted important actions are not lost or duplicated, stale clients cannot overwrite newer data, incomplete checkpoints are ignored, corrupt checkpoints fall back safely and backups can actually be restored.
+- Run repeated save/restore and schema migration tests using seeded test worlds; verify both clients see identical restored state.
+
