@@ -973,12 +973,12 @@ Current recommendation (still provisional, not a final approved lockfile):
 
 | Component | Exact candidate | Evidence / qualification |
 |---|---:|---|
-| Node.js | 26.15.0 LTS | Current LTS security release; meets Capacitor Node 24+ and Vite 8 requirements. |
-| npm | 11.21.3 | Bundled with Node 26.15.0; exact version will be asserted in CI. |
+| Node.js | 24.24.0 LTS | User-selected major version; current LTS security release, meets Capacitor 9 minimum and Vite 8 requirements. |
+| npm | 11.21.3 | Bundled with Node 24.24.0; exact version is asserted in CI. |
 | Phaser | 4.3.0 | Current stable 2D/WebGL isometric framework candidate. |
 | Capacitor core / Android | 9.2.0 | Current stable package releases. |
 | Capacitor CLI | 9.2.0 | Current stable CLI package; 9.2.0 changelog updates its tar dependency to the patched 8.x line. |
-| Vite | 8.4.2 | Current stable; supports Node 26. |
+| Vite | 8.4.2 | Current stable; supports Node 24.24.0. |
 | TypeScript | 6.0.3 | Stable; selected instead of TS 7 because typescript-eslint 8.75.0 warns TS 7 is not yet supported. |
 | Vitest | 5.1.2 | Current stable unit-test runner. |
 | Playwright | 1.65.2 | Current stable browser E2E runner. |
@@ -994,7 +994,7 @@ Current recommendation (still provisional, not a final approved lockfile):
 Evidence and limitations:
 - Capacitor 9 requires Node 24+ and supports Android API 26+; Android Studio 2026.1.4+ is required only for local IDE development. The tablet does not need Android Studio if cloud CLI builds work.
 - Capacitor's Android template history records AGP 9.4.1 and Gradle 9.8.2. AGP 9.4 requires Gradle 9.6.0 or newer. Gradle 9.8.2 has security advisories, so use 9.9.1 as the candidate and verify the combination in a clean CI build.
-- Gradle 9.9.1 supports Java 21. Node 26.15.0 includes npm 11.21.3.
+- Gradle 9.9.1 supports Java 21. Node 24.24.0 includes npm 11.21.3.
 - Phaser remains a 2D engine, not a full 3D engine; custom freeform world coordinates, collision, construction and depth sorting must be validated on POCO X7 Pro and HONOR 90.
 - Sources checked 2026-12-13: https://nodejs.org/en/download/ ; https://nodejs.org/en/blog/release ; https://phaser.io/download/phaser4 ; https://capacitorjs.com/docs/getting-started/environment-setup ; https://capacitorjs.com/docs/android ; https://github.com/ionic-team/capacitor/releases ; https://github.com/ionic-team/capacitor/blob/main/android/CHANGELOG.md ; https://developer.android.com/reference/tools/gradle-api ; https://developer.android.com/build/releases/about-agp ; https://docs.gradle.org/9.9.1/userguide/compatibility.html ; https://docs.gradle.org/9.8.2/release-notes.html ; https://github.com/gradle/actions/blob/main/docs/setup-gradle.md ; npm registry release pages for the listed JavaScript tools.
 
@@ -2310,3 +2310,368 @@ For every commit, record in the plan or task evidence:
 6. Remaining limitations or follow-up tasks.
 
 **Rule of precedence:** a clean, verified, coherent deliverable is more important than frequent commits or a low commit count. The goal is a readable history of completed work, not a stream of intermediate edits.
+
+
+
+## Detailed task-by-task execution plan — authoritative implementation checklist (2026-12-13)
+
+**This section replaces the vague milestone bullets as the day-to-day execution sequence.** The broad P4–P8 items above remain parent milestones. They may only be checked after all listed child tasks and acceptance tests are complete. Existing design chapters remain the feature requirements; this section tells the implementation owner exactly how to turn those requirements into small, testable increments. Do not try to build a whole subsystem in one task.
+
+### Mandatory small-step delivery rule
+
+Every child task below is handled separately, in this order:
+
+1. **Read before editing:** fetch current main, inspect the task's design requirements, dependencies, related code, tests and last known working state.
+2. **Write a task card in this plan:** task ID, one-sentence behavior, files/modules expected to change, prerequisites, acceptance criteria, test cases, regression areas and risks. If the task cannot be described in a few observable outcomes, split it again.
+3. **Implement one behavior only:** no unrelated refactors, art changes or dependency upgrades in the same task.
+4. **Test at the narrowest level first:** unit test for pure rules; component/system test for interactions; integration test for module boundaries; browser test for visible flows; backend test for authority/persistence; Android test when device behavior matters.
+5. **Test failure cases:** invalid input, missing resources, duplicate request, interruption, reconnect, full inventory/storage, boundary values and simultaneous actions as relevant. A happy-path-only test is not sufficient for state-changing systems.
+6. **Run regression checks:** all existing tests that cover changed modules, then the complete CI quality suite before the task is considered verified.
+7. **Inspect the result:** review the full diff, check logs for warnings/errors, check no unrelated files or secrets changed, and verify performance impact where relevant.
+8. **Commit only the complete verified slice:** one meaningful direct commit to main; no commit for an unfinished or failing task. Fresh-fetch the commit and changed files afterward.
+9. **Update evidence:** record test names/results, CI run, commit SHA, known limitations and the next eligible task. Only then mark the child task [x].
+10. **User test gate:** if a result depends on touch feel, readability, visuals, heat, battery, network behavior or real two-phone play, provide the exact APK/build and a short test script. Do not mark user/device acceptance before the user reports the result.
+
+**A failed test stops dependent work.** Record the failure, fix it in the same task, rerun the failing test and all relevant regressions, then proceed. Never conceal a failing check by skipping it, weakening the assertion or marking the parent complete.
+
+### Node.js and package-manager baseline — mandatory project-wide
+
+- **Selected runtime:** Node.js 24.24.0 LTS, exact patch pinned for reproducible CI. Do not silently switch to Node 26 or another major.
+- **Selected package manager:** npm 11.21.3, the version bundled with Node.js 24.24.0. The package manifest, lockfile, CI and developer instructions must agree.
+- Add .nvmrc containing 24.24.0; set package.json engines to node >=24.24.0 <25 and npm 11.21.3; retain packageManager npm@11.21.3.
+- Both web-quality and Android jobs must use Node 24.24.0, print node --version and npm --version, and fail if either differs from v24.24.0 / 11.21.3.
+- All local/cloud build instructions, future backend packages, scripts and CI jobs must use the same Node 24 line unless a separately reviewed compatibility task changes this decision.
+- When upgrading Node 24 patch, update .nvmrc, package constraints, CI and lockfile together; run the full suite before committing.
+- Node 26 CI runs already recorded above are historical evidence that the earlier toolchain worked under Node 26. They are **not** evidence that Node 24 is verified. A new complete CI run under Node 24 is required.
+- Official version evidence: Node.js 24.24.0 is an LTS security release and bundles npm 11.21.3: https://nodejs.org/en/download/archive/v24.24.0 and https://github.com/nodejs/node/releases/tag/v24.24.0.
+
+### P4 — Toolchain and CI: small implementation tasks
+
+#### P4.1 — Pin and verify the toolchain
+- [ ] P4.1.1 Set Node.js 24.24.0 as the only project runtime in .nvmrc, package.json, CI and developer notes. **Test:** inspect every workflow/package manifest for Node 26/other-major references; CI asserts exact Node version.
+- [ ] P4.1.2 Pin npm 11.21.3 and align packageManager, engines, lockfile metadata and CI. **Test:** clean npm ci; assert exact npm version; verify no lockfile drift.
+- [ ] P4.1.3 Revalidate exact Phaser 4.3.0 and Capacitor 9.2.0 package versions against Node 24. **Test:** clean install and import/build smoke tests under Node 24; record package versions.
+- [ ] P4.1.4 Verify all developer dependencies (Vite, TypeScript, Vitest, Playwright, ESLint, typescript-eslint, Prettier) support Node 24. **Test:** install, run each CLI --version, then full quality suite.
+- [ ] P4.1.5 Verify Capacitor-generated Android template versions for AGP, Gradle wrapper, JDK and Android plugin dependencies. **Test:** generate in a clean CI workspace and inspect actual generated files; do not infer versions from a different Capacitor template.
+- [ ] P4.1.6 Verify API 37 platform and Build Tools package availability on the selected Ubuntu runner. **Test:** sdkmanager --list / installation output must show exact package IDs and installed versions.
+- [ ] P4.1.7 Confirm both phones' Android version, API level and WebView baseline from available device information. **Test:** record a compatibility table; ask the user only for missing Settings → About phone values if unavailable.
+- [ ] P4.1.8 Create a single version matrix in the plan and make CI print the actual installed toolchain. **Test:** compare CI log output against the matrix; no undocumented version may be used.
+
+#### P4.2 — Repository structure and engineering boundaries
+- [ ] P4.2.1 Define final top-level folders for client, shared contracts, backend, assets, tests and build scripts. **Test:** architecture dependency diagram matches actual folder structure.
+- [ ] P4.2.2 Define import boundaries: rendering cannot own authoritative game rules; UI cannot mutate server state directly; persistence cannot depend on Phaser objects. **Test:** lint/import-boundary checks reject deliberate forbidden imports.
+- [ ] P4.2.3 Define naming, error handling, logging, units, coordinate conventions and serialization conventions. **Test:** representative modules follow the rules and lint catches violations where possible.
+- [ ] P4.2.4 Add typed configuration loading and safe defaults. **Test:** missing, malformed and out-of-range configuration is rejected with a useful error.
+- [ ] P4.2.5 Add a minimal application bootstrap with explicit lifecycle states. **Test:** start, shutdown, restart and failed initialization do not create duplicate scenes/listeners.
+- [ ] P4.2.6 Add a minimal diagnostic screen/log export that excludes credentials and private tokens. **Test:** exported diagnostics contain build/device/runtime metadata but no secrets.
+
+#### P4.3 — Quality checks and CI (existing baseline; verify again on Node 24)
+- [ ] P4.3.1 Run the existing Prettier check on Node 24. **Test:** clean CI formatting check passes without modifying tracked files.
+- [ ] P4.3.2 Run ESLint on Node 24. **Test:** zero errors; warnings are reviewed and not hidden.
+- [ ] P4.3.3 Run strict TypeScript checking on Node 24. **Test:** zero type errors, including test/config files.
+- [ ] P4.3.4 Run Vitest unit tests on Node 24. **Test:** all unit tests pass; Vitest must not collect Playwright specs.
+- [ ] P4.3.5 Run Playwright browser smoke tests on Node 24. **Test:** clean Chromium install/cache and all smoke assertions pass.
+- [ ] P4.3.6 Run production Vite build on Node 24. **Test:** build succeeds and output contains the expected app entry/assets.
+- [ ] P4.3.7 Enforce dependency audit threshold. **Test:** no high/critical vulnerabilities; every accepted exception has a documented reason and expiry/recheck date.
+- [ ] P4.3.8 Verify CI fails when a test is intentionally made to fail, then restore the test. **Test:** one controlled failing assertion produces a red workflow; revert it and prove green.
+- [ ] P4.3.9 Ensure test reports and APK artifacts have short, bounded retention and no secrets. **Test:** inspect artifact list, retention and contents.
+
+#### P4.4 — CI security and reliable operation
+- [ ] P4.4.1 Set minimal GitHub Actions permissions per job. **Test:** quality job can read source and only the explicitly allowed verified artifact/commit action can write.
+- [ ] P4.4.2 Remove unnecessary automatic writes to workflow files; never give a token extra workflows permission merely to auto-format YAML. **Test:** successful CI does not attempt unauthorized workflow pushes.
+- [ ] P4.4.3 Pin third-party Actions to reviewed major versions and document upgrade review. **Test:** workflow scan lists every external action and its pin.
+- [ ] P4.4.4 Keep signing keys, service credentials and account tokens out of source, logs and artifacts. **Test:** secret scan and deliberate test fixture confirm redaction.
+- [ ] P4.4.5 Add concurrency cancellation for obsolete runs and avoid duplicate Android builds after failed web checks. **Test:** overlapping commits cancel superseded work as intended.
+- [ ] P4.4.6 Verify cache keys include lockfile/toolchain inputs and cache misses do not break clean builds. **Test:** run once with empty cache and once with warm cache.
+- [ ] P4.4.7 Verify workflow path filters still trigger for all source/config/test changes and skip only safe documentation-only changes. **Test:** inspect push events for representative source, workflow and plan-only commits.
+
+#### P4.5 — Clean web and Android builds
+- [ ] P4.5.1 Prove a clean checkout can install only from the committed lockfile using npm ci. **Test:** no pre-existing node_modules; no lockfile mutation.
+- [ ] P4.5.2 Prove all web quality checks run from that clean checkout. **Test:** complete green CI run under Node 24.
+- [ ] P4.5.3 Generate the Capacitor Android project from the committed configuration in a fresh runner. **Test:** generated Gradle project has expected package ID, SDK, plugin and wrapper versions.
+- [ ] P4.5.4 Build the Android debug APK using the generated wrapper and pinned JDK/SDK. **Test:** assembleDebug exits successfully and APK exists at the expected path.
+- [ ] P4.5.5 Install and inspect APK metadata/signature/package ID in CI. **Test:** package ID, version, minSdk, targetSdk and debug signing are as expected.
+- [ ] P4.5.6 Rebuild from a second clean runner and compare build inputs/output metadata. **Test:** builds are reproducible to the documented level; explain any nondeterministic metadata.
+- [ ] P4.5.7 Confirm the workflow uploads the APK only after a successful build and never uploads a stale artifact. **Test:** deliberately fail build and verify no APK artifact is published.
+- [ ] P4.5.8 Measure CI runtime and artifact/cache usage. **Test:** record actual duration/size and compare with GitHub Free usage assumptions.
+
+#### P4.6 — First APK and two-phone setup
+- [ ] P4.6.1 Produce a versioned debug APK with commit SHA and build number visible in metadata/diagnostics. **Test:** inspect APK and in-app build information.
+- [ ] P4.6.2 Provide the user a direct artifact link and a short install guide. **Test:** user confirms APK installs on phone A and phone B.
+- [ ] P4.6.3 Verify first launch, orientation policy and correct landscape layout. **Test:** both phones start without crash or clipped critical controls.
+- [ ] P4.6.4 Verify safe areas, status/navigation bars, screen cutouts and system back behavior. **Test:** screenshots from both phones at the agreed orientations.
+- [ ] P4.6.5 Verify touch input, keyboard/mouse fallback where available and app pause/resume. **Test:** repeat input and lifecycle actions on both devices.
+- [ ] P4.6.6 Record baseline FPS/frame-time, memory, heat and battery for a fixed 10-minute idle/scene run. **Test:** capture reproducible measurements; do not claim a target until the budget is approved from evidence.
+
+### P5 — Two-device vertical slice: exact sequence
+- [ ] P5.1.1 Implement account identity model and validation without adding social/public discovery. **Test:** valid/invalid identity and duplicate account cases.
+- [ ] P5.1.2 Implement secure sign-in/session token storage and refresh. **Test:** expired, revoked, malformed and replayed token cases.
+- [ ] P5.1.3 Implement private invite code/link creation, expiry and revocation. **Test:** valid invite works once; expired/revoked/guessed invite is rejected.
+- [ ] P5.1.4 Enforce exactly two authorized members in the private world. **Test:** third account cannot join; both approved members can.
+- [ ] P5.2.1 Implement authoritative world-session creation and durable session identity. **Test:** duplicate launch requests do not create two worlds.
+- [ ] P5.2.2 Implement either-member resume with equal permissions. **Test:** either account can launch the same world after both were offline.
+- [ ] P5.2.3 Implement single-writer/fencing protection for concurrent launch. **Test:** simultaneous launch from both phones results in one authoritative session.
+- [ ] P5.2.4 Implement presence and disconnect grace period. **Test:** app background, network loss and force-stop have distinct, documented outcomes.
+- [ ] P5.3.1 Implement player spawn and canonical world-space position. **Test:** both clients load the same spawn and coordinate conversion.
+- [ ] P5.3.2 Replicate movement state at the selected measured cadence. **Test:** record RTT, jitter, update rate and bytes per second on real network.
+- [ ] P5.3.3 Add interpolation and local prediction only where measurement demonstrates need. **Test:** compare perceived movement and correction magnitude under latency/loss simulation.
+- [ ] P5.3.4 Resolve reconnect position and stale movement updates. **Test:** stale packets cannot rewind a player's authoritative position.
+- [ ] P5.4.1 Implement one shared interactable object with server-side validation. **Test:** out-of-range and invalid target commands are rejected.
+- [ ] P5.4.2 Implement one shared state mutation with command ID and idempotent result. **Test:** duplicate retries mutate state once and return the same result.
+- [ ] P5.4.3 Implement simultaneous conflicting interaction handling. **Test:** both phones interact at once; final state is identical and valid.
+- [ ] P5.5.1 Persist account membership, player state and the shared mutation atomically. **Test:** crash before/after commit never creates partial state.
+- [ ] P5.5.2 Implement autosave/checkpoint and integrity metadata. **Test:** restore latest valid checkpoint and detect corrupted checkpoint.
+- [ ] P5.5.3 Implement backup export and restore to a clean test environment. **Test:** restored world has matching revision, member IDs and object state.
+- [ ] P5.6.1 Disconnect phone A while phone B remains active. **Test:** B continues; A's avatar follows documented grace/idle behavior.
+- [ ] P5.6.2 Reconnect A and reconcile from authoritative state. **Test:** both clients converge without duplicate mutations or lost items.
+- [ ] P5.6.3 Disconnect phone B and repeat with roles reversed. **Test:** no host-only privilege or asymmetric recovery.
+- [ ] P5.7.1 Leave from phone A while B remains. **Test:** world continues and saves; A resumes later.
+- [ ] P5.7.2 Leave from both phones and verify simulation pause. **Test:** world time, wildlife, production and resource state do not advance while both are offline, except any explicitly approved bounded exception.
+- [ ] P5.7.3 Resume from either phone after a long offline interval. **Test:** no unintended offline simulation; checkpoint integrity remains valid.
+- [ ] P5.8.1 Run automated protocol, persistence and reconnect tests. **Test:** all deterministic fixtures pass.
+- [ ] P5.8.2 Run the full two-phone acceptance script on separate internet connections. **Test:** invite, join, movement, shared mutation, save, disconnect, reconnect, both-offline pause and resume pass.
+- [ ] P5.8.3 Record measured network/performance results and user acceptance. **Test:** evidence includes device model, OS, build SHA, network conditions and observed defects.
+- **P5 exit gate:** no full gameplay feature expansion until all P5 child tasks pass and the user accepts the vertical slice on both phones.
+
+### P6 — Full gameplay: small, independently testable increments
+
+#### P6.1 Platform and app lifecycle
+- [ ] P6.1.1 Build the app shell and loading/error/retry states. **Test:** cold launch, failed asset load and retry.
+- [ ] P6.1.2 Add settings persistence and reset-to-default. **Test:** values survive restart and reset correctly.
+- [ ] P6.1.3 Add input abstraction for touch and keyboard/mouse. **Test:** identical actions produce the same game command.
+- [ ] P6.1.4 Add safe-area-aware responsive landscape layout. **Test:** both phone aspect ratios and tablet layout.
+- [ ] P6.1.5 Add pause/background/resume lifecycle handling. **Test:** app backgrounding does not duplicate simulation or lose input.
+- [ ] P6.1.6 Add privacy-safe diagnostic export. **Test:** no access token, invite secret or private account data is exported.
+
+#### P6.2 World coordinates, terrain and streaming
+- [ ] P6.2.1 Implement canonical world coordinate math and unit conversions. **Test:** round-trip and boundary property tests.
+- [ ] P6.2.2 Implement deterministic seeded random streams. **Test:** same seed/version produces identical golden output; different streams do not perturb each other.
+- [ ] P6.2.3 Implement stable IDs for world, island, region, chunk and runtime entities. **Test:** IDs remain stable across reload and do not collide in generated fixtures.
+- [ ] P6.2.4 Implement one hand-authored test island and terrain sampling. **Test:** coordinate, height, slope and biome queries.
+- [ ] P6.2.5 Implement terrain rendering and camera culling. **Test:** visible terrain matches sampled world data; off-screen regions are not rendered unnecessarily.
+- [ ] P6.2.6 Implement chunk load/unload with hysteresis. **Test:** crossing boundaries repeatedly does not flicker or duplicate entities.
+- [ ] P6.2.7 Persist chunk mutations and tombstones. **Test:** modified terrain/resources survive unload/reload.
+- [ ] P6.2.8 Implement collision and navigation queries independent of render tiles. **Test:** player cannot cross solid terrain/obstacles.
+- [ ] P6.2.9 Implement the first island coast/beach/jungle transition. **Test:** no visible gaps, impossible slopes or collision/render mismatch.
+- [ ] P6.2.10 Expand to the agreed island/biome variety only after the single-island tests pass. **Test:** golden seeds and cross-client consistency.
+
+#### P6.3 Player characters and movement
+- [ ] P6.3.1 Implement player spawn, facing and idle state. **Test:** both clients agree on identity and spawn.
+- [ ] P6.3.2 Implement eight-direction movement relative to camera. **Test:** all directions, diagonals and camera rotations.
+- [ ] P6.3.3 Implement acceleration, deceleration and movement bounds. **Test:** no speed exploit from diagonal input or rapid direction changes.
+- [ ] P6.3.4 Implement collision against terrain and static obstacles. **Test:** walls, slopes, shorelines and narrow gaps.
+- [ ] P6.3.5 Implement camera follow, zoom and rotation. **Test:** stable anchor, bounds and no input inversion.
+- [ ] P6.3.6 Implement player animation state transitions. **Test:** idle/walk/run/interact transitions do not pop or desync.
+- [ ] P6.3.7 Implement character appearance and equipment attachment points. **Test:** save/load and both-client appearance consistency.
+- [ ] P6.3.8 Implement contextual interaction targeting. **Test:** correct nearest target chosen; occluded/out-of-range target rejected.
+- [ ] P6.3.9 Implement downed/revive pose and co-op visibility. **Test:** both clients see identical state transitions.
+
+#### P6.4 Survival, health and medical
+- [ ] P6.4.1 Implement hunger as a server-authoritative value with tunable rates. **Test:** deterministic depletion and pause/resume.
+- [ ] P6.4.2 Implement thirst and water consumption. **Test:** valid/invalid drink sources and inventory consumption.
+- [ ] P6.4.3 Implement stamina and fatigue. **Test:** exertion, recovery and sleep thresholds.
+- [ ] P6.4.4 Implement health and damage sources. **Test:** valid damage, immunity/boundaries and no client-side authority.
+- [ ] P6.4.5 Implement one wound type and treatment item. **Test:** treatment consumes correct item and changes only the intended status.
+- [ ] P6.4.6 Implement infection/poisoning as separate timed statuses. **Test:** stacking, treatment, expiry and offline pause.
+- [ ] P6.4.7 Implement fracture/splint and movement penalty. **Test:** injury affects movement and treatment/recovery restores it.
+- [ ] P6.4.8 Implement downed timer and teammate revive. **Test:** revive success, timer expiry and simultaneous revive commands.
+- [ ] P6.4.9 Implement emergency recovery/death item-loss rules. **Test:** carried items loss is bounded; shared base/research remain intact.
+- [ ] P6.4.10 Verify all survival timers pause when both players are offline. **Test:** long offline wait causes no unintended hunger, injury or death progression.
+
+#### P6.5 Resources, items and inventory
+- [ ] P6.5.1 Define item IDs, categories, stack limits and serialization. **Test:** schema validation and round-trip.
+- [ ] P6.5.2 Implement one gatherable resource node. **Test:** range, tool requirement, depletion and respawn/persistence rules.
+- [ ] P6.5.3 Implement gathering command authority and duplicate protection. **Test:** simultaneous gather does not duplicate output.
+- [ ] P6.5.4 Implement inventory slots, stack merge and split. **Test:** full/partial stack, invalid count and no item loss.
+- [ ] P6.5.5 Implement item dimensions and weight capacity. **Test:** capacity boundary and invalid transfer.
+- [ ] P6.5.6 Implement equipment slots and stat modifiers. **Test:** equip/unequip, death/reconnect and modifier reset.
+- [ ] P6.5.7 Implement durability and repair. **Test:** use at zero durability, repair cost and persistence.
+- [ ] P6.5.8 Implement boat cargo as separate storage. **Test:** load/unload while moving and reconnect.
+- [ ] P6.5.9 Implement mining, salvage and rare resource sources. **Test:** tool/zone gating, yield bounds and no duplicate drops.
+- [ ] P6.5.10 Implement inventory UI drag/drop and touch alternatives. **Test:** small-screen usability, cancellation and full inventory.
+
+#### P6.6 Freeform building and shared base
+- [ ] P6.6.1 Implement placement preview and rotation in world space. **Test:** preview matches final position and rotation.
+- [ ] P6.6.2 Implement footprint collision/overlap validation. **Test:** overlapping, out-of-bounds and unsupported placement rejected.
+- [ ] P6.6.3 Implement first foundation piece. **Test:** placement, save/load and both-client visibility.
+- [ ] P6.6.4 Implement one wall/floor/roof connection rule. **Test:** valid snap and invalid gap cases.
+- [ ] P6.6.5 Implement support/stability calculation for a small structure. **Test:** supported build remains stable; unsupported extension is blocked or collapses predictably.
+- [ ] P6.6.6 Implement door/window/stair interaction. **Test:** collision and open/close state synchronize.
+- [ ] P6.6.7 Implement shared edit/demolish permissions. **Test:** both players can modify; no hidden host-only restriction.
+- [ ] P6.6.8 Implement repair, salvage and material refund rules. **Test:** partial damage, repair cost and refund caps.
+- [ ] P6.6.9 Implement building persistence and version migration. **Test:** reload after many connected pieces and interrupted save.
+- [ ] P6.6.10 Profile a dense base on both phones. **Test:** frame time, draw calls, memory and collision cost recorded.
+
+#### P6.7 Crafting, storage and automation
+- [ ] P6.7.1 Implement recipe schema and recipe validation. **Test:** missing ingredient, invalid output and duplicate recipe ID.
+- [ ] P6.7.2 Implement manual crafting with atomic ingredient reservation. **Test:** two players craft from shared stock simultaneously without negative inventory.
+- [ ] P6.7.3 Implement one workstation and crafting queue. **Test:** queue start, cancel, completion and restart.
+- [ ] P6.7.4 Implement shared storage with labels and capacity. **Test:** concurrent deposit/withdraw and full container.
+- [ ] P6.7.5 Implement station access to connected shared storage. **Test:** ingredients are reserved once and never duplicated.
+- [ ] P6.7.6 Implement power supply and consumption. **Test:** powered/unpowered transitions and restart.
+- [ ] P6.7.7 Implement one conveyor/pipeline transfer. **Test:** throughput cap, blocked output and backpressure.
+- [ ] P6.7.8 Implement one configurable automated production line. **Test:** recipe changes, input starvation and output full.
+- [ ] P6.7.9 Implement machine wear/maintenance and safe shutdown. **Test:** interrupted production does not lose reserved materials.
+- [ ] P6.7.10 Add further production stations only after the generic recipe/queue/storage contracts pass.
+
+#### P6.8 Time, climate, weather and hazards
+- [ ] P6.8.1 Implement authoritative world clock. **Test:** clients display the same time and server pause stops it.
+- [ ] P6.8.2 Implement day/night lighting and visibility. **Test:** transition continuity and low-quality rendering.
+- [ ] P6.8.3 Implement regional climate/temperature sampling. **Test:** island/elevation boundaries and deterministic results.
+- [ ] P6.8.4 Implement rain and storm state. **Test:** start/stop, visual/audio cues and survival effects.
+- [ ] P6.8.5 Implement heat/cold exposure. **Test:** clothing/shelter modifiers and safe recovery.
+- [ ] P6.8.6 Implement one environmental hazard at a time (lightning, ash, quake, contamination). **Test:** warning, damage/avoidance and persistence.
+- [ ] P6.8.7 Verify no world-time or hazard progression while both players are offline. **Test:** long offline interval and resume.
+
+#### P6.9 Wildlife and ecology
+- [ ] P6.9.1 Define species/habitat data and population caps. **Test:** invalid habitat and cap enforcement.
+- [ ] P6.9.2 Implement one harmless animal with idle/wander/flee states. **Test:** deterministic behavior and region unload/reload.
+- [ ] P6.9.3 Implement one predator and threat telegraphing. **Test:** aggro range, escape and no attack through walls.
+- [ ] P6.9.4 Implement animal damage and server-authoritative health. **Test:** both clients agree after hit and reconnect.
+- [ ] P6.9.5 Implement hunting/harvest and species-specific drops. **Test:** one harvest only and bounded yield.
+- [ ] P6.9.6 Implement fishing at one shoreline location. **Test:** valid equipment, catch result and population effect.
+- [ ] P6.9.7 Implement one trap and bait/collection loop. **Test:** invalid placement, full output and duplicate collection.
+- [ ] P6.9.8 Implement reproduction/population recovery only after active-world rules are stable. **Test:** population bounds and no offline growth unless explicitly approved.
+- [ ] P6.9.9 Add remaining wildlife tiers and species. **Test:** crowded-region performance and deterministic spawn consistency.
+
+#### P6.10 Farming, food and preservation
+- [ ] P6.10.1 Implement plantable soil and one crop. **Test:** invalid soil, planting cost and growth stages.
+- [ ] P6.10.2 Implement watering/irrigation. **Test:** water consumption, range and crop response.
+- [ ] P6.10.3 Implement harvest yield and seed return. **Test:** repeated harvest cannot duplicate resources.
+- [ ] P6.10.4 Implement cooking recipe and food effect. **Test:** raw/cooked state and ingredient consumption.
+- [ ] P6.10.5 Implement spoilage with explicit storage conditions. **Test:** shelf-life under ambient, chilled and preserved states.
+- [ ] P6.10.6 Implement drying/smoking/salting. **Test:** conversion, time and output capacity.
+- [ ] P6.10.7 Implement livestock only after species/care design is complete. **Test:** feeding, health, reproduction and bounded yields.
+- [ ] P6.10.8 Verify crop/food timers follow shared-world pause rules. **Test:** offline interval does not cause unapproved spoilage/growth.
+
+#### P6.11 Exploration, discovery and map
+- [ ] P6.11.1 Implement fog-of-war/discovery for one island. **Test:** visibility only changes after valid exploration.
+- [ ] P6.11.2 Implement shared map discovery. **Test:** either player discovery synchronizes once.
+- [ ] P6.11.3 Implement points of interest and danger markers. **Test:** markers persist and are visible to both players.
+- [ ] P6.11.4 Implement one ruin/wreck interaction. **Test:** loot/document claim is atomic and repeat visits behave correctly.
+- [ ] P6.11.5 Implement shared journal entry and clue chain. **Test:** duplicate clue does not duplicate progress.
+- [ ] P6.11.6 Implement cave and underwater access gates. **Test:** equipment/oxygen/pressure restrictions.
+- [ ] P6.11.7 Expand handcrafted landmarks and procedural placement. **Test:** seeded world consistency and no blocked critical routes.
+
+#### P6.12 Boats and diving
+- [ ] P6.12.1 Implement rowboat spawn, boarding and disembarking. **Test:** no stuck states or position divergence.
+- [ ] P6.12.2 Implement boat steering and two-player interaction. **Test:** both clients see identical heading/velocity.
+- [ ] P6.12.3 Implement cargo, repair and durability. **Test:** transfer, damage and recovery.
+- [ ] P6.12.4 Implement boat upgrade progression. **Test:** unlock requirements and persistence.
+- [ ] P6.12.5 Implement shallow-water swimming and oxygen. **Test:** entry/exit, depletion and rescue.
+- [ ] P6.12.6 Implement diving gear and underwater movement. **Test:** equipment gating and pressure/oxygen limits.
+- [ ] P6.12.7 Implement underwater wreck/cave exploration. **Test:** loot authority, navigation and co-op rescue.
+- [ ] P6.12.8 Profile boat travel and underwater scenes on both phones. **Test:** sustained frame-time and network update budget.
+
+#### P6.13 Skills, research and technology
+- [ ] P6.13.1 Implement skill progression from activity use. **Test:** deterministic gain, cap and reconnect.
+- [ ] P6.13.2 Implement shared research data model and costs. **Test:** both players contribute without duplicate spend.
+- [ ] P6.13.3 Implement research prerequisites and discovery gates. **Test:** locked node cannot be purchased early.
+- [ ] P6.13.4 Implement research completion and shared unlock notification. **Test:** one completion event and both clients update.
+- [ ] P6.13.5 Implement technology tier unlocks and crafting dependencies. **Test:** no recipe unlock without prerequisite.
+- [ ] P6.13.6 Implement late-game automation unlocks. **Test:** progression can be reached in a seeded test world.
+
+#### P6.14 Story and open-ended progression
+- [ ] P6.14.1 Implement journal, documents and recordings. **Test:** shared discovery and readable persistence.
+- [ ] P6.14.2 Implement first story landmark and clue. **Test:** clue triggers only once and can be found by either player.
+- [ ] P6.14.3 Implement story milestone prerequisites. **Test:** out-of-order discovery does not corrupt progression.
+- [ ] P6.14.4 Implement mystery reveal sequence. **Test:** both players receive the same canonical story state.
+- [ ] P6.14.5 Implement post-revelation open-ended goals. **Test:** world remains playable and unlockable projects continue after the reveal.
+- [ ] P6.14.6 Verify save migration for story progress. **Test:** old save fixture upgrades without losing discoveries.
+
+#### P6.15 UI, controls and accessibility
+- [ ] P6.15.1 Implement main menu, account and private-world screens. **Test:** loading, errors, retry and back navigation.
+- [ ] P6.15.2 Implement HUD with readable health/needs and contextual prompts. **Test:** small phone screens, safe areas and localization expansion.
+- [ ] P6.15.3 Implement inventory/equipment/storage UI. **Test:** drag/drop and accessible tap alternatives.
+- [ ] P6.15.4 Implement build mode and construction palette. **Test:** no unintended movement while placing/rotating.
+- [ ] P6.15.5 Implement map, journal and research interfaces. **Test:** pan/zoom, selection, return/back and shared updates.
+- [ ] P6.15.6 Implement touch control customization. **Test:** positions/sizes persist and reset.
+- [ ] P6.15.7 Implement keyboard/mouse mapping for tablets. **Test:** remapping, focus and touch still work.
+- [ ] P6.15.8 Implement low/medium/high graphics settings. **Test:** settings change rendering only, not authoritative gameplay.
+- [ ] P6.15.9 Verify all menus at both phone resolutions and tablet aspect ratios. **Test:** screenshot comparison and no clipped/overlapping controls.
+
+#### P6.16 Art, animation, audio and content pipeline
+- [ ] P6.16.1 Define source asset formats, naming, licenses and attribution metadata. **Test:** every imported asset has traceable provenance.
+- [ ] P6.16.2 Create one complete representative biome asset set. **Test:** visual consistency, texture memory and loading.
+- [ ] P6.16.3 Create one complete player animation set. **Test:** all movement/action states have correct pivots and no visible snapping.
+- [ ] P6.16.4 Create one complete building family with shared scale/material rules. **Test:** footprint, depth sorting, lighting and hitbox alignment.
+- [ ] P6.16.5 Create vegetation/resource/wildlife asset sets incrementally. **Test:** atlases, mip/filter behavior and memory limits.
+- [ ] P6.16.6 Add sound categories and volume controls. **Test:** mute, focus/background and no repeated audio leaks.
+- [ ] P6.16.7 Add effects/weather/lighting one category at a time. **Test:** low-end quality profile and sustained performance.
+- [ ] P6.16.8 Automate asset validation (dimensions, missing files, duplicate IDs, license metadata). **Test:** deliberately malformed asset fails CI.
+
+#### P6.17 Integration and regression
+- [ ] P6.17.1 Integrate each subsystem through typed contracts only. **Test:** contract tests and no direct cross-module state mutation.
+- [ ] P6.17.2 Verify each state-changing action is server-authoritative and idempotent. **Test:** duplicate/reordered command suite.
+- [ ] P6.17.3 Verify each persistent entity survives save/load and chunk streaming. **Test:** unload/reload and backup restore.
+- [ ] P6.17.4 Verify both clients converge after reconnect for each subsystem. **Test:** subsystem-specific reconnect fixture.
+- [ ] P6.17.5 Run full automated regression after every integrated feature group. **Test:** no skipped or quarantined failures without an owner and expiry.
+- [ ] P6.17.6 Run a short two-phone regression after every feature that affects multiplayer, UI input, persistence or performance. **Test:** exact device script and build SHA recorded.
+
+### P7 — Release hardening: test groups and exit criteria
+- [ ] P7.1.1 Unit/property tests cover deterministic math, generation, inventory, crafting, health and time rules. **Pass:** all seeded/property suites pass repeatedly.
+- [ ] P7.1.2 Integration tests cover account/session, command processing, database transactions and migrations. **Pass:** clean test database and failure injection pass.
+- [ ] P7.1.3 End-to-end tests cover menu → world → play → save → leave → resume. **Pass:** browser automation and Android smoke tests pass.
+- [ ] P7.1.4 Multiplayer tests cover both players, simultaneous commands, reconnect and server restart. **Pass:** canonical state converges with no duplicate/lost mutations.
+- [ ] P7.1.5 Security tests cover unauthorized third user, invalid invites, token expiry, replay and rate limits. **Pass:** all unauthorized actions rejected and logged safely.
+- [ ] P7.2.1 Run the complete acceptance script on phone A. **Pass:** no release-blocking defect.
+- [ ] P7.2.2 Run the same script on phone B. **Pass:** same behavior and no asymmetric device defect.
+- [ ] P7.2.3 Run both phones on separate internet connections for a sustained session. **Pass:** measured network and sync remain within accepted budgets.
+- [ ] P7.3.1 Inject latency, jitter and packet loss. **Pass:** no permanent divergence or unrecoverable session.
+- [ ] P7.3.2 Restart backend during active play. **Pass:** accepted durable state is restored; uncertain command outcome is queryable.
+- [ ] P7.3.3 Test simultaneous disconnect/reconnect and repeated network switching. **Pass:** one authoritative world and consistent member state.
+- [ ] P7.4.1 Interrupt saves/checkpoints at each publication stage. **Pass:** previous valid checkpoint remains recoverable.
+- [ ] P7.4.2 Restore backup into a clean environment. **Pass:** checksums, entity counts and both clients' view match.
+- [ ] P7.4.3 Test migrations across every supported save version. **Pass:** migration is repeatable or safely rolled back.
+- [ ] P7.5.1 Measure sustained frame-time/FPS and memory on both phones. **Pass:** agreed budgets met without thermal runaway.
+- [ ] P7.5.2 Measure battery and thermal behavior over a representative long session. **Pass:** agreed thresholds met.
+- [ ] P7.5.3 Stress large bases, wildlife, effects, boats and distant chunks. **Pass:** no crash, unbounded memory or unacceptable frame-time.
+- [ ] P7.5.4 Measure bandwidth and cloud quota use for realistic two-player sessions. **Pass:** stays within approved free-tier/cost ceilings with headroom.
+- [ ] P7.6.1 Run dependency, secret, authorization and data privacy review. **Pass:** no unresolved critical/high issue.
+- [ ] P7.7.1 Complete the main mystery progression on a clean shared world. **Pass:** no softlocks or missing prerequisites.
+- [ ] P7.7.2 Continue after the mystery reveal with long-term goals. **Pass:** world remains playable and progression remains meaningful.
+- [ ] P7.7.3 Fix and retest every release-blocking defect. **Pass:** zero open release blockers; all accepted limitations listed.
+- [ ] P7.8.1 Build signed release artifact using protected secrets. **Pass:** signature verified; no signing material in repository/logs.
+- [ ] P7.8.2 Verify install/update/rollback and save compatibility. **Pass:** existing save preserved or migrated safely.
+- [ ] P7.8.3 Prepare recovery, support and version notes. **Pass:** instructions tested against a clean device/account.
+
+### P8 — User acceptance and release
+- [ ] P8.1.1 Provide the user a test script for the complete release candidate. **Pass:** script covers all agreed player journeys and records build SHA.
+- [ ] P8.1.2 User completes the script on phone A and reports defects. **Pass:** result recorded, not assumed.
+- [ ] P8.1.3 User completes the script on phone B and reports defects. **Pass:** result recorded, not assumed.
+- [ ] P8.2.1 Triage all user-reported issues by severity and reproducibility. **Pass:** every issue has a disposition.
+- [ ] P8.2.2 Fix and retest critical/high issues. **Pass:** evidence links fix commit and passing regression.
+- [ ] P8.3.1 Obtain explicit user acceptance of the release candidate. **Pass:** explicit approval recorded.
+- [ ] P8.4.1 Publish release APK/AAB and source/build evidence. **Pass:** artifact downloads and installs.
+- [ ] P8.4.2 Preserve backup/export, rollback and recovery instructions. **Pass:** recovery procedure rehearsed.
+
+### Re-audit findings and precedence corrections (2026-12-13)
+
+1. The old milestone checklist mixed design decisions, future features, broad intentions and implementation tests. It was too high-level to execute safely. The detailed P4–P8 child register above is now the execution checklist; broad milestone bullets are parent summaries only.
+2. Some legacy checklist entries still say the user has not approved the design, that tests/tooling must not be installed, or that implementation remains blocked pending approval. Those statements describe the earlier pre-approval stage and are superseded by the explicit P3 approval recorded at the top. They must not be treated as current blockers.
+3. P1.10–P1.12 remain useful documentation refinement tasks, but do not reopen already approved gameplay choices or block the authorized P4 work unless a concrete contradiction is found.
+4. Node 26 CI results remain historical evidence only. The selected project baseline is Node 24.24.0 LTS / npm 11.21.3; all current CI jobs and future local/cloud instructions must use this baseline. The new Node 24 run must pass before P4.1 runtime compatibility is marked verified.
+5. Existing broad P6 task names are not permission to implement all of a subsystem at once. The numbered P6.1.1 etc. tasks are the required incremental order; each has its own test and commit gate.
+6. The current Android pipeline has not yet proved an installable APK. Web CI success is not Android build success. Keep P4.5 open until the clean Android build, artifact inspection and fresh rebuild checks pass.
+7. No physical-device acceptance is inferred from CI. P4.6 and P5 require real evidence from both phones, with the user only asked to install/test at those gates.
+8. Do not mark the entire P4 parent complete merely because one web quality run passed. P4 requires Node 24 verification, secure CI, reproducible Android APK build and both-device installation evidence.
+
+### Authoritative current execution order
+1. Complete Node 24 migration in package metadata, lockfile, .nvmrc and both CI jobs; run the full web quality pipeline.
+2. Fix and verify the Android CI job until it produces a valid debug APK from a clean checkout.
+3. Complete the remaining P4 security/reproducibility checks, then deliver APKs for both-device smoke testing.
+4. Only after P4 exit criteria pass, begin P5. Do not start broad P6 gameplay while the two-device shared-world vertical slice is unproven.
+5. Continue P1/P2 documentation refinement only when it does not distract from or conflict with this authorized implementation sequence.
+
+
+
+## Current handoff — detailed execution register (2026-12-13)
+
+- **Current approved state:** P3 approval is complete. Toolchain preparation and implementation are authorized; no paid services or physical-device testing are assumed.
+- **Current runtime baseline:** Node.js 24.24.0 LTS + npm 11.21.3. The .nvmrc, package engines, lockfile and both Actions jobs must match. Node 26 run results are historical only.
+- **Current phase:** P4 — toolchain and CI. Web quality checks have previously passed on Node 26, but the Node 24 rerun and Android APK pipeline remain unverified.
+- **Current next task:** P4.1.1–P4.1.2 — align Node 24.24.0/npm 11.21.3 across local metadata, lockfile and CI; verify clean install and full web suite under Node 24.
+- **Then:** P4.1.3–P4.1.8 compatibility verification; P4.5 clean Android APK pipeline; P4.4 CI security; P4.6 two-phone smoke test. Follow the detailed numbered register above in order.
+- **User action now:** none. Ask for device interaction only when a valid APK is ready at P4.6.
+- **Commit discipline:** one meaningful commit after the coherent task's checks pass; no commits for intermediate or failing states. Record exact task IDs, tests, CI run, commit SHA, fresh-fetch verification and remaining limitations.
+- **Last verified source head before this update:** 0813bfde389abf8a8f9f7ff82dfbebefe5790076. Refresh the handoff after committing and verify the new main head.

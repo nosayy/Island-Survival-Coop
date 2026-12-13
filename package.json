@@ -5,8 +5,8 @@
   "type": "module",
   "packageManager": "npm@11.21.3",
   "engines": {
-    "node": ">=26.15.0",
-    "npm": ">=11.21.3"
+    "node": ">=24.24.0 <25",
+    "npm": "11.21.3"
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
