@@ -6,6 +6,7 @@ import {
 } from "../../src/shared/world/island-decoration";
 import {
   createRenderLayout,
+  getDecorationDrawOrder,
   projectDecorationAnchor,
 } from "../../src/client/game/renderers/island-renderer";
 
@@ -14,30 +15,50 @@ describe("starter island decorations", () => {
     const island = createStarterIsland();
     const decorations = createStarterIslandDecorations(island);
 
+    expect(decorations).toHaveLength(6);
     expect(decorations.map((decoration) => decoration.kind)).toEqual([
-      "palm", "palm", "palm", "fern", "fern", "boulder",
+      "palm",
+      "palm",
+      "palm",
+      "fern",
+      "fern",
+      "boulder",
     ]);
     expect(validateIslandDecorations(island, decorations)).toEqual([]);
+  });
+
+  it("sorts decorations from the back of the isometric world to the front", () => {
+    const ordered = getDecorationDrawOrder(createStarterIslandDecorations(createStarterIsland()));
+
+    for (let index = 1; index < ordered.length; index += 1) {
+      const previous = ordered[index - 1]!;
+      const current = ordered[index]!;
+      expect(previous.x + previous.y).toBeLessThanOrEqual(current.x + current.y);
+    }
   });
 
   it("does not change terrain passability by default", () => {
     const island = createStarterIsland();
     const before = island.cells.map((cell) => cell.passable);
-    createStarterIslandDecorations(island);
+    const decorations = createStarterIslandDecorations(island);
+
     expect(island.cells.map((cell) => cell.passable)).toEqual(before);
-    expect(createStarterIslandDecorations(island).every((item) => !item.blocksMovement)).toBe(true);
+    expect(decorations.every((item) => !item.blocksMovement)).toBe(true);
   });
 
   it("rejects duplicate ids, out-of-bounds anchors, and mismatched elevation", () => {
     const island = createStarterIsland();
     const decorations = createStarterIslandDecorations(island);
-    expect(validateIslandDecorations(island, [
-      ...decorations,
-      { ...decorations[0]!, x: island.width },
-    ]).join(" ")).toContain("duplicated");
-    expect(validateIslandDecorations(island, [
-      { ...decorations[0]!, elevation: 99 },
-    ]).join(" ")).toContain("elevation does not match");
+
+    expect(
+      validateIslandDecorations(island, [
+        ...decorations,
+        { ...decorations[0]!, x: island.width },
+      ]).join(" "),
+    ).toContain("duplicated");
+    expect(
+      validateIslandDecorations(island, [{ ...decorations[0]!, elevation: 99 }]).join(" "),
+    ).toContain("elevation does not match");
   });
 
   it("reprojects the same world anchor after a viewport resize", () => {

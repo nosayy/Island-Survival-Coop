@@ -23,7 +23,7 @@ const DECORATION_PLACEMENTS: readonly Readonly<{
   { id: "palm-south", kind: "palm", x: 9, y: 11, terrain: "jungle" },
   { id: "fern-west", kind: "fern", x: 7, y: 8, terrain: "jungle" },
   { id: "fern-east", kind: "fern", x: 17, y: 9, terrain: "jungle" },
-  { id: "boulder-highland", kind: "boulder", x: 12, y: 7, terrain: "rock" },
+  { id: "boulder-highland", kind: "boulder", x: 10, y: 7, terrain: "rock" },
 ];
 
 export function createStarterIslandDecorations(
@@ -37,16 +37,20 @@ export function createStarterIslandDecorations(
         candidate.terrain === placement.terrain,
     );
 
-    return cell
-      ? [{
-          id: placement.id,
-          kind: placement.kind,
-          x: cell.x,
-          y: cell.y,
-          elevation: cell.elevation,
-          blocksMovement: false,
-        }]
-      : [];
+    if (!cell) {
+      return [];
+    }
+
+    return [
+      {
+        id: placement.id,
+        kind: placement.kind,
+        x: cell.x,
+        y: cell.y,
+        elevation: cell.elevation,
+        blocksMovement: false,
+      },
+    ];
   });
 }
 
@@ -73,7 +77,9 @@ export function validateIslandDecorations(
     }
 
     if (cell.elevation !== decoration.elevation) {
-      errors.push(`Decoration "${decoration.id}" elevation does not match its terrain cell.`);
+      errors.push(
+        `Decoration "${decoration.id}" elevation does not match its terrain cell.`,
+      );
     }
   }
 
