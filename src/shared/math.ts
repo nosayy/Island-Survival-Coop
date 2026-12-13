@@ -31,10 +31,7 @@ export function distance2D(from: Point2D, to: Point2D): number {
  * Positive world X projects right/down; positive world Y projects left/down.
  * Camera offsets and zoom are deliberately handled by the renderer, not here.
  */
-export function worldToIsometric(
-  world: Point2D,
-  dimensions: IsometricDimensions,
-): Point2D {
+export function worldToIsometric(world: Point2D, dimensions: IsometricDimensions): Point2D {
   assertFinitePoint(world);
   assertValidDimensions(dimensions);
 
@@ -52,11 +49,11 @@ export function isometricToWorld(
   assertFinitePoint(projected);
   assertValidDimensions(dimensions);
 
-  const halfWidth = dimensions.tileWidth / 2;
-  const halfHeight = dimensions.tileHeight / 2;
+  const normalizedX = projected.x / dimensions.tileWidth;
+  const normalizedY = projected.y / dimensions.tileHeight;
 
   return {
-    x: projected.x / halfWidth / 2 + projected.y / halfHeight / 2,
-    y: projected.y / halfHeight / 2 - projected.x / halfWidth / 2,
+    x: normalizedX + normalizedY,
+    y: normalizedY - normalizedX,
   };
 }
