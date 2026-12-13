@@ -2358,7 +2358,7 @@ Every child task below is handled separately, in this order:
 - [x] P4.1.8 Create a single version matrix in the plan and make CI print the actual installed toolchain. **Evidence:** matrix committed in this plan; run `49155273736`, web job `151211238076` passed Node `v24.24.0` / npm `11.21.3`, direct dependency listing (Phaser `4.3.0`, Capacitor `9.2.0`, Playwright `1.66.0`, Vite `8.4.2`, TypeScript `6.0.3`, Vitest `5.1.2`, ESLint `10.17.0`, typescript-eslint `8.75.0`, Prettier `3.10.2`) and `npx cap --version` `9.2.0`; format, lint, typecheck, unit, browser and Pages build all passed. Native JDK/AGP/Gradle/SDK rows are cross-checked against the clean Android run `49151958132`; their explicit print steps run only during a manual native milestone. Ordinary run skipped Android as required. Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49155273736.
 
 #### P4.2 — Repository structure and engineering boundaries
-- [ ] P4.2.1 Define final top-level folders for client, shared contracts, backend, assets, tests and build scripts. **Test:** architecture dependency diagram matches actual folder structure.
+- [ ] P4.2.1 Define final top-level folders for client, shared contracts, backend, assets, tests and build scripts. **Test:** architecture dependency diagram matches actual folder structure. Task card and candidate implementation are recorded below; completion awaits green CI.
 - [ ] P4.2.2 Define import boundaries: rendering cannot own authoritative game rules; UI cannot mutate server state directly; persistence cannot depend on Phaser objects. **Test:** lint/import-boundary checks reject deliberate forbidden imports.
 - [ ] P4.2.3 Define naming, error handling, logging, units, coordinate conventions and serialization conventions. **Test:** representative modules follow the rules and lint catches violations where possible.
 - [ ] P4.2.4 Add typed configuration loading and safe defaults. **Test:** missing, malformed and out-of-range configuration is rejected with a useful error.
@@ -2760,3 +2760,14 @@ The routine Pages-first workflow must report and assert the JavaScript toolchain
 - [x] The version matrix is stored in this plan and the routine Pages-first CI prints the actual JavaScript dependency graph and exact tool versions. Evidence: commit `00e1fdc52ea7f1590627ce772ab0e584ae1febdc`; web job `151211238076` in run `49155273736` passed. The log shows Node 24.24.0, npm 11.21.3, Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.66.0, ESLint 10.17.0, typescript-eslint 8.75.0 and Prettier 3.10.2.
 - [x] Existing native toolchain rows are backed by clean Android generation/build evidence in run `49151958132`; the normal workflow correctly skipped Android in run `49155273736`.
 - Native-only version printout is deferred to the next intentionally triggered Android milestone; it is not part of daily Pages checks.
+
+
+### P4.2.1 task card — modular repository layout
+
+- **Behavior:** establish a provider-neutral folder layout separating Phaser presentation, pure shared code/contracts, authoritative server logic, source assets, tests and build scripts.
+- **Expected paths:** `src/client`, `src/shared/contracts`, `src/server`, `assets`, `tests/unit`, `tests/integration`, `tests/e2e`, `scripts`.
+- **Migration:** move the existing Phaser bootstrap/scene/styles into `src/client`, pure math into `src/shared`, its unit test into `tests/unit`, and the browser smoke test into `tests/e2e`; update HTML and test/build configuration without changing runtime behavior.
+- **Boundaries:** client owns rendering/input; shared code contains serializable contracts and pure utilities with no Phaser/browser/server dependencies; server owns authoritative rules and persistence adapters; assets are data only; tests are grouped by level; scripts contain deterministic automation. Hosting provider remains unselected in this structural task.
+- **Acceptance:** existing tests remain; Vite entry and Pages base path resolve; Vitest and Playwright discover the correct suites; strict TypeScript, lint and formatting pass; no stale imports/paths remain.
+- **Regression risks:** HTML entry, relative imports, Vitest include, Playwright testDir, TypeScript include and GitHub Pages base path.
+- **Candidate implementation:** pending CI verification.

@@ -22,6 +22,6 @@
     "vite.config.ts",
     "capacitor.config.ts",
     "playwright.config.ts",
-    "e2e/**/*.ts"
+    "tests/**/*.ts"
   ]
 }
