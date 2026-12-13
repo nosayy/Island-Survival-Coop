@@ -630,3 +630,55 @@ For each feature: plan → implement → test on both devices → fix → captur
 - No feature is complete merely because code was written; it must be tested.
 - Record significant design and technical decisions in the project documentation.
 - Keep this plan concise and current.
+
+### Proposed game-client architecture: module boundaries (2026-12-13)
+
+Status: design proposal only. These boundaries are intended to prevent gameplay systems from becoming tightly coupled. They are not yet a final implementation contract and no code has been written.
+
+Core principles:
+- Keep rendering, gameplay rules, network transport, persistence and Android/platform integration separate. A rendering or backend replacement should not require rewriting the entire game.
+- Use TypeScript strict mode and explicit data contracts between modules. Avoid circular imports; shared types belong in a small domain/contracts layer.
+- Keep the simulation independent of rendering FPS. Rendering may run at the device's chosen frame rate; gameplay/network simulation uses controlled fixed or bounded ticks.
+- Treat the shared world as authoritative on the server for persistent/shared mutations. Clients may predict local movement for responsiveness, but the server validates and reconciles authoritative state.
+- Use stable entity IDs, world coordinates, timestamps/sequence numbers and versioned event/data schemas. Do not use screen pixels or renderer objects as saved game state.
+- Deterministic world generation must use a stored seed and versioned generation rules so both clients load the same island layout and landmarks.
+- Save compact domain state and durable changes, not screenshots, rendered frames or transient UI state.
+
+Suggested module boundaries:
+1. `app/`: application startup, scene lifecycle, dependency wiring and top-level error handling.
+2. `core/`: shared domain types, IDs, clocks, deterministic random generator, event contracts, validation helpers and configuration.
+3. `world/`: world coordinates, island/biome generation, terrain queries, navigation data, resource nodes and world streaming/visibility.
+4. `rendering/`: Phaser scenes, camera, sprite/animation presentation, depth sorting, lighting/effects and asset loading. Must not own authoritative gameplay rules.
+5. `entities/`: player, animal, item, building and vehicle domain models plus entity lifecycle; no Phaser GameObject references in domain models.
+6. `simulation/`: movement, interaction, wildlife, ecology, weather, day/night, survival needs and other time-based rules, separated into bounded systems.
+7. `construction/`: freeform placement, rotation, snapping assistance if later desired, collision/footprint checks, structural support and dismantling.
+8. `items-inventory/`: item definitions, stack rules, equipment, backpacks, weight/dimensions, shared storage and cargo.
+9. `crafting-production/`: recipes, workstations, production queues, machine links, power and automation.
+10. `progression-story/`: skills, research, discoveries, journal entries, story flags and unlock conditions.
+11. `multiplayer-client/`: authentication session state, invite/join flow, WebSocket client, reconnect, prediction/interpolation, message sequencing and client-side reconciliation.
+12. `backend/` (server project/package): world session authority, authorization for the two equal owners, validation, rate limits, idempotent commands, durable writes and WebSocket lifecycle. Keep provider-specific Cloudflare adapters behind interfaces.
+13. `persistence/`: versioned save schema, migrations, autosave policy, snapshots/checkpoints, integrity checks and backup/restore. Separate local cache from canonical cloud save.
+14. `ui/`: HUD, inventory, map, construction panels, research, settings, accessibility and input mapping. UI sends commands to domain/application services; it does not mutate canonical world state directly.
+15. `platform/`: Capacitor/native bridges, app lifecycle, safe-area/orientation, haptics/audio permissions and Android-specific behavior.
+16. `observability/`: structured diagnostic events, performance counters, network statistics, crash context and privacy-safe tester reports.
+
+Data flow proposal:
+- UI/input -> application command -> local prediction (where safe) -> multiplayer command -> server validation -> authoritative state change/event -> broadcast compact delta -> clients reconcile and render.
+- Read-only visual effects and animation stay client-side; shared inventory, construction, crafting, research, resource harvesting and world progression are validated by the authority.
+- On reconnect, client authenticates, resumes the world session, receives a version/checkpoint plus missing deltas, validates its local cache and reconciles. If history is unavailable, load a canonical checkpoint.
+- Persistence writes should be transactional and idempotent. A save checkpoint includes schema version, world seed/generator version, world revision, entity state, shared progression and a checksum/integrity marker. Frequent movement transforms should not each trigger a full database save; persist at a measured cadence and on important state transitions.
+- Large worlds should be partitioned into island/region chunks for loading and visibility. The exact chunk size and active simulation radius require profiling; do not choose them from guesswork.
+
+Rules and unresolved design questions:
+- Decide which systems run authoritatively on the server and which can be client-only; define server tick rates and ownership of player movement.
+- Define conflict policy for simultaneous building, storage transfers, crafting queues and shared interactions.
+- Define entity/component representation and save format; choose event log vs snapshot strategy or a measured hybrid.
+- Define world chunk size, island streaming, collision representation, depth-sorting rules and deterministic procedural generation versioning.
+- Define how the world behaves if one player disconnects while the other continues, consistent with the previously agreed shared-world behavior.
+- Validate whether this modular structure is appropriately sized for a two-player mobile game; avoid premature microservices or unnecessary abstractions.
+
+Acceptance gate before coding:
+- Produce a dependency diagram and explicit contracts for commands, events, entity IDs, world state, save schema and network messages.
+- Review the design for circular dependencies and security boundaries.
+- Only then propose the minimal vertical-slice scope and request the user's approval to begin implementation.
+
