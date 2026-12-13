@@ -891,3 +891,75 @@ Open decisions before implementation:
 - Starting island size/biome details and exact guaranteed early-resource quantities.
 - How much procedural variation is acceptable before it harms navigation, building freedom or authored story pacing.
 
+### Proposed player movement, collision, camera and input design (2026-12-13)
+
+Status: proposal only; movement feel, physics parameters, camera limits and network rates are not final. No controls or movement code have been implemented.
+
+Core movement model:
+- Represent gameplay positions in a consistent world coordinate system independent of the isometric screen projection. The renderer projects world coordinates into the isometric view; camera angle/zoom must not change collision or server movement rules.
+- Use continuous free movement rather than tile-by-tile movement. Movement should support all directions, gradual acceleration/deceleration and responsive direction changes without feeling slippery.
+- Use a lightweight character controller rather than full rigid-body simulation for ordinary walking. Keep authoritative movement deterministic and inexpensive; reserve more complex physics for selected interactions such as boats, falling objects or structural events where justified.
+- Separate horizontal movement, terrain height/grounding and vertical/fall state. Sample terrain and slope constraints from gameplay collision data, not visual mesh detail.
+- Movement speed may be affected by terrain, carried load, fatigue, injuries and temporary environmental effects, but the server computes/validates the authoritative result.
+- Define explicit movement states such as idle, walk, run, crouch/stealth if later approved, swim, climb or fall only when the corresponding gameplay feature is designed. Do not add unapproved movement modes by assumption.
+
+Collision and traversal:
+- Use simple collision shapes for characters and gameplay objects; avoid pixel-perfect collision against decorative foliage, tiny rocks or visual effects.
+- Terrain collision/navigation data must agree with the generated island terrain: steep cliffs, water boundaries, caves, slopes, shorelines and underwater entry points need explicit traversal rules.
+- Character controller should resolve movement against walls, rocks, buildings, trees and other blocking objects without snagging on small decorative details.
+- Use a stable collision layer/mask contract for players, terrain, structures, resource nodes, wildlife, projectiles/interactions and triggers. Decorative-only objects should not block movement unless explicitly marked.
+- Freeform construction must update collision and navigation safely when structures are placed, moved or dismantled. The server validates placement and resulting blocked passages; clients receive the authoritative change.
+- Prevent players from walking through ore/resource nodes or solid structures where the design marks them as blocking, while allowing interaction reach to be checked separately from physical collision.
+- Use slope thresholds and movement modes for beaches, hills and cliffs. Do not let visual slopes create impossible or contradictory movement; provide readable routes and optional steps/ramps where needed.
+- Boats and swimming use separate movement/collision profiles from walking. Land/shore/water transitions need explicit entry/exit validation to avoid snapping, trapping or teleport-like movement.
+
+Multiplayer movement synchronization:
+- The server owns canonical player positions, movement validation, speed limits, collision outcomes and gameplay-affecting state. A client may predict its own immediate movement for responsiveness but cannot authoritatively teleport or set arbitrary speed.
+- Send compact sequenced movement inputs or state updates at a measured cadence; do not send or persist a full world snapshot every rendered frame.
+- For the local player, apply client-side prediction, then reconcile against server acknowledgements using sequence numbers and smoothly correct small errors. Large corrections should use a clear recovery policy rather than silently rubber-banding through obstacles.
+- For the remote player, interpolate between timestamped authoritative states with a small adaptive buffer. Extrapolate only briefly during packet gaps, then stop or degrade gracefully rather than allowing unbounded drift.
+- Discrete actions (interact, harvest, build, board boat, revive) use reliable commands with unique IDs and server validation; movement updates may use a lower-overhead replaceable/latest-input path where safe.
+- Both clients must agree on important collision outcomes and interaction results. Cosmetic animation timing and camera smoothing can remain local.
+- Treat render FPS, input sampling, local simulation frequency, server simulation tick and network send cadence as separate values. A 120 Hz screen does not imply 120 network updates per second.
+- Begin technical prototyping with a modest server simulation candidate (for example 20–30 ticks/s) and measure latency, CPU, bandwidth, correction frequency and perceived smoothness before fixing the final rate. This is a test range, not a committed target.
+
+Camera and isometric presentation:
+- Use a local camera that follows the controlled character with smoothing, configurable zoom and a stable default isometric angle. Camera state is presentation-only and is not synchronized as shared gameplay state.
+- Support zoom limits that preserve visibility and readability on both phones. Camera movement should not cause the character's world movement direction to change unexpectedly.
+- Movement input is interpreted relative to the camera's ground-plane orientation so joystick up means screen/camera-forward consistently, regardless of camera rotation.
+- Keep camera rotation optional until the gesture/button design and performance cost are validated. If enabled, use fixed, predictable rotation increments and a reset-to-default control.
+- Keep the player visible near screen center without constantly snapping the camera; handle screen edges, safe areas and landscape orientation on different aspect ratios.
+- Use depth sorting based on world position and explicit render layers so characters can pass behind/in front of objects correctly. Rendering order must never decide collision or authority.
+- Large buildings/trees may use local visual occlusion/fade rules to keep the player visible, but these remain presentation-only and need visual review.
+
+Touch, keyboard and accessibility:
+- Android touch controls use a configurable virtual joystick for movement and separate contextual interaction/action buttons. The joystick should support analog direction and magnitude, dead zone, responsive return-to-center and adjustable size/position/opacity.
+- Avoid requiring simultaneous multi-finger precision for routine actions. Important buttons must remain reachable in landscape orientation and not overlap system gesture areas or essential HUD elements.
+- Tablet keyboard support maps movement to a configurable key set (WASD/arrows as a baseline candidate); mouse supports camera/UI interaction and world selection where appropriate.
+- Touch and keyboard/mouse feed the same input abstraction so gameplay rules are not duplicated by device type.
+- Provide sensitivity and control-layout settings, safe-area handling, scalable UI and clear visual feedback for blocked movement/interactions.
+- Support reconnect/resume without leaving stuck joystick input or repeating a held action. Clear transient input on pause, app backgrounding, disconnect and focus loss.
+
+Performance and diagnostics:
+- Keep character collision shapes and nearby active collision queries simple. Use spatial partitioning/broad-phase checks so every player does not test against every world object each frame.
+- Avoid allocating temporary objects or rebuilding collision structures every frame. Batch static collision/navigation data by island region and update only affected regions after construction changes.
+- Instrument local frame time, simulation time, server round-trip time, packet loss/gaps, correction distance/frequency, input-to-visible-motion latency and active collision counts.
+- Test on both target devices at realistic thermal/battery conditions and across weak or unstable mobile connections; report median and high-percentile behavior, not only best-case FPS.
+- Add debug overlays for collision shapes, ground/slope state, authoritative vs predicted position, interpolation buffer and network corrections. Keep them development-only.
+
+Required movement and multiplayer tests:
+- Walk in all directions on flat ground, slopes, beaches, rocks, forest edges, caves, shallow water and around player-built structures.
+- Verify there is no walking through blocking ore/structures, no snagging on decorative clutter and no impossible collision gaps at island/region boundaries.
+- Test simultaneous movement and interactions by both players near the same object; verify the server resolves conflicts and both clients converge on the same state.
+- Simulate latency, jitter, packet loss, temporary disconnect, app backgrounding and reconnect while moving; verify input resets and movement resumes without permanent drift.
+- Compare both Android devices for deterministic collision outcomes and stable presentation; measure performance, temperature and battery during long sessions.
+- Test touch joystick and keyboard/mouse through the same movement rules, including different screen aspect ratios, safe areas and user-customized control layouts.
+
+Open decisions before implementation:
+- Exact walk/run speeds, acceleration, friction, turn response, slope thresholds, collision radii and interaction distances.
+- Whether sprint, crouch/stealth, jump, swimming and climbing are included in the initial movement scope.
+- Whether camera rotation is included at launch or deferred; exact angle and rotation controls.
+- Final authoritative movement model, server tick rate, client prediction/reconciliation parameters and network update cadence.
+- Exact touch layout, default button sizes/positions and keyboard mappings.
+- How to handle severe desynchronization, blocked-spawn recovery and movement while one player remains online after the other disconnects.
+
