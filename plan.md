@@ -18,7 +18,8 @@ This file is the source of truth for project progress and confirmed design decis
   - Survival and building: survival needs, crafting, shared base development and technology.
   - Mystery: abandoned laboratories, wrecks, strange installations and gradual revelation of the sea-event mystery.
 - The experience should balance calm base-building with riskier expeditions; neither should dominate all play.
-- The narrative is intended to be open-ended rather than ending the entire game at one fixed final chapter. Players should be able to continue living, building, exploring and progressing together after major story revelations; the exact ongoing story structure and post-revelation content remain to be designed.
+- The narrative is intended to be open-ended rather than ending the entire game at one fixed final chapter. Players should be able to continue living, building, exploring and progressing together after major story revelations.
+- After the major mystery is revealed, long-term play should combine new expeditions, newly accessible islands/regions, further technologies and ambitious shared construction projects. The specific content and cadence remain to be designed.
 
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
@@ -120,7 +121,8 @@ This file is the source of truth for project progress and confirmed design decis
 
 ### 9. Story and world expansion
 - [ ] Gradually reveal the shipwreck and sea-event mystery through an open-ended narrative.
-- [ ] Design continuing goals and activities so the shared world remains playable after major story revelations; define how future story arcs or world expansions can be added.
+- [ ] Design continuing goals after the major revelation: new expeditions, islands/regions, technologies and large shared projects.
+- [ ] Define how future story arcs and world expansions can be added.
 - [ ] Add abandoned laboratories, ruins and research sites.
 - [ ] Add new regions, resources, creatures and technologies.
 - [ ] Keep the main survival experience open-ended and non-linear.
