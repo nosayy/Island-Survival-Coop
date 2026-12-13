@@ -60,6 +60,11 @@ This file is the source of truth for project progress and confirmed design decis
 - Boat cargo is managed separately from personal carrying capacity, allowing players to plan and distribute supplies for expeditions.
 - Exact inventory layout, item dimensions, weight limits, backpack types, equipment slots and boat cargo rules remain to be designed.
 
+### Item durability and repairs
+- Tools and equipment gradually wear down through use.
+- Worn or damaged tools can be repaired rather than always having to be replaced.
+- Exact durability rates, repair materials, repair stations and item categories affected remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
