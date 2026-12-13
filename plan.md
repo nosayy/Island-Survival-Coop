@@ -987,7 +987,7 @@ Current recommendation (still provisional, not a final approved lockfile):
 | JDK | Temurin 21 | LTS and supported by Gradle 9.x. |
 | Android Gradle Plugin | 9.4.1 | Current stable; Capacitor 9 template lineage uses AGP 9.4.1. |
 | Gradle wrapper | 9.9.1 | Security-patched 9.9 line. Do not use 9.8.2: official release notes list critical/high advisories fixed in later patches. |
-| Android SDK | API 37 candidate; minSdk 26 | Capacitor 9 supports API 26+; verify platform/build-tools availability in CI before pinning. |
+| Android SDK | Platform `android-37.0`, Build Tools `37.0.0`; minSdk 26 | Capacitor 9 targets API 37. Android SDK package uses the minor-version package ID `android-37.0`, not `android-37`. |
 | GitHub runner | ubuntu-24.04 | Explicit runner label; avoid moving ubuntu-latest. |
 | Gradle action | gradle/actions/setup-gradle@v6, cache-provider: basic | Open-source GitHub cache provider; do not use enhanced commercial cache. |
 
@@ -1004,6 +1004,8 @@ Lockfile bootstrap completed (2026-12-13): successful CI run `49146455223` commi
 Web foundation verification (2026-12-13): successful quality run `49146817662` on ubuntu-24.04 used Node 26.15.0 / npm 11.21.3 and the committed npm lockfile. All of these passed: npm ci, npm audit --audit-level=high (0 vulnerabilities), Prettier, ESLint, strict TypeScript, Vitest unit tests, Playwright Chromium browser smoke test, and Vite production build. Verified lockfile and formatter changes were committed as `cf55d1c184c4d7aae164fe96c893471003a98733`. P4.3 is complete. P4.1 and P4.5 remain open until a generated Capacitor Android project builds a debug APK with the pinned JDK/SDK/AGP/Gradle combination.
 Latest CI evidence (2026-12-13): run `49147075434` passed npm install/audit (0 vulnerabilities), formatting, lint, type-check, unit tests, Playwright Chromium smoke test and Vite production build. It exposed two pipeline-only issues: the automatic commit attempted to push a Prettier change to `.github/workflows/quality.yml`, but the GitHub App token intentionally lacks the special `workflows` permission; the source build itself was successful. Exclude workflow YAML from automated formatting commits and cache Playwright browser binaries. The web bundle is currently about 1.55 MB minified / 414 KB gzip and triggers Vite's 500 KB chunk warning; code splitting and mobile loading performance remain follow-up work. The dependent Android job was not run because the quality job ended with the lock/format commit permission failure.
 Android CI bootstrap finding (2026-12-13): run `49147309027` passed the entire web quality job, then the Android job failed before dependency installation because `gradle/actions/setup-gradle@v6` validates that a Gradle wrapper/build file already exists. The Capacitor Android project is generated later in this job, so move Gradle cache setup until after `npx cap add android` and wrapper pinning. JDK 21 setup succeeded. No Android SDK install or APK build ran in this attempt.
+Android SDK package-name finding (2026-12-13): run `49147565153` passed the complete web quality pipeline, but the Android SDK install step failed because it requested the nonexistent package ID `platforms;android-37`. Official Android SDK documentation and the SDK package naming convention identify the stable package as `platforms;android-37.0` with `build-tools;37.0.0` for API 37. The project generator and Gradle build were not reached. Update the package IDs and rerun.
+
 
 
 
