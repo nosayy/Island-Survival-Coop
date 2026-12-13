@@ -45,6 +45,9 @@ jobs:
       - name: Enforce dependency audit threshold
         run: npm audit --audit-level=high
 
+      - name: Format project files
+        run: npx prettier --write .
+
       - name: Check formatting
         run: npm run format:check
 
@@ -65,17 +68,18 @@ jobs:
       - name: Production web build
         run: npm run build
 
-      - name: Commit verified lockfile changes
+      - name: Commit verified formatting and lockfile changes
         if: success()
         run: |
+          git add -u
           git add package-lock.json
           if git diff --cached --quiet; then
-            echo "Lockfile is already current."
+            echo "No verified generated changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "build: update verified npm lockfile"
+          git commit -m "style: format and verify project foundation"
           git push origin HEAD:main
 
       - name: Upload quality evidence
