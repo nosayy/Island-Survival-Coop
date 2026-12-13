@@ -8,3 +8,4 @@ plan.md
 docs/
 npm-audit.json
 android/
+.github/workflows/
