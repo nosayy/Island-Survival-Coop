@@ -34,8 +34,18 @@ export class BootScene extends Phaser.Scene {
     world.fillStyle(0x4f8a5c, 1);
     world.fillEllipse(centerX, centerY - 13, islandWidth * 0.83, islandHeight * 0.66);
     world.fillStyle(0x36734e, 0.9);
-    world.fillEllipse(centerX - islandWidth * 0.12, centerY - islandHeight * 0.1, islandWidth * 0.4, islandHeight * 0.32);
-    world.fillEllipse(centerX + islandWidth * 0.2, centerY + islandHeight * 0.05, islandWidth * 0.32, islandHeight * 0.26);
+    world.fillEllipse(
+      centerX - islandWidth * 0.12,
+      centerY - islandHeight * 0.1,
+      islandWidth * 0.4,
+      islandHeight * 0.32,
+    );
+    world.fillEllipse(
+      centerX + islandWidth * 0.2,
+      centerY + islandHeight * 0.05,
+      islandWidth * 0.32,
+      islandHeight * 0.26,
+    );
 
     const palms = [
       { x: -0.22, y: -0.1, scale: 1 },
