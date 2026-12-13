@@ -101,6 +101,13 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Výroba a automatizácia
+- Potvrdené výrobné zariadenia: jednoduchý pracovný stôl, stolárska dielňa, kamenárska dielňa, kováčska dielňa a hutnícka pec, chemická dielňa, elektronická dielňa, textilná a kožiarska dielňa, kuchynské zariadenia, stavebná dielňa a pokročilé automatizované výrobné linky.
+- Recepty sa objavujú prirodzeným postupom a skúsenosťami, skúmaním ruín/laboratórií/dokumentov, výskumom a technologickým stromom, experimentovaním a kombinovaním surovín, ako aj vzácnymi nálezmi a objavenými zariadeniami.
+- Automatizácia bude postupná. Potvrdené: jednoduché dopravníky a potrubia; prepojené stroje, ktoré si odovzdávajú materiál; plne automatické linky s nastaviteľnými receptami a množstvom; automatizované skladovanie a distribúcia výrobkov; elektrické siete a generátory pre pokročilé stroje; automatizácia fariem, zavlažovania a spracovania surovín.
+- Čisto ručné prenášanie surovín a výrobkov ako jediný spôsob výroby nebolo zvolené.
+- Presné recepty, výrobné rýchlosti, limity liniek, spotreba energie a odomykanie jednotlivých úrovní zostávajú na neskoršie doladenie.
+
 ### Crafting recipes and discovery
 - New crafting recipes can unlock naturally as players progress and gain experience through gameplay.
 - Players can discover recipes by exploring ruins, laboratories and old documents.
