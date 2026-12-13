@@ -23,6 +23,7 @@ This file is the source of truth for project progress and confirmed design decis
 - Climate and weather combine tropical seasonal cycles with regional variation by island and elevation. Different islands and altitude zones may have distinct conditions; the exact seasons, weather events and gameplay effects remain to be designed.
 - Day and night use a realistic, smooth transition with gradual sunrise, daylight, sunset and nighttime lighting. Exact in-game cycle duration and gameplay effects remain to be designed.
 - Night gameplay prioritizes player freedom: reduced visibility and some increased wildlife/activity risks can make expeditions more dangerous, but players are not forced to stay at the base. They decide whether to rest, prepare or explore at night; exact threats and balance remain to be designed.
+- Lighting progression follows technological advancement: begin with fire-based and primitive light sources, then introduce portable lights, generators and electrical lighting, progressing toward advanced and automated lighting. Exact recipes, tiers and balance remain to be designed.
 - The narrative is intended to be open-ended rather than ending the entire game at one fixed final chapter. Players should be able to continue living, building, exploring and progressing together after major story revelations.
 - After the major mystery is revealed, long-term play should combine new expeditions, newly accessible islands/regions, further technologies and ambitious shared construction projects. The specific content and cadence remain to be designed.
 
