@@ -101,6 +101,17 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Získavanie surovín
+- Hráči môžu zbierať drevo, konáre, kameň, rastliny a ďalšie prírodné materiály.
+- Stromy možno vyrúbať; lesy sa prirodzene obnovujú rastom.
+- Rudy a minerály sa získavajú nástrojmi a banskými zariadeniami.
+- Suroviny možno získavať aj z podmorských oblastí a jaskýň.
+- Vzácne rastliny, huby a biologické materiály tvoria osobitné zdroje.
+- Vrakové lode, ruiny a opustené technologické zariadenia možno rozoberať a recyklovať.
+- Pokročilé technológie a automatizované stroje postupne sprístupnia získavanie vzácnych surovín.
+- Časť zdrojov sa prirodzene obnovuje a dopĺňa.
+- Presné druhy surovín, nástroje, výťažnosť, rýchlosť obnovy a limity ťažby zostávajú na neskoršie doladenie.
+
 ### Výroba a automatizácia
 - Potvrdené výrobné zariadenia: jednoduchý pracovný stôl, stolárska dielňa, kamenárska dielňa, kováčska dielňa a hutnícka pec, chemická dielňa, elektronická dielňa, textilná a kožiarska dielňa, kuchynské zariadenia, stavebná dielňa a pokročilé automatizované výrobné linky.
 - Recepty sa objavujú prirodzeným postupom a skúsenosťami, skúmaním ruín/laboratórií/dokumentov, výskumom a technologickým stromom, experimentovaním a kombinovaním surovín, ako aj vzácnymi nálezmi a objavenými zariadeniami.
