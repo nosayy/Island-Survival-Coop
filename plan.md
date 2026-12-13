@@ -83,7 +83,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - Posledné overené Pages nasadenie: run `49153443613`; používateľ potvrdil, že stránka sa na Androide otvorí.
 - Modulárna štruktúra: commit `adf6ddb9f0581cd298e94178998408243411df98` a následné čistenie `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; CI run `49155817655` prešiel.
 - Node 24 a základný toolchain boli overené v run `49151958132` a následných kontrolách verzií.
-- Aktuálny technický míľnik: commit `357b37e4c41f23d543ea3499f5a6905b189814a9`. CI run `49159979671`, pokus 2, úspešne dokončil formátovanie, ESLint, TypeScript, unit testy, Playwright vrátane screenshotov, produkčný Pages build aj nasadenie GitHub Pages.
+- Aktuálny technický míľnik: commit `14c81ae8e8862da49f92c6d67c7cf1b19d882fd6`. CI run `49160306044` úspešne dokončil formátovanie, ESLint, TypeScript a unit testy; browser/build/deploy kontroly pre tento čisto zdieľaný dátový modul nie sú potrebné na jeho prijatie. Posledné úspešné Pages nasadenie: run `49159979671`, pokus 2.
 
 ## 4. Hlavná roadmapa — v tomto poradí
 
@@ -95,7 +95,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - [x] A1.2 Pridať deterministický seed/random systém. **Dôkaz:** commit `d987cd9`; CI `49159086695` — opakovateľnosť, oddelenie prúdov, lint, TypeScript, Playwright a produkčný build prešli.
 - [x] A1.3 Vytvoriť dáta jedného ručne navrhnutého ostrova: pobrežie, piesok, džungľa, vyvýšeniny a priechodné zóny. **Dôkaz:** commit `d8015cf`; CI `49159086695` — validácia hraníc, výšok, priechodnosti a súvislej pešej oblasti, plus celý webový testovací balík.
 - [x] A1.4 Vykresliť ostrov z dát sveta, nie z jednej natvrdo nakreslenej ilustrácie. **Dôkaz:** commit `357b37e`; CI `49159979671` (pokus 2) — unit testy, Playwright, produkčný build aj Pages deploy prešli. Screenshoty: `test-results/starter-island-desktop.png` a `test-results/starter-island-mobile.png`.
-- [ ] A1.5 Oddeliť vizuálnu vrstvu od logiky terénu. **Test:** zmena grafiky nezmení výsledky dotazov na terén.
+- [x] A1.5 Oddeliť vizuálnu vrstvu od logiky terénu. **Dôkaz:** commit `14c81ae`; CI `49160306044` — formátovanie, ESLint, TypeScript a unit testy prešli. Dotazy neimportujú Phaser ani renderer.
 - [ ] A1.6 Pridať základné dekorácie a objekty s konzistentným izometrickým ukotvením. **Test:** objekty sa správne zoradia a neplávajú nad terénom.
 
 #### A2. Hráč a ovládanie
@@ -237,9 +237,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A1.5 — Oddeliť vizuálnu vrstvu od logiky terénu.**
+**A1.6 — Pridať základné dekorácie a objekty s konzistentným izometrickým ukotvením.**
 
-Pridaj čisté dotazy na bunky, výšku a priechodnosť, ktoré pracujú iba s dátami ostrova a neimportujú Phaser ani renderer. **Test:** dotazy vracajú správne výsledky pre vodu, piesok, džungľu, skaly a hranice; vykresľovanie ani zmena vizuálneho poradia nesmie meniť výsledky logiky.
+Pridaj prvé dekorácie ako samostatné dáta a vizuálne objekty s ukotvením na konkrétnej bunke a výške terénu. **Test:** objekty sa zoraďujú podľa hĺbky, zostávajú na správnom mieste pri zmene veľkosti obrazovky a nemenia priechodnosť terénu, pokiaľ to ich herné dáta výslovne neurčujú.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
