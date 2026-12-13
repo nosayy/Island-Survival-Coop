@@ -9,6 +9,56 @@ This file is the source of truth for project progress and confirmed design decis
 - [ ] Engine and technical architecture selected and verified.
 - [ ] No game implementation completed yet.
 
+
+## Plan audit and single-source-of-truth rules (2026-12-13)
+
+Audit scope: reviewed the complete 1,389-line plan on `main`. This is a documentation/consistency audit only; no code, dependencies, tests or infrastructure were installed or changed.
+
+### Audit findings
+- The plan already contained a mandatory conversation-start procedure, but it was buried far below the game design and did not clearly prescribe how to resume the design phase without repeating completed decisions.
+- The same subjects appear at several levels: confirmed game direction, the decision checklist, milestone summaries and detailed technical proposals. These are not automatically errors, but they must not be treated as separate new decisions or repeated as new questions.
+- A true repeated construction statement was found in the confirmed design and consolidated into one canonical statement.
+- Multiplayer session rules had contradictory wording: the plan said both players had equal shared-world rights and reconnect, but also left independent world launch/continuation unresolved. The canonical game rule is now explicit: either member can independently launch/resume the shared world; if one remains online the session continues and the disconnected character is protected; when both leave, the world saves and pauses. The technical mechanism remains open.
+- Farming checklist wording understated the already selected livestock/animal-husbandry direction. The checklist now reflects the selected feature while leaving content and balance details open.
+- The plan previously marked broad topic decisions complete while leaving parameters open. From now on, a topic is considered decided at the gameplay-direction level only; unresolved numbers, recipes, content lists, balance and technical implementation remain separately open and must not cause the whole topic to be asked again.
+- The exact-duplicate text scan found no other long, identical repeated bullet entries. Semantic overlap remains in the intentionally layered summaries and technical proposals; those should be cross-referenced rather than copied into new proposal sections.
+
+### Canonical information hierarchy
+1. **Confirmed game direction**: only decisions the user has explicitly selected. This is the canonical answer to what the game should contain and how it should feel.
+2. **Remaining design questions / open details**: only decisions not yet made. Never ask again about a confirmed choice; ask only for a missing detail when it materially affects the design.
+3. **Technical proposals**: explain possible implementation of confirmed gameplay. They are proposals until technically validated and approved; they do not override gameplay decisions.
+4. **Milestones**: summarize delivery order only. They are not another place to redefine gameplay.
+5. **Project status and next action**: report what is actually done, what is blocked and the single next task.
+
+If two sections disagree, do not silently choose one. Treat it as a plan defect, compare it with the user's explicit decisions and the conversation history, then correct the plan with a dated audit note. If the intended decision cannot be established confidently, ask one focused clarification.
+
+### Mandatory startup procedure for every new chat/window
+Before giving project advice, asking a design question or changing files:
+1. Fetch the latest `plan.md` from repository `nosayy/Island-Survival-Coop`, branch `main`. Read the entire file, fetching additional line ranges if output is truncated. Never rely on a remembered SHA or old chat summary.
+2. Read the project status, confirmed game direction, open-decision register, latest technical proposals, project operating procedure and the last recorded next action.
+3. Check recent commits/current repository state when a requested task involves implementation or repository changes. During the design-only phase, do not inspect or modify code unless needed to answer a specific architecture question.
+4. Reconcile the current request with confirmed decisions. Do not ask the user to repeat a confirmed decision or present an already selected feature as a fresh proposal.
+5. Continue from the recorded next action. Do not restart the questionnaire, invent a new roadmap, or jump to implementation.
+6. If the user says only "continue", proceed with the next unresolved design/technical-planning task recorded here. Ask at most one concise question only when the next task genuinely cannot proceed without it.
+7. Before a plan edit, fetch the latest file and SHA again, preserve the complete current content, make a minimal targeted change, update the file and commit directly to `main`.
+8. Report only verified actions and commits. Clearly label decisions, proposals, assumptions, blockers and tested results.
+
+### Rules for avoiding repeated work
+- Maintain one canonical confirmed decision per subject in **Confirmed game direction**.
+- Detailed technical sections may reference that decision and expand its implementation, but must not re-present it as a new choice.
+- Do not create another "proposed system" section for a subject that already has a detailed proposal. Extend or correct the existing section instead.
+- Keep one open-decision register. Remove a question only when the user has answered it; retain unresolved sub-details as concise bullets.
+- Mark a broad subject as "gameplay direction decided" separately from "detailed design complete" and "technically validated".
+- When a user corrects a detail, update the canonical decision and all directly conflicting references in the same documentation pass.
+- Do not mark a feature implemented, tested or installed because it is designed or listed in a plan.
+- During the current phase, no coding, package installation, CI setup or backend deployment is allowed until the complete game design and technical plan have been reviewed and explicitly approved by the user.
+
+### Current phase and next action
+- Current phase: **design and technical planning only**.
+- Implementation, installation and deployment: **blocked pending the user's approval of the complete plan**.
+- Next action: perform a consistency pass over the remaining design and technical sections, consolidate the open decisions into one non-repeating register, and resolve contradictions against the user's confirmed choices. Do not ask the user to re-answer completed game-direction questions.
+- After that pass, continue only with genuinely missing details and technical validation needed for a complete, feasible, cost-aware plan. Present the consolidated plan for approval before any implementation begins.
+
 ## Confirmed game direction
 
 ### Core experience
@@ -66,9 +116,7 @@ This file is the source of truth for project progress and confirmed design decis
 - Exact durability rates, repair materials, repair stations and item categories affected remain to be designed.
 
 ### Construction and building placement
-- Building uses free placement rather than a fixed grid: players can position and rotate buildings, walls and objects almost anywhere.
-- Players build in detail from individual parts: foundations, floors, walls, windows, doors, roofs, stairs and other construction pieces.
-- Building placement is freeform rather than locked to a fixed grid; pieces can be positioned and rotated flexibly.
+- Building uses freeform placement rather than a mandatory fixed grid: players can position and rotate individual pieces such as foundations, floors, walls, windows, doors, roofs and stairs. Optional snapping may assist alignment without removing placement freedom.
 - Foundations and floors can adapt to uneven terrain and slopes where practical, allowing construction on naturally varied ground.
 - Building materials progress technologically from natural materials such as wood and stone through metal and concrete to advanced materials.
 - Players can also recover and recycle useful materials by dismantling shipwrecks, ruins and abandoned facilities.
@@ -146,7 +194,7 @@ This file is the source of truth for project progress and confirmed design decis
 - Obaja hráči majú rovnaké vlastnícke, stavebné a správcovské práva.
 - Zmeny sveta a hráčsky pokrok sa priebežne synchronizujú, aby obaja videli rovnaký stav sveta.
 - Systém umožní obnoviť poslednú uloženú verziu pri chybe alebo poškodení sveta.
-- Samostatné spustenie sveta jedným hráčom, kedykoľvek otvorené pripájanie a pokračovanie druhého hráča bez prerušenia po odpojení neboli v tejto otázke vybrané ako samostatné požiadavky; presné pravidlá hostiteľa a prítomnosti hráčov treba ešte zosúladiť s predchádzajúcim rozhodnutím o spoločnom svete.
+- Obaja hráči majú vedieť samostatne spustiť alebo obnoviť spoločný svet. Ak jeden zostane online, svet pokračuje; odpojená postava musí byť bezpečne chránená a druhý hráč sa môže neskôr znovu pripojiť. Keď odídu obaja, svet sa uloží a pozastaví. Konkrétne technické pravidlá relácie a ochrany odpojenej postavy zostávajú otvorené.
 - Pozvánky, autentifikácia, reconnect, synchronizačný protokol, zálohovanie a riešenie konfliktov zostávajú predmetom technického plánovania.
 
 ### Zručnosti a technologický výskum
@@ -368,7 +416,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 6. [x] Storage: shared access, automatic sorting, specialized limited-capacity containers, custom labels/names; personal use requires manual carrying, while production workstations can draw materials automatically from connected shared storage.
 7. [x] Crafting and production facilities: basic workbench, carpentry, masonry, blacksmithing/smelting, chemical, electronics, textile/leather, kitchen, construction workshop and later automated production lines. Exact recipes, dependencies and balancing remain open.
 8. [x] Resource gathering: wood, stone, ores, rare resources, renewable sources and extraction tools.
-9. [x] Farming detail: crop selection, planting, growth, irrigation, harvesting and animal husbandry if included.
+9. [x] Farming: crops, planting, growth, irrigation, harvesting, greenhouses, livestock and animal care are selected; exact species, crops and balancing remain open.
 10. [x] Food management: spoilage, preservation, cooking benefits and expedition rations.
 11. [x] Medical gameplay detail: treatments, medicine crafting, illness progression and recovery.
 12. [x] Combat and self-defense: player weapons, blocking, evasion, non-lethal options and defensive structures.
