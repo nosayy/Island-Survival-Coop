@@ -77,6 +77,19 @@ This file is the source of truth for project progress and confirmed design decis
 - Players can reinforce structures later using stronger construction materials.
 - Exact material tiers, recovery yields and processing steps remain to be designed.
 
+### Shared base facilities
+- The shared base can include living quarters with beds and rest areas.
+- A kitchen and dedicated food storage support cooking and food management.
+- Workshops and workstations support crafting and production.
+- Warehouses, shelves and organized storage support sorting and managing resources.
+- A dedicated electrical area can house generators and power distribution.
+- Laboratories and research equipment support shared technological progression.
+- Farming areas include gardens and greenhouses.
+- A garage, dock and boat repair workshop support shared vessel maintenance.
+- Decoration, lighting and furniture allow players to furnish and personalize the base.
+- Defensive structures and security systems can protect the shared base.
+- Exact room requirements, facility functions, upgrade tiers and power/utility dependencies remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
@@ -121,7 +134,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 2. [x] Foundations and terrain: foundations and floors adapt to uneven ground and slopes where practical.
 3. [x] Construction materials: technological progression from natural materials through metal and concrete to advanced materials, combined with salvage and recycling from wrecks, ruins and abandoned facilities.
 4. [x] Structural rules: buildings need foundations and supports; badly built sections can be damaged or collapse; stronger materials can reinforce structures later.
-5. Base facilities: essential rooms, furniture, comfort, decoration and functional facilities.
+5. [x] Base facilities: living quarters, kitchen and food storage, workshops, warehouses, electrical room, laboratory, farming area, garage/dock/boat repair, decoration/furniture/lighting and base defenses.
 6. Storage: shared containers, sorting, capacity, access and organization.
 7. Crafting: recipe discovery, manual crafting, workstations and production dependencies.
 8. Resource gathering: wood, stone, ores, rare resources, renewable sources and extraction tools.
