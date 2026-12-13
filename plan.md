@@ -618,9 +618,9 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 
 ### C. Missing technical contracts and specifications
 - [ ] Define versioned data schemas for all persistent game domains and a migration policy.
-- [ ] Define world coordinate conventions, units, origin, isometric projection and conversion rules.
-- [ ] Define deterministic random generator, stable ID generation, world seed/version and cross-client reproducibility guarantees.
-- [ ] Define chunk dimensions, streaming boundaries, terrain representation, collision/navigation data and memory lifecycle.
+- [x] Draft canonical world axes/units/origin, projection separation and coordinate conversion contract (proposal recorded; approval and tests remain open).
+- [x] Draft deterministic PRNG/seed-stream and stable-ID requirements (algorithm selection and cross-client tests remain open).
+- [x] Draft world/island/chunk hierarchy, streaming, terrain-query and cross-boundary entity requirements (numeric budgets and benchmarks remain open).
 - [ ] Define entity lifecycle, ownership, replication relevance and despawn/reload behavior.
 - [ ] Define network message envelope, protocol versioning, sequencing, acknowledgements, retries, ordering, idempotency, validation and payload limits.
 - [ ] Define authoritative movement rules, prediction/reconciliation, interpolation, tick cadence and disconnect handling.
@@ -686,7 +686,7 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [ ] Benchmark a representative isometric scene and freeform placement/collision approach on both phones; documentation review is not a performance test.
 - [ ] Finalize the client/server deployment topology and repository layout, including whether client and backend share one repository or use separate packages.
 - [ ] Define complete domain schemas and versioning for players, world, islands/chunks, entities, items, buildings, inventories, recipes, research, wildlife, time/weather, journal and save metadata.
-- [ ] Define stable ID rules, deterministic PRNG algorithm, generation/content version compatibility and migration behavior.
+- [x] Document stable-ID requirements, deterministic PRNG/seed-stream requirements and generation/content version compatibility policy; [ ] select exact algorithm/ID format and prove cross-client reproducibility.
 - [ ] Resolve session lifecycle precisely: either-player launch/resume, simultaneous launch, one-player-online behavior, disconnected avatar protection, both-offline pause, reconnect and server restart.
 - [ ] Select and validate authentication provider and account recovery flow; specify invitation token format, expiry, revocation, rate limits and account compromise handling.
 - [ ] Define transport protocol: message envelope, schema/version, sequence numbers, acknowledgements, retries, ordering, idempotency, rate limits, payload limits and compatibility.
@@ -1078,6 +1078,78 @@ Open decisions before implementation:
 - Which landmarks are fixed across all worlds and which are selected from authored variants.
 - Starting island size/biome details and exact guaranteed early-resource quantities.
 - How much procedural variation is acceptable before it harms navigation, building freedom or authored story pacing.
+
+### Proposed world coordinates, stable IDs and chunk-streaming contract (2026-12-13)
+
+Status: technical contract proposal for review. It establishes shared conventions so rendering, movement, construction, persistence and multiplayer do not invent incompatible coordinate systems. No code, terrain assets or chunk loader have been created. Numeric chunk/terrain resolutions below are benchmark candidates, not final limits.
+
+#### 1. Canonical world coordinate system
+- Use a right-handed world coordinate system independent of the camera and isometric projection:
+  - **X** = east/west on the archipelago map.
+  - **Y** = north/south on the archipelago map.
+  - **Z** = elevation, positive upward.
+- Store authoritative horizontal positions and heights as signed integer centimetres (1 unit = 1 cm) in domain/network/save contracts. Convert to floating-point renderer units only at the rendering/physics adapter boundary. This avoids saving screen pixels and reduces cross-platform rounding differences; use explicit bounded ranges and validate every incoming value.
+- Use one documented world origin for the entire archipelago. Proposed origin is the centre of the generated archipelago bounds; island-local coordinates are derived from global coordinates and the island transform, never treated as a second competing authority.
+- Define angle units and rotation direction once in the shared contract. Prefer integer sub-degree units or a documented normalized integer representation for persisted rotations; do not mix degrees, radians and sprite-frame indices in domain data.
+- Distinguish position, direction, velocity, elevation and surface normal. A 2D map position must not silently encode elevation.
+- Use explicit conversion functions between world, island-local, chunk-local, isometric-projected, camera and screen coordinates. Only rendering/input-picking code may convert to screen coordinates. Server rules, save data, collision and interaction range use world coordinates.
+- Define distance units explicitly: centimetres for canonical positions, square centimetres or fixed-point units for area where needed, and documented conversion helpers for gameplay distances. Avoid ad-hoc pixel distances in gameplay logic.
+
+#### 2. Isometric projection and camera separation
+- The isometric projection is a rendering transform, not the physical shape of the world. It must be invertible for ground-plane picking when elevation is known, and picking must account for camera zoom/rotation and viewport scaling.
+- Keep terrain height/elevation as a separate input to projection and depth sorting. Never infer collision height or movement from the projected screen Y coordinate.
+- Camera zoom, follow smoothing, viewport aspect ratio, device pixel ratio and optional camera rotation are client presentation state. They must not alter world coordinates, server validation, object dimensions or save data.
+- UI/world selection should use a single tested screen-to-world picking service, with explicit handling for elevated objects and overlapping selectable targets. Render depth ordering must be deterministic for a given authoritative world state but cannot decide collision.
+- Add coordinate conversion golden tests (world→screen→world where mathematically possible), including negative coordinates, island edges, elevation, camera zoom/rotation and both phone aspect ratios.
+
+#### 3. Deterministic generation and stable identity
+- Define a named, versioned pseudo-random generator algorithm and seed-expansion procedure before implementation. Candidate: a small fixed-width 32-bit generator with explicitly specified unsigned overflow behavior; compare candidates for implementation portability and speed. Do not rely on language-default random functions or unspecified iteration order.
+- Use separate deterministic random streams/domains for macro layout, island shape, biome, landmarks, resource placement and wildlife initialization. A change to decoration randomness must not reshuffle critical story landmarks or resource IDs.
+- The authoritative world record stores a high-entropy seed, generator version, content-definition version, ruleset version and generation parameters. Existing worlds retain their original generation contract after updates.
+- Stable IDs must be generated from a documented namespace and stable logical key (for example world + generator version + island + entity type + deterministic spawn key). Do not use array index, current load order, screen position or random client-generated IDs as persistent identity.
+- Runtime-created entities (player-built structures, dropped items, trap contents) receive server-issued unique IDs. IDs must be collision-resistant and remain stable across save, reconnect, chunk unload/reload and migration.
+- Separate immutable generated definitions from mutable entity state. For example, a generated resource node has a stable generated ID and definition; depletion/regrowth state is persisted as mutable state rather than causing the node to be regenerated with a new identity.
+- Generator/content version changes require an explicit compatibility/migration policy. Never silently regenerate an existing island because a noise function or asset definition changed.
+
+#### 4. Archipelago, island, region and chunk hierarchy
+- Use a hierarchy: **world → island → region/chunk → entity**. Island identity is stable and independent of the chunks currently loaded on either phone.
+- The archipelago macro layout is generated/stored once as compact world metadata. Island terrain can be reconstructed deterministically from the world seed and generation versions, then overlaid with persisted player/world mutations.
+- Chunks are spatial streaming units, not separate save worlds and not independent gameplay authorities. Chunk boundaries must not change collision, ownership, interaction or resource rules.
+- Each chunk has a stable coordinate/key, owning island/region where applicable, generation/content version, bounds, load state and revision/dirty metadata. Entities crossing a boundary keep the same ID; only their spatial membership changes.
+- Proposed first benchmark candidate: square chunks around 64 m × 64 m in world space, with smaller/larger alternatives measured. This is only a starting benchmark value; island size, coastline shape, object density and memory pressure may require different sizes or non-square island-region partitions.
+- Terrain should use a compact gameplay height/collision representation separate from the visual mesh. Candidate: quantized height samples plus slope/material/navigation masks, with visual terrain mesh detail generated at a higher or adaptive resolution. Exact sample spacing and chunk dimensions remain open until tested on both phones.
+- Do not use one dense global tilemap for the whole archipelago. Stream terrain and entities around active players, with lower-detail distant island representations and no per-frame simulation for unloaded remote regions.
+- Keep a configurable active radius around each connected player. Because players may travel separately, the active world set is the union of both players' relevant regions plus required connected simulation dependencies; define duplicate-load prevention and region activation/deactivation rules.
+- When a chunk unloads, flush required authoritative mutations and retain persistent state in canonical storage. Unloading is not deletion. On reload, reconstruct static generated data and reapply current persisted mutations exactly once.
+- Cross-chunk systems (boats, wildlife migration, projectiles, structures spanning boundaries, storage links) need explicit ownership and boundary rules. Do not duplicate entities or process the same simulation event in two chunks.
+
+#### 5. Terrain queries, navigation and freeform placement
+- Expose shared domain queries such as terrain height, surface type, slope, water depth, walkability, buildability and navigation connectivity. Rendering may approximate visual detail but must not invent gameplay terrain that disagrees with these queries.
+- Use deterministic quantized terrain samples or authoritative server query results for gameplay-critical placement/collision. Clients can render interpolated terrain between samples.
+- Freeform building placement uses world-space transforms and explicit footprint/collision geometry, not an isometric tile index. Validate terrain slope, support, overlap, access and structural stability on the authoritative side.
+- Define how a footprint intersects multiple chunks and which system owns its canonical entity record. A building spanning chunks must have one entity ID and one authoritative mutation history.
+- Resource nodes and blocking props use explicit collision/interaction metadata. Decorative foliage and visual mesh triangles do not automatically become blockers.
+- Navigation data must support land, shoreline, boat routes, caves and underwater transitions as distinct movement domains. A chunk edge must never create a fake wall or allow an invalid teleport.
+
+#### 6. Streaming and network behavior
+- Clients request/load region data by stable island/chunk key and known revision. Server responses include world ID, generation/content versions, region key, authoritative revision and the required generated/mutable data contract.
+- Send initial chunk data once when needed, then compact ordered deltas. Do not resend every entity every frame. Coalesce high-frequency transforms while preserving reliable discrete mutations.
+- Use relevance filtering: replicate detailed nearby entities, simplified state at medium distance and only meaningful population/discovery changes for distant regions. Both players must still receive the same canonical outcome for shared actions.
+- Prevent stale chunk responses from overwriting newer state: compare revisions and discard/re-request when the response is older than the client's known authoritative revision.
+- Handle simultaneous entry by both players with one canonical region activation and shared server simulation, not two independent copies.
+- On reconnect, restore the current session/world revision first, then load the player's relevant chunks. A local cached chunk is usable only if its world, generation/content versions and revision are compatible.
+- Measure chunk request latency, decode/build time, memory, visible entity count, delta volume and hitch/frame-time spikes on both phones. Keep generation and mesh construction off the critical render frame where practical, with bounded incremental work.
+
+#### 7. Required verification before implementation approval
+- [ ] Approve the canonical X/Y/Z axes, origin, centimetre unit and rotation representation.
+- [ ] Select and document the exact PRNG algorithm, seed expansion and independent random-stream scheme.
+- [ ] Define stable-ID format for generated and runtime-created entities.
+- [ ] Define world/island/region/chunk keys, bounds, ownership and cross-boundary entity rules.
+- [ ] Benchmark candidate chunk dimensions and terrain sample spacing on both Android phones.
+- [ ] Define active-region radius, two-player union behavior and chunk unload/reload persistence semantics.
+- [ ] Define terrain query/collision/navigation contracts and freeform footprint intersection rules.
+- [ ] Add deterministic golden tests for generation and coordinate conversion after implementation is authorized.
+- [ ] Stress-test chunk streaming, two players in different regions, reconnect, stale responses and memory/thermal limits.
 
 ### Proposed player movement, collision, camera and input design (2026-12-13)
 
