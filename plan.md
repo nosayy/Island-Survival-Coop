@@ -19,6 +19,7 @@ This file is the source of truth for project progress and confirmed design decis
   - Mystery: abandoned laboratories, wrecks, strange installations and gradual revelation of the sea-event mystery.
 - The experience should balance calm base-building with riskier expeditions; neither should dominate all play.
 - Long-term player motivation is a combination of exploration, building, technological advancement, discovering rare items/resources and taking on new challenges; no single activity should be the only meaningful endgame loop.
+- The world uses a hybrid living-world model: nature can develop over time (for example, plant regrowth, wildlife activity and environmental changes), but the entire world is not fully simulated while both players are away. Offline progression should be limited and performance-conscious; exact systems and timing remain to be designed.
 - The narrative is intended to be open-ended rather than ending the entire game at one fixed final chapter. Players should be able to continue living, building, exploring and progressing together after major story revelations.
 - After the major mystery is revealed, long-term play should combine new expeditions, newly accessible islands/regions, further technologies and ambitious shared construction projects. The specific content and cadence remain to be designed.
 
