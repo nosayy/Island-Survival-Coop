@@ -101,6 +101,18 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Lode a cestovanie po mori
+- Hráči začínajú jednoduchou veslicou a postupne ju vylepšujú.
+- Loď možno rozširovať o úložný priestor a náklad.
+- Poškodenú loď a jej jednotlivé časti možno opravovať.
+- Vylepšenia môžu zvyšovať rýchlosť, ovládanie a odolnosť.
+- Na loď možno pridávať navigáciu, svetlá, komunikačné a bezpečnostné zariadenia.
+- Postup umožní postaviť väčšiu loď s kajutou a pracovným priestorom.
+- Obaja hráči môžu loď riadiť, opravovať, vylepšovať a nakladať náklad.
+- Výskum sprístupní nové typy lodí a námornej techniky.
+- Motorový čln ako konkrétny povinný medzistupeň nebol v tejto otázke samostatne vybraný.
+- Presné typy lodí, rozmery, ovládanie, materiály, palivo a náklady zostávajú na neskoršie doladenie.
+
 ### Navigácia a mapa sveta
 - Každý objavený ostrov má vlastnú detailnú mapu.
 - Mapa sa postupne automaticky dopĺňa podľa miest, ktoré hráči navštívia.
