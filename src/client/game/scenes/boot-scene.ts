@@ -3,8 +3,8 @@ import { createStarterIsland } from "../../../shared/world/island";
 import { IslandRenderer } from "../renderers/island-renderer";
 
 export class BootScene extends Phaser.Scene {
-  private islandRenderer?: IslandRenderer;
-  private title?: Phaser.GameObjects.Text;
+  private islandRenderer: IslandRenderer | undefined;
+  private title: Phaser.GameObjects.Text | undefined;
 
   constructor() {
     super("BootScene");

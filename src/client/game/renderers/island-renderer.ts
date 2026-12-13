@@ -85,12 +85,12 @@ function createDiamondPoints(
   centerY: number,
   halfWidth: number,
   halfHeight: number,
-): Phaser.Geom.Point[] {
+): Phaser.Math.Vector2[] {
   return [
-    new Phaser.Geom.Point(centerX, centerY - halfHeight),
-    new Phaser.Geom.Point(centerX + halfWidth, centerY),
-    new Phaser.Geom.Point(centerX, centerY + halfHeight),
-    new Phaser.Geom.Point(centerX - halfWidth, centerY),
+    new Phaser.Math.Vector2(centerX, centerY - halfHeight),
+    new Phaser.Math.Vector2(centerX + halfWidth, centerY),
+    new Phaser.Math.Vector2(centerX, centerY + halfHeight),
+    new Phaser.Math.Vector2(centerX - halfWidth, centerY),
   ];
 }
 
@@ -148,7 +148,7 @@ export class IslandRenderer {
   private drawVisibleSides(
     cell: IslandCell,
     cellsByPosition: ReadonlyMap<string, IslandCell>,
-    points: Phaser.Geom.Point[],
+    points: Phaser.Math.Vector2[],
     drop: number,
   ): void {
     const right = points[1];
@@ -167,8 +167,8 @@ export class IslandRenderer {
         [
           right,
           bottom,
-          new Phaser.Geom.Point(bottom.x, bottom.y + drop),
-          new Phaser.Geom.Point(right.x, right.y + drop),
+          new Phaser.Math.Vector2(bottom.x, bottom.y + drop),
+          new Phaser.Math.Vector2(right.x, right.y + drop),
         ],
         true,
         true,
@@ -183,8 +183,8 @@ export class IslandRenderer {
         [
           bottom,
           left,
-          new Phaser.Geom.Point(left.x, left.y + drop),
-          new Phaser.Geom.Point(bottom.x, bottom.y + drop),
+          new Phaser.Math.Vector2(left.x, left.y + drop),
+          new Phaser.Math.Vector2(bottom.x, bottom.y + drop),
         ],
         true,
         true,
