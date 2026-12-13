@@ -49,14 +49,16 @@ This file is the source of truth for project progress and confirmed design decis
   - Mountainous islands.
   - Abandoned technological islands.
   - Underwater world (marine environment with underwater exploration areas).
-- The exact distribution of these environments across the 20–30 islands, their transitions, and which are full island types versus localized zones remain to be designed.
+- Biome distribution will use a combination: smaller islands will generally have one main biome, while larger islands can contain multiple environments and transitions (for example, jungle interior, beaches around the coast and higher rocky or mountainous areas).
+- Underwater environments are marine exploration zones and may surround or lie between islands rather than being treated only as island biomes.
+- Exact island sizes, proportions, biome transition rules and placement remain to be designed.
 - World expansion and unlock conditions remain to be designed.
 
 ## Milestones
 
 ### 1. Complete design and technical foundations
 - [ ] Finish the full game design before coding.
-- [ ] Define biome distribution, island structure, world scale and exploration progression.
+- [ ] Define island sizes, proportions, biome transitions, world scale and exploration progression.
 - [ ] Define survival, gathering, crafting, building, combat/threats and progression systems.
 - [ ] Define co-op session, shared-world persistence, hosting and recovery requirements.
 - [ ] Choose an engine and Android-compatible rendering/networking approach.
