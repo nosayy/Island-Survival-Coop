@@ -62,8 +62,8 @@ describe("createRandomStream", () => {
 
   it("rejects non-finite numeric seeds", () => {
     expect(() => createRandomStream(Number.NaN, "terrain")).toThrow(RangeError);
-    expect(() => createRandomStream(Number.POSITIVE_INFINITY, "terrain")).toThrow(
-      RangeError,
-    );
+    expect(() =>
+      createRandomStream(Number.POSITIVE_INFINITY, "terrain"),
+    ).toThrow(RangeError);
   });
 });
