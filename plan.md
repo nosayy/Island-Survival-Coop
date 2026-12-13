@@ -539,9 +539,34 @@ The final tools and versions are selected only after the engine, JavaScript runt
 - [x] User requested a repeatable, documented, test-first development process and continuity across chat windows.
 - [x] Mandatory plan-reading and plan-update rules documented.
 - [x] Provisional testing strategy documented.
-- [ ] Technical architecture and test tools approved.
-- [ ] Test dependencies installed and CI verified (blocked until architecture is approved and implementation is authorized).
-- [ ] No game implementation is authorized yet.
+- [x] Provisional technology stack selected by the user for technical validation (2026-12-13); this is not yet a verified final architecture.
+- [ ] Final architecture, provider limits/costs, device compatibility and test-tool versions validated and approved.
+- [ ] Test dependencies installed and CI verified (not started; no installation authorized yet).
+- [ ] Game implementation remains blocked until the complete design and technical plan are approved.
+- [x] User role agreed: primary hands-on tester on the two Android devices; assistant prepares and reviews code, tests and technical changes. Device-side results must be reported by the user or captured by an actually available test workflow.
+
+## Selected provisional technology stack (2026-12-13)
+
+The user approved this stack as the direction to validate. Selection does not mean that packages are installed, services are configured, performance is proven, or the architecture is ready for production.
+
+- Game language: TypeScript, compiled to JavaScript.
+- Game framework/rendering candidate: Phaser for the 2.5D/isometric game client.
+- Interface: HTML and CSS for menus and HUD, integrated with the game client.
+- Android packaging: Capacitor to package the web-based client as an Android application.
+- Multiplayer/server candidate: Cloudflare Workers with Durable Objects for authoritative two-player sessions and real-time communication.
+- Persistence candidate: SQLite storage associated with Durable Objects, subject to schema, limits, backup and recovery validation.
+- Repository and automation: GitHub on `main`, with GitHub Actions for CI and Android build automation.
+- Planned test tools: Vitest for unit tests and Playwright for browser/UI end-to-end tests. Android device automation still needs evaluation; manual two-device testing remains required.
+- Static checks: TypeScript strict type-checking, ESLint and formatting checks, with exact versions to be pinned after compatibility validation.
+
+### Validation required before implementation
+- Verify Phaser's isometric/world-rendering suitability and performance on both target Android devices.
+- Verify Capacitor Android build requirements and a GitHub Actions workflow that can produce an installable APK from a clean checkout.
+- Verify Cloudflare Workers/Durable Objects/SQLite current free-tier quotas, WebSocket behavior, persistence limits, pricing and expected usage for this two-player game.
+- Define secure account/invitation access, session ownership, equal player permissions, reconnect and conflict handling.
+- Define world save transactions, backup/restore and migration/versioning.
+- Confirm all package/runtime versions work together and can be maintained using the user's tablet-only workflow.
+- Only after these checks and approval may dependencies be installed and the minimal two-phone technical prototype begin.
 
 ## Required development cycle
 For each feature: plan → implement → test on both devices → fix → capture evidence when useful → update this plan → commit directly to main unless a different workflow is explicitly agreed.
