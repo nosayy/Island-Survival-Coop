@@ -1,4 +1,4 @@
-name: Quality checks
+name: Quality checks and GitHub Pages
 
 on:
   push:
@@ -9,9 +9,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_android:
+        description: "Build a debug APK (only when preparing an Android test milestone)"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: quality-${{ github.ref }}
@@ -20,8 +26,6 @@ concurrency:
 jobs:
   quality:
     name: Web quality and browser smoke test
-    outputs:
-      verified_sha: ${{ steps.commit_lockfile.outputs.verified_sha || steps.source_revision.outputs.verified_sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -41,9 +45,6 @@ jobs:
           npm --version
           test "$(node --version)" = "v24.24.0"
           test "$(npm --version)" = "11.21.3"
-
-      - name: Update lockfile from exact manifest
-        run: npm install --package-lock-only
 
       - name: Install exact dependency graph
         run: npm ci
@@ -66,9 +67,6 @@ jobs:
 
       - name: Enforce dependency audit threshold
         run: npm audit --audit-level=high
-
-      - name: Format project files
-        run: npx prettier --write .
 
       - name: Check formatting
         run: npm run format:check
@@ -110,30 +108,6 @@ jobs:
       - name: Production web build
         run: npm run build
 
-      - name: Commit verified formatting and lockfile changes
-        id: commit_lockfile
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          git add -u
-          git add package-lock.json
-          if git diff --cached --quiet; then
-            echo "No verified generated changes to commit."
-            echo "verified_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "style: format and verify project foundation"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
-          echo "verified_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - name: Set verified source revision for non-push runs
-        id: source_revision
-        if: success() && (github.event_name != 'push' || github.ref != 'refs/heads/main')
-        run: echo "verified_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-
       - name: Upload quality evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -147,9 +121,40 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
+  deploy-pages:
+    name: Deploy playable web build to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: quality
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Download verified web build
+        uses: actions/download-artifact@v6
+        with:
+          name: quality-evidence
+          path: .
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   android:
-    name: Capacitor Android debug APK
+    name: Capacitor Android debug APK (manual milestone only)
+    if: github.event_name == 'workflow_dispatch' && inputs.build_android
     needs: quality
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -158,8 +163,6 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.quality.outputs.verified_sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -180,9 +183,6 @@ jobs:
           npm --version
           test "$(node --version)" = "v24.24.0"
           test "$(npm --version)" = "11.21.3"
-
-      - name: Regenerate lockfile for non-push validation events
-        run: npm install --package-lock-only
 
       - name: Install locked JavaScript dependencies
         run: npm ci
@@ -236,4 +236,4 @@ jobs:
           name: island-survival-coop-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 7
