@@ -1,0 +1,26 @@
+{
+  "name": "island-survival-coop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": ">=26.15.0",
+    "npm": ">=11.21.3"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  }
+}

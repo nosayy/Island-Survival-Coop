@@ -967,6 +967,39 @@ Current recommendation (still provisional, not a final approved lockfile):
 - Gradle setup action `gradle/actions/setup-gradle@v6` with `cache-provider: basic` if used.
 - Do not select exact JDK, Android Gradle Plugin, Gradle wrapper, Android SDK Build Tools or Capacitor patch versions until the official Capacitor 9 Android template and plugin compatibility have been checked together. Then prove a clean-checkout APK build.
 
+
+
+### Verified candidate toolchain matrix (2026-12-13)
+
+| Component | Exact candidate | Evidence / qualification |
+|---|---:|---|
+| Node.js | 26.15.0 LTS | Current LTS security release; meets Capacitor Node 24+ and Vite 8 requirements. |
+| npm | 11.21.3 | Bundled with Node 26.15.0; exact version will be asserted in CI. |
+| Phaser | 4.3.0 | Current stable 2D/WebGL isometric framework candidate. |
+| Capacitor core / Android | 9.2.0 | Current stable package releases. |
+| Capacitor CLI | 9.1.1 | Current stable CLI package; same major line, verify with cap doctor. |
+| Vite | 8.4.2 | Current stable; supports Node 26. |
+| TypeScript | 6.0.3 | Stable; selected instead of TS 7 because typescript-eslint 8.75.0 warns TS 7 is not yet supported. |
+| Vitest | 5.1.2 | Current stable unit-test runner. |
+| Playwright | 1.65.2 | Current stable browser E2E runner. |
+| ESLint / typescript-eslint | 10.17.0 / 8.75.0 | Current stable versions. |
+| Prettier | 3.10.2 | Current stable formatter. |
+| JDK | Temurin 21 | LTS and supported by Gradle 9.x. |
+| Android Gradle Plugin | 9.4.1 | Current stable; Capacitor 9 template lineage uses AGP 9.4.1. |
+| Gradle wrapper | 9.9.1 | Security-patched 9.9 line. Do not use 9.8.2: official release notes list critical/high advisories fixed in later patches. |
+| Android SDK | API 37 candidate; minSdk 26 | Capacitor 9 supports API 26+; verify platform/build-tools availability in CI before pinning. |
+| GitHub runner | ubuntu-24.04 | Explicit runner label; avoid moving ubuntu-latest. |
+| Gradle action | gradle/actions/setup-gradle@v6, cache-provider: basic | Open-source GitHub cache provider; do not use enhanced commercial cache. |
+
+Evidence and limitations:
+- Capacitor 9 requires Node 24+ and supports Android API 26+; Android Studio 2026.1.4+ is required only for local IDE development. The tablet does not need Android Studio if cloud CLI builds work.
+- Capacitor's Android template history records AGP 9.4.1 and Gradle 9.8.2. AGP 9.4 requires Gradle 9.6.0 or newer. Gradle 9.8.2 has security advisories, so use 9.9.1 as the candidate and verify the combination in a clean CI build.
+- Gradle 9.9.1 supports Java 21. Node 26.15.0 includes npm 11.21.3.
+- Phaser remains a 2D engine, not a full 3D engine; custom freeform world coordinates, collision, construction and depth sorting must be validated on POCO X7 Pro and HONOR 90.
+- Sources checked 2026-12-13: https://nodejs.org/en/download/ ; https://nodejs.org/en/blog/release ; https://phaser.io/download/phaser4 ; https://capacitorjs.com/docs/getting-started/environment-setup ; https://capacitorjs.com/docs/android ; https://github.com/ionic-team/capacitor/releases ; https://github.com/ionic-team/capacitor/blob/main/android/CHANGELOG.md ; https://developer.android.com/reference/tools/gradle-api ; https://developer.android.com/build/releases/about-agp ; https://docs.gradle.org/9.9.1/userguide/compatibility.html ; https://docs.gradle.org/9.8.2/release-notes.html ; https://github.com/gradle/actions/blob/main/docs/setup-gradle.md ; npm registry release pages for the listed JavaScript tools.
+
+P4.1 remains open until the generated Capacitor Android template, SDK/build-tools availability and this exact combination are validated in a clean CI build. These are candidates, not runtime proof.
+
 ### Validation required before implementation
 - Verify Phaser's isometric/world-rendering suitability and performance on both target Android devices.
 - Verify Capacitor Android build requirements and a GitHub Actions workflow that can produce an installable APK from a clean checkout.
