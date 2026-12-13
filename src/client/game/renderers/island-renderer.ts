@@ -213,8 +213,18 @@ export class IslandRenderer {
       this.graphics.fillStyle(0x2d7048, 1);
       this.graphics.fillEllipse(anchor.x, anchor.y - 31 * scale, 25 * scale, 12 * scale);
       this.graphics.fillStyle(0x438b55, 1);
-      this.graphics.fillEllipse(anchor.x - 7 * scale, anchor.y - 35 * scale, 17 * scale, 8 * scale);
-      this.graphics.fillEllipse(anchor.x + 8 * scale, anchor.y - 34 * scale, 16 * scale, 8 * scale);
+      this.graphics.fillEllipse(
+        anchor.x - 7 * scale,
+        anchor.y - 35 * scale,
+        17 * scale,
+        8 * scale,
+      );
+      this.graphics.fillEllipse(
+        anchor.x + 8 * scale,
+        anchor.y - 34 * scale,
+        16 * scale,
+        8 * scale,
+      );
       this.graphics.fillEllipse(anchor.x, anchor.y - 40 * scale, 13 * scale, 8 * scale);
     } else if (decoration.kind === "boulder") {
       this.graphics.fillStyle(0x465b54, 1);

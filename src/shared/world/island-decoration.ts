@@ -26,9 +26,7 @@ const DECORATION_PLACEMENTS: readonly Readonly<{
   { id: "boulder-highland", kind: "boulder", x: 10, y: 7, terrain: "rock" },
 ];
 
-export function createStarterIslandDecorations(
-  island: IslandDefinition,
-): IslandDecoration[] {
+export function createStarterIslandDecorations(island: IslandDefinition): IslandDecoration[] {
   return DECORATION_PLACEMENTS.flatMap((placement) => {
     const cell = island.cells.find(
       (candidate) =>
