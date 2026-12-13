@@ -567,6 +567,23 @@ The user approved this stack as the direction to validate. Selection does not me
 - HONOR 90 RAM variant confirmed as 12 GB by the user; use this when defining memory budgets, while still profiling actual runtime memory use. Additional lower-end device coverage may still be needed before release.
 
 
+### Cloudflare backend candidate: initial official-limit review (2026-12-13)
+
+Status: promising candidate for a two-player prototype, not approved as the final backend and not yet tested.
+
+- Workers Free currently lists 100,000 requests/day, 10 ms CPU time per HTTP request and 128 MB memory per isolate. This Worker HTTP CPU limit is distinct from Durable Objects' own invocation/compute limits.
+- Durable Objects Free lists 100,000 billed requests/day and 13,000 GB-s/day of compute duration. WebSocket connection setup counts as a request; incoming WebSocket messages use a 20:1 request-billing ratio, while outgoing messages and protocol pings are not charged as requests.
+- Durable Objects can use SQLite on the Free plan. Current listed SQLite allowances are 5 million rows read/day, 100,000 rows written/day and 5 GB total stored data per account.
+- SQLite-backed Durable Objects have a documented per-object storage limit of 1 GB on Free (the 10 GB figure applies to Paid); keep one private world small and monitor actual usage.
+- The WebSocket Hibernation API is essential to investigate and likely required: ordinary accepted WebSockets can keep an object active and incur duration charges, while hibernation-compatible WebSockets can remain connected while the object sleeps. The object must persist important state because its in-memory state is discarded during hibernation.
+- Durable Objects may shut down or restart; WebSocket connections can be terminated during shutdown. Reconnect and recovery must therefore be normal, tested behavior, not an exceptional afterthought.
+- On the Free plan, exceeding a free Durable Objects allowance can cause further operations of that type to fail. Do not promise unlimited free play or rely on an automatic paid overage fallback.
+- Sources checked: Cloudflare Durable Objects pricing (https://developers.cloudflare.com/durable-objects/platform/pricing/); Durable Objects limits (https://developers.cloudflare.com/durable-objects/platform/limits/); Durable Object lifecycle (https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/); Workers limits (https://developers.cloudflare.com/workers/platform/limits/).
+
+Initial architecture implication:
+- If this provider is retained, model one Durable Object per private shared world, with two authenticated clients connected over WebSockets; use hibernation-compatible WebSocket handling, authoritative validation of shared mutations, compact updates, incremental durable persistence, and reconnect/resume.
+- Before approval, calculate request, incoming-message, compute-duration, SQL read/write and storage budgets for realistic play sessions (including both players online for several hours), then validate with a measured two-phone prototype. This is a feasibility hypothesis, not a confirmed implementation decision.
+
 ### Validation required before implementation
 - Verify Phaser's isometric/world-rendering suitability and performance on both target Android devices.
 - Verify Capacitor Android build requirements and a GitHub Actions workflow that can produce an installable APK from a clean checkout.
