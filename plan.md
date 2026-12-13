@@ -101,6 +101,19 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Zručnosti a technologický výskum
+- Každá činnosť má vlastnú zručnosť, napríklad ťažba, lov, rybolov, stavanie a varenie.
+- Zručnosti sa zlepšujú prirodzene používaním príslušnej činnosti.
+- Vyššia úroveň zručnosti umožňuje efektívnejšiu prácu a sprístupňuje nové možnosti.
+- Technológie sa odomykajú prostredníctvom spoločného výskumného stromu.
+- Výskum vyžaduje získavanie dát, vzoriek, plánov a špeciálnych surovín.
+- Výskum prebieha v laboratóriu pomocou výskumných zariadení.
+- Technologický postup vedie od primitívnych nástrojov až po pokročilú techniku.
+- Obaja hráči zdieľajú všetky odomknuté technológie a spoločný výskumný pokrok.
+- Niektoré technológie vyžadujú objavenie konkrétnych miest alebo zariadení.
+- Hráči sa môžu špecializovať na určité oblasti, ale špecializácia neobmedzuje možnosti druhého hráča.
+- Presné kategórie zručností, úrovne, rýchlosť rastu a štruktúra výskumného stromu zostávajú na neskoršie doladenie.
+
 ### Príbeh a jeho odhaľovanie
 - Obaja hráči majú spoločný denník, do ktorého sa automaticky zapisujú objavy a dôležité udalosti.
 - Príbeh sa odhaľuje prostredníctvom dokumentov, listov, nahrávok a ďalších záznamov nájdených vo svete.
@@ -318,7 +331,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 17. [x] Diving: shallow early dives, unlockable suits and oxygen tanks, underwater caves/wrecks/ruins/labs, deep-sea access, marine life/resources/hazards, later submersibles and co-op rescue.
 18. [x] Exploration rewards: treasures, story clues, rare resources, technology/blueprints/research data, secret locations, unique biology, repairable facilities, newly unlocked regions, cosmetic/gear rewards and higher-risk expeditions.
 19. [x] Story delivery: shared automatic journal, found documents/letters/recordings, major location/technology milestones, environmental storytelling, co-op secrets, shared story progress and non-linear discovery without time pressure.
-20. Skills and research detail: skill categories, progression rates, research resources, unlock trees and technology tiers.
+20. [x] Skills and research: activity-specific skills improve through use and unlock efficiency/options; shared lab-based research tree consumes data, samples, plans and special resources; technology progresses from primitive to advanced, some unlocks require discoveries, and optional specialization never restricts the other player.
 21. Multiplayer sessions: invitations, reconnecting, player absence, ownership and what happens if one player is offline.
 22. World saving and recovery: save frequency, backups, conflicts, rollback and protection against lost progress.
 23. Interface and controls: HUD, inventory screens, interaction, accessibility and touch/keyboard layouts.
