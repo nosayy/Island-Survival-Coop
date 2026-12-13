@@ -34,8 +34,8 @@ The user explicitly approved the complete game-design proposal and the presented
 - [ ] **P2 — Complete and validate technical architecture.** The user approved the presented provisional architecture and its stated limitations on 2026-12-13. Provider, platform compatibility, formal schemas, measured budgets, security, runtime and recovery details remain open for validation.
 - [x] **P3 — User approval gate.** The user explicitly approved the complete presented game-design baseline and provisional technical architecture, including the disclosed open items and limitations, on 2026-12-13. Evidence: explicit approval in the conversation. This authorizes P4 preparation; it does not prove technical compatibility, free-tier suitability or runtime correctness.
 - [ ] **P4 — Toolchain and CI foundation.** Only after P3: install/pin dependencies, configure CI and prove clean reproducible Android builds. User is not asked to install development tooling manually unless a device install/test is required.
-- [ ] **P5 — Two-device vertical slice.** Only after P4: private account/invite, shared session, player movement, one shared mutation, durable save, disconnect/reconnect and recovery on both phones.
-- [ ] **P6 — Full gameplay implementation.** Only after P5 passes: implement the complete game in dependency order, one independently testable task at a time.
+- [ ] **P5 — Playable core, then two-device vertical slice.** First build and verify a fun, controllable single-device island prototype (coordinate system, island, player, touch/keyboard movement, camera, collision and one interaction). Only after that core works, add private accounts/invites, shared session, authoritative sync, persistence and reconnect.
+- [ ] **P6 — Full gameplay implementation.** After the playable core and two-device vertical slice: implement survival, gathering/inventory, construction, crafting, ecology, exploration and progression one independently testable task at a time.
 - [ ] **P7 — Integration, optimization and release candidate.** All features integrated; automated, multiplayer, persistence, security, performance and two-device regression tests pass.
 - [ ] **P8 — User acceptance and release.** User completes the agreed playthrough/acceptance checklist on both phones; release artifacts and recovery/rollback instructions are verified.
 
@@ -103,6 +103,7 @@ The IDs below are the canonical top-level work items. Detailed checklists elsewh
 - [ ] P4.6 Install the debug build on both phones and record startup, orientation, safe-area, input and basic performance smoke-test evidence.
 
 #### P5 — Two-device vertical slice
+- [ ] P5.0 Implement the single-device playable core prototype before multiplayer: isometric world coordinates, one island, controllable player, touch/keyboard input, camera, collision and a basic interaction.
 - [ ] P5.1 Implement independent accounts/session authentication and private invitation for exactly two members.
 - [ ] P5.2 Implement exclusive authoritative world session and either-member launch/resume.
 - [ ] P5.3 Synchronize both player positions with prediction/interpolation and measured network behavior.
@@ -2359,7 +2360,7 @@ Every child task below is handled separately, in this order:
 
 #### P4.2 — Repository structure and engineering boundaries
 - [x] P4.2.1 Define final top-level folders for client, shared contracts, backend, assets, tests and build scripts. **Evidence:** architecture document and actual folder layout committed in `adf6ddb9f0581cd298e94178998408243411df98`, stale test path removed in `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; Node 24 CI run `49155817655`, web job `151213004100`, passed formatting, lint, strict typecheck, unit tests (3/3), Playwright browser smoke (1/1) and production Pages build. The Pages deployment is handled by the same run. No gameplay behavior was changed.
-- [ ] P4.2.2 Define and enforce import boundaries: rendering cannot own authoritative game rules; UI cannot import server internals; shared code cannot depend on Phaser, DOM or server adapters. **Test:** automated ESLint boundary fixtures reject deliberate forbidden imports. Task card and candidate implementation are recorded below; completion awaits green CI.
+- [ ] P4.2.2 Define and enforce import boundaries: rendering cannot own authoritative game rules; UI cannot import server internals; shared code cannot depend on Phaser, DOM or server adapters. **Test:** automated ESLint boundary fixtures reject deliberate forbidden imports. **Deferred:** user reprioritized the playable game core ahead of further architecture guardrails; revisit after the core prototype.
 - [ ] P4.2.3 Define naming, error handling, logging, units, coordinate conventions and serialization conventions. **Test:** representative modules follow the rules and lint catches violations where possible.
 - [ ] P4.2.4 Add typed configuration loading and safe defaults. **Test:** missing, malformed and out-of-range configuration is rejected with a useful error.
 - [ ] P4.2.5 Add a minimal application bootstrap with explicit lifecycle states. **Test:** start, shutdown, restart and failed initialization do not create duplicate scenes/listeners.
@@ -2662,7 +2663,7 @@ Every child task below is handled separately, in this order:
 1. Keep ordinary development on the web loop: web quality checks → Pages build → Pages deploy; test each gameplay change in the Android browser.
 2. Verify Pages deployment and mobile asset loading; verify ordinary pushes do not trigger Gradle/Android builds.
 3. Run a clean Android APK build only on explicit milestone dispatch, then complete the remaining P4 security/reproducibility and two-phone checks.
-4. Only after P4 exit criteria pass, begin P5. Do not start broad P6 gameplay while the two-device shared-world vertical slice is unproven.
+4. User-priority override (2026-12-13): build P6.1–P6.3 as a single-device playable core prototype before P5 multiplayer. Do not block core gameplay on nonessential CI hardening or APK work. Once movement, camera, collision and basic interaction work in the Pages build, return to P5 for private two-device co-op. Then continue P6.4 onward.
 5. Continue P1/P2 documentation refinement only when it does not distract from or conflict with this authorized implementation sequence.
 
 
@@ -2685,10 +2686,10 @@ Every child task below is handled separately, in this order:
 
 - **Current approved state:** P3 approval is complete. Toolchain preparation and implementation are authorized; no paid services or physical-device testing are assumed.
 - **Current runtime baseline:** Node.js 24.24.0 LTS + npm 11.21.3. The .nvmrc, package engines, lockfile and both Actions jobs must match. Node 26 run results are historical only.
-- **Current phase:** P4 — toolchain and CI. The broad runtime/dependency/GitHub Actions/Android toolchain refresh passed in run 49151958132 (web job 151200655472, Android job 151200985004). P4.1.7 API/WebView details are deferred until a native milestone; P4.1.8 version matrix, security/reliability and reproducibility checks remain open. Routine APK and two-phone native tests are deferred under the user-approved Pages-first workflow.
+- **Current phase:** playable core prototype, Pages-first. The Node 24 toolchain, modular folder structure and Pages deployment loop are established. Nonessential P4 hardening tasks remain tracked but are not blockers for the first single-device core. Native API/WebView and APK work remain deferred.
 - **Device baseline update (2026-12-13):** the user confirmed that **both Android test devices run Android 16**. API level and WebView versions are not yet recorded. Keep P4.1.7 open only for those technical details; do not ask the user to collect them now or let this block Pages-first gameplay development. Revisit them when native APK/WebView validation becomes an active milestone.
 - **Latest verified baseline before refresh:** run 49150263103 (web job 151195331742, Android job 151195679013) from commit 47c3b78fd4937b63a2f718ba68085fc6032ee3b7 passed. The old actions/cache@v4 Node 20 warning has been addressed by upgrading workflow actions; the refreshed action set is being validated in run 49150896595.
-- **Then:** complete P4.1.8 version matrix and CI reporting; P4.2 architecture boundaries; P4.3.8–P4.3.9; P4.4 security/reliability; P4.5 web-first clean-build/reproducibility checks. Keep P4.1.7 and P4.6 native-only checks deferred until the planned APK milestone.
+- **Next:** build the playable core in this order: P6.2.1 coordinate math; P6.2.2 deterministic seed streams; P6.2.4 hand-authored island; P6.2.5 terrain rendering; P6.1.3 touch/keyboard input abstraction; P6.3.1 spawn/facing; P6.3.2 movement; P6.3.3 movement feel; P6.2.8/P6.3.4 collision; P6.3.5 camera follow; P6.3.6 animation; P6.3.8 interaction. Then return to P5 multiplayer. Keep remaining P4 hardening and P4.6 native-only work deferred unless a concrete issue blocks core development.
 - **User action now:** none. Both devices are confirmed on Android 16. Continue ordinary development and testing through GitHub Pages in the Android browser; do not ask for APK installation, API-level or WebView details during current Pages-first work.
 - **Commit discipline:** one meaningful commit after the coherent task's checks pass; no commits for intermediate or failing states. Record exact task IDs, tests, CI run, commit SHA, fresh-fetch verification and remaining limitations.
 - **Latest verified CI evidence:** run `49150263103` on source `47c3b78fd4937b63a2f718ba68085fc6032ee3b7`; web job `151195331742` and Android job `151195679013` both succeeded. Node 24 developer CLI verification, quality checks, browser smoke test, production build and Android debug APK build passed. Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49150263103. Earlier clean Node 24 baseline run `49148152995` is retained as historical evidence.
@@ -2715,7 +2716,7 @@ Every child task below is handled separately, in this order:
 - [x] User opened `https://nosayy.github.io/Island-Survival-Coop/` on an Android device and explicitly confirmed that it loads.
 - Scope limitation: this verifies deployment and page startup only. It does not verify character movement, touch gameplay, asset behavior through every scene, multiplayer, saving, APK installation or two-phone compatibility.
 - The previous Pages deployment stall was resolved by the retry-safe unique artifact naming in commit `e02e7aa1bb728ffe3cf2f841b3b4855e47697b6b`; this run completed the deploy step successfully.
-- **Next task remains P4.1.7:** collect the two phones' Android/API/WebView baselines; current device metadata alone is incomplete.
+- **Superseded next-action note:** native API/WebView collection is deferred. The next development task is the playable core prototype, not device metadata.
 
 
 ## User-confirmed Pages-first development decision — 2026-12-13
@@ -2724,7 +2725,7 @@ Every child task below is handled separately, in this order:
 - **Do not make APKs part of the ordinary development loop.** No APK build, install or APK-related user task is needed now. APK generation is deferred until a planned native Android milestone, a specific native-only test, or the later two-device packaging/acceptance phase explicitly requires it. The Android workflow remains manual-only (`workflow_dispatch` with `build_android=true`); ordinary pushes and pull requests must continue to skip Android Gradle and APK artifact upload.
 - Before any future APK milestone, run the web quality suite and Pages deployment as usual; only then trigger the manual Android build if the milestone actually needs it. Never imply that a Pages browser test proves native APK behavior.
 - **Device fact supplied by the user:** both test devices run Android 16. API levels and Android System WebView versions have not been verified. This is recorded as partial device baseline only; it is not a blocker for current Pages-first work and must not trigger repeated requests to the user now.
-- **Current working mode:** Pages-first development and user testing. Continue the detailed task register in order, while keeping native-only checks deferred until they are relevant. Do not mark Android packaging or two-phone native acceptance complete.
+- **Current working mode:** build and test the single-device core through GitHub Pages in the Android browser. The user should not be asked to make further design or technical decisions unless genuinely necessary. APK and native-only checks remain deferred. Do not mark multiplayer or two-phone acceptance complete.
 
 
 ## Toolchain version matrix and verification policy — 2026-12-13
@@ -2781,24 +2782,21 @@ The routine Pages-first workflow must report and assert the JavaScript toolchain
 - Architecture guide: `docs/ARCHITECTURE.md`. Main implementation commits: `adf6ddb9f0581cd298e94178998408243411df98` and `0eab1db34ad5d9af148a20e8852e320a5d8862fc`.
 
 
-### P4.2.2 task card — enforce module dependency boundaries
+### Priority correction — playable core before multiplayer (2026-12-13)
 
-- **Behavior:** make the intended dependency direction executable rather than relying on documentation.
-- **Expected files:** `eslint.config.js`, `tests/unit/architecture.test.ts`, this plan.
-- **Rules:** client may depend on shared contracts/utilities but not server internals; shared and server layers may not import Phaser, Capacitor or browser globals; shared may not import client/server modules.
-- **Tests:** use ESLint's programmatic API against virtual TypeScript fixtures for forbidden client/server/shared imports and browser globals; also prove a valid client-to-shared import is accepted.
-- **Regression risks:** ESLint flat-config matching, TypeScript virtual file paths and false positives on permitted client imports.
-- **Candidate implementation:** pending CI verification.
+The user correctly clarified that the game must have a real playable core before more technical administration or the two-device backend becomes the focus.
 
+**New execution order**
+1. Keep the existing Node 24 / Pages quality loop stable. Do not add more nonessential CI/architecture work while it does not block gameplay.
+2. Build the single-device isometric island prototype using the existing detailed P6.1–P6.3 tasks: world coordinates and deterministic island data; render one coherent island; spawn a controllable character; touch and keyboard movement; camera follow; collision; basic contextual interaction.
+3. Deploy each verified slice to GitHub Pages and test it in the Android browser. No APK work is required.
+4. Only after the core is genuinely playable, return to P5 for private two-player accounts, shared world/session, authoritative synchronization, persistence and reconnect.
+5. Then continue P6.4 onward with survival, gathering, inventory, construction, crafting, ecology, exploration and progression.
 
-- **P4.2.2 first verification attempt:** run `49156102429` stopped at Prettier because the new architecture fixture had a formatting violation; no lint/type/unit/E2E result was inferred from that attempt. The fixture was reformatted before rerunning the complete suite.
+**Important scope distinction:** this is a single-device gameplay prototype first, not a decision to abandon the approved private two-player co-op design. Multiplayer is postponed until the core controls and world are real. Existing P5 two-device acceptance requirements remain mandatory before the full co-op game is considered complete.
 
+**Current core task order:** P6.2.1 → P6.2.2 → P6.2.4 → P6.2.5 → P6.1.3 → P6.3.1 → P6.3.2 → P6.3.3 → P6.2.8/P6.3.4 → P6.3.5 → P6.3.6 → P6.3.8. Each remains a separate tested slice; do not mark a parent complete based on a static scene.
 
-- **P4.2.2 second verification attempt:** the simplified fixture still failed the repository-wide Prettier check in run `49156299371`; no later checks ran. Replacing the fixture with short, isolated cases to remove formatting ambiguity before the next CI run.
+**User burden:** no more routine questions. The assistant owns implementation, testing, plan updates and Pages deployment. Ask only if a real product decision cannot be derived from the already approved design.
 
-
-- **P4.2.2 formatter diagnosis:** two consecutive runs failed only on the architecture fixture's formatting. A temporary CI diagnostic will print Prettier's canonical output so the exact difference can be corrected; it will be removed immediately afterward.
-
-- **P4.2.2 formatter diagnosis resolved:** Prettier condensed two short single-line `ruleIds` calls; the exact canonical formatting is now applied. The temporary diagnostic workflow step is removed in the same cleanup commit.
-
-- **P4.2.2 type-check finding:** after formatting passed, strict TypeScript caught a possibly undefined first ESLint result because `noUncheckedIndexedAccess` is enabled. The test helper now handles the empty-result case explicitly before accessing diagnostics.
+**P4.2.2 status:** its unfinished ESLint fixture experiment is reverted in the same cleanup that restores the last known-good lint configuration. The task remains open and deferred; no failed experiment is counted as completion.
