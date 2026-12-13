@@ -31,13 +31,14 @@ This file is the source of truth for project progress and confirmed design decis
 - The narrative is intended to be open-ended rather than ending the entire game at one fixed final chapter. Players should be able to continue living, building, exploring and progressing together after major story revelations.
 - After the major mystery is revealed, long-term play should combine new expeditions, newly accessible islands/regions, further technologies and ambitious shared construction projects. The specific content and cadence remain to be designed.
 
-### Wildlife and creatures
+### Wildlife, hunting and food cultivation
 - The archipelago combines common realistic tropical wildlife, rare species to discover and a limited number of mysterious creatures connected to the abandoned technological sites and the sea-event mystery.
 - The overall world and creature presentation should remain grounded and believable rather than shifting into a fantasy setting.
 - Wildlife AI uses tiered complexity for Android performance: common animals use optimized simpler behavior, while rare and dangerous species receive more advanced behaviors. Nearby creatures can be simulated in greater detail and distant wildlife should use lightweight or inactive representations where appropriate.
 - The ecosystem should be simulated in a complete but Android-optimized way: animals reproduce, have offspring and populations can decline if players hunt excessively. Exact species, reproduction rates, migration, population recovery and ecological balance remain to be designed.
 - Wildlife resource systems include hunting, fishing and traps, with animal-derived materials such as meat, hides and bones used for survival, cooking and crafting. Exact methods, species rules and yields remain to be designed.
 - Hunting equipment progresses from primitive spears, bows and simple traps toward more advanced hunting tools and technology. Exact equipment tiers, recipes and balance remain to be designed.
+- Food and useful plants can be gathered from the natural environment, while players can also establish and gradually expand their own gardens and farms. Exact crops, growing seasons, farming mechanics and progression remain to be designed.
 
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
