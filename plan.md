@@ -621,13 +621,13 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [x] Draft canonical world axes/units/origin, projection separation and coordinate conversion contract (proposal recorded; approval and tests remain open).
 - [x] Draft deterministic PRNG/seed-stream and stable-ID requirements (algorithm selection and cross-client tests remain open).
 - [x] Draft world/island/chunk hierarchy, streaming, terrain-query and cross-boundary entity requirements (numeric budgets and benchmarks remain open).
-- [ ] Define entity lifecycle, ownership, replication relevance and despawn/reload behavior.
+- [x] Draft entity/session lifecycle, replication relevance tiers and reload behavior; [ ] finalize entity-specific lifecycle contracts and benchmark limits.
 - [x] Draft multiplayer transport/protocol envelope, message classes, sequencing/acknowledgements, retries, idempotency, validation, synchronization and recovery rules; [ ] finalize transport, encoding and numeric limits after provider/device tests.
 - [x] Draft authoritative movement replication, prediction/reconciliation, interpolation and disconnect/reconnect behavior; [ ] select tick/cadence and tuning values from two-device measurements.
-- [ ] Define conflict/transaction rules for all simultaneous shared-world actions.
+- [x] Draft common authoritative command pipeline and transaction/conflict principles; [ ] complete per-system conflict matrix and concurrency tests.
 - [ ] Define account authentication, token refresh/revocation, invite security, membership enforcement and abuse/rate-limit policy.
 - [x] Draft logical world database catalogue, transaction boundaries, checkpoint publication, backup/restore and growth principles; [ ] finalize physical schema, indexes, provider and measured limits.
-- [ ] Define save consistency guarantees, autosave frequency, checkpoint intervals, recovery point/objectives and recovery testing.
+- [x] Draft server runtime recovery, checkpoint coordination and pause/resume consistency principles; [ ] set checkpoint cadence, recovery objectives and prove them with failure tests.
 - [ ] Define observability and privacy-safe diagnostics, including how the user can submit logs without exposing secrets.
 - [ ] Define asset pipeline, formats, atlases, loading strategy, compression, memory budgets and licensing/source tracking.
 - [ ] Define accessibility and localization approach, safe-area/layout behavior and input rebinding contracts.
@@ -1052,6 +1052,107 @@ Required persistence tests before release:
 - Kill the app during a save, disconnect during a mutation, force duplicate/out-of-order commands, simulate database/write failure and reconnect both devices.
 - Verify that accepted important actions are not lost or duplicated, stale clients cannot overwrite newer data, incomplete checkpoints are ignored, corrupt checkpoints fall back safely and backups can actually be restored.
 - Run repeated save/restore and schema migration tests using seeded test worlds; verify both clients see identical restored state.
+
+### Proposed authoritative world-server runtime and simulation lifecycle (2026-12-13)
+
+Status: logical runtime design for architecture review only. This describes responsibilities and lifecycle, not a deployed always-running server or a final Cloudflare implementation. A per-world authoritative session actor/worker is the leading model; its exact runtime, scheduling guarantees, CPU limits, hibernation behavior and persistence integration must be validated against the selected provider.
+
+#### 1. One authoritative world session
+- Treat each private two-player world as one logical authority boundary with a stable world ID, one active session epoch and a monotonically increasing committed world revision.
+- At most one authoritative simulation instance may commit mutations for a world at a time. Use provider-supported single-owner/serialized execution or an explicit lease/fencing mechanism; never rely on both phones agreeing who is host.
+- The phones are presentation/input clients. Neither phone runs a privileged host simulation, and neither can write canonical world state directly.
+- The session runtime owns command validation, world mutation ordering, simulation scheduling, state replication, connection leases and save/checkpoint coordination. Durable database state remains the recovery source; in-memory runtime state is a cache of committed state plus clearly tracked uncommitted transient simulation.
+- Bind every runtime activation to a session epoch/fencing token. After restart or ownership change, messages from an older epoch are rejected so a stale runtime cannot commit alongside its replacement.
+- Keep world-specific state isolated. A failure, overload or malformed command in one world must not corrupt another world or leak its data.
+
+#### 2. Session lifecycle state machine
+Use explicit server-owned states, not a client-controlled boolean:
+- **Paused:** both members are offline; simulation is stopped; the last valid committed checkpoint/revision is authoritative.
+- **Starting:** a member authenticates and requests resume; server acquires exclusive world authority, loads metadata/checkpoint and required changes, validates versions/integrity, creates a new session epoch and prepares region state.
+- **Running:** at least one authorized player is connected; accepted gameplay commands and active-world simulation proceed.
+- **Degraded:** the session remains authoritative but is under pressure or has a recoverable dependency issue; optional/distant simulation and cosmetic replication may be reduced while critical commands and persistence remain protected.
+- **Stopping:** both players have intentionally left or their connection leases expired after a grace period; stop accepting new gameplay commands, resolve in-flight transactions, persist final clock/system state and publish a verified checkpoint.
+- **Recovering:** runtime restart, database interruption or integrity problem requires reload from the latest valid checkpoint plus committed changes. Do not accept gameplay mutations until authority and state are verified.
+- A transition is committed by the server and associated with a session epoch/revision. Client UI may display a requested transition but cannot declare it complete.
+- If final checkpoint creation fails, retain the previous valid recovery point, report that save/pause is not yet confirmed, and retry safely. Do not silently mark the world paused while accepted changes remain only in volatile memory.
+
+#### 3. Command processing pipeline
+Every discrete gameplay action follows the same auditable path:
+1. Authenticate connection and verify current session epoch, world membership and action permission.
+2. Validate message schema, size, rate limit, command ID and payload hash.
+3. Check expected entity/container/world revision and any required preconditions.
+4. Validate gameplay rules against authoritative state: distance, line of interaction where relevant, tool/equipment, inventory, stamina/health, recipe unlock, structure support, collision, station availability and resource availability.
+5. Calculate the complete mutation without publishing partial state.
+6. Commit coupled records, processed-command result and ordered world change in one transaction or an explicitly recoverable durable workflow.
+7. Only after commit, update the runtime's committed revision and publish result/deltas to connected clients.
+8. If the result is uncertain because the connection/database response was interrupted, query by the same command ID; never repeat the action under a fresh ID until its outcome is known.
+- High-frequency movement samples are not treated as durable discrete commands. They feed the authoritative movement simulation and are persisted at a measured cadence/checkpoint boundary.
+- A rejected command returns a stable reason code and relevant current revision; client prediction/UI is reconciled to authoritative state.
+- Expensive generation, large exports and other work that may exceed a single bounded request must run as resumable, versioned jobs with progress and idempotent steps, not as one unbounded transaction.
+
+#### 4. Simulation scheduling and time domains
+Keep these clocks separate:
+- **Render clock:** each phone's local frame presentation; never authoritative.
+- **Input/network clock:** local input sampling and message delivery; adaptive to device/network conditions.
+- **Simulation clock:** server-owned active-world time and simulation steps.
+- **Persistence clock:** checkpoint/backup scheduling and durable command commits.
+- **Real UTC clock:** audit timestamps, invitation expiry, connection leases and operational monitoring; not a substitute for in-game time.
+
+Rules:
+- In-game time advances only while the shared world is Running, unless a separately approved bounded offline-progression rule is later defined.
+- When both players leave and the world reaches Paused, day/night, weather transitions, animal movement, crafting timers, machine production, crop growth, spoilage, fuel use and hazards stop by default. This is consistent with the confirmed "world pauses" rule.
+- The existing idea of limited plant regrowth while away is an unresolved exception, not permission for full offline simulation. Decide later whether any bounded, deterministic elapsed-time catch-up is allowed for selected systems; if approved, it must have explicit caps and must not consume resources or create dangerous catch-up outcomes unexpectedly.
+- Use a monotonic server clock for elapsed simulation intervals while Running. Wall-clock jumps, device time changes and client timestamps cannot accelerate or rewind the world.
+- Store world simulation time and last committed simulation tick in durable state. On restart, resume from committed simulation state; do not infer a huge elapsed simulation interval from the time the server was down.
+- Sleep-to-morning is a separate gameplay action requiring both players' agreement. It is not a server shutdown or an implicit clock jump.
+
+#### 5. System update tiers and bounded work
+Do not run every world entity at full detail on every simulation step:
+- **Tier 0 – critical nearby:** players, nearby collision, active combat, interaction targets, nearby wildlife and machinery currently affecting player-visible outcomes. Update at the required gameplay cadence.
+- **Tier 1 – active region:** nearby but non-critical wildlife, crops, production facilities, resource nodes and local weather effects. Use lower or event-driven cadence where safe.
+- **Tier 2 – distant region:** population/ecosystem summaries, distant production summaries and regional weather state. Use coarse aggregated updates or scheduled events, not per-creature/per-machine frame simulation.
+- **Tier 3 – inactive region:** retain durable state and process only explicitly required deterministic events when the region becomes active; do not simulate every decorative or distant entity continuously.
+- Interest management must consider the union of both players' active regions for shared simulation. A region cannot be treated as inactive merely because one client cannot see it if the other player is there or a shared system depends on it.
+- Schedule work in bounded batches with per-step CPU/entity limits. Spread expensive work over multiple ticks; never block movement/critical commands on full-world wildlife, terrain or backup processing.
+- Use deterministic ordering for systems that mutate shared state: stable entity/system ordering, explicit phase order and seeded random streams. If cross-device/client visual effects are approximate, keep them out of canonical outcomes.
+- Prefer event-driven transitions for timers (crafting completion, spoilage thresholds, crop stages, weather phase changes) where possible, while still validating due events against authoritative simulation time and current entity revision.
+- Catch-up after a brief runtime pause must be bounded. If elapsed active time must be reconciled, process a limited number of steps or deterministic aggregated events and expose backlog; never execute an unbounded loop that can exhaust the runtime.
+
+#### 6. Suggested server tick phases
+A candidate logical order for one authoritative simulation step:
+1. Drain and validate bounded inbound commands/input samples.
+2. Apply accepted discrete commands in a deterministic commit order.
+3. Advance authoritative player movement and collision.
+4. Resolve interactions/combat/health effects whose preconditions depend on the new positions.
+5. Advance nearby wildlife AI and immediate ecosystem interactions.
+6. Advance active production, power, farming and survival timers.
+7. Apply world clock, weather and environment transitions due for this step.
+8. Resolve queued world events and update region/entity revisions.
+9. Publish compact replication batches and command results after committed state is known.
+10. Schedule persistence/metrics work without blocking the next critical step.
+
+This order is a proposal; exact phase dependencies must be reviewed per system. Durable mutations still obey transaction boundaries and must not be assumed committed merely because a simulation phase ran.
+
+#### 7. Restart, overload and provider failure
+- On process/runtime restart, acquire a new fenced session epoch, load the latest verified checkpoint, replay only committed change records after its revision, restore due-event queues and validate schema/content/generator compatibility before accepting commands.
+- Any uncommitted in-memory simulation work may be discarded and recomputed from the last committed state. Define acceptable recovery-point loss for transient movement separately from critical actions; accepted durable actions must not be lost.
+- On database unavailable/timeout, stop accepting mutations that cannot be durably committed. Do not acknowledge success optimistically. The client should show a clear reconnect/saving state and retain command IDs for outcome queries.
+- On high CPU/queue pressure, reduce distant/detail simulation and optional effects first, coalesce replaceable movement updates and apply backpressure. Preserve command validation, critical nearby simulation, world consistency and durable commits.
+- If a provider limit is approached, reject/defer non-critical work with bounded retry rather than allowing memory/CPU/queue growth without limit.
+- Record restart reason, session epoch, last committed revision, checkpoint ID, queue depth, tick duration, skipped/deferred work and error categories without logging secrets.
+- Provider-specific behavior such as hibernation, alarms/timers, CPU accounting, websocket lifecycle, SQLite transaction limits and storage quotas must be tested before relying on it for this state machine.
+
+#### 8. Required server-runtime verification
+- [ ] Define exact state transitions, lease/grace rules and simultaneous disconnect behavior.
+- [ ] Prove only one fenced runtime can commit a world at a time, including crash/restart races.
+- [ ] Verify accepted commands are durable before acknowledgement and uncertain outcomes are recoverable by command ID.
+- [ ] Test world pause/resume: all simulation domains stop when both players leave and resume without unintended offline catch-up.
+- [ ] Decide whether limited plant regrowth during offline pause is retained, removed or implemented as bounded catch-up.
+- [ ] Measure tick duration, CPU, memory, active entity counts and queue pressure for realistic worst-case worlds.
+- [ ] Test tier changes as players travel between islands and when players are in different regions.
+- [ ] Test overload, database outage, provider restart, app backgrounding, mobile disconnect and repeated reconnect.
+- [ ] Verify distant/inactive simulation cannot change shared state in a way that surprises or disadvantages either player.
+- [ ] Validate actual provider scheduling/hibernation/SQLite semantics and free quotas with a representative workload before selecting the runtime platform.
 
 ### Proposed world database, transaction and backup architecture (2026-12-13)
 
