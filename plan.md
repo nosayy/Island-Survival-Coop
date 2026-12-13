@@ -101,6 +101,15 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Navigácia a mapa sveta
+- Každý objavený ostrov má vlastnú detailnú mapu.
+- Mapa sa postupne automaticky dopĺňa podľa miest, ktoré hráči navštívia.
+- Objavené miesta, ruiny, vraky a nebezpečné oblasti sa zaznamenávajú do mapy.
+- Obaja hráči zdieľajú jednu spoločnú mapu a všetky objavy.
+- GPS a pokročilé navigačné funkcie sa odomykajú až technologickým postupom.
+- Veľká prehľadová mapa celého súostrovia, kompas a vlastné ručne pridávané značky neboli v tejto otázke vybrané.
+- Presný vzhľad máp, mierka, vrstvy, súradnice a navigačné zariadenia zostávajú na neskoršie doladenie.
+
 ### Prírodné katastrofy a environmentálne riziká
 - Tropické búrky, silný vietor a prívalové dažde ovplyvňujú pohyb, expedície a základňu.
 - Blesky môžu poškodiť budovy a zariadenia.
