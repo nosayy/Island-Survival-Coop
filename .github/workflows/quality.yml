@@ -214,9 +214,10 @@ jobs:
 
       - name: Pin current Android Gradle plugin and wrapper
         run: |
-          sed -i "s#com.android.tools.build:gradle:[0-9.]*#com.android.tools.build:gradle:9.5.3#" android/build.gradle
+          find android -type f -name "*.gradle" -print0 | xargs -0 sed -i "s#com.android.tools.build:gradle:[0-9.]*#com.android.tools.build:gradle:9.5.3#g"
           sed -i "s#distributionUrl=.*#distributionUrl=https://services.gradle.org/distributions/gradle-9.9.3-all.zip#" android/gradle/wrapper/gradle-wrapper.properties
-          grep -q "com.android.tools.build:gradle:9.5.3" android/build.gradle
+          grep -R -n "com.android.tools.build:gradle:" android --include="*.gradle"
+          test "$(grep -R "com.android.tools.build:gradle:" android --include="*.gradle" | grep -v "com.android.tools.build:gradle:9.5.3" | wc -l)" -eq 0
           grep -q "gradle-9.9.3-all.zip" android/gradle/wrapper/gradle-wrapper.properties
           chmod +x android/gradlew
 
