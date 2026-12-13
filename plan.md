@@ -2789,3 +2789,6 @@ The routine Pages-first workflow must report and assert the JavaScript toolchain
 - **Tests:** use ESLint's programmatic API against virtual TypeScript fixtures for forbidden client/server/shared imports and browser globals; also prove a valid client-to-shared import is accepted.
 - **Regression risks:** ESLint flat-config matching, TypeScript virtual file paths and false positives on permitted client imports.
 - **Candidate implementation:** pending CI verification.
+
+
+- **P4.2.2 first verification attempt:** run `49156102429` stopped at Prettier because the new architecture fixture had a formatting violation; no lint/type/unit/E2E result was inferred from that attempt. The fixture was reformatted before rerunning the complete suite.
