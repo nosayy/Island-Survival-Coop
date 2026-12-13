@@ -17,10 +17,7 @@ describe("module dependency boundaries", () => {
   });
 
   it("rejects client imports of server internals", async () => {
-    const rules = await ruleIds(
-      'import "../server/world";',
-      "src/client/architecture-fixture.ts",
-    );
+    const rules = await ruleIds('import "../server/world";', "src/client/architecture-fixture.ts");
     expect(rules).toContain("no-restricted-imports");
   });
 

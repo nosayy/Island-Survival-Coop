@@ -2798,3 +2798,5 @@ The routine Pages-first workflow must report and assert the JavaScript toolchain
 
 
 - **P4.2.2 formatter diagnosis:** two consecutive runs failed only on the architecture fixture's formatting. A temporary CI diagnostic will print Prettier's canonical output so the exact difference can be corrected; it will be removed immediately afterward.
+
+- **P4.2.2 formatter diagnosis resolved:** Prettier condensed two short single-line `ruleIds` calls; the exact canonical formatting is now applied. The temporary diagnostic workflow step is removed in the same cleanup commit.

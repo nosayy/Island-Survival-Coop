@@ -69,9 +69,6 @@ jobs:
       - name: Enforce dependency audit threshold
         run: npm audit --audit-level=high
 
-      - name: Diagnostic formatter output (temporary)
-        run: npx prettier tests/unit/architecture.test.ts
-
       - name: Check formatting
         run: npm run format:check
 
