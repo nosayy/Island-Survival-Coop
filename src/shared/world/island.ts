@@ -36,6 +36,13 @@ const STARTER_ISLAND_ROWS = [
   "~~~~~~~~~~~~~~~~~~~~~~~~",
 ] as const;
 
+const ORTHOGONAL_OFFSETS = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+
 const TERRAIN_PROPERTIES: Readonly<
   Record<TerrainKind, Readonly<{ elevation: number; passable: boolean }>>
 > = {
@@ -207,12 +214,7 @@ export function validateIsland(island: IslandDefinition): string[] {
 
       visited.add(key);
 
-      for (const [offsetX, offsetY] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
+      for (const [offsetX, offsetY] of ORTHOGONAL_OFFSETS) {
         const neighbor = cellsByPosition.get(`${current.x + offsetX},${current.y + offsetY}`);
 
         if (neighbor?.passable) {
