@@ -65,6 +65,10 @@ This file is the source of truth for project progress and confirmed design decis
 - Worn or damaged tools can be repaired rather than always having to be replaced.
 - Exact durability rates, repair materials, repair stations and item categories affected remain to be designed.
 
+### Construction and building placement
+- Building uses free placement rather than a fixed grid: players can position and rotate buildings, walls and objects almost anywhere.
+- Exact placement validation, terrain adaptation, structural support rules and construction-piece categories remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
