@@ -1272,3 +1272,117 @@ Open decisions before implementation:
 - Food freshness rates, water contamination rules and preservation/storage effects.
 - Exact HUD layout and how much condition detail appears during active play.
 
+### Proposed wildlife, ecosystem, hunting, fishing and trapping design (2026-12-13)
+
+Status: proposal expanding previously confirmed wildlife and gathering choices. Exact species list, population sizes, reproduction rates, AI parameters, catch rates and balance remain open. No code, assets or tests have been implemented.
+
+Design goals:
+- Make every island feel inhabited by a coherent ecosystem rather than a collection of randomly spawned targets.
+- Use recognizable, grounded tropical wildlife for common species, rare species for exploration rewards and a small number of mysterious creatures connected to the abandoned technology and sea-event story.
+- Let wildlife respond to habitat, time, weather, player proximity, food, threats and population pressure.
+- Support hunting, fishing and trapping as useful but not mandatory ways to obtain food and materials.
+- Scale simulation by distance so both Android devices can explore a large archipelago without simulating every animal at full detail.
+
+Species, habitats and population:
+- Define species as data with stable species ID, habitat preferences, climate/biome range, activity periods, diet, social behavior, movement profile, threat response, reproduction rules, drops and conservation/population limits.
+- Common wildlife should include suitable tropical birds, small mammals, reptiles, insects and marine life; exact species selection and regional distribution require a deliberate content pass.
+- Rare species should have distinctive habitats or conditions and offer discovery value without being required for basic survival progression.
+- A limited number of unusual creatures may be tied to research sites, contaminated zones or the central sea-event mystery. Keep them grounded in the established realistic-stylized tone rather than turning the whole ecosystem into fantasy monsters.
+- Each island/region tracks a bounded population model by species and habitat. Avoid spawning unlimited animals whenever the player looks away.
+- Population distribution should respond to habitat suitability, food/water availability, weather/season and previous hunting pressure.
+- Important species and story creatures should have authored spawn constraints or encounter rules to ensure discoveries remain fair and reproducible.
+
+Wildlife behavior and AI:
+- Nearby animals use more detailed behavior: perception, hearing/smell or simplified sensory checks, navigation, fleeing, feeding, resting, social grouping, defense and interaction.
+- Animals may wander, forage, drink, rest, shelter during severe weather, defend young or territory, flee from players and react to nearby predators.
+- Predator/prey relationships should be limited and carefully designed. Do not simulate a complex unrestricted food web; use a small set of readable interactions.
+- Passive species generally avoid players; some may become defensive when cornered or protecting offspring. Dangerous predators should communicate warning signs and give players a chance to retreat or prepare.
+- Marine species use water-specific movement and habitat rules; shallow reef, shoreline, open sea and deep-water areas can have different populations.
+- Animal navigation must respect terrain, cliffs, water boundaries and island/region transitions. Avoid animals becoming trapped in inaccessible geometry.
+- Far-away wildlife should use lightweight population/behavior updates or abstract counts, not full per-animal pathfinding and animation.
+- When a region becomes active, instantiate a bounded selection of individual animals from its population state. On deactivation, fold their meaningful state back into the regional model without duplicating or losing population.
+
+Reproduction, offspring and ecosystem recovery:
+- Wildlife populations can reproduce when species-specific habitat, food, season and population conditions are suitable.
+- Offspring should appear only for species where young are meaningful and visually feasible; use simplified growth stages rather than expensive detailed simulation.
+- Reproduction must have bounded rates, population caps and resource constraints to avoid exponential population growth.
+- Hunting can reduce local populations. Repeated overhunting may make a species scarce in that region and reduce future yields.
+- Natural recovery should take time and depend on habitat quality, reproduction and migration where applicable; do not instantly respawn hunted animals near the player.
+- Some populations may move between neighboring regions/islands through abstract migration rules, while island-isolated species remain local.
+- Habitat damage or restoration can influence local populations if the related world systems are implemented; avoid adding complex ecological simulation before it has clear gameplay value.
+- Because the world pauses when both players leave, reproduction, migration and recovery should also pause unless a future explicit limited-offline rule is approved.
+
+Hunting, harvesting and animal products:
+- Hunting can use the confirmed progression from primitive tools/weapons to more advanced equipment, alongside traps and cooperative tactics.
+- Animal products may include meat, hides, bones, feathers, shells, oils or species-specific materials where appropriate. Drops must be defined by species and harvesting method.
+- Harvesting should use explicit interaction/actions and server validation. A single animal cannot be harvested twice by two clients.
+- Hunting should involve preparation, tracking, approach, equipment choice and risk; avoid requiring precision aiming that is frustrating on touchscreens.
+- Some animals can flee or hide when disturbed, making stealth and terrain useful. Dangerous animals may attack if threatened or cornered.
+- Avoid rewarding indiscriminate killing. Use meaningful resource yields and local population consequences; optional ethical/conservation mechanics can be considered later, not assumed for initial release.
+- Carcass harvesting should be clear and bounded, with spoilage and transport constraints consistent with food storage rules.
+
+Fishing and marine gathering:
+- Support shoreline fishing, boat fishing and later specialized equipment/underwater gathering as progression expands.
+- Fishing locations and catches depend on biome, depth, time, weather, season and equipment; communicate likely catch without guaranteeing every attempt.
+- Fishing input should be touch-friendly and skill-based without demanding rapid repeated tapping. Provide a readable tension/progress interaction or a simpler timed interaction if testing shows that is better on mobile.
+- Nets, traps, rods and later advanced gear can provide different trade-offs in yield, time, location and resource cost.
+- Marine plants, shellfish and other gathering opportunities should be region-specific and respect underwater access/oxygen hazards already selected.
+- Prevent fishing gear from producing unlimited resources: use regional population/catch pressure and bounded yields.
+
+Traps and passive collection:
+- Traps can capture suitable small animals or fish depending on trap type, bait, location and species behavior.
+- Placement must respect terrain, habitat and proximity rules; provide a preview and clear feedback if the location is unsuitable.
+- Traps require bait or maintenance where appropriate and can fail, be emptied, damaged or disturbed by weather/wildlife.
+- Passive traps should not generate unlimited offline resources. They update only while the shared world is active under the online-session rules.
+- Collected items must enter a valid nearby container or remain at the trap until collected; full storage must never silently delete output.
+- Trap ownership is shared base/world state, so both players can inspect, refill and harvest it.
+
+Threats, safety and player interaction:
+- Animal danger should be readable through behavior, sound, tracks, warning animations and environmental clues.
+- Give players non-combat options such as retreat, hiding, distraction, barriers or avoiding the habitat; combat is not always required.
+- Wildlife attacks, damage and status effects are server-authoritative and use the existing health/downed systems.
+- Co-op players should be able to distract, defend or rescue each other, but AI must not unfairly target only one client due to network timing.
+- Animals should not attack through solid player-built walls or teleport through collision boundaries.
+- Rare/mysterious creatures should have consistent encounter logic and clear evidence; avoid random unavoidable attacks at the base.
+
+World time, weather and multiplayer:
+- Wildlife activity can vary by day/night, season, weather, temperature and local habitat, with simple tunable rules.
+- Server owns population changes, individual animal state when active, hunting/fishing outcomes, traps and harvested resources.
+- Clients render/interpolate animal movement and cosmetic animation; they do not independently create animals or award drops.
+- Use stable entity IDs, bounded active-entity counts and compact state deltas. Do not broadcast full AI state every render frame.
+- For far regions, replicate only meaningful population changes and discoveries rather than every abstract animal movement.
+- Both players must see the same animal, health/harvest state, trap contents and catch result. Simultaneous harvest/catch commands must be resolved once.
+- Persist regional population summaries, important individual creature state, trap state, rare encounters and discovery records.
+- On reconnect, restore authoritative wildlife state and do not respawn already harvested animals or duplicate trap outputs.
+
+Performance and content:
+- Use tiered simulation: detailed near-player AI, simplified active-region behavior at medium distance, and population-level updates for distant regions.
+- Limit active individual animals by region and species; use spawn/despawn hysteresis to avoid flicker at distance boundaries.
+- Pool reusable animal visuals/animations where practical and keep collision/navigation simple.
+- Avoid expensive perception checks for every animal every frame. Use staggered updates, spatial queries and event-driven reactions.
+- Provide low/medium/high wildlife density or quality settings only if they do not change authoritative resource fairness between players.
+- Profile crowded habitats, predators/prey interactions, boat travel, storms and two-player encounters on both Android devices.
+
+Required tests:
+- Verify species spawn only in valid habitats and population caps are respected across repeated region loads.
+- Verify identical world seed/version yields consistent regional population initialization on both clients.
+- Test nearby AI behaviors: feeding, resting, fleeing, defense, predator interaction and navigation around terrain/water.
+- Test population changes after hunting, reproduction, migration, region unload/reload and long active sessions.
+- Verify no population growth or resource production while both players are offline under the pause rule.
+- Test fishing and trapping at different locations, weather/time conditions, bait/equipment combinations and full output storage.
+- Test simultaneous hunting, harvesting and fishing by both players; ensure no duplicate drops or divergent state.
+- Test disconnect/reconnect during an animal encounter, harvest, trap collection or boat fishing.
+- Stress-test high-density regions and mixed wildlife on both Android devices for frame time, memory, heat and battery.
+- Verify rare and story-linked creatures remain discoverable under deterministic seed and population rules.
+
+Open decisions before implementation:
+- Exact common and rare species list, island distribution, habitats and marine species.
+- Which species have offspring, growth stages, migration and social groups.
+- Predator/prey interactions and the acceptable level of animal aggression near the base.
+- Exact population caps, reproduction/recovery rates, hunting pressure and migration rules.
+- Fishing minigame style, equipment progression, catch tables and regional depletion/recovery.
+- Trap types, bait, maintenance, collection intervals and failure conditions.
+- Animal product/drop tables, carcass harvesting and spoilage interactions.
+- Wildlife density settings and active-entity budgets for the two Android reference devices.
+- Whether any animals can be domesticated or raised later; livestock farming is already selected as a farming feature, but species and care mechanics remain to be designed separately.
+
