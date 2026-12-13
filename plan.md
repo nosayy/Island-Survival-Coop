@@ -34,6 +34,7 @@ This file is the source of truth for project progress and confirmed design decis
 ### Wildlife and creatures
 - The archipelago combines common realistic tropical wildlife, rare species to discover and a limited number of mysterious creatures connected to the abandoned technological sites and the sea-event mystery.
 - The overall world and creature presentation should remain grounded and believable rather than shifting into a fantasy setting.
+- Wildlife AI uses tiered complexity for Android performance: common animals use optimized simpler behavior, while rare and dangerous species receive more advanced behaviors. Nearby creatures can be simulated in greater detail and distant wildlife should use lightweight or inactive representations where appropriate.
 - Exact species, creature behaviors, habitats, threats and ecological interactions remain to be designed.
 
 ### Visual style and camera
