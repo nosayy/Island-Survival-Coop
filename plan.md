@@ -101,6 +101,15 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Boj a sebaobrana
+- Hráči môžu používať primitívne zbrane, napríklad kopije, luky, palice a improvizované nástroje.
+- Moderné zbrane sa sprístupňujú postupne prostredníctvom postupu a technologického výskumu.
+- Pasce slúžia na ochranu základne aj na lov nebezpečných zvierat.
+- Hráči môžu bojovať spoločne a navzájom si pomáhať počas súbojov.
+- Nebezpečenstvu sa možno vyhnúť únikom alebo jeho odlákáním; boj nie je vždy povinný.
+- Blokovanie a uhýbanie, obranné opevnenie a elektronické bezpečnostné systémy neboli v tejto otázke vybrané.
+- Presný arzenál, správanie nepriateľov, účinnosť zbraní, pasce a vyvažovanie súbojov zostávajú na neskoršie doladenie.
+
 ### Liečenie a medicína
 - Základné zdravotné problémy možno riešiť bylinkami a prírodnými liečivami.
 - Hráči môžu ošetrovať rany obväzmi, dlahami a ďalšími pomôckami.
