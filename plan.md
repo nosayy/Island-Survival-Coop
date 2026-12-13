@@ -18,6 +18,7 @@ This file is the source of truth for project progress and confirmed design decis
   - Survival and building: survival needs, crafting, shared base development and technology.
   - Mystery: abandoned laboratories, wrecks, strange installations and gradual revelation of the sea-event mystery.
 - The experience should balance calm base-building with riskier expeditions; neither should dominate all play.
+- Long-term player motivation is a combination of exploration, building, technological advancement, discovering rare items/resources and taking on new challenges; no single activity should be the only meaningful endgame loop.
 - The narrative is intended to be open-ended rather than ending the entire game at one fixed final chapter. Players should be able to continue living, building, exploring and progressing together after major story revelations.
 - After the major mystery is revealed, long-term play should combine new expeditions, newly accessible islands/regions, further technologies and ambitious shared construction projects. The specific content and cadence remain to be designed.
 
@@ -121,7 +122,8 @@ This file is the source of truth for project progress and confirmed design decis
 
 ### 9. Story and world expansion
 - [ ] Gradually reveal the shipwreck and sea-event mystery through an open-ended narrative.
-- [ ] Design continuing goals after the major revelation: new expeditions, islands/regions, technologies and large shared projects.
+- [ ] Design continuing goals after the major revelation: new expeditions, islands/regions, technologies, rare discoveries and large shared projects.
+- [ ] Ensure the long-term gameplay loop balances exploration, construction, technological progression, rare rewards and new challenges.
 - [ ] Define how future story arcs and world expansions can be added.
 - [ ] Add abandoned laboratories, ruins and research sites.
 - [ ] Add new regions, resources, creatures and technologies.
