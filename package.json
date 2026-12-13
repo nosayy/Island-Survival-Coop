@@ -19,7 +19,7 @@
     "phaser": "4.3.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "9.1.1",
+    "@capacitor/cli": "9.2.0",
     "typescript": "6.0.3",
     "vite": "8.4.2"
   }

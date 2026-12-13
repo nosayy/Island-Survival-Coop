@@ -977,7 +977,7 @@ Current recommendation (still provisional, not a final approved lockfile):
 | npm | 11.21.3 | Bundled with Node 26.15.0; exact version will be asserted in CI. |
 | Phaser | 4.3.0 | Current stable 2D/WebGL isometric framework candidate. |
 | Capacitor core / Android | 9.2.0 | Current stable package releases. |
-| Capacitor CLI | 9.1.1 | Current stable CLI package; same major line, verify with cap doctor. |
+| Capacitor CLI | 9.2.0 | Current stable CLI package; 9.2.0 changelog updates its tar dependency to the patched 8.x line. |
 | Vite | 8.4.2 | Current stable; supports Node 26. |
 | TypeScript | 6.0.3 | Stable; selected instead of TS 7 because typescript-eslint 8.75.0 warns TS 7 is not yet supported. |
 | Vitest | 5.1.2 | Current stable unit-test runner. |
@@ -999,6 +999,8 @@ Evidence and limitations:
 - Sources checked 2026-12-13: https://nodejs.org/en/download/ ; https://nodejs.org/en/blog/release ; https://phaser.io/download/phaser4 ; https://capacitorjs.com/docs/getting-started/environment-setup ; https://capacitorjs.com/docs/android ; https://github.com/ionic-team/capacitor/releases ; https://github.com/ionic-team/capacitor/blob/main/android/CHANGELOG.md ; https://developer.android.com/reference/tools/gradle-api ; https://developer.android.com/build/releases/about-agp ; https://docs.gradle.org/9.9.1/userguide/compatibility.html ; https://docs.gradle.org/9.8.2/release-notes.html ; https://github.com/gradle/actions/blob/main/docs/setup-gradle.md ; npm registry release pages for the listed JavaScript tools.
 
 P4.1 remains open until the generated Capacitor Android template, SDK/build-tools availability and this exact combination are validated in a clean CI build. These are candidates, not runtime proof.
+Dependency audit finding and resolution (2026-12-13): bootstrap run `49146175147` completed Node/npm setup, lockfile generation, `npm ci`, TypeScript type-check and Vite production build. Its npm audit found a high-severity advisory because Capacitor CLI 9.1.1 resolved `tar@7.5.24`. The official Capacitor 9.2.0 release changelog explicitly bumps CLI tar to `^8.0.2`; use `@capacitor/cli@9.2.0` instead. Re-run the audit on the regenerated lockfile and require zero high/critical findings before treating the dependency graph as accepted. The initial CI run's type-check and web build passed after moving `androidScheme` under `server`.
+
 Bootstrap build evidence (2026-12-13): run `49146082277` installed Node.js 26.15.0 / npm 11.21.3, generated a package lock, and completed `npm ci` successfully. TypeScript then caught an invalid Capacitor config property: `androidScheme` belongs inside the `server` object, not at the top level. The run also reported one high-severity dependency advisory; capture the full npm audit report and resolve/justify it before accepting the dependency set. No web build or Android build passed in this run.
 
 Bootstrap CI evidence (2026-12-13): run `49146019043` successfully checked out the commit and installed Node.js 26.15.0 / npm 11.21.3, then stopped in setup-node because automatic npm caching requires a lockfile that does not exist yet. No package install, type-check or build ran. Disable setup-node's automatic package-manager cache during the bootstrap run; after the generated lockfile is reviewed and committed, caching may be enabled with the lockfile path.

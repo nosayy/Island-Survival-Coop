@@ -41,6 +41,9 @@ jobs:
       - name: Capture dependency audit
         run: npm audit --json > npm-audit.json || true
 
+      - name: Enforce dependency audit threshold
+        run: npm audit --audit-level=high
+
       - name: Type-check
         run: npm run typecheck
 
