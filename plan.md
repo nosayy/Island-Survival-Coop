@@ -626,7 +626,7 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [x] Draft authoritative movement replication, prediction/reconciliation, interpolation and disconnect/reconnect behavior; [ ] select tick/cadence and tuning values from two-device measurements.
 - [ ] Define conflict/transaction rules for all simultaneous shared-world actions.
 - [ ] Define account authentication, token refresh/revocation, invite security, membership enforcement and abuse/rate-limit policy.
-- [ ] Define database schema/indexes, transaction boundaries, write patterns, retention, backup and restore.
+- [x] Draft logical world database catalogue, transaction boundaries, checkpoint publication, backup/restore and growth principles; [ ] finalize physical schema, indexes, provider and measured limits.
 - [ ] Define save consistency guarantees, autosave frequency, checkpoint intervals, recovery point/objectives and recovery testing.
 - [ ] Define observability and privacy-safe diagnostics, including how the user can submit logs without exposing secrets.
 - [ ] Define asset pipeline, formats, atlases, loading strategy, compression, memory budgets and licensing/source tracking.
@@ -1052,6 +1052,86 @@ Required persistence tests before release:
 - Kill the app during a save, disconnect during a mutation, force duplicate/out-of-order commands, simulate database/write failure and reconnect both devices.
 - Verify that accepted important actions are not lost or duplicated, stale clients cannot overwrite newer data, incomplete checkpoints are ignored, corrupt checkpoints fall back safely and backups can actually be restored.
 - Run repeated save/restore and schema migration tests using seeded test worlds; verify both clients see identical restored state.
+
+### Proposed world database, transaction and backup architecture (2026-12-13)
+
+Status: logical storage proposal for architecture review only. Cloudflare Durable Objects with SQLite remains a candidate, not an approved provider or proven free deployment. No database, bucket, schema, credentials or backup job has been created. Provider-specific quotas, transaction behavior, maximum record sizes, export/restore mechanisms and pricing must be revalidated before approval.
+
+#### 1. Storage responsibilities and source of truth
+- The authoritative world is a server-owned aggregate identified by stable `worldId`. Neither phone is the source of truth. Local device storage is a disposable cache and may hold settings, downloaded region data and pending command IDs, but never overrides a newer server revision.
+- Separate immutable game content definitions (items, recipes, building types, species, biome definitions, balance data) from mutable world instances. Version immutable content bundles and store the required content/ruleset version with the world.
+- Store small, frequently queried authoritative records in transactional database rows. Store large checkpoint exports, backup packages and possibly generated immutable region payloads in object storage only if measured size/access patterns and provider limits justify it.
+- Do not store one unbounded JSON document containing the entire archipelago, all entities and all player inventories. Partition by world and stable entity/region keys; page and bound every collection.
+- Avoid introducing multiple databases or distributed transactions in the first version. Prefer one transactional authority boundary per shared world until measurements prove a need to partition it.
+
+#### 2. Logical record/table catalogue
+The following is a logical catalogue, not final SQL DDL. Exact columns, types, indexes, foreign keys and normalization remain to be formalized.
+
+**World and access**
+- `worlds`: world ID, seed, generator/content/ruleset versions, schema version, current committed world revision, session epoch/status, simulation clock, latest checkpoint ID/revision, creation/update timestamps.
+- `world_members`: world ID, player ID, account subject reference, membership status, joined time, invitation reference and equal gameplay permission profile. Unique constraint on (world ID, player ID); enforce a maximum of two active members transactionally.
+- `invitations`: invitation ID, world ID, inviter player ID, secret hash, created/expiry times, redemption/revocation state and attempt counters. Never store the raw invitation secret.
+- `sessions`: world ID, session epoch, active connection/player leases, last heartbeat/activity, running/paused state, shutdown/checkpoint status and lifecycle timestamps. Connection leases expire; they do not prove durable world state.
+
+**Player and shared world state**
+- `player_profiles`: stable player ID, account subject reference, validated character appearance and permitted profile fields. Authentication secrets remain with the identity provider.
+- `player_world_states`: world/player IDs, canonical position/rotation, island/chunk, health/status, needs, skills, equipment references and authoritative revision. Use a composite key and ensure exactly one current row per player/world.
+- `world_chunks`: world/island/chunk key, generated content version, mutable revision, bounded terrain/region metadata, load/dirty state and references to larger payloads if required.
+- `world_entities`: world/entity IDs, entity type/definition ID, island/chunk, canonical transform, state version/revision, lifecycle status and bounded type-specific state. Query by world+region and entity ID; do not make display name the key.
+- `world_containers` and `container_items`: container identity/type/capacity and item definition/instance/count/condition/location/slot data. Enforce item quantity, capacity and unique ownership/location invariants in the same transaction as transfers.
+- `world_system_state`: bounded per-world subsystem state such as shared research, story flags, discovered map metadata, world clock and weather. Split high-growth or high-churn collections into dedicated keyed tables rather than a giant row.
+- `world_jobs`: crafting/production job IDs, station/container references, recipe version, inputs reservation, progress/state and completion result. Inputs and outputs are committed atomically with job transitions.
+- `world_changes`: ordered committed change records with world revision, command ID, actor, change type, bounded payload/reference and commit timestamp. Retain only the window needed for reconnect/replay; prune only after a newer verified checkpoint makes the records unnecessary.
+- `processed_commands`: world ID, command ID, authenticated actor, payload hash, result code, committed revision and bounded response reference. Unique (world ID, command ID); reject same ID with different payload hash. Retention must cover realistic retry/reconnect windows.
+- `checkpoints`: checkpoint ID, world ID, covered revision, schema/content/generator versions, creation/commit status, checksum, byte size and data location. A checkpoint is not current until fully written and verified.
+- `backup_manifests`: backup ID, world ID, source checkpoint/revision, format version, checksum, storage location, creation/verification/retention status. Keep backup metadata separate from live mutable rows.
+- `schema_migrations`: migration ID/version, from/to schema versions, execution status and timestamps. Never mark a migration complete before validation and commit.
+
+#### 3. Transaction boundaries and concurrency
+- Treat one accepted discrete gameplay command as a transaction: validate membership/permissions, expected revisions, game rules and capacity; mutate all affected records; advance the world revision; record the command result and change record; then commit.
+- The transaction must include every coupled effect. Example: transferring an item updates source and destination containers, item ownership/location, both relevant revisions, processed-command result and world change record together. There must be no state where the item is duplicated or lost.
+- Crafting start reserves/consumes inputs and creates the job atomically. Completion creates outputs and updates job/station/container state atomically. A retry returns the prior result and never consumes inputs twice.
+- Building placement/removal validates materials, placement/collision/structural rules and relevant region revision before committing entity state, inventory consumption/refund and change record together.
+- Simultaneous commands touching the same resource/container/entity use optimistic revision checks and a serialized/transactional conflict policy. A stale expected revision is rejected with a stable conflict result or revalidated under an explicitly documented rule.
+- Keep transaction scope bounded to a single world authority/storage boundary. Avoid multi-world or cross-provider atomic transactions. If an operation cannot fit one transaction, design it as a durable state machine with idempotent steps, explicit pending status and recovery.
+- Do not hold database transactions open while waiting for network clients, external services, timers or user input. Validate and commit server-side, then publish the committed result.
+- Publish deltas only after commit. If the connection drops after commit but before the response, the client queries/retries using the same command ID and receives the recorded outcome.
+
+#### 4. Checkpoint creation and atomic publication
+- A checkpoint captures a consistent committed world revision, not a mixture of records from different revisions. Define a snapshot boundary and ensure writes occurring during export are either included in that revision or represented by later change records.
+- Build checkpoint data from a consistent database snapshot or a revision-fenced export. Include world metadata, member/player world state, mutable chunks/entities, containers/items, jobs, progression/story/ecology state and required version identifiers. Exclude credentials, connection tokens and client-only presentation state.
+- Write the checkpoint to a temporary/unpublished location, calculate and verify checksum/size, then atomically publish a manifest/pointer referencing the complete artifact. Readers continue using the previous valid checkpoint until publication succeeds.
+- After publication, retain all change records after the checkpoint revision. Prune older records only after restore verification and after no active reconnect/recovery operation needs them.
+- Checkpoint cadence is a measured trade-off among world size, write amplification, storage, recovery time and provider quotas. Do not select a fixed interval before measuring representative worlds.
+- When both players leave, stop accepting new gameplay mutations, resolve or reject in-flight commands, commit a final checkpoint, verify its committed marker, and only then mark the world paused. If checkpointing fails, preserve the last valid checkpoint and surface a recoverable error; never falsely report a successful save.
+
+#### 5. Backup, restore and portability
+- A checkpoint is operational recovery; a backup is an independently retained recovery copy. Do not count multiple references to the same underlying data as independent backups.
+- Keep a small rolling set of automatic backups and selected user-confirmed milestone/manual backups. Retention count, age and total storage budget remain open until provider costs and export paths are known.
+- Prefer an exportable, versioned backup package with manifest, checksums and documented content dependencies. Avoid a format that can only be read by a live provider-specific runtime.
+- Candidate design: object storage (for example, Cloudflare R2) for immutable checkpoint/backup artifacts, with transactional SQLite rows holding manifests and current pointers. This is only a candidate; verify free allowances, egress/operation costs, object limits, retention behavior and portability before selecting.
+- Restore must be explicit and create a new monotonically increasing world revision/restore event. Preserve the pre-restore state as a recovery point where possible. Do not silently roll back while the other player is connected; the proposed safe default is to require both players offline and confirmation before restore.
+- Test backup download, checksum validation, restore into an empty test world, migration from older schema and cross-provider export/import before release.
+
+#### 6. Indexing, growth and operational limits
+- Define indexes around real access patterns: world ID + entity ID; world + island/chunk; world + container; world + revision; world + command ID; world + checkpoint revision; account subject + membership. Add indexes only where query plans and measurements justify their write/storage overhead.
+- Use bounded pages and cursors for entity lists, inventory/container contents, change replay and backup listings. Never load every world entity into one response.
+- Define per-world caps for members, active regions, entities, container items, queued jobs, change-log retention, pending commands and backup bytes. Caps must be gameplay-safe and derived from measured storage/CPU/network budgets.
+- Track database size, row counts, query latency, transaction duration/conflicts, write volume, checkpoint duration/bytes, backup bytes, restore duration, storage operations and provider quota headroom.
+- Apply TTL/retention only to data that is safe to expire (for example, old connection leases and expired/redeemed invitation metadata after audit retention). Never apply generic TTL to world entities, inventory, command deduplication still in retry window or recovery artifacts.
+- Define privacy retention and deletion separately for account data, diagnostics and world saves. Do not log credentials, invitation secrets or full private account details.
+
+#### 7. Required database and recovery verification
+- [ ] Select the provider only after verifying current free-tier quotas, transaction/SQLite behavior, storage/object limits, backup/export and data portability.
+- [ ] Convert the logical catalogue into formal schemas, indexes, constraints and migration scripts.
+- [ ] Prove atomic item transfer, crafting reservation/completion, building placement and simultaneous resource claims under concurrent requests.
+- [ ] Prove duplicate command retries return the same result and never duplicate or lose items/resources.
+- [ ] Crash/fail during transaction, checkpoint export, checksum validation and manifest publication; verify previous valid state remains recoverable.
+- [ ] Restore a backup into a clean environment and verify world/player/entity/container counts, revisions, checksums and both clients' resulting state.
+- [ ] Test schema migration on a copy, including failed migration rollback and restoration from pre-migration backup.
+- [ ] Measure realistic world growth, query patterns, write rate, checkpoint duration, storage, restore time and quota headroom.
+- [ ] Test two simultaneous players performing conflicting actions, one-player disconnect, both-player shutdown and reconnect from stale local caches.
+- [ ] Document independent export/import procedure and verify the project is not irreversibly locked to one provider.
 
 ### Proposed account, invitation and private-world security design (2026-12-13)
 
