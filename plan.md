@@ -617,7 +617,7 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [ ] Resolve session ownership and lifecycle edge cases without weakening the confirmed rule that both players have equal rights and can independently resume the shared world.
 
 ### C. Missing technical contracts and specifications
-- [ ] Define versioned data schemas for all persistent game domains and a migration policy.
+- [x] Draft a complete conceptual catalog of versioned world/player/entity/inventory/production/survival/research/ecology/save/network records and consistency rules; [ ] convert it into formal field-level schemas and migration contracts.
 - [x] Draft canonical world axes/units/origin, projection separation and coordinate conversion contract (proposal recorded; approval and tests remain open).
 - [x] Draft deterministic PRNG/seed-stream and stable-ID requirements (algorithm selection and cross-client tests remain open).
 - [x] Draft world/island/chunk hierarchy, streaming, terrain-query and cross-boundary entity requirements (numeric budgets and benchmarks remain open).
@@ -685,7 +685,7 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [ ] Decide minimum Android version, browser/WebView baseline, target FPS/frame-time budgets, memory budget, thermal/battery targets and supported quality profiles.
 - [ ] Benchmark a representative isometric scene and freeform placement/collision approach on both phones; documentation review is not a performance test.
 - [ ] Finalize the client/server deployment topology and repository layout, including whether client and backend share one repository or use separate packages.
-- [ ] Define complete domain schemas and versioning for players, world, islands/chunks, entities, items, buildings, inventories, recipes, research, wildlife, time/weather, journal and save metadata.
+- [x] Draft conceptual domain records and versioning boundaries for players, world, islands/chunks, entities, items, buildings, inventories, recipes, research, wildlife, time/weather, journal and save metadata; [ ] define exact fields/types/constraints and migration rules.
 - [x] Document stable-ID requirements, deterministic PRNG/seed-stream requirements and generation/content version compatibility policy; [ ] select exact algorithm/ID format and prove cross-client reproducibility.
 - [ ] Resolve session lifecycle precisely: either-player launch/resume, simultaneous launch, one-player-online behavior, disconnected avatar protection, both-offline pause, reconnect and server restart.
 - [ ] Select and validate authentication provider and account recovery flow; specify invitation token format, expiry, revocation, rate limits and account compromise handling.
@@ -1424,6 +1424,108 @@ Open decisions before implementation:
 - Crafting durations, queue sizes, cancellation/refund policy and whether any work can progress while only one player is online.
 - Food spoilage rates, preservation bonuses and storage-condition simulation.
 - Exact item catalog, recipes, weights, durability values, balance and progression unlocks.
+
+### Proposed versioned domain data model and entity contracts (2026-12-13)
+
+Status: conceptual schema proposal for architecture review. This defines what the game must represent and the invariants between systems; it is not yet a final serialized JSON/SQL schema. Exact field types, indexes, table layout, payload limits and migrations remain open. No code or database has been created.
+
+#### 1. Shared contract rules
+- Every persistent record has an explicit schema version and stable identifier. Display names, array positions, screen coordinates and client-local object references are never canonical IDs.
+- Every shared-world record is scoped to a `worldId`; every mutable record has an authoritative revision or equivalent concurrency token. World mutations are attributed to an authenticated `playerId` and carry a unique command ID.
+- Separate immutable definitions (item/building/recipe/species/biome definitions) from mutable instances/state. Definitions have their own content version; saved instances reference stable definition IDs and retain enough version information for migration.
+- Represent optional values explicitly as absent/null according to a documented rule; do not overload zero, empty string or false to mean "unknown".
+- Use integer/fixed-point canonical values for quantities that must agree across devices: world positions in centimetres, item counts as integers, durability/condition in a documented integer scale, and time as a documented server timestamp/tick. Renderer floats are derived.
+- Use explicit enums with an unknown/unsupported-value policy. Clients must safely ignore optional fields they do not understand, but reject incompatible major protocol/schema versions rather than silently misinterpreting state.
+- Keep transient presentation state (camera, animation frame, open menu, joystick state, particles) out of persistent domain saves.
+- Avoid duplicating derived values in storage unless there is a measured cache/index need. If cached, define which value is canonical and how the cache is rebuilt.
+- Large collections are paged/partitioned by island, chunk, entity type or owner; do not put the entire archipelago and every entity into one unbounded record.
+
+#### 2. World and session records
+- **World metadata:** world ID, seed, generator/content/ruleset versions, creation time, world revision, schema version, member IDs, current shared simulation time, weather/season state, discovered-map revision, active session status and latest valid checkpoint reference.
+- **World membership:** world ID, player ID, membership status, joined time, invitation provenance and permission set. Both members receive equal gameplay permissions; account security/administrative recovery is separate from in-world authority.
+- **Session state:** world ID, session generation/epoch, connected member IDs, last activity, simulation pause/running state, last committed revision, reconnect grace state and shutdown/checkpoint status. The server owns this record; clients cannot declare the world saved or paused.
+- **Player profile:** stable player ID, account identity reference, display name, character customization, accessibility/control preferences and unlocked cosmetic choices. Private account credentials/tokens are never stored in world state.
+- **Player world state:** world/player IDs, position and rotation in canonical world units, current island/chunk, health/status effects, fatigue/hydration/temperature/needs, skills, equipment references, personal inventory reference, current boat/seat/action state and last authoritative revision. Do not persist transient input or camera smoothing.
+- **Character appearance:** validated cosmetic IDs and bounded customization parameters, not arbitrary uploaded executable/content data. Both clients resolve the same approved appearance definitions.
+
+#### 3. Geography and procedural world records
+- **Island definition:** stable island ID, world ID, deterministic generation key, island transform/bounds, size class, primary biome and generator/content version. Immutable generated shape data may be reconstructed from seed/version.
+- **Region/chunk metadata:** stable key, island ID, integer chunk coordinates, bounds, terrain data version, generated revision, mutable-state revision, load/dirty metadata and any required navigation/collision references.
+- **Terrain representation:** quantized height samples or equivalent compact representation, surface/material masks, slope/walkability/buildability/water-depth query data and version. Visual mesh/foliage detail is derived and is not authoritative collision geometry.
+- **Biome zone:** stable zone ID, island/chunk association, biome definition ID, bounds/mask, climate/elevation parameters and transition metadata.
+- **Landmark/point of interest:** stable ID, authored/generated origin, landmark definition ID, world transform, required story/discovery flags, access/interaction anchors and mutable repair/loot state.
+- **Discovery/map record:** world/player or shared-world scope, discovered island/region/POI IDs, map visibility level, discovery time and source. Shared-map behavior means canonical discoveries are visible to both players according to the agreed rules.
+- **Resource node:** stable generated/runtime ID, resource definition ID, transform, quantity/depletion, regeneration state, blocking/interaction properties, spawn provenance and revision. Depletion must survive chunk unload/reload and reconnect.
+- **Water/navigation region:** stable region ID, depth/surface classification, connectivity and allowed traversal modes (foot, boat, swim, dive); detailed navigation mesh may be derived per client/server build but critical traversal outcomes remain authoritative.
+
+#### 4. Entity, construction and vehicle records
+- **Common entity envelope:** entity ID, world ID, entity type, definition/content version, transform, owning island/chunk key, lifecycle state, created/updated revision and optional tags. Entity identity survives chunk unload/reload and movement across chunk boundaries.
+- **Building instance:** building ID/definition ID, transform, component/attachment references, material/condition, construction stage, footprint/collision geometry version, support connections, access points, storage/production component references and revision.
+- **Building piece:** piece ID, parent building/base grouping if any, piece definition, transform, material, attachment/support links and damage/condition. Individual foundations, floors, walls, windows, doors, roofs and stairs must be representable without forcing a fixed tile grid.
+- **Structural graph:** support nodes/edges or equivalent relationships, evaluated revision and stability result. The server validates placement/removal and authoritative collapse/damage; clients render the result.
+- **Boat/vehicle instance:** vehicle ID/definition, transform, condition, installed upgrades/parts, cargo reference, seats/occupants, control state and revision. Boat cargo is not merged into player inventory.
+- **Wildlife entity:** stable creature ID/species definition, transform, health/behavior state, habitat/region, age/life stage where relevant, encounter flags and revision. Far-region population summaries are separate from active individual entities.
+- **Trap/farm/livestock instance:** stable ID and definition, location, condition, assigned habitat/plot, inputs/bait/feed/water, output/contents, growth/production state and revision. Offline simulation remains paused when both players leave.
+- **Dropped item/world loot:** stable entity ID, item definition/instance reference, quantity, transform, owner/claim policy if any, expiry/spoilage state and revision. Pickup is a server-validated atomic transfer.
+
+#### 5. Items, inventories, storage and production records
+- **Item definition:** stable item type ID, content version, category/tags, localization key, icon/art key, stackability/max stack, base weight, optional dimensions, rarity, use/equipment rules and acquisition metadata.
+- **Item instance/stack:** instance ID when uniqueness/condition matters, item definition ID/version, integer quantity, durability/condition, freshness/spoilage state, modifiers and revision. Merge only compatible stacks; unique gear is not merged.
+- **Inventory container:** container ID, owner type/reference (player, base storage, boat, station, loot), capacity rules, accepted tags, item stack references and revision. Personal inventory, shared storage and boat cargo remain distinct container types with explicit transfer commands.
+- **Equipment loadout:** player ID, named equipment slots, item instance IDs and revision. Capacity/protection/utility are derived from equipped definitions and validated server-side.
+- **Recipe definition:** recipe ID/version, input requirements, outputs/by-products, station/tool requirements, duration, unlock conditions, skill modifiers and content dependencies.
+- **Recipe knowledge:** world/player scope according to shared progression rules, known recipe IDs, discovery source/time and revision. Shared lab research unlocks are world-scoped; personal skill levels remain player-scoped.
+- **Crafting job:** job ID, station ID, recipe version, reserved input references, output specification, progress, queue order, status, cancellation/refund policy and revision. Input reservation, consumption and output creation must be atomic/idempotent.
+- **Production station:** station entity ID, station definition, input/output buffers, queue, power/fuel/condition state, connected-storage links, automation configuration and revision. Full outputs remain buffered or visibly blocked; they are never silently discarded.
+- **Storage/automation link:** stable link ID, source/destination IDs, allowed item filters, direction, priority, transfer limits and enabled state. Automatic production draws only from explicitly connected/configured shared storage; never from personal inventory without a deliberate transfer.
+
+#### 6. Survival, health, skills, research and story records
+- **Survival state:** player ID, health/stamina/hydration/fatigue/temperature and other selected needs, status-effect references and authoritative update revision. Derived UI bars are not canonical data.
+- **Injury/illness instance:** effect ID/definition, severity, onset, progression stage, treatment history, recovery conditions and revision. Disease/injury timing uses shared simulation time, so it pauses when both players leave.
+- **Medical treatment action:** command ID, actor/target IDs, item/resource costs, treatment definition and expected target revision; server validates range, requirements and outcome.
+- **Skill state:** player ID, skill definition ID, level/progress and revision. Skill growth through use is personal; optional specialization cannot block the other player from shared content.
+- **Research definition:** research ID/version, prerequisite research/discovery IDs, required data/samples/resources, duration or contribution rules, unlock outputs and content version.
+- **Research project/state:** world ID, research ID/version, accumulated contributions, consumed resources, completion state, contributing player IDs and revision. Shared laboratory research belongs to the world.
+- **Discovery/story flag:** world ID, stable flag/entry ID, source POI/item/event, discovery timestamp, prerequisites and revision. Story journal and major milestones are shared; each player's read/seen UI state can remain local.
+- **Journal entry:** stable entry ID, content/localization version, source, unlock conditions, shared visibility and optional per-player read state. Never store sensitive account data in story records.
+
+#### 7. Time, weather, ecology and world simulation
+- **World clock:** authoritative simulation tick/time, day/night phase, season and pause state. Wall-clock time and simulation time are separate.
+- **Weather state:** world/region ID, weather definition, intensity, start/end simulation ticks, transition state and revision. Regional variation is supported without clients independently deciding gameplay effects.
+- **Climate/region state:** island/region ID, climate parameters and long-term seasonal context; static climate can be derived from world generation, mutable effects are persisted when needed.
+- **Wildlife population record:** region/species IDs, population count/range, habitat capacity, reproduction/recovery/migration summary and revision. Do not create a full database entity for every distant animal.
+- **Ecology/farm growth state:** region/plot/entity ID, species/crop, growth stage, health/soil/water/condition and next simulation update. Updates follow active-world pause rules.
+- **Hazard event:** stable event ID, region, hazard definition, active interval in simulation time, intensity, affected entities and resolution state. Server owns damage/terrain changes and clients render warnings/effects.
+
+#### 8. Persistence, network and audit metadata
+- **World checkpoint:** world ID, schema version, generator/content/ruleset versions, world revision, checkpoint ID/time, included region/entity partitions, integrity metadata and committed status.
+- **Change/event record:** world ID, ordered revision/sequence, event/command ID, actor ID, event type/schema version, affected entity IDs, validated payload and commit time. Store only what recovery/audit needs; do not turn every cosmetic movement frame into an unbounded event log.
+- **Client cache metadata:** world ID, schema/content versions, last confirmed revision, cached region keys and local cache generation. A cache is disposable and can never overwrite canonical cloud state.
+- **Network envelope:** protocol version, world/session ID, sender/player ID, message ID, sequence, acknowledgement/reference, message type, payload schema version and bounded payload. Authentication credentials are transported through secure session mechanisms, not repeated in every game message.
+- **Command result:** command ID, accepted/rejected status, authoritative revision, result code, affected entity IDs and compact state delta/reference. Retries return the same committed result.
+- **Diagnostic event:** correlation ID, timestamp, client/server build, device/runtime class, subsystem, error code and privacy-reviewed context. Exclude tokens, passwords, invite secrets and unnecessary personal data.
+
+#### 9. Ownership and consistency rules
+- World-scoped shared state: island changes, resource depletion, buildings, shared containers, boat cargo, station queues, research, discoveries, weather, wildlife populations and story progression.
+- Player-scoped state: character appearance, personal inventory, equipment, health/needs, injuries and skill progression. Some player state affects the shared world but remains owned by that player.
+- Client-only state: camera, input, UI, sound, graphics quality, animation presentation and local cache.
+- Every state mutation is a command validated by the authoritative server. A client never sends a replacement copy of an entire inventory, building graph, wildlife population or world save.
+- Atomic operations must cover all related records: item transfer changes source and destination together; crafting reserves/consumes inputs and creates output exactly once; building placement validates footprint/support and creates one canonical entity; revive consumes treatment resources and changes target state together.
+- Simultaneous commands use entity/container/world revisions or transaction serialization. On conflict, reject one command with a clear result and current revision; never silently duplicate, overwrite or drop state.
+- Deletion uses an explicit lifecycle/tombstone policy where needed so stale clients cannot resurrect removed entities after reconnect.
+- All persistent collections have bounded growth, retention/compaction rules and migration tests. Large saves are partitioned by stable world/island/region/entity keys.
+
+#### 10. Required schema work before implementation
+- [ ] Convert this conceptual catalog into formal versioned schemas with exact field types, required/optional/null rules and validation bounds.
+- [ ] Decide storage mapping and indexes for world, members, sessions, region/chunk metadata, entities, containers, jobs, events and checkpoints.
+- [ ] Define all enum values, forward-compatibility policy and major/minor schema compatibility.
+- [ ] Define stable references/foreign-key rules and deletion/tombstone behavior.
+- [ ] Define transaction boundaries for inventory transfer, crafting, construction, research, health/treatment, harvesting and shared discoveries.
+- [ ] Define which records are reconstructed deterministically and which require durable mutable-state persistence.
+- [ ] Define partition/paging limits and maximum record/message sizes for the selected backend.
+- [ ] Define migration fixtures from previous schema versions, rollback/backup behavior and compatibility tests.
+- [ ] Review privacy and retention for account-linked, player and diagnostic records.
+- [ ] Obtain architecture approval before implementing the schemas or database.
 
 ### Proposed survival, needs, health, injury and medical design (2026-12-13)
 
