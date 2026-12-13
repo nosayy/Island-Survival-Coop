@@ -8,7 +8,7 @@ describe("island render order", () => {
     const ordered = getIslandDrawOrder(island);
 
     expect(ordered).toHaveLength(island.width * island.height);
-    expect(new Set(ordered.map((cell) => `${cell.x},${cell.y}`).size).toBe(
+    expect(new Set(ordered.map((cell) => `${cell.x},${cell.y}`)).size).toBe(
       island.width * island.height,
     );
   });

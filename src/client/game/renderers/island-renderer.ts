@@ -112,7 +112,7 @@ export class IslandRenderer {
     const layout = createRenderLayout(island, viewportWidth, viewportHeight);
     const orderedCells = getIslandDrawOrder(island);
     const cellsByPosition = new Map(
-      island.cells.map((cell) => [`${cell.x},${cell.y}`, cell]),
+      island.cells.map((cell) => [`${cell.x},${cell.y}`, cell] as const),
     );
 
     for (const cell of orderedCells) {
