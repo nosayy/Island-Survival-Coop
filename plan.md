@@ -101,6 +101,19 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Grafika a výkon na Androide
+- Hráči si môžu vybrať nízku, strednú alebo vysokú kvalitu grafiky.
+- Prostredie a objekty v blízkosti hráča budú detailnejšie; vzdialené objekty budú vykresľované jednoduchšie.
+- Hra bude mať plynulé animácie postáv, zvierat, vody, rastlín a strojov.
+- Hráč si môže upraviť vzdialenosť vykresľovania objektov.
+- Optimalizácia bude zohľadňovať spotrebu batérie a zahrievanie zariadenia.
+- Snímková frekvencia bude stabilná a jej limit bude možné nastaviť.
+- Grafika sa bude vedieť automaticky prispôsobiť výkonu zariadenia.
+- Celá hra bude používať jednotný realisticky štylizovaný 2.5D izometrický vzhľad.
+- Náročné grafické efekty bude možné vypnúť, ak zariadenie nestíha.
+- Približovanie a otáčanie kamery musí zostať plynulé bez trhania.
+- Konkrétne FPS ciele, minimálne podporované zariadenia a grafické profily budú určené v technickom plánovaní a testovaní.
+
 ### Herné rozhranie a ovládanie
 - Na dotykových zariadeniach sa postava ovláda virtuálnym joystickom.
 - Samostatné tlačidlá slúžia na interakciu, zbieranie a používanie predmetov.
