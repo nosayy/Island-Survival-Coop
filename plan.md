@@ -72,7 +72,10 @@ This file is the source of truth for project progress and confirmed design decis
 - Foundations and floors can adapt to uneven terrain and slopes where practical, allowing construction on naturally varied ground.
 - Building materials progress technologically from natural materials such as wood and stone through metal and concrete to advanced materials.
 - Players can also recover and recycle useful materials by dismantling shipwrecks, ruins and abandoned facilities.
-- Exact material tiers, recovery yields, processing steps and structural support rules remain to be designed.
+- Structural stability matters: buildings require suitable foundations and supports to remain standing.
+- Incorrectly built or inadequately supported sections can become damaged or collapse.
+- Players can reinforce structures later using stronger construction materials.
+- Exact material tiers, recovery yields and processing steps remain to be designed.
 
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
@@ -117,7 +120,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 1. [x] Building-piece detail: detailed construction from individual foundations, floors, walls, windows, doors, roofs, stairs and other pieces.
 2. [x] Foundations and terrain: foundations and floors adapt to uneven ground and slopes where practical.
 3. [x] Construction materials: technological progression from natural materials through metal and concrete to advanced materials, combined with salvage and recycling from wrecks, ruins and abandoned facilities.
-4. Structural rules: support, stability, building limits and whether structures can collapse.
+4. [x] Structural rules: buildings need foundations and supports; badly built sections can be damaged or collapse; stronger materials can reinforce structures later.
 5. Base facilities: essential rooms, furniture, comfort, decoration and functional facilities.
 6. Storage: shared containers, sorting, capacity, access and organization.
 7. Crafting: recipe discovery, manual crafting, workstations and production dependencies.
