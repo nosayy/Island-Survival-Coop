@@ -682,3 +682,22 @@ Acceptance gate before coding:
 - Review the design for circular dependencies and security boundaries.
 - Only then propose the minimal vertical-slice scope and request the user's approval to begin implementation.
 
+### Proposed authority and synchronization matrix (2026-12-13)
+
+Status: proposal for architecture review; not a final gameplay/network contract.
+
+- Server-authoritative shared state: world seed/version, island and landmark state, resource depletion/regrowth state, shared containers, item transfers, construction placement/removal, structural support outcomes, crafting/production queues, machine/power state, research unlocks, shared journal/story flags, wildlife population changes, world time/weather state and any persistent damage/loot.
+- Server-validated player state: movement inputs and resulting position, interaction range, harvesting, combat outcomes, health/injury changes, revive actions, boat/vehicle control and inventory/equipment changes. Clients may predict immediate movement/animation, but the server validates and periodically corrects the canonical state.
+- Client-only presentation: camera position/zoom, UI layout, input-device mapping, local sound, particles, cosmetic animation timing, visual quality settings and non-authoritative interface state. These must not change shared gameplay outcomes.
+- Replication: send compact state deltas/events with entity IDs, sequence numbers and server timestamps. Batch/coalesce high-frequency transforms where possible; use interpolation for remote movement. Use reliable, idempotent commands for discrete actions such as building, item transfer, crafting start/stop, research contribution and revival.
+- Conflict handling: the server serializes or transactionally validates conflicting shared mutations. For example, two players cannot both remove the same resource node or consume the same last item. A rejected command returns a clear reason and the client reconciles its predicted UI/state.
+- Reconnect: after authentication, the server verifies world membership, resumes the session and provides a checkpoint plus missing changes when available. If the client's revision is too old or inconsistent, discard its stale shared-state cache and reload the canonical checkpoint. Never let a reconnecting client overwrite newer canonical world state with an old full snapshot.
+- Offline behavior: while one player remains connected, the server continues the active shared session and the other player can reconnect. When both players leave, save a checkpoint and pause world simulation. This is aligned with the agreed shared-world concept; exact edge cases and session timeout still need definition.
+- Security: never trust client-supplied inventory totals, crafting completion, damage, resource rewards, research unlocks or permissions. Validate every shared command on the server and bind it to an authenticated player and authorized world.
+
+Open questions before approval:
+- Whether player movement is fully server-simulated or input-validated with client prediction and server correction.
+- Which low-impact visual/world effects may be approximated locally without affecting shared outcomes.
+- How to handle temporary network partitions, duplicate commands, out-of-order messages and simultaneous disconnects.
+- Exact server tick rate, snapshot/delta cadence, transform batching, interpolation delay and traffic budgets; these must be measured, not guessed.
+
