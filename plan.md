@@ -3,6 +3,170 @@
 This file is the source of truth for project progress and confirmed design decisions. Only mark work complete after implementation and verification. Proposals and design choices are not implemented features.
 
 ## Project status
+## Master execution register and tester-only operating contract (2026-12-13)
+
+**This section controls the entire project.** Every conversation, task, implementation, test, release decision and status report must follow this register and the detailed rules below. The rest of this file contains the game specification and technical detail; it must not be used to bypass a gate or invent a new task order.
+
+### Non-negotiable roles
+- **Assistant = technical lead and implementation owner:** maintain this plan, research and validate the architecture, design systems, write and review code when authorized, create automated tests, run available checks, diagnose defects, fix regressions, maintain CI/build/release workflows, document evidence and choose the next dependency-safe task.
+- **User = primary hands-on tester and product approver:** install/run builds only when asked at a defined test gate, test on the two Android phones, report observations or provide screenshots/logs, judge whether the result matches the agreed game design, and explicitly approve the complete design/architecture and later release acceptance.
+- The user is not expected to program, inspect source code, install development dependencies, maintain GitHub Actions, diagnose technical logs or invent the technical task order. Ask the user only for physical-device actions, subjective product acceptance or an unresolved game decision that genuinely requires their choice.
+- The assistant cannot claim to have physically tested either phone unless an actual connected test workflow supplies evidence. If user-side testing is required, provide a short exact test procedure and record the user's result.
+- The assistant owns keeping the project moving without repeatedly asking the user what to do next. When the user says "continue", take the next eligible task from this register and its dependency order.
+
+### Status meanings — mandatory everywhere
+- `[x]` **Completed with evidence:** the exact acceptance criteria passed and evidence is recorded. For design work, the documented artifact was actually written and consistency-checked; it is not implementation proof.
+- `[ ]` **Not complete:** not started, partially done, blocked, unverified or awaiting evidence. Never check it just because a proposal or intention exists.
+- **PROPOSED** means a technical approach is documented but not selected/approved.
+- **APPROVED** means the user explicitly approved the decision; this still does not mean implemented or tested.
+- **IMPLEMENTED** means code/configuration exists in the repository; this still does not mean tested or accepted.
+- **VERIFIED** means the required automated checks and/or device tests passed with recorded evidence.
+- **ACCEPTED** means the user accepted the observable result at the defined acceptance gate.
+- A task is complete only when all its acceptance criteria are met. If one subcriterion fails or lacks evidence, keep the parent task open and list the remaining subtask.
+- Every checked item must point to a commit, source/version, test command/output, device/build, artifact or explicit user acceptance note. Do not use vague evidence such as "looks good" without identifying what was checked.
+
+### Current phase dashboard
+- [x] **P0 — Project foundation and continuity rules documented.** Evidence: repository `nosayy/Island-Survival-Coop`, `plan.md` on `main`, prior project commits and this operating contract.
+- [ ] **P1 — Complete and reconcile game design.** Gameplay direction is extensively recorded, but detailed content, balance, world pacing and unresolved decisions still need a final consistency pass and user approval.
+- [ ] **P2 — Complete and validate technical architecture.** Many conceptual contracts are drafted; provider, platform compatibility, formal schemas, measured budgets, security, runtime and recovery details remain open.
+- [ ] **P3 — User approval gate.** The user must review and explicitly approve the consolidated game design, technical architecture, cost assumptions and limitations. No implementation before this.
+- [ ] **P4 — Toolchain and CI foundation.** Only after P3: install/pin dependencies, configure CI and prove clean reproducible Android builds. User is not asked to install development tooling manually unless a device install/test is required.
+- [ ] **P5 — Two-device vertical slice.** Only after P4: private account/invite, shared session, player movement, one shared mutation, durable save, disconnect/reconnect and recovery on both phones.
+- [ ] **P6 — Full gameplay implementation.** Only after P5 passes: implement the complete game in dependency order, one independently testable task at a time.
+- [ ] **P7 — Integration, optimization and release candidate.** All features integrated; automated, multiplayer, persistence, security, performance and two-device regression tests pass.
+- [ ] **P8 — User acceptance and release.** User completes the agreed playthrough/acceptance checklist on both phones; release artifacts and recovery/rollback instructions are verified.
+
+### Master task register
+The IDs below are the canonical top-level work items. Detailed checklists elsewhere in this plan are acceptance subcriteria and technical notes, not separate competing roadmaps. A parent ID remains open until its subcriteria are complete.
+
+#### P0 — Foundation and process
+- [x] P0.1 Create the private GitHub repository and primary `main` branch. Evidence: repository and initial commits.
+- [x] P0.2 Establish `plan.md` as the single source of truth and direct-to-`main` documentation workflow. Evidence: operating rules and repository history.
+- [x] P0.3 Record the two Android test devices and user role as primary tester. Evidence: confirmed device information and this contract.
+- [x] P0.4 Establish no-code/no-install/no-deploy gate until complete design and technical approval. Evidence: repeated gate in project status and audit.
+- [x] P0.5 Establish evidence-based statuses, one-task workflow, regression rules and cross-chat continuation. Evidence: this master register.
+
+#### P1 — Complete game design
+- [x] P1.1 Record the core game concept, genre pillars, open-ended mystery and co-op direction.
+- [x] P1.2 Record player roles, equal shared-world rights, private two-player play and shared-base direction.
+- [x] P1.3 Record survival, needs, health, fatigue, injury and recovery feature direction.
+- [x] P1.4 Record gathering, inventory, equipment, durability, crafting and production feature direction.
+- [x] P1.5 Record freeform construction, shared storage, base facilities and automation progression direction.
+- [x] P1.6 Record islands, biomes, procedural/authored world mix, exploration, boats and diving direction.
+- [x] P1.7 Record wildlife, ecology, hunting, fishing, farming, food and environmental hazards direction.
+- [x] P1.8 Record story, discoveries, research, skills, rewards and long-term progression direction.
+- [x] P1.9 Record isometric camera, controls, Android-first UI and visual/performance direction.
+- [ ] P1.10 Reconcile every confirmed gameplay decision against open questions, milestone summaries and technical proposals; remove contradictions and stale questions.
+- [ ] P1.11 Complete remaining content-level details that materially affect architecture or player experience (world opening, island distribution/travel pacing, survival tuning principles, time/weather rules, offline plant-growth exception, death/revive edge cases, progression gates and endgame loop).
+- [ ] P1.12 Produce one readable consolidated game-design specification and trace every feature to an implementation/test ID.
+- [ ] P1.13 User reviews and explicitly approves the complete game design.
+
+#### P2 — Complete technical architecture
+- [x] P2.1 Record provisional client/server module boundaries.
+- [x] P2.2 Draft authoritative state ownership and replication principles.
+- [x] P2.3 Draft world coordinates, stable IDs, deterministic generation and chunk-streaming principles.
+- [x] P2.4 Draft movement, collision, camera and input principles.
+- [x] P2.5 Draft domain data model and entity catalogue.
+- [x] P2.6 Draft multiplayer message protocol, reliability, synchronization and reconnect principles.
+- [x] P2.7 Draft logical database, transaction, checkpoint and backup principles.
+- [x] P2.8 Draft server runtime lifecycle, simulation tiers, command pipeline and pause/resume principles.
+- [x] P2.9 Draft construction, inventory/crafting, survival/medical and wildlife system architecture.
+- [ ] P2.10 Complete entity lifecycle, ownership, replication, region activation/deactivation and persistence contracts for every gameplay system.
+- [ ] P2.11 Complete time/weather/ecology/production simulation contract, including exact pause semantics and any explicitly approved bounded offline catch-up.
+- [ ] P2.12 Complete formal field-level schemas, constraints, indexes, storage mappings and migration/compatibility contracts.
+- [ ] P2.13 Complete authentication, account recovery, invitations, authorization, privacy, threat model and abuse/rate-limit design.
+- [ ] P2.14 Select and verify hosting/session/database/backup providers against current free-tier quotas, realistic workload, exportability, outage behavior and cost ceilings.
+- [ ] P2.15 Select and prove renderer/Android stack on representative isometric, freeform-building and two-player scenes; verify both phones' Android/WebView baseline.
+- [ ] P2.16 Complete asset pipeline, formats, licensing/provenance, loading, compression and memory budgets.
+- [ ] P2.17 Complete observability, diagnostics, crash reporting and user-consented bug-report workflow.
+- [ ] P2.18 Define measurable FPS/frame-time, memory, CPU/GPU, thermal, battery, network, storage, server CPU, bandwidth, world-scale and CI budgets with safety margins.
+- [ ] P2.19 Complete architecture diagrams, data-flow, API/message contracts, dependency rules and failure-mode review.
+- [ ] P2.20 Complete test strategy: exact tools/versions, test matrix, deterministic fixtures, acceptance thresholds, automation feasibility from tablet-only workflow and manual device fallback.
+- [ ] P2.21 Reconcile the entire technical plan, resolve contradictions and record all remaining limitations.
+- [ ] P2.22 User reviews and explicitly approves the final technical architecture, cost assumptions and limitations.
+
+#### P3 — Approval gate
+- [ ] P3.1 Game design approval recorded by the user.
+- [ ] P3.2 Technical architecture and operating-cost approval recorded by the user.
+- [ ] P3.3 User explicitly authorizes dependency installation, CI setup and implementation.
+- **Gate:** if any P3 item is open, do not install packages, create game code, configure CI, deploy services or build an APK.
+
+#### P4 — Toolchain, repository and CI foundation
+- [ ] P4.1 Pin exact runtime, package manager, framework, Android/JDK/SDK/Gradle and build-action versions from verified compatibility.
+- [ ] P4.2 Create clean modular project structure and enforce dependency boundaries.
+- [ ] P4.3 Configure formatting, lint, strict type-checking and unit-test commands.
+- [ ] P4.4 Configure secure GitHub Actions with least privilege, secret handling, dependency checks and bounded artifact retention.
+- [ ] P4.5 Prove clean checkout → install from lockfile → all checks → reproducible Android debug build.
+- [ ] P4.6 Install the debug build on both phones and record startup, orientation, safe-area, input and basic performance smoke-test evidence.
+
+#### P5 — Two-device vertical slice
+- [ ] P5.1 Implement independent accounts/session authentication and private invitation for exactly two members.
+- [ ] P5.2 Implement exclusive authoritative world session and either-member launch/resume.
+- [ ] P5.3 Synchronize both player positions with prediction/interpolation and measured network behavior.
+- [ ] P5.4 Implement one representative shared interaction/mutation with conflict handling and idempotent result.
+- [ ] P5.5 Persist the mutation and player/world state; prove checkpoint and restore.
+- [ ] P5.6 Disconnect one phone, continue on the other, reconnect and verify convergence.
+- [ ] P5.7 Leave from both phones, verify save and pause, then independently resume from either phone.
+- [ ] P5.8 Pass automated and real two-device acceptance tests before full production implementation.
+
+#### P6 — Full game implementation
+- [ ] P6.1 Platform foundation: app lifecycle, account/session, input abstraction, UI shell, diagnostics and settings.
+- [ ] P6.2 World foundation: deterministic archipelago, terrain, islands, chunks, streaming, collision and navigation.
+- [ ] P6.3 Player foundation: characters, movement, animation, interaction and cooperative states.
+- [ ] P6.4 Survival foundation: needs, fatigue, health, injuries, treatment, death, revive and recovery.
+- [ ] P6.5 Resources and items: gathering, mining, salvage, item definitions, inventory, equipment, cargo and durability.
+- [ ] P6.6 Shared construction: freeform placement, foundations, structural stability, building pieces, repair, salvage and permissions.
+- [ ] P6.7 Crafting and production: recipes, stations, queues, shared storage, power and automation progression.
+- [ ] P6.8 Environment: day/night, climate, weather, seasons, hazards, vegetation and offline-pause behavior.
+- [ ] P6.9 Wildlife and ecology: habitats, AI tiers, population, reproduction, hunting, fishing, traps and livestock.
+- [ ] P6.10 Food and farming: gathering, crops, soil, irrigation, livestock, cooking, preservation and storage conditions.
+- [ ] P6.11 Exploration: map/discovery, landmarks, ruins, wrecks, caves, diving, underwater life and rewards.
+- [ ] P6.12 Boats and travel: rowboat, progression, cargo, repair, navigation, diving support and co-op operation.
+- [ ] P6.13 Progression: skills, research, technology, unlock dependencies and long-term goals.
+- [ ] P6.14 Story: shared journal, clues, labs, mystery milestones, secrets and open-ended post-revelation play.
+- [ ] P6.15 UI/UX and accessibility: all menus, HUD, inventory, building, map, research, controls, settings, localization and safe-area behavior.
+- [ ] P6.16 Visual/audio content: consistent art direction, assets, animations, effects, sound and optimization.
+- [ ] P6.17 Integrate and regression-test every subsystem with multiplayer, persistence and save compatibility.
+
+#### P7 — Hardening and release candidate
+- [ ] P7.1 Full automated unit, integration, UI, backend, multiplayer, persistence, migration, security and deterministic-world suite passes.
+- [ ] P7.2 Both-phone functional regression suite passes on clean release-candidate build.
+- [ ] P7.3 Network stress: latency, jitter, packet loss, reconnect, simultaneous actions and server restart pass acceptance thresholds.
+- [ ] P7.4 Persistence stress: interrupted saves, corrupt checkpoint, backup restore, migration and stale-client recovery pass.
+- [ ] P7.5 Performance: sustained sessions, thermal/battery, memory, frame-time and world/entity stress budgets pass on both devices.
+- [ ] P7.6 Security/privacy review and secret/dependency checks pass.
+- [ ] P7.7 Full start-to-end game playthrough and open-ended continuation checks pass; all release-blocking defects fixed.
+- [ ] P7.8 Release build, versioning, backup/rollback, installation and recovery instructions verified.
+
+#### P8 — User acceptance and release
+- [ ] P8.1 User tests the agreed end-to-end playthrough on both Android phones and records feedback.
+- [ ] P8.2 All critical/high-severity issues found by the user are fixed and retested.
+- [ ] P8.3 User explicitly accepts the release candidate.
+- [ ] P8.4 Publish the approved release artifact and preserve source/build/test evidence and recovery instructions.
+
+### Mandatory execution loop for every task
+1. Fetch and read the complete latest `plan.md` from `main`; if output is truncated, fetch all remaining line ranges before acting.
+2. Read the master dashboard, relevant game-design decisions, technical contracts, acceptance criteria, blockers and last next action.
+3. Choose the first eligible unchecked task in dependency order. Do not skip a failed prerequisite or start parallel work that obscures evidence.
+4. Before work, identify the task ID, scope, dependencies, acceptance criteria, risk and exact tests/evidence required.
+5. Research current external specifications when freshness or provider limits materially affect the decision; cite official/current sources in the plan.
+6. Make one small complete change. For repository edits, fetch the latest file SHA immediately before update, preserve all content, commit directly to `main`, then fetch again and verify the saved result.
+7. Run the required checks available in the current phase. During design-only phase, validate document consistency and sources only; do not install or run implementation tests.
+8. Record actual outcome, evidence, commit, remaining subitems, blockers and next eligible task in the master register and relevant detailed section.
+9. Mark only the exact acceptance criteria that passed. If a test fails, keep the task open, record failure and fix it before moving to dependent work.
+10. Give the user a concise report: what is truly complete, what remains, whether their physical test is needed, and the next planned task. Do not ask the user to choose the next technical task.
+
+### Mandatory per-conversation startup and continuation
+- Every new chat begins with a fresh full read of this plan on `main`; chat memory is only a navigation aid, never the source of truth.
+- "Continue" means execute the next eligible task in the master register, not repeat a summary, restart the design questionnaire or ask what to do.
+- If the next task needs no user decision, proceed autonomously.
+- If a decision genuinely belongs to the user (gameplay preference, subjective acceptance, cost ceiling or approval gate), ask one concise question and pause only that dependent task. Continue unrelated design work only if it cannot create conflicting assumptions.
+- Never ask the user to repeat a confirmed decision. If a detail is missing, search the plan and project history first.
+- At every handoff, the last lines of the plan must identify current phase, current task ID, exact next action, blockers, user action needed (if any), and last verified commit.
+
+### Definition of "fully functional"
+The goal is a release candidate that meets the agreed feature specification and acceptance criteria, passes all required automated and two-device tests, has no known release-blocking defects, and has verified save/recovery, security, performance and release procedures. This is an evidence-based acceptance standard, **not a promise of zero bugs**. Any later defect is tracked, prioritized, fixed and regression-tested.
+
 - [x] GitHub repository created.
 - [x] Initial README commit verified.
 - [ ] Complete the game design and technical plan before implementation.
@@ -56,7 +220,7 @@ Before giving project advice, asking a design question or changing files:
 ### Current phase and next action
 - Current phase: **design and technical planning only**.
 - Implementation, installation and deployment: **blocked pending the user's approval of the complete plan**.
-- Next action: perform a consistency pass over the remaining design and technical sections, consolidate the open decisions into one non-repeating register, and resolve contradictions against the user's confirmed choices. Do not ask the user to re-answer completed game-direction questions.
+- Next action: execute P1.10, the whole-plan consistency pass, using the master execution register above; then continue to P1.11/P2 tasks in dependency order. Do not ask the user to re-answer completed game-direction questions.
 - After that pass, continue only with genuinely missing details and technical validation needed for a complete, feasible, cost-aware plan. Present the consolidated plan for approval before any implementation begins.
 
 ## Confirmed game direction
@@ -712,7 +876,7 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [ ] Final architecture, provider limits/costs, device compatibility and test-tool versions validated and approved.
 - [ ] Test dependencies installed and CI verified (not started; no installation authorized yet).
 - [ ] Game implementation remains blocked until the complete design and technical plan are approved.
-- [x] User role agreed: primary hands-on tester on the two Android devices; assistant prepares and reviews code, tests and technical changes. Device-side results must be reported by the user or captured by an actually available test workflow.
+- [x] User role and assistant responsibilities are formalized in the Master execution register: user is primary hands-on tester/product approver; assistant owns technical planning, implementation, automated tests, diagnosis, fixes, CI and evidence when authorized.
 
 ## Selected provisional technology stack (2026-12-13)
 
