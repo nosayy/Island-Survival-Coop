@@ -46,6 +46,16 @@ jobs:
       - name: Install exact dependency graph
         run: npm ci
 
+      - name: Verify developer tool versions on Node 24
+        run: |
+          npx vite --version
+          npx tsc --version
+          npx vitest --version
+          npx playwright --version
+          npx eslint --version
+          npx prettier --version
+          npm ls typescript-eslint --depth=0
+
       - name: Capture dependency audit
         run: npm audit --json > npm-audit.json || true
 
