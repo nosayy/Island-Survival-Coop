@@ -101,6 +101,18 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Potápanie a podmorský svet
+- Hráči môžu začať so základným potápaním bez špeciálnej výstroje v plytkých vodách.
+- Potápačské obleky a kyslíkové fľaše sa postupne odomykajú a umožňujú dlhšie a náročnejšie ponory.
+- Podmorský svet obsahuje jaskyne, vraky lodí a zatopené ruiny.
+- Hlboké morské oblasti sú dostupné až po získaní pokročilej technológie a vhodnej výstroje.
+- Pod vodou sa nachádzajú výskumné stanice a opustené laboratóriá.
+- Podmorská fauna, rastliny a vzácne suroviny rozširujú prieskum a zber zdrojov.
+- Potápanie prináša riziká spojené s tlakom, obmedzeným kyslíkom a nebezpečnými živočíchmi.
+- V neskoršej fáze môžu hráči využívať podvodné vozidlá alebo malé ponorky.
+- Obaja hráči sa môžu potápať spoločne a navzájom sa zachraňovať.
+- Presné limity hĺbky, spotreba kyslíka, typy výstroja, ovládanie a záchranné pravidlá zostávajú na neskoršie doladenie.
+
 ### Lode a cestovanie po mori
 - Hráči začínajú jednoduchou veslicou a postupne ju vylepšujú.
 - Loď možno rozširovať o úložný priestor a náklad.
@@ -270,16 +282,16 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 5. [x] Base facilities: living quarters, kitchen and food storage, workshops, warehouses, electrical room, laboratory, farming area, garage/dock/boat repair, decoration/furniture/lighting and base defenses.
 6. [x] Storage: shared access, automatic sorting, specialized limited-capacity containers, custom labels/names; personal use requires manual carrying, while production workstations can draw materials automatically from connected shared storage.
 7. [x] Crafting and production facilities: basic workbench, carpentry, masonry, blacksmithing/smelting, chemical, electronics, textile/leather, kitchen, construction workshop and later automated production lines. Exact recipes, dependencies and balancing remain open.
-8. Resource gathering: wood, stone, ores, rare resources, renewable sources and extraction tools.
-9. Farming detail: crop selection, planting, growth, irrigation, harvesting and animal husbandry if included.
-10. Food management: spoilage, preservation, cooking benefits and expedition rations.
-11. Medical gameplay detail: treatments, medicine crafting, illness progression and recovery.
-12. Combat and self-defense: player weapons, blocking, evasion, non-lethal options and defensive structures.
-13. Threat design: hostile wildlife, technological threats, encounter frequency and safe areas.
-14. Environmental hazards: storms, lightning, floods, volcanic activity, heat, cold and contamination.
-15. Navigation: world map, compass, markers, coordinates, discovered locations and shared map information.
-16. Boats and sea travel: steering, fuel, damage, upgrades, docking and cargo handling.
-17. Diving: oxygen, depth limits, equipment, underwater movement and emergency recovery.
+8. [x] Resource gathering: wood, stone, ores, rare resources, renewable sources and extraction tools.
+9. [x] Farming detail: crop selection, planting, growth, irrigation, harvesting and animal husbandry if included.
+10. [x] Food management: spoilage, preservation, cooking benefits and expedition rations.
+11. [x] Medical gameplay detail: treatments, medicine crafting, illness progression and recovery.
+12. [x] Combat and self-defense: player weapons, blocking, evasion, non-lethal options and defensive structures.
+13. [x] Threat design: hostile wildlife, technological threats, encounter frequency and safe areas.
+14. [x] Environmental hazards: storms, lightning, floods, volcanic activity, heat, cold and contamination.
+15. [x] Navigation: world map, compass, markers, coordinates, discovered locations and shared map information.
+16. [x] Boats and sea travel: start with a rowboat; expand cargo, repair parts, upgrade speed/handling/durability, add navigation/lights/communications/safety, build a larger cabin/work boat, shared operation and research-unlocked vessels.
+17. [x] Diving: shallow early dives, unlockable suits and oxygen tanks, underwater caves/wrecks/ruins/labs, deep-sea access, marine life/resources/hazards, later submersibles and co-op rescue.
 18. Exploration rewards: points of interest, secrets, wrecks, ruins, rare finds and island access conditions.
 19. Story delivery: journal, clues, optional tasks, major story milestones and how discoveries are shared.
 20. Skills and research detail: skill categories, progression rates, research resources, unlock trees and technology tiers.
