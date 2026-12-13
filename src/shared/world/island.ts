@@ -156,7 +156,9 @@ export function validateIsland(island: IslandDefinition): string[] {
     }
 
     if (cell.elevation !== expected.elevation) {
-      errors.push(`Cell (${cell.x}, ${cell.y}) has an elevation inconsistent with its terrain.`);
+      errors.push(
+        `Cell (${cell.x}, ${cell.y}) has an elevation inconsistent with its terrain.`,
+      );
     }
 
     if (cell.passable !== expected.passable) {

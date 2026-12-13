@@ -32,12 +32,18 @@ describe("starter island data", () => {
     const terrains = new Set(island.cells.map((cell) => cell.terrain));
 
     expect(terrains).toEqual(new Set(["water", "sand", "jungle", "rock"]));
-    expect(island.cells.some((cell) => cell.terrain === "sand" && cell.passable)).toBe(true);
-    expect(island.cells.some((cell) => cell.terrain === "jungle" && cell.passable)).toBe(true);
+    expect(
+      island.cells.some((cell) => cell.terrain === "sand" && cell.passable),
+    ).toBe(true);
+    expect(
+      island.cells.some((cell) => cell.terrain === "jungle" && cell.passable),
+    ).toBe(true);
     expect(island.cells.some((cell) => cell.terrain === "rock" && cell.elevation > 1)).toBe(
       true,
     );
-    expect(island.cells.every((cell) => cell.elevation <= MAX_ISLAND_ELEVATION)).toBe(true);
+    expect(
+      island.cells.every((cell) => cell.elevation <= MAX_ISLAND_ELEVATION),
+    ).toBe(true);
   });
 
   it("passes the complete island validation", () => {
@@ -53,7 +59,9 @@ describe("starter island data", () => {
       ),
     };
 
-    expect(validateIsland(invalid).join(" ")).toContain("outside island bounds");
+    expect(validateIsland(invalid).join(" ")).toContain(
+      "outside island bounds",
+    );
   });
 
   it("rejects missing and duplicate grid cells", () => {
@@ -61,7 +69,9 @@ describe("starter island data", () => {
     const missing: IslandDefinition = { ...island, cells: island.cells.slice(1) };
     const duplicate: IslandDefinition = {
       ...island,
-      cells: island.cells.map((cell, index) => (index === 1 ? island.cells[0]! : cell)),
+      cells: island.cells.map((cell, index) =>
+        index === 1 ? island.cells[0]! : cell,
+      ),
     };
 
     expect(validateIsland(missing).join(" ")).toContain("cell count");
@@ -89,7 +99,9 @@ describe("starter island data", () => {
       ),
     };
 
-    expect(validateIsland(invalid).join(" ")).toContain("passability inconsistent");
+    expect(validateIsland(invalid).join(" ")).toContain(
+      "passability inconsistent",
+    );
   });
 
   it("rejects land cells on the outer boundary", () => {
