@@ -1,38 +1,78 @@
 # Development roadmap
 
-This file is the source of truth for project progress. Only mark work complete after implementation and verification. Do not mark proposals as implemented.
+This file is the source of truth for project progress and confirmed design decisions. Only mark work complete after implementation and verification. Proposals and design choices are not implemented features.
 
 ## Project status
 - [x] GitHub repository created.
 - [x] Initial README commit verified.
-- [ ] Engine and technical prototype selected and verified.
+- [ ] Complete the game design and technical plan before implementation.
+- [ ] Engine and technical architecture selected and verified.
 - [ ] No game implementation completed yet.
+
+## Confirmed game direction
+
+### Core experience
+- Tropical 2.5D isometric survival co-op combining all four pillars:
+  - Peaceful adventure: exploration, building a home base, gathering and relaxing.
+  - Adventure and danger: expeditions, wilderness, unknown places and discoveries.
+  - Survival and building: survival needs, crafting, shared base development and technology.
+  - Mystery: abandoned laboratories, wrecks, strange installations and gradual revelation of the sea-event mystery.
+- The experience should balance calm base-building with riskier expeditions; neither should dominate all play.
+
+### Visual style and camera
+- Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
+- Visual assets should share a consistent art direction and be suitable for Android performance.
+- 2.5D isometric camera with zoom in/out and camera rotation.
+- Camera should smoothly follow the player and provide a quick way to return to the default view.
+- Exact camera angle, rotation increments/limits and occlusion behavior remain to be designed.
+
+### Players and controls
+- Two human survivor characters, each with an individual identity.
+- At the start, each player creates a character (appearance, face, hair, body and basic clothing).
+- During play, players obtain and equip additional clothing, backpacks, helmets and survival gear.
+- Smooth movement in any direction.
+- Android touch controls with a virtual joystick; keyboard support for tablets.
+- Exact control layout, interaction controls and accessibility options remain to be designed.
+
+### World generation and scale
+- Large archipelago target: approximately 20–30 islands.
+- Hybrid world creation:
+  - Procedural generation varies the island layout and natural environment between world seeds.
+  - Important story locations, laboratories, ruins and other key landmarks are hand-designed.
+- Each shared world uses a seed and must be generated consistently for both players.
+- World expansion and unlock conditions remain to be designed.
+- Individual biomes and their distribution are not yet finalized.
 
 ## Milestones
 
-### 1. Foundations
-- [ ] Confirm engine and Android-compatible rendering approach.
-- [ ] Create project structure and coding conventions.
-- [ ] Verify editor workflow on the available Android tablet.
-- [ ] Build a minimal 3D test scene and measure performance on both phones.
+### 1. Complete design and technical foundations
+- [ ] Finish the full game design before coding.
+- [ ] Define biomes, island structure, world scale and exploration progression.
+- [ ] Define survival, gathering, crafting, building, combat/threats and progression systems.
+- [ ] Define co-op session, shared-world persistence, hosting and recovery requirements.
+- [ ] Choose an engine and Android-compatible rendering/networking approach.
+- [ ] Confirm a workable development workflow using the available Android tablet and GitHub.
+- [ ] Create project structure and coding conventions only after the plan is approved.
+- [ ] Verify a minimal visual/technical prototype on both phones after implementation is authorized.
 
 ### 2. Online co-op and shared-world foundation
 - [ ] Connect two Android devices over the internet.
-- [ ] Synchronize both first-person players.
+- [ ] Synchronize both players and shared world state.
 - [ ] Establish shared world ownership and equal permissions.
 - [ ] Implement reliable shared save/resume and disconnect recovery.
 - [ ] Test host handoff and recovery from interrupted sessions.
 
 ### 3. Player and core survival
-- [ ] First-person movement and interaction.
+- [ ] Implement isometric 2.5D movement and interaction.
+- [ ] Character creation and equipment visuals.
 - [ ] Gathering, inventory and basic tools.
 - [ ] Hunger, thirst and health with balanced depletion and clear warnings.
 - [ ] Cooperative helping and recovery.
 
-### 4. First island and environment
-- [ ] Build the first tropical island: beach, jungle, coast and terrain.
+### 4. Islands and environment
+- [ ] Build tropical beaches, jungle, coastlines and varied terrain.
 - [ ] Add optimized vegetation, wildlife, weather and day/night.
-- [ ] Add initial natural resources and safe exploration areas.
+- [ ] Add natural resources and safe and dangerous exploration areas.
 - [ ] Profile performance on both Android phones.
 
 ### 5. Building, crafting and restoration
@@ -50,8 +90,9 @@ This file is the source of truth for project progress. Only mark work complete a
 - [ ] Advanced diving equipment and underwater expeditions.
 
 ### 7. Procedural archipelago
-- [ ] Generate a medium-sized archipelago of approximately 10–15 islands.
-- [ ] Place resources, landmarks, wildlife and points of interest consistently.
+- [ ] Generate a large archipelago of approximately 20–30 islands.
+- [ ] Combine procedural terrain/layout variation with hand-designed landmarks and story locations.
+- [ ] Place resources, wildlife and points of interest consistently.
 - [ ] Persist generated world state so both players see the same world.
 - [ ] Add later areas unlocked through exploration and technology.
 
@@ -79,7 +120,8 @@ This file is the source of truth for project progress. Only mark work complete a
 For each feature: plan → implement → test on both devices → fix → capture evidence when useful → update this plan → commit directly to main unless a different workflow is explicitly agreed.
 
 ## Rules
+- Do not begin implementation until the complete game design and technical plan are agreed.
 - Multiplayer and shared-world persistence are foundational; do not postpone them until the end.
 - No feature is complete merely because code was written; it must be tested.
-- Record significant decisions in `docs/GAME_DESIGN.md` or `docs/TECHNICAL_DECISIONS.md`.
+- Record significant design and technical decisions in the project documentation.
 - Keep this plan concise and current.
