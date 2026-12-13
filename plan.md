@@ -97,7 +97,7 @@ The IDs below are the canonical top-level work items. Detailed checklists elsewh
 #### P4 — Toolchain, repository and CI foundation
 - [ ] P4.1 Pin exact runtime, package manager, framework, Android/JDK/SDK/Gradle and build-action versions from verified compatibility.
 - [ ] P4.2 Create clean modular project structure and enforce dependency boundaries.
-- [x] P4.3 Configure formatting, lint, strict type-checking, unit tests and browser smoke tests. Evidence: successful run `49146817662` passed Prettier, ESLint, TypeScript, Vitest unit tests and Playwright Chromium smoke test; npm audit reported zero vulnerabilities.
+- [ ] P4.3 Configure and verify formatting, lint, strict type-checking, unit tests and browser smoke tests on the selected Node.js 24.24.0 / npm 11.21.3 baseline. Historical evidence: run `49146817662` passed these checks on Node 26.15.0; this does not complete the Node 24 acceptance requirement. Child tasks P4.3.1–P4.3.9 define the required checks.
 - [ ] P4.4 Configure secure GitHub Actions with least privilege, secret handling, dependency checks and bounded artifact retention.
 - [ ] P4.5 Prove clean checkout → install from lockfile → all checks → reproducible Android debug build.
 - [ ] P4.6 Install the debug build on both phones and record startup, orientation, safe-area, input and basic performance smoke-test evidence.
