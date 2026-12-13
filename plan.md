@@ -101,6 +101,17 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Prírodné katastrofy a environmentálne riziká
+- Tropické búrky, silný vietor a prívalové dažde ovplyvňujú pohyb, expedície a základňu.
+- Blesky môžu poškodiť budovy a zariadenia.
+- Sopečné ostrovy prinášajú sopečnú aktivitu vrátane lávy, popola a zemetrasení.
+- Horúčavy môžu viesť k dehydratácii a úpalu.
+- Vo vysokých nadmorských výškach a počas nepriaznivého počasia hrozí chlad.
+- Voda a pôda môžu byť kontaminované prírodnými alebo technologickými vplyvmi.
+- Hráči sa môžu na katastrofy pripraviť a chrániť svoju základňu.
+- Záplavy, morské prúdy a vysoké vlny ani dlhodobé zmeny vegetácie neboli v tejto otázke vybrané.
+- Presná intenzita, frekvencia, predvídanie, poškodenie a možnosti ochrany zostávajú na neskoršie doladenie.
+
 ### Nebezpečenstvá vo svete
 - Hráčov môžu ohrozovať agresívne divoké zvieratá a predátory.
 - Nebezpečné morské živočíchy predstavujú hrozbu pri plávaní a potápaní.
