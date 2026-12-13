@@ -101,6 +101,17 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Nebezpečenstvá vo svete
+- Hráčov môžu ohrozovať agresívne divoké zvieratá a predátory.
+- Nebezpečné morské živočíchy predstavujú hrozbu pri plávaní a potápaní.
+- V opustených zariadeniach sa môžu nachádzať pokazené alebo nepriateľské bezpečnostné systémy.
+- Kontaminované laboratóriá a biologicky či chemicky nebezpečné oblasti vyžadujú opatrnosť a vhodnú ochranu.
+- Neznáme tvory sú prepojené s tajomstvom ostrovov a udalosťou na mori; ich povaha má zostať súčasťou postupného odhaľovania príbehu.
+- Niektoré nebezpečné oblasti možno bezpečne preskúmať až po získaní vhodného vybavenia.
+- Zriedkavé a silné hrozby vyžadujú prípravu a spoluprácu oboch hráčov.
+- Vo svete existujú aj bezpečné oblasti bez nepriateľských útokov, ktoré poskytujú priestor na oddych a budovanie.
+- Presné druhy hrozieb, ich výskyt, správanie a úrovne nebezpečenstva zostávajú na neskoršie doladenie.
+
 ### Boj a sebaobrana
 - Hráči môžu používať primitívne zbrane, napríklad kopije, luky, palice a improvizované nástroje.
 - Moderné zbrane sa sprístupňujú postupne prostredníctvom postupu a technologického výskumu.
