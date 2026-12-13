@@ -2355,7 +2355,7 @@ Every child task below is handled separately, in this order:
 - [x] P4.1.5 Verify Capacitor-generated Android template versions for AGP, Gradle wrapper, JDK and Android plugin dependencies. **Evidence:** clean generation in run 49151958132 / Android job 151200985004 inspected Capacitor 9.2.0 output: AGP 9.4.1 in both root and Cordova plugin builds, Gradle wrapper 9.8.2, minSdk 26, compileSdk/targetSdk 37; CI aligned every generated AGP reference to stable 9.5.3 and wrapper to Gradle 9.9.3, then assembled the APK successfully on JDK 21.
 - [x] P4.1.6 Verify API 37 platform and Build Tools package availability on the selected Ubuntu runner. **Evidence:** run 49151958132 / Android job 151200985004 installed `platforms;android-37.0`, `build-tools;37.0.0` and `platform-tools`; the debug APK build passed with these packages.
 - [ ] P4.1.7 (deferred — native milestone) Confirm both phones' Android version, API level and WebView baseline. Both devices are confirmed on Android 16; API/WebView values remain unverified. Do not interrupt Pages-first work or ask the user now. **Test at native milestone:** record the remaining values from device diagnostics before APK/WebView acceptance.
-- [ ] P4.1.8 Create a single version matrix in the plan and make CI print the actual installed toolchain. **Test:** compare CI log output against the matrix; no undocumented version may be used.
+- [x] P4.1.8 Create a single version matrix in the plan and make CI print the actual installed toolchain. **Evidence:** matrix committed in this plan; run `49155273736`, web job `151211238076` passed Node `v24.24.0` / npm `11.21.3`, direct dependency listing (Phaser `4.3.0`, Capacitor `9.2.0`, Playwright `1.66.0`, Vite `8.4.2`, TypeScript `6.0.3`, Vitest `5.1.2`, ESLint `10.17.0`, typescript-eslint `8.75.0`, Prettier `3.10.2`) and `npx cap --version` `9.2.0`; format, lint, typecheck, unit, browser and Pages build all passed. Native JDK/AGP/Gradle/SDK rows are cross-checked against the clean Android run `49151958132`; their explicit print steps run only during a manual native milestone. Ordinary run skipped Android as required. Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49155273736.
 
 #### P4.2 — Repository structure and engineering boundaries
 - [ ] P4.2.1 Define final top-level folders for client, shared contracts, backend, assets, tests and build scripts. **Test:** architecture dependency diagram matches actual folder structure.
@@ -2753,3 +2753,10 @@ Every child task below is handled separately, in this order:
 
 The routine Pages-first workflow must report and assert the JavaScript toolchain without invoking Android Gradle. Native-only versions are printed only when the manual Android milestone job is intentionally run. Updating any row requires a compatibility review and a passing clean CI run; do not silently upgrade a single related tool.
 
+
+
+### P4.1.8 verification record — 2026-12-13
+
+- [x] The version matrix is stored in this plan and the routine Pages-first CI prints the actual JavaScript dependency graph and exact tool versions. Evidence: commit `00e1fdc52ea7f1590627ce772ab0e584ae1febdc`; web job `151211238076` in run `49155273736` passed. The log shows Node 24.24.0, npm 11.21.3, Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.66.0, ESLint 10.17.0, typescript-eslint 8.75.0 and Prettier 3.10.2.
+- [x] Existing native toolchain rows are backed by clean Android generation/build evidence in run `49151958132`; the normal workflow correctly skipped Android in run `49155273736`.
+- Native-only version printout is deferred to the next intentionally triggered Android milestone; it is not part of daily Pages checks.
