@@ -753,3 +753,52 @@ Required persistence tests before release:
 - Verify that accepted important actions are not lost or duplicated, stale clients cannot overwrite newer data, incomplete checkpoints are ignored, corrupt checkpoints fall back safely and backups can actually be restored.
 - Run repeated save/restore and schema migration tests using seeded test worlds; verify both clients see identical restored state.
 
+### Proposed account, invitation and private-world security design (2026-12-13)
+
+Status: proposal only; authentication provider and exact account UX are not selected. No auth service, credentials, secrets or code have been configured.
+
+Identity and membership:
+- Each player has an independent account and stable user ID. A world has one stable world ID and exactly two member slots for this co-op project.
+- Both members have equal gameplay permissions: build, dismantle, craft, use shared storage, research, operate facilities and continue/resume the world. Technical account recovery and world security controls must not create an in-game progression advantage.
+- Membership is an explicit server-side relationship between authenticated user IDs and the world ID. Knowing or guessing a world ID is never sufficient to join.
+- The initial world creator does not become a privileged gameplay owner by default. Both members can initiate/resume the shared world once their membership is established, consistent with the earlier equal-access decision.
+- No public matchmaking or public world discovery is required for the initial release.
+
+Invitation flow proposal:
+- An authenticated member creates an invitation for the one remaining member slot.
+- Generate a high-entropy, single-use invitation token; display a human-enterable short code only as a presentation form if it retains sufficient entropy and is protected by strict attempt limits.
+- Store only a cryptographic hash of the invitation secret server-side, with world ID, inviter ID, creation time, expiry and redemption status.
+- Invitation expires after a short defined period, is invalidated after successful redemption or explicit revocation, and cannot be redeemed more than once.
+- Redemption requires an authenticated account, server-side verification, an available member slot and explicit confirmation of joining the named world. Rate-limit failed guesses and avoid revealing whether a guessed code belongs to a particular world.
+- Once redeemed, bind the invited account's stable user ID to the world membership. Reinstalling the app or changing phones must not remove membership.
+
+Authentication and sessions:
+- Prefer a maintained identity provider or a carefully reviewed authentication implementation rather than inventing password cryptography.
+- Never store plaintext passwords or long-lived access tokens in game data, logs, analytics or repository files. Store provider secrets only in server-side secret storage; never commit them to GitHub.
+- Use TLS for all authentication and game traffic. Use short-lived access credentials and a secure refresh/revocation strategy suitable for Android app lifecycle.
+- Keep authentication credentials separate from the world save. Logging out, reinstalling or clearing local cache must not delete the canonical world or membership.
+- Provide account recovery that does not depend solely on the original phone. Exact email/passkey/provider choice remains open and must be assessed for free-tier constraints, privacy, availability and ease of use.
+- Do not request unnecessary personal information. Do not expose email addresses or private account details to the other player by default.
+
+Authorization and abuse protection:
+- Every WebSocket connection and every world command must be authenticated and checked against the world membership and action permissions on the server.
+- Enforce the two-member limit server-side, not only in the user interface.
+- Validate world IDs, entity ownership/permissions, command payload sizes, action rates and invitation attempts. Reject malformed, oversized, replayed or unauthorized commands.
+- Use command IDs/nonces and session expiry to reduce replay risk. Revoke active sessions after account security events where supported.
+- Keep security logs privacy-minimal: event type, time, world ID, relevant command/session identifier and outcome; never log passwords, invitation secrets or access tokens.
+- Provide a way to revoke an unused invitation and a clear process for recovering access if one account is compromised. Removing a member or transferring world membership is a sensitive action and needs a separately designed confirmation/recovery policy.
+
+Open decisions before implementation:
+- Choose account sign-in method (email/password, passkey, or supported identity provider) after checking cost, availability, account recovery and Android compatibility.
+- Decide invitation code length/format, expiry, retry limits and whether a link/QR is offered in addition to manual entry.
+- Decide how account recovery and compromised-account recovery work without risking accidental loss of the shared world.
+- Decide whether both players must approve any future member removal, account transfer or manual world restore; initial design should prohibit adding a third member.
+- Validate provider security features, data location, free limits and privacy policy before selecting an authentication vendor.
+
+Required security tests:
+- Attempt joining with invalid, expired, redeemed, revoked and guessed invitation codes.
+- Attempt third-member join, unauthorized world ID access, forged player IDs, expired/revoked tokens, replayed commands and cross-world requests.
+- Verify both authorized accounts can independently resume the same world and have equal gameplay permissions.
+- Verify reinstall/new-device login restores membership without uploading stale local world data.
+- Verify a compromised/revoked session cannot continue sending commands and that secrets never appear in logs, builds or repository history.
+
