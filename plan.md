@@ -2215,3 +2215,40 @@ Open decisions before implementation:
 - **Blockers:** final game-design approval; provider/platform validation; formal technical contracts and measurable budgets. No coding, package installation, CI setup, APK build or deployment is authorized.
 - **Last verified plan commit before this handoff:** `7c6dd07f40299c6bc347fc41f844df6db348ed26`.
 - **Handoff rule:** the next conversation must fetch the current complete `plan.md` from `main`, confirm this handoff against the master register, then continue with P1.10. If work changes the handoff, update it in the same commit and verify by fetching the saved file again.
+
+## Verified direct-commit policy — avoid commit noise (2026-12-13)
+
+This policy applies to all implementation, configuration, test, asset and documentation work. It supplements the mandatory execution loop above.
+
+### Direct commit ownership
+- The assistant owns repository changes and commits directly to `main`, unless the user explicitly requests a branch or pull request.
+- The user should not need to manually copy code, prepare commits or manage Git history.
+- Never claim a change was committed until GitHub confirms the resulting commit and a fresh read verifies the saved content.
+
+### Commit only after verification
+- Do not create a commit merely because a file was edited or a task was started.
+- First finish the coherent task or independently verifiable batch, inspect the complete diff, run all checks applicable to the current phase, fix failures, and confirm the acceptance criteria.
+- Commit only when the change is internally consistent, the relevant checks pass, and the resulting repository state is ready to keep.
+- For code, this normally means formatting, lint, type-check, relevant unit/integration tests, build checks and regression checks required by that task. Run only checks already available and authorized in the current phase; never bypass the P3 approval gate.
+- For design/documentation tasks, verify consistency against confirmed decisions, links/sources and the master register before committing.
+- After committing, fetch the changed files or relevant repository state again and verify the exact saved result.
+
+### Keep history useful, not noisy
+- Prefer one meaningful commit per completed, verified task or tightly related set of subtasks that form one coherent deliverable.
+- Do not create separate commits for every small edit, intermediate file save, formatting pass or minor correction made while completing the same task.
+- Do not combine unrelated tasks merely to reduce commit count. Each commit must have a clear scope and descriptive message.
+- Do not commit known-broken, incomplete, unreviewed or unverified work just to preserve progress. Keep unfinished work out of `main`; record blockers and remaining work in the plan.
+- If a task is too large for one safe verified change, split it into smaller independently testable deliverables and commit each only after its own acceptance criteria pass.
+- A necessary urgent security or data-loss fix may be committed as soon as its focused verification passes; record any broader checks still pending.
+- Keep the main branch buildable and coherent after every commit. Never leave unrelated temporary files, generated logs, screenshots or test artifacts in the repository.
+
+### Required commit record
+For every commit, record in the plan or task evidence:
+1. Task ID(s) and concise scope.
+2. Commit SHA and descriptive commit message.
+3. Checks actually run and their outcomes (including versions/commands where relevant).
+4. Any checks not run and why.
+5. Fresh-fetch verification result.
+6. Remaining limitations or follow-up tasks.
+
+**Rule of precedence:** a clean, verified, coherent deliverable is more important than frequent commits or a low commit count. The goal is a readable history of completed work, not a stream of intermediate edits.
