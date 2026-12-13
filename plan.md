@@ -1165,3 +1165,110 @@ Open decisions before implementation:
 - Food spoilage rates, preservation bonuses and storage-condition simulation.
 - Exact item catalog, recipes, weights, durability values, balance and progression unlocks.
 
+### Proposed survival, needs, health, injury and medical design (2026-12-13)
+
+Status: proposal expanding previously confirmed survival choices. Exact rates, thresholds, status effects, medical recipes and balance remain open. No gameplay code, medical item data or tests have been implemented.
+
+Design goals:
+- Survival should create meaningful preparation and exploration decisions, not constant repetitive maintenance.
+- Needs should interact with environment, equipment, activity and health in understandable ways.
+- Most problems should be preventable or treatable through observation, preparation, gathering and crafting.
+- Co-op should create useful rescue and treatment opportunities without making a solo-connected player helpless.
+- Keep simulation authoritative and economical for Android and the shared online world.
+
+Core needs:
+- Track hunger, hydration, fatigue/rest, health and stamina as separate but interacting values. Do not collapse all survival into one generic bar.
+- Hunger should progress gradually. Eating appropriate food restores hunger and may provide temporary nutrition or recovery benefits. Prolonged hunger reduces stamina recovery and eventually harms health; it should not cause sudden death after a short missed meal.
+- Hydration should be more urgent than hunger, especially in tropical heat and during strenuous activity. Drinking unsafe water can create illness risk; clean water sources and treatment methods become important progression goals.
+- Fatigue accumulates through prolonged wakefulness, heavy work, travel and stressful encounters. Sleep restores recovery and may improve stamina/health regeneration. Staying awake too long reduces maximum or recoverable stamina and can impair performance.
+- Stamina is spent by sprinting, swimming, climbing, combat and heavy labor. It recovers through rest, suitable food/water and safe conditions; severe exhaustion should limit actions without creating an abrupt control lock.
+- Needs should have clear stages with visual/audio cues and readable descriptions. Avoid constant alarm sounds or screen clutter.
+- Exact depletion rates should be tuned to the intended long exploration sessions and should be tested over a full play session, not guessed from real-world time alone.
+
+Environment and body condition:
+- Heat, humidity, direct sun, rain, wind, elevation and shelter affect comfort and hydration/fatigue. Tropical lowlands and cool highlands should feel different.
+- Heat exposure can lead to overheating/heat illness if the player ignores warning signs; shade, rest, suitable clothing and hydration help.
+- Cold high elevations and wet exposure can cause chilling; appropriate clothing, shelter, warmth and drying help.
+- Environmental hazards include storms, lightning, volcanic ash, earthquakes, contaminated areas, dehydration and heatstroke, as already selected in the world design.
+- Clothing and equipment can provide protection from weather, terrain, hazards and disease vectors. Protection should be visible in item descriptions and character equipment.
+- Use gradual warning stages before serious consequences whenever the hazard allows it. Some acute events may still cause immediate injury if the player makes a dangerous choice.
+
+Health and injury model:
+- Separate overall health from specific conditions. A player may have wounds, fractures, infection, poisoning or tropical disease that require different treatment.
+- Wounds can result from falls, wildlife, combat, environmental hazards and accidents. Minor wounds may be cleaned and bandaged; serious wounds need more treatment and recovery time.
+- Fractures reduce movement or use of the affected limb and require splinting, rest and possibly advanced treatment. Avoid making a fracture a permanent or unrecoverable soft-lock.
+- Infection may develop from untreated or contaminated wounds. Early cleaning and suitable medicine reduce risk; advanced infection requires stronger treatment and time.
+- Poisoning may come from unsafe food/plants, venom or contaminated environments. Correct identification and treatment should matter; do not make every unknown item arbitrarily lethal.
+- Tropical illnesses can be linked to climate, water, insects, wildlife or contaminated locations. Provide discoverable symptoms, prevention and treatment paths rather than random unavoidable sickness.
+- Conditions should have severity, progression, symptoms, treatment compatibility and recovery state. Store them as explicit state, not as opaque unexplained penalties.
+- Avoid excessive simultaneous debuffs. Prioritize the most important condition in HUD and provide details in the health screen.
+
+Medical progression and treatment:
+- Early game: clean water, basic bandages, splints, rest, simple herbal remedies and basic first aid.
+- Mid game: improved medical supplies, antiseptics, better protective clothing, prepared remedies and a dedicated medical workstation.
+- Advanced game: diagnostics, manufactured medicine, advanced treatment equipment and improved recovery support unlocked through research and discoveries.
+- Herbs and natural materials should have identifiable uses and be discoverable through observation, documents, experimentation and progression.
+- Medical recipes should identify ingredients, required station, treatment effect, limits and possible side effects where relevant.
+- Treatment should not instantly erase every serious condition. Use immediate stabilization plus gradual recovery when appropriate.
+- Some treatments may require another player to assist, but basic first aid and emergency self-treatment should remain possible where sensible.
+- Keep medical gameplay understandable; avoid real-world medical complexity that adds friction without meaningful gameplay.
+
+Co-op downed, rescue and death:
+- When health reaches a critical threshold, the player enters a downed state rather than immediately disappearing or losing all progress.
+- The teammate can reach and revive the downed player within a configurable rescue window using an interaction and possibly a medical item.
+- If the rescue window expires, the player undergoes emergency recovery/respawn with greater loss of carried items, as previously selected. The shared base, research and world progress remain preserved.
+- Death/recovery should not delete the player's account, character identity or shared-world ownership.
+- Define a safe and deterministic respawn/recovery location policy, including cases where the base is inaccessible or both players are downed.
+- The player who remains connected must be able to continue safely while the other is downed/disconnected; a disconnect must not automatically count as death.
+- Prevent item duplication or loss if a player disconnects during downed/revive/respawn transactions. Recovery and inventory changes must be atomic and idempotent.
+- Exact rescue timer, revive cost, carried-item loss, respawn location and repeated-death balancing remain open.
+
+Food, water and preparation:
+- Food sources include gathering, farming, hunting, fishing and later production, consistent with the resource and wildlife design.
+- Food can provide hunger restoration and optional nutrition/temporary benefits. Keep the system legible; do not require tracking many micronutrients.
+- Raw food can spoil; cooking and preservation extend usability. Drying, smoking, salting, preserving, refrigeration/freezing and expedition rations unlock gradually.
+- Water sources may be fresh, contaminated or saline depending on location. Drinking untreated unsafe water can create illness risk.
+- Water collection and treatment progress from basic collection/boiling or simple filters to advanced purification and storage.
+- Show food freshness and water safety clearly in inventory and container UI. Avoid hidden spoilage that destroys valuable supplies without warning.
+- Spoilage and needs simulation follow the shared world pause rules: while both players are away the world pauses, unless a later explicit decision allows limited offline progression.
+
+Feedback and interface:
+- HUD should show compact hunger, hydration, stamina and health/condition indicators without dominating the screen.
+- Fatigue and environmental warnings appear contextually when they become relevant.
+- A detailed health screen lists active conditions, symptoms, severity, likely cause if known, treatment options and recovery progress.
+- Use distinct icons and accessible color-plus-symbol cues; never communicate a critical state through color alone.
+- Provide actionable feedback such as "water unsafe", "wound needs cleaning", "too exhausted to climb" or "cold exposure increasing".
+- Touch actions for eating, drinking, healing and quick-slot use must have clear targets and prevent accidental consumption.
+- Keyboard/mouse and touch use the same gameplay actions and server command rules.
+
+Simulation, multiplayer and persistence:
+- Server owns canonical needs, health, conditions, injuries, treatment, downed state, revive outcomes, food freshness and water safety.
+- Clients may animate meters and effects locally but receive authoritative state changes and timestamps.
+- Use bounded simulation steps and state-change events rather than per-frame network updates. Pause world-time-based progression when both players leave.
+- When one player remains online, the shared world continues according to the agreed online-session policy; disconnected character state must be safely frozen or otherwise handled by an explicit rule.
+- Treatment, food/water consumption, revive and respawn are discrete idempotent commands with unique IDs and atomic inventory/state updates.
+- Persist condition severity, treatment progress, item freshness, downed/recovery state and relevant timestamps in versioned saves.
+- Reconnect must restore server truth and must not replay old local consumption or treatment commands.
+
+Required tests:
+- Long-duration hunger, thirst and fatigue progression, including recovery and warning stages.
+- Heat, cold, wetness, storms, elevation and shelter effects across multiple biomes.
+- Wounds, fractures, infection, poisoning and disease progression, prevention and treatment paths.
+- Verify treatments consume exactly the intended items and cannot be duplicated by retries or simultaneous use.
+- Co-op revive success, timer expiry, both players downed, teammate disconnect and reconnect during rescue.
+- Death/recovery inventory loss, safe respawn, persistent base/research and no item duplication/loss.
+- Food spoilage and water safety through storage, preservation, world pause, one-player-online and reconnect cases.
+- HUD readability and touch interaction on both Android devices, including landscape safe areas and accessibility cues.
+- Balance tests for extended exploration and construction sessions to ensure needs are meaningful but not tedious.
+
+Open decisions before implementation:
+- Exact hunger, hydration, fatigue and stamina rates, thresholds, warning stages and recovery speed.
+- Whether food has a small set of nutrition categories or only simple hunger/benefit effects.
+- Exact heat/cold exposure model, clothing protection and environmental status thresholds.
+- Condition catalog, symptom presentation, severity stages, infection/poisoning/disease causes and treatment recipes.
+- Which treatments are self-administered and which can benefit from co-op assistance.
+- Downed timer, revive costs, emergency recovery rules, carried-item loss and respawn location.
+- Whether needs/conditions progress while one player remains online but the other is disconnected, and how the disconnected character is protected.
+- Food freshness rates, water contamination rules and preservation/storage effects.
+- Exact HUD layout and how much condition detail appears during active play.
+
