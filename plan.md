@@ -1059,3 +1059,109 @@ Open decisions before implementation:
 - Whether construction sites require active player work or progress over time while at least one player is online.
 - How to handle access permissions for future guest/member features; initial two-player world keeps both members equal.
 
+### Proposed inventory, item, shared storage and crafting design (2026-12-13)
+
+Status: proposal only. The item catalog, exact capacities, stack sizes, weight values, spoilage rates, recipe costs and UI layout remain open. No code, data files or tests have been implemented or installed.
+
+Design principles:
+- Keep personal carried equipment distinct from shared base storage and from cargo carried by boats.
+- Make item identity and properties data-driven so new resources, recipes and equipment can be added without rewriting inventory logic.
+- Preserve the confirmed progression from primitive survival tools to advanced industry and automation.
+- Both world members have equal access to shared storage, crafting and production.
+- Make transfers and crafting atomic and server-authoritative to prevent duplication, loss and double spending.
+- Keep routine inventory interactions usable on phone touchscreens and tablet keyboard/mouse.
+
+Item model and categories:
+- Give each item definition a stable item type ID, display name/localization key, category, icon/art reference, stackability, maximum stack, base weight, optional dimensions, tags, rarity, acquisition sources and applicable use/equipment rules.
+- Represent each owned quantity as an authoritative stack/instance. Unique or condition-bearing equipment uses an instance ID and stores condition, durability, modifications and relevant metadata rather than merging unlike items.
+- Categories include raw resources, processed materials, food/drink, seeds/plants, medical supplies, tools, weapons, clothing/armor, equipment, quest/documents/data, building components, ammunition where appropriate, and special technology.
+- Separate item definition version from saved item instance state so balance/content updates can be migrated safely.
+- Do not use display names as identifiers; stable IDs and versioned definitions are canonical.
+
+Personal inventory and equipment:
+- Each player has a personal backpack inventory with configurable slots/weight and item dimensions as a possible advanced packing rule. Exact slot layout and whether spatial packing is used remain open.
+- Equipped clothing, backpack, tools and carried gear occupy dedicated equipment slots and can modify capacity, protection, utility or access to actions.
+- Backpacks and baggage types can increase carrying capacity but should have understandable trade-offs such as weight, movement or equipment slot use; exact balance remains open.
+- Show quantity, weight, condition/durability, item description and relevant use actions. Make full inventory and encumbrance states obvious before pickup.
+- Allow quick slots for frequently used tools, food, medical items and lights; avoid requiring players to open the full inventory for every routine action.
+- Support stack split, merge, move, drop, equip, unequip, compare and context actions with clear touch targets. Drag-and-drop may be supported, but every action must also have a reliable tap-based alternative.
+- Validate item use, equipment changes and transfers on the server. Client UI may predict presentation but cannot create or destroy canonical items.
+
+Shared storage and boat cargo:
+- Shared base storage is accessible to both players with equal permissions. Players manually transfer items between personal inventory and containers; no personal ownership restriction applies to shared stock.
+- Containers have explicit capacity limits and optional specializations (for example raw materials, food, medical, tools, components). Specialized containers may accept matching tags and reject incompatible items with a clear reason.
+- Support player-defined container labels/names and sorting/filtering by category, name, quantity, weight and condition.
+- Keep boat cargo separate from player inventory and base storage. Cargo capacity depends on vessel and installed upgrades; loading/unloading requires proximity and an explicit transfer.
+- Provide nearby-container interaction and a concise transfer panel showing source, destination, available quantity and capacity before confirming.
+- Avoid silently deleting overflow. If a container is full, leave the untransferred amount in the source and report the remaining quantity.
+- Future automation may move items only through explicitly configured links/rules; never silently withdraw items from a player's personal inventory.
+
+Crafting and recipe discovery:
+- Recipes define stable recipe ID/version, input item quantities, output items, optional by-products, station/tool requirements, duration, unlock conditions and skill modifiers.
+- Basic recipes can be learned through survival experience, observation and experimentation; advanced recipes can require research, documents, samples, plans or discoveries, consistent with confirmed progression.
+- Recipe book records known recipes, missing ingredients, required station and unlock source. Unknown recipes may be hinted through found documents or equipment, but exact discovery UX remains open.
+- Crafting from personal inventory consumes personal items. Crafting from shared storage is allowed only at an appropriate connected station or through an explicit withdrawal/selection action.
+- Station crafting may draw automatically from connected shared storage, but the selected recipe and resource sources must be visible and configurable.
+- Validate and reserve ingredients atomically when a job starts. If ingredients are unavailable or another player consumes them first, reject cleanly and refresh the displayed requirements.
+- Cancel/refund behavior must be deterministic and defined per job state; do not duplicate ingredients or outputs during disconnect/retry.
+- Skills may improve efficiency or unlock options but must not make the other player unable to use shared facilities.
+
+Production stations and queues:
+- Support progression through workbench, carpentry, stonework, blacksmith/smelting, chemical, electronics, textile/leather, kitchen, construction workshop and advanced production facilities.
+- A station has defined input/output slots or buffers, recipe selection, queue, progress, power/fuel requirements where applicable, condition and interaction points.
+- Multiple jobs may be queued where station design allows. Show job order, remaining time, blocked reason, input/output capacity and required power/fuel.
+- Output must remain in the station buffer or route to a configured valid destination; never disappear when output storage is full.
+- Production continues only under the agreed online-world simulation rules. When both players leave, the world pauses; do not advance production offline unless a later explicit design decision defines limited offline progression.
+- Station upgrades can add queue size, speed, efficiency or supported recipes, with costs and effects clearly shown.
+
+Durability, condition and perishables:
+- Tools and equipment can lose durability through use and be repaired using defined materials/stations. Show condition and warn before an item breaks.
+- Food freshness/spoilage depends on item type and storage conditions; preservation methods progress from drying/smoking/salting to refrigeration/freezing and expedition rations.
+- Define whether spoilage advances while one player remains online and ensure it pauses when both leave, consistent with the world simulation policy. No real-time offline spoilage is assumed.
+- Containers and stations should expose relevant storage conditions, such as temperature or preservation type, only when those systems exist in progression.
+- Medical supplies, chemicals and other sensitive gameplay items may have special storage or handling rules if later justified; avoid adding complexity without gameplay value.
+
+Co-op authority, transactions and recovery:
+- Server owns canonical player inventories, container contents, boat cargo, station queues, recipe unlocks, item instances and crafting outcomes.
+- Every transfer/craft/equip/drop/pickup/repair command carries a unique command ID and relevant expected revision. Server validates ownership/context, distance, capacity, recipe, ingredients and state.
+- Commit input consumption, output creation and queue/state update as one atomic transaction. A retried command returns its previous result rather than applying twice.
+- Simultaneous access to the same stack/container is serialized or revision-checked; rejected actions return a current state/delta and understandable message.
+- Keep an append/change record or checkpoint strategy aligned with the world persistence proposal; do not save every UI drag movement as an independent world snapshot.
+- On reconnect, restore authoritative inventory/container revisions and replay only confirmed pending command results. A stale local cache must never overwrite newer server data.
+- Log transaction IDs and failure reasons for debugging without exposing authentication secrets.
+
+UI and accessibility:
+- Inventory is a dedicated screen with clear tabs/categories, search/filter, sort, equipment view, quick slots and weight/capacity indicator.
+- Storage interaction uses a two-sided transfer view: player inventory on one side, selected container on the other, with quantity controls and transfer-all only for valid matching items.
+- Crafting UI shows recipe, ingredients, available amounts, station requirements, skill effects, output and queue. Disabled actions explain exactly what is missing.
+- On touch devices, provide tap-to-select then tap destination as a full alternative to drag-and-drop; large buttons and safe-area-aware panels are required.
+- On tablets, support keyboard shortcuts and mouse selection without creating a separate gameplay implementation.
+- Use concise feedback for full inventory, full container, insufficient materials, too heavy, out of range, station busy, missing power and stale state.
+
+Performance and content management:
+- Keep item/recipe definitions static data loaded by category or content bundle; avoid per-frame scans of every item in every container.
+- Use indexed stack lookup and bounded container capacity; large storage systems should query/filter efficiently.
+- Use stable item IDs, compact network deltas and batched UI refreshes. Do not send the full inventory every movement update.
+- Keep icons and 3D/isometric item representations reusable; avoid unique heavy render objects for every stack.
+- Profile large inventories, many containers, long production queues and repeated co-op transfers on both target Android devices.
+
+Required tests:
+- Stack split/merge, capacity/weight limits, item dimensions if used, equipment effects, quick slots and invalid item actions.
+- Transfer between player, container and boat cargo; full destination, partial transfer, incompatible specialized storage and simultaneous access.
+- Crafting with sufficient/insufficient ingredients, concurrent consumption, cancel/retry, station unavailable, queue full, output blocked and power/fuel interruption.
+- Verify exactly-once consumption/output after duplicate commands, disconnect during transaction, reconnect and server restart.
+- Test durability, repair, food spoilage/preservation and world pause/resume behavior.
+- Verify both players see identical shared storage, station queues, recipe unlocks and transaction outcomes.
+- Stress-test large inventories, many containers and production queues for memory, UI responsiveness, network traffic and server/database limits.
+- Verify save/restore and schema migration preserve item IDs, stack quantities, unique instance metadata, container contents and active production jobs.
+
+Open decisions before implementation:
+- Exact personal inventory slot count, weight capacity, stack limits and whether item dimensions/spatial packing are used.
+- Exact equipment slots, quick-slot count and backpack capacity progression.
+- Which container types and specializations exist at launch; exact capacity and labeling rules.
+- Whether station auto-pull uses only directly connected storage or a configurable shared-storage network, and how range/connectivity is represented.
+- Exact recipe discovery and experimentation UX, including how failed experiments behave.
+- Crafting durations, queue sizes, cancellation/refund policy and whether any work can progress while only one player is online.
+- Food spoilage rates, preservation bonuses and storage-condition simulation.
+- Exact item catalog, recipes, weights, durability values, balance and progression unlocks.
+
