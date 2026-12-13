@@ -2359,7 +2359,7 @@ Every child task below is handled separately, in this order:
 
 #### P4.2 — Repository structure and engineering boundaries
 - [x] P4.2.1 Define final top-level folders for client, shared contracts, backend, assets, tests and build scripts. **Evidence:** architecture document and actual folder layout committed in `adf6ddb9f0581cd298e94178998408243411df98`, stale test path removed in `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; Node 24 CI run `49155817655`, web job `151213004100`, passed formatting, lint, strict typecheck, unit tests (3/3), Playwright browser smoke (1/1) and production Pages build. The Pages deployment is handled by the same run. No gameplay behavior was changed.
-- [ ] P4.2.2 Define import boundaries: rendering cannot own authoritative game rules; UI cannot mutate server state directly; persistence cannot depend on Phaser objects. **Test:** lint/import-boundary checks reject deliberate forbidden imports.
+- [ ] P4.2.2 Define and enforce import boundaries: rendering cannot own authoritative game rules; UI cannot import server internals; shared code cannot depend on Phaser, DOM or server adapters. **Test:** automated ESLint boundary fixtures reject deliberate forbidden imports. Task card and candidate implementation are recorded below; completion awaits green CI.
 - [ ] P4.2.3 Define naming, error handling, logging, units, coordinate conventions and serialization conventions. **Test:** representative modules follow the rules and lint catches violations where possible.
 - [ ] P4.2.4 Add typed configuration loading and safe defaults. **Test:** missing, malformed and out-of-range configuration is rejected with a useful error.
 - [ ] P4.2.5 Add a minimal application bootstrap with explicit lifecycle states. **Test:** start, shutdown, restart and failed initialization do not create duplicate scenes/listeners.
@@ -2779,3 +2779,13 @@ The routine Pages-first workflow must report and assert the JavaScript toolchain
 - [x] HTML, TypeScript, Vitest and Playwright configuration point to the new paths. The old `src/core/math.test.ts` path was removed in cleanup commit `0eab1db34ad5d9af148a20e8852e320a5d8862fc`.
 - [x] CI evidence: run `49155817655`, web job `151213004100` succeeded. Formatting, ESLint, TypeScript, all 3 unit assertions, browser smoke test and production Pages build passed. Android job was skipped, as intended.
 - Architecture guide: `docs/ARCHITECTURE.md`. Main implementation commits: `adf6ddb9f0581cd298e94178998408243411df98` and `0eab1db34ad5d9af148a20e8852e320a5d8862fc`.
+
+
+### P4.2.2 task card — enforce module dependency boundaries
+
+- **Behavior:** make the intended dependency direction executable rather than relying on documentation.
+- **Expected files:** `eslint.config.js`, `tests/unit/architecture.test.ts`, this plan.
+- **Rules:** client may depend on shared contracts/utilities but not server internals; shared and server layers may not import Phaser, Capacitor or browser globals; shared may not import client/server modules.
+- **Tests:** use ESLint's programmatic API against virtual TypeScript fixtures for forbidden client/server/shared imports and browser globals; also prove a valid client-to-shared import is accepted.
+- **Regression risks:** ESLint flat-config matching, TypeScript virtual file paths and false positives on permitted client imports.
+- **Candidate implementation:** pending CI verification.
