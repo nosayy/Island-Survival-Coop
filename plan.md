@@ -69,7 +69,8 @@ This file is the source of truth for project progress and confirmed design decis
 - Building uses free placement rather than a fixed grid: players can position and rotate buildings, walls and objects almost anywhere.
 - Players build in detail from individual parts: foundations, floors, walls, windows, doors, roofs, stairs and other construction pieces.
 - Building placement is freeform rather than locked to a fixed grid; pieces can be positioned and rotated flexibly.
-- Exact placement validation, terrain adaptation and structural support rules remain to be designed.
+- Foundations and floors can adapt to uneven terrain and slopes where practical, allowing construction on naturally varied ground.
+- Exact placement validation, terrain limits and structural support rules remain to be designed.
 
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
@@ -112,7 +113,7 @@ This file is the source of truth for project progress and confirmed design decis
 The following queue tracks the main unresolved design topics. Ask one focused question at a time, accept combinations where appropriate, and remove or mark topics resolved as decisions are confirmed.
 
 1. [x] Building-piece detail: detailed construction from individual foundations, floors, walls, windows, doors, roofs, stairs and other pieces.
-2. Foundations and terrain: slopes, uneven ground, stilts, foundations and terrain modification.
+2. [x] Foundations and terrain: foundations and floors adapt to uneven ground and slopes where practical.
 3. Construction materials and building progression: material types, tiers, costs and upgrades.
 4. Structural rules: support, stability, building limits and whether structures can collapse.
 5. Base facilities: essential rooms, furniture, comfort, decoration and functional facilities.
