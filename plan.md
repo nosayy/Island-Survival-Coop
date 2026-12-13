@@ -383,7 +383,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 21. [x] Multiplayer sessions: private two-player world, invitations by friends list/code, reconnect after internet loss, pause/save when both leave, equal rights, continuous shared-world synchronization and restore from last saved version. Exact host/session ownership and solo continuation rules still need reconciliation.
 22. [x] World saving and recovery: periodic autosaves, save on safe exit, manual pre-expedition/build backups, protection against concurrent overwrite, integrity checks, crash/network recovery from last safe save and shared storage independent of one phone. Exact intervals, backup retention and remote storage design remain for technical planning.
 23. [x] Interface and controls: touch joystick, dedicated and contextual action buttons, drag-and-drop inventory, customizable control layout/size, tablet keyboard/mouse support, camera/control sensitivity, minimalist HUD with detailed menus, separate building mode and landscape orientation.
-24. Android presentation and performance targets: camera occlusion, visual settings, device performance and battery/network behavior.
+24. [x] Android presentation and performance targets: low/medium/high graphics, near/far level of detail, smooth animation and camera, adjustable render distance, battery/thermal optimization, configurable FPS cap, automatic quality adaptation and optional disabling of expensive effects. Exact device targets and thresholds remain for technical profiling.
 
 After these core design topics, complete a separate technical-planning pass for engine, rendering, networking/backend, hosting costs and limits, save architecture, GitHub workflow and Android build/distribution. No implementation starts before both passes are agreed.
 
@@ -464,6 +464,84 @@ After these core design topics, complete a separate technical-planning pass for 
 - [ ] Optimize CPU, GPU, memory, networking and battery use.
 - [ ] Verify backups and recovery.
 - [ ] Prepare Android build and release checklist.
+
+## Mandatory project operating procedure (applies in every conversation)
+
+### Source of truth and continuity
+- `plan.md` is the authoritative source for confirmed decisions, current phase, unresolved questions, implementation status, test evidence and next action.
+- At the start of every new conversation/window, before proposing work or asking the user to repeat anything, read the current `plan.md` from the repository's `main` branch in full (or fetch all remaining line ranges if the tool truncates it). Also inspect the current repository state when implementation work is authorized.
+- Never rely only on chat memory, an old copy of the plan, or an earlier commit. The repository version is authoritative.
+- Before every project change, read the relevant current plan section and inspect the affected files/tests. After every confirmed decision, implementation change, test result or discovered blocker, update the plan in the same work block and commit the documentation change to `main`.
+- Every plan update must preserve existing content, use the latest file SHA, record what changed, why, status, evidence and the next step. Never overwrite newer work with a stale copy.
+- Keep a concise decision/change log with date, decision or change, rationale, affected systems, test evidence and commit reference. Mark proposals as proposals; never present them as confirmed decisions.
+- Do not silently change a confirmed decision. If a conflict or better alternative is discovered, explain the impact and ask for approval before changing direction.
+
+### Fixed development workflow
+1. Read the current plan and repository state.
+2. Select exactly one small, independently testable task that follows the dependency order.
+3. State its purpose, acceptance criteria, affected systems, risks and required tests before editing.
+4. Check architecture contracts and dependencies; avoid unrelated refactors and scope creep.
+5. Implement the smallest complete change, with clear module boundaries and documented interfaces.
+6. Run fast static checks and focused unit tests.
+7. Run integration tests for affected systems and regression tests for dependent systems.
+8. Run end-to-end/device tests on both Android phones when the change affects gameplay, UI, networking, persistence, performance or platform behavior.
+9. Record actual results, logs, screenshots/video evidence when useful, known limitations and any failed tests. Never mark a task complete when a required test has not passed.
+10. Fix failures before starting another feature; rerun the failed test and the relevant regression suite.
+11. Update documentation and `plan.md`, record the commit, and only then select the next task.
+12. Commit directly to `main`, as requested, using small, descriptive commits. Do not create a pull request unless the user asks.
+
+### Quality gates
+- No implementation before the complete game design and technical architecture are approved.
+- No feature is accepted based only on code compiling or a single successful launch.
+- Every feature must have acceptance criteria and tests before implementation.
+- Critical multiplayer, data integrity, save/load, permissions and recovery changes require automated tests plus two-client integration tests.
+- A release candidate must pass the full automated suite, Android smoke tests on both target phones, save/recovery checks, performance checks and a documented manual playthrough.
+- Keep test results reproducible: record command, environment/device, build/commit, result and relevant artifact path.
+- Never claim the game will be bug-free or that a plan can prevent every repair. The goal is to reduce risk through small changes, explicit contracts, layered tests, review and rollback/recovery.
+
+### Planned test and verification stack (provisional; do not install yet)
+The final tools and versions are selected only after the engine, JavaScript runtime, Android packaging and backend architecture are approved. Do not add dependencies or install packages while the project is still in design.
+- Unit tests: Vitest for pure game logic, inventory rules, crafting, world generation helpers and serialization.
+- Static quality: TypeScript strict mode where compatible, ESLint and formatting checks; type-checking and linting run on every change.
+- Browser/UI end-to-end: Playwright for menus, controls, navigation, responsive layouts and core flows in a browser build.
+- Android end-to-end: evaluate Appium or an equivalent Android automation route only after the Capacitor/build setup is chosen and verify that it can run within the user's no-PC workflow. If full automation is not practical, keep repeatable manual device checklists for both phones.
+- Multiplayer: automated two-client tests for join/invite, movement replication, interaction ordering, reconnect, simultaneous edits, duplicate messages, latency, packet loss and session shutdown/resume.
+- Backend contract/security: test authentication, private-world access, authorization for both equal owners, input validation, rate limits, idempotency, schema migrations and abuse boundaries.
+- Persistence: test autosave, safe exit, crash during save, interrupted writes, corruption detection, backup/restore, concurrent writes and version compatibility.
+- Procedural world: deterministic seed tests, island count/biome constraints, landmark placement, resource distribution, reproducibility between clients and save/reload consistency.
+- Performance: browser profiling plus Android device profiling for frame time, memory, CPU/GPU, network traffic, battery and thermal behavior; test low/mid/high quality profiles and long sessions.
+- Accessibility/input: touch joystick, contextual actions, drag-and-drop inventory, landscape layout, adjustable controls, keyboard/mouse and camera sensitivity.
+- CI: GitHub Actions runs formatting, lint, type-check, unit tests, integration tests and production build on every push; heavier device/performance tests run on scheduled or release-candidate checks where infrastructure permits. Pin tool/runtime versions and keep workflows maintained.
+- Security/dependency checks: dependency lockfile, automated dependency/security review and secret scanning; never commit credentials or production secrets.
+- Test data and artifacts: deterministic fixtures, seeded worlds, anonymized logs and named evidence artifacts; do not commit huge or unnecessary screenshots.
+
+### Synchronization and performance design constraints
+- Rendering FPS and network update frequency are separate controls; do not tie them together.
+- The desired movement synchronization targets to evaluate are 20, 30 and 60 updates/second. These are candidate profiles, not a final promise or fixed implementation requirement.
+- Use authoritative validation for shared-world mutations, compact delta updates, interpolation and prediction where appropriate, plus sequence numbers/timestamps and bounded queues.
+- Important discrete actions (building, inventory, crafting, damage, research, save operations) must be reliable, ordered or conflict-safe; they must not depend on sending a full world snapshot every frame.
+- Choose update rates only after measuring bandwidth, server CPU/duration, latency, battery and behavior under packet loss. Include adaptive behavior for weak connections and low-end devices.
+- Define budgets for network bytes, server compute, database storage, memory and frame time before content scale is expanded. Recalculate against the chosen provider's current free-tier quotas and verify provider pricing/limits before launch.
+
+### Dependency-ordered technical planning
+1. Confirm target devices, minimum Android version, landscape/display and performance budgets.
+2. Choose rendering/game framework and Android packaging approach; verify it works with tablet-only authoring and GitHub-based builds.
+3. Define code architecture, module boundaries, data schemas, deterministic world seed and versioning/migration strategy.
+4. Choose multiplayer transport and authoritative session model; resolve world launch/ownership, reconnect, conflict handling and private access.
+5. Choose backend/database/backup provider; calculate real quotas and costs for expected play patterns and growth, and define an exit/migration strategy.
+6. Define networking protocol, update rates, delta compression, interpolation/prediction and security rules.
+7. Define save transactions, autosave cadence, backup retention, integrity validation and disaster recovery.
+8. Select and pin the test toolchain; prove CI can install dependencies, run tests and build from a clean checkout.
+9. Prove a minimal technical vertical slice only after the user approves implementation: install/build Android app, connect two real phones over the internet, exchange movement, persist one shared change, disconnect/reconnect, and restore the saved world.
+10. Only after the vertical slice passes, expand feature implementation in small dependency-ordered milestones.
+
+### Current process status
+- [x] User requested a repeatable, documented, test-first development process and continuity across chat windows.
+- [x] Mandatory plan-reading and plan-update rules documented.
+- [x] Provisional testing strategy documented.
+- [ ] Technical architecture and test tools approved.
+- [ ] Test dependencies installed and CI verified (blocked until architecture is approved and implementation is authorized).
+- [ ] No game implementation is authorized yet.
 
 ## Required development cycle
 For each feature: plan → implement → test on both devices → fix → capture evidence when useful → update this plan → commit directly to main unless a different workflow is explicitly agreed.
