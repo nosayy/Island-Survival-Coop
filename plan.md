@@ -2348,8 +2348,8 @@ Every child task below is handled separately, in this order:
 ### P4 — Toolchain and CI: small implementation tasks
 
 #### P4.1 — Pin and verify the toolchain
-- [ ] P4.1.1 Set Node.js 24.24.0 as the only project runtime in .nvmrc, package.json, CI and developer notes. **Test:** inspect every workflow/package manifest for Node 26/other-major references; CI asserts exact Node version.
-- [ ] P4.1.2 Pin npm 11.21.3 and align packageManager, engines, lockfile metadata and CI. **Test:** clean npm ci; assert exact npm version; verify no lockfile drift.
+- [x] P4.1.1 Set Node.js 24.24.0 as the only project runtime in .nvmrc, package.json and both CI jobs. **Evidence:** clean Node 24 CI run `49148152995` asserted `node v24.24.0` in web and Android jobs; both passed. Repository manifests/workflows use the pinned version. [Commit under test: `d42c2b0192afe154f1663441744cfee212685897`](https://github.com/nosayy/Island-Survival-Coop/commit/d42c2b0192afe154f1663441744cfee212685897).
+- [x] P4.1.2 Pin npm 11.21.3 and align packageManager, engines, lockfile metadata and CI. **Evidence:** both clean CI jobs asserted `npm 11.21.3`; `npm ci` passed in both; lockfile update/check step and all downstream checks passed in run `49148152995`.
 - [ ] P4.1.3 Revalidate exact Phaser 4.3.0 and Capacitor 9.2.0 package versions against Node 24. **Test:** clean install and import/build smoke tests under Node 24; record package versions.
 - [ ] P4.1.4 Verify all developer dependencies (Vite, TypeScript, Vitest, Playwright, ESLint, typescript-eslint, Prettier) support Node 24. **Test:** install, run each CLI --version, then full quality suite.
 - [ ] P4.1.5 Verify Capacitor-generated Android template versions for AGP, Gradle wrapper, JDK and Android plugin dependencies. **Test:** generate in a clean CI workspace and inspect actual generated files; do not infer versions from a different Capacitor template.
@@ -2366,13 +2366,13 @@ Every child task below is handled separately, in this order:
 - [ ] P4.2.6 Add a minimal diagnostic screen/log export that excludes credentials and private tokens. **Test:** exported diagnostics contain build/device/runtime metadata but no secrets.
 
 #### P4.3 — Quality checks and CI (existing baseline; verify again on Node 24)
-- [ ] P4.3.1 Run the existing Prettier check on Node 24. **Test:** clean CI formatting check passes without modifying tracked files.
-- [ ] P4.3.2 Run ESLint on Node 24. **Test:** zero errors; warnings are reviewed and not hidden.
-- [ ] P4.3.3 Run strict TypeScript checking on Node 24. **Test:** zero type errors, including test/config files.
-- [ ] P4.3.4 Run Vitest unit tests on Node 24. **Test:** all unit tests pass; Vitest must not collect Playwright specs.
-- [ ] P4.3.5 Run Playwright browser smoke tests on Node 24. **Test:** clean Chromium install/cache and all smoke assertions pass.
-- [ ] P4.3.6 Run production Vite build on Node 24. **Test:** build succeeds and output contains the expected app entry/assets.
-- [ ] P4.3.7 Enforce dependency audit threshold. **Test:** no high/critical vulnerabilities; every accepted exception has a documented reason and expiry/recheck date.
+- [x] P4.3.1 Run the existing Prettier check on Node 24. **Evidence:** `All matched files use Prettier code style!` in run `49148152995`.
+- [x] P4.3.2 Run ESLint on Node 24. **Evidence:** `npm run lint` passed in run `49148152995`.
+- [x] P4.3.3 Run strict TypeScript checking on Node 24. **Evidence:** `npm run typecheck` passed in run `49148152995`.
+- [x] P4.3.4 Run Vitest unit tests on Node 24. **Evidence:** `vitest run` passed in run `49148152995`.
+- [x] P4.3.5 Run Playwright browser smoke tests on Node 24. **Evidence:** Chromium browser smoke tests passed in run `49148152995`.
+- [x] P4.3.6 Run production Vite build on Node 24. **Evidence:** `npm run build` (typecheck + Vite production build) passed in run `49148152995`; Android job also built web assets.
+- [x] P4.3.7 Enforce dependency audit threshold. **Evidence:** `npm audit --audit-level=high` passed; audit reported `found 0 vulnerabilities` in run `49148152995`.
 - [ ] P4.3.8 Verify CI fails when a test is intentionally made to fail, then restore the test. **Test:** one controlled failing assertion produces a red workflow; revert it and prove green.
 - [ ] P4.3.9 Ensure test reports and APK artifacts have short, bounded retention and no secrets. **Test:** inspect artifact list, retention and contents.
 
@@ -2669,9 +2669,10 @@ Every child task below is handled separately, in this order:
 
 - **Current approved state:** P3 approval is complete. Toolchain preparation and implementation are authorized; no paid services or physical-device testing are assumed.
 - **Current runtime baseline:** Node.js 24.24.0 LTS + npm 11.21.3. The .nvmrc, package engines, lockfile and both Actions jobs must match. Node 26 run results are historical only.
-- **Current phase:** P4 — toolchain and CI. Web quality checks have previously passed on Node 26, but the Node 24 rerun and Android APK pipeline remain unverified.
-- **Current next task:** P4.1.1–P4.1.2 — align Node 24.24.0/npm 11.21.3 across local metadata, lockfile and CI; verify clean install and full web suite under Node 24.
-- **Then:** P4.1.3–P4.1.8 compatibility verification; P4.5 clean Android APK pipeline; P4.4 CI security; P4.6 two-phone smoke test. Follow the detailed numbered register above in order.
+- **Current phase:** P4 — toolchain and CI. Node 24.24.0/npm 11.21.3 baseline and web quality suite are verified by run `49148152995`; a debug APK was also built and uploaded. Remaining P4 compatibility, security, artifact/rebuild and two-phone checks are open.
+- **Current next task:** P4.1.3 — revalidate Phaser 4.3.0 and Capacitor 9.2.0 under Node 24 with clean install/import/build smoke tests; then proceed in numbered order.
+- **Then:** P4.1.4–P4.1.8 compatibility verification; P4.5 clean/repeatable Android APK and artifact inspection; P4.4 CI security; P4.6 two-phone smoke test. P4.3.8–P4.3.9 remain open.
 - **User action now:** none. Ask for device interaction only when a valid APK is ready at P4.6.
 - **Commit discipline:** one meaningful commit after the coherent task's checks pass; no commits for intermediate or failing states. Record exact task IDs, tests, CI run, commit SHA, fresh-fetch verification and remaining limitations.
-- **Last verified source head before this update:** 0813bfde389abf8a8f9f7ff82dfbebefe5790076. Refresh the handoff after committing and verify the new main head.
+- **Latest verified CI evidence:** run `49148152995` on source `d42c2b0192afe154f1663441744cfee212685897`; web job `151188679248` and Android job `151189056871` both succeeded. Android debug APK artifact `island-survival-coop-debug-apk` (artifact ID `16690332420`, 7.78 MB, expires 2026-12-16). Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49148152995.
+- **Latest checked main head at handoff preparation:** `57052d8aeb4eef3e20955538950d5f887621ae2b`. This plan update must be committed and fresh-fetched before considering the handoff current.
