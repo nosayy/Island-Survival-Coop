@@ -1,6 +1,7 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  base: process.env.GITHUB_ACTIONS === "true" ? "/Island-Survival-Coop/" : "/",
   build: {
     target: "es2022",
     sourcemap: true,
