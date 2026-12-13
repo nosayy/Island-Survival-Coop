@@ -2375,6 +2375,8 @@ Every child task below is handled separately, in this order:
 - [x] P4.3.7 Enforce dependency audit threshold. **Evidence:** `npm audit --audit-level=high` passed; audit reported `found 0 vulnerabilities` in run `49148152995`.
 - [ ] P4.3.8 Verify CI fails when a test is intentionally made to fail, then restore the test. **Test:** one controlled failing assertion produces a red workflow; revert it and prove green.
 - [ ] P4.3.9 Ensure test reports and APK artifacts have short, bounded retention and no secrets. **Test:** inspect artifact list, retention and contents.
+- [ ] P4.3.10 Establish the Pages-first playable web feedback loop. **Test:** a main-branch push runs web quality checks, builds with the repository Pages base path, deploys to `https://nosayy.github.io/Island-Survival-Coop/`, and the game loads on the Android browser without broken assets.
+- [ ] P4.3.11 Make Android APK generation manual and milestone-only. **Test:** ordinary push/PR runs do not create an Android job; `workflow_dispatch` with `build_android=true` runs the full clean APK pipeline and uploads the artifact.
 
 #### P4.4 — CI security and reliable operation
 - [ ] P4.4.1 Set minimal GitHub Actions permissions per job. **Test:** quality job can read source and only the explicitly allowed verified artifact/commit action can write.
@@ -2389,7 +2391,7 @@ Every child task below is handled separately, in this order:
 - [ ] P4.5.1 Prove a clean checkout can install only from the committed lockfile using npm ci. **Test:** no pre-existing node_modules; no lockfile mutation.
 - [ ] P4.5.2 Prove all web quality checks run from that clean checkout. **Test:** complete green CI run under Node 24.
 - [ ] P4.5.3 Generate the Capacitor Android project from the committed configuration in a fresh runner. **Test:** generated Gradle project has expected package ID, SDK, plugin and wrapper versions.
-- [ ] P4.5.4 Build the Android debug APK using the generated wrapper and pinned JDK/SDK. **Test:** assembleDebug exits successfully and APK exists at the expected path.
+- [ ] P4.5.4 Build the Android debug APK using the generated wrapper and pinned JDK/SDK only when explicitly requested for a milestone. **Test:** manual workflow dispatch runs assembleDebug successfully and APK exists at the expected path.
 - [ ] P4.5.5 Install and inspect APK metadata/signature/package ID in CI. **Test:** package ID, version, minSdk, targetSdk and debug signing are as expected.
 - [ ] P4.5.6 Rebuild from a second clean runner and compare build inputs/output metadata. **Test:** builds are reproducible to the documented level; explain any nondeterministic metadata.
 - [ ] P4.5.7 Confirm the workflow uploads the APK only after a successful build and never uploads a stale artifact. **Test:** deliberately fail build and verify no APK artifact is published.
@@ -2657,9 +2659,9 @@ Every child task below is handled separately, in this order:
 8. Do not mark the entire P4 parent complete merely because one web quality run passed. P4 requires Node 24 verification, secure CI, reproducible Android APK build and both-device installation evidence.
 
 ### Authoritative current execution order
-1. Complete Node 24 migration in package metadata, lockfile, .nvmrc and both CI jobs; run the full web quality pipeline.
-2. Fix and verify the Android CI job until it produces a valid debug APK from a clean checkout.
-3. Complete the remaining P4 security/reproducibility checks, then deliver APKs for both-device smoke testing.
+1. Keep ordinary development on the web loop: web quality checks → Pages build → Pages deploy; test each gameplay change in the Android browser.
+2. Verify Pages deployment and mobile asset loading; verify ordinary pushes do not trigger Gradle/Android builds.
+3. Run a clean Android APK build only on explicit milestone dispatch, then complete the remaining P4 security/reproducibility and two-phone checks.
 4. Only after P4 exit criteria pass, begin P5. Do not start broad P6 gameplay while the two-device shared-world vertical slice is unproven.
 5. Continue P1/P2 documentation refinement only when it does not distract from or conflict with this authorized implementation sequence.
 
@@ -2691,3 +2693,17 @@ Every child task below is handled separately, in this order:
 - **Commit discipline:** one meaningful commit after the coherent task's checks pass; no commits for intermediate or failing states. Record exact task IDs, tests, CI run, commit SHA, fresh-fetch verification and remaining limitations.
 - **Latest verified CI evidence:** run `49150263103` on source `47c3b78fd4937b63a2f718ba68085fc6032ee3b7`; web job `151195331742` and Android job `151195679013` both succeeded. Node 24 developer CLI verification, quality checks, browser smoke test, production build and Android debug APK build passed. Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49150263103. Earlier clean Node 24 baseline run `49148152995` is retained as historical evidence.
 - **Verified evidence source:** implementation commit `d42c2b0192afe154f1663441744cfee212685897`; evidence/plan commits `23ee1747fcd52790148558c7076dc26062647042` and `954a24482796292f16409f6103ea077969f592ec` were committed directly to `main` and fresh-fetched successfully.
+
+
+## Web-first development workflow (2026-12-13)
+
+**Decision:** ordinary development and gameplay testing happen on GitHub Pages first. Android APK generation is no longer part of every push or pull-request run. The user tests the latest main-branch build directly in the Android browser; an APK is produced only at a planned milestone or when a native Android-specific test is required.
+
+- Main-branch changes run the web quality suite (Node 24.24.0 / npm 11.21.3, audit, format check, lint, typecheck, unit tests, Playwright Chromium smoke test and production web build).
+- After the web suite passes, a separate least-privilege Pages job publishes the verified `dist/` artifact to `https://nosayy.github.io/Island-Survival-Coop/`.
+- A dedicated `build:pages` script supplies the project-site base path. The normal `build` remains rooted for Capacitor/native packaging; this avoids breaking Android asset URLs.
+- Android Gradle job is gated behind manual `workflow_dispatch` input `build_android=true`. Pushes and pull requests must not run Gradle or upload an APK.
+- APK artifact retention is 7 days; it is a milestone deliverable, not the daily test mechanism.
+- CI must verify the live Pages URL, asset loading on a real Android browser, and that ordinary pushes skip the Android job before this workflow change is marked complete.
+- Current change under validation: workflow commit `4d90689081c6008ceb3861c4839cd771d2c2e905`, Pages build script commit `c6b226ce63774ded88b838d7753646a0b88989a9`, native/local Vite base preserved in `60211c370711a939ce27bf2df42f7f816a92c7dd`.
+
