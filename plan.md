@@ -54,6 +54,12 @@ This file is the source of truth for project progress and confirmed design decis
 - These conditions should be treatable with resources and methods players can obtain or develop in the game; the system should create meaningful survival choices without becoming an overly punishing medical simulator.
 - Exact symptoms, severity, treatment recipes, recovery times and medical technology progression remain to be designed.
 
+### Inventory, equipment and cargo
+- The game uses an advanced inventory and carrying system with different baggage types, item dimensions and weight.
+- Character equipment and clothing affect carrying options and capacity; backpacks and other gear provide distinct storage functions.
+- Boat cargo is managed separately from personal carrying capacity, allowing players to plan and distribute supplies for expeditions.
+- Exact inventory layout, item dimensions, weight limits, backpack types, equipment slots and boat cargo rules remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
