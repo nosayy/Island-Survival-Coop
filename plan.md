@@ -2665,13 +2665,25 @@ Every child task below is handled separately, in this order:
 
 
 
+## Full technical baseline refresh (2026-12-13)
+
+**Status: implementation committed; end-to-end validation in progress.** User requested a broad update of the project toolchain, not only the Node 20 GitHub Action warning.
+
+- Runtime remains Node.js 24.24.0 LTS and npm 11.21.3; this is the selected Node 24 baseline and is still pinned/verified.
+- Direct npm packages: Playwright Test updated from 1.65.2 to 1.66.0. Phaser 4.3.0, Capacitor 9.2.0 (core/android/CLI), Vite 8.4.2, ESLint 10.17.0, Prettier 3.10.2, Vitest 5.1.2 and typescript-eslint 8.75.0 are already the latest stable versions found for this refresh.
+- TypeScript remains 6.0.3 intentionally: typescript-eslint documents support only for TypeScript versions below 6.1.0; TypeScript 7 is not supported by the current parser/tooling. Do not upgrade TypeScript alone and break type-aware linting.
+- GitHub Actions upgraded to checkout v7, setup-node v7, cache v6, setup-java v6 and upload-artifact v7. Gradle setup remains on major v6.
+- Capacitor 9.2.0 Android template inspected at its official 9.2.0 tag: AGP 9.4.1, Gradle wrapper 9.8.2, minSdk 26, compileSdk 37, targetSdk 37. CI now tests the current Android toolchain baseline AGP 9.6.0 + Gradle 9.9.3 + JDK 21 + Android API/Build Tools 37.0.0. This override must remain unaccepted until the clean Android build passes.
+- CI reports direct dependency update status and still runs lockfile regeneration, npm ci, audit, format, lint, typecheck, unit tests, Playwright browser smoke tests and production build.
+- Validation run 49150896595, source commit 44ff52b877477a40c63aa7852c2ca567726679e1, web job 151197396190: Node/npm assertion, lockfile regeneration, npm ci, dependency report, developer CLI version check, audit capture/enforcement, Prettier, ESLint, TypeScript and Vitest all passed. Playwright browser/system dependency setup and subsequent browser/build checks were still running at the time of this note; Android job has not yet started.
+- Do not mark the refresh complete until the same source commit has a green browser smoke test, production build and Android debug APK build. If AGP 9.6.0 fails against Capacitor's generated template, diagnose and select the newest compatible stable AGP/Gradle pair instead of weakening tests.
 ## Current handoff — detailed execution register (2026-12-13)
 
 - **Current approved state:** P3 approval is complete. Toolchain preparation and implementation are authorized; no paid services or physical-device testing are assumed.
 - **Current runtime baseline:** Node.js 24.24.0 LTS + npm 11.21.3. The .nvmrc, package engines, lockfile and both Actions jobs must match. Node 26 run results are historical only.
 - **Current phase:** P4 — toolchain and CI. Node 24.24.0/npm 11.21.3 baseline and web quality suite are verified by run `49148152995`; a debug APK was also built and uploaded. Remaining P4 compatibility, security, artifact/rebuild and two-phone checks are open.
-- **Current next task:** P4.1.5 — inspect the exact Capacitor-generated Android template files for AGP, Gradle wrapper, JDK compatibility and Android plugin dependencies. The latest CI run proves an APK can be built, but the workflow currently overwrites the generated Gradle wrapper version before building and its diagnostic grep does not inspect `android/app/build.gradle`; therefore the generated template versions are not yet fully evidenced.
-- **Latest Node 24 developer-tool verification:** P4.1.4 passed in run `49150263103` (web job `151195331742`, Android job `151195679013`) from commit `47c3b78fd4937b63a2f718ba68085fc6032ee3b7`. Exact CLI versions and passing checks are recorded in the P4.1.4 evidence line above. The same run emitted a Node 20 compatibility warning for `actions/cache@v4`; schedule replacement with a Node 24-compatible cache action under P4.4 action maintenance.
+- **Current next task:** finish validation of the full technical baseline refresh on source commit 44ff52b877477a40c63aa7852c2ca567726679e1 (run 49150896595, web job 151197396190): wait for Playwright browser smoke tests and production build, then inspect Android job output/build using AGP 9.6.0, Gradle 9.9.3, JDK 21 and API 37. If green, record the exact evidence and continue P4.1.5/P4.1.6; if red, fix the actual compatibility issue and rerun.
+- **Latest verified baseline before refresh:** run 49150263103 (web job 151195331742, Android job 151195679013) from commit 47c3b78fd4937b63a2f718ba68085fc6032ee3b7 passed. The old actions/cache@v4 Node 20 warning has been addressed by upgrading workflow actions; the refreshed action set is being validated in run 49150896595.
 - **Then:** P4.1.6–P4.1.8 compatibility verification; P4.3.8–P4.3.9; P4.4 security/reliability; P4.5 reproducible APK/artifact inspection; P4.6 two-phone smoke test.
 - **User action now:** none. Ask for device interaction only when a valid APK is ready at P4.6.
 - **Commit discipline:** one meaningful commit after the coherent task's checks pass; no commits for intermediate or failing states. Record exact task IDs, tests, CI run, commit SHA, fresh-fetch verification and remaining limitations.
