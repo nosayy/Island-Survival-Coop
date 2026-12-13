@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 async function ruleIds(source: string, filePath: string): Promise<string[]> {
   const eslint = new ESLint();
   const [result] = await eslint.lintText(source, { filePath });
+  if (!result) {
+    throw new Error("ESLint returned no result for the virtual fixture.");
+  }
   return result.messages.map((message) => message.ruleId ?? "");
 }
 
