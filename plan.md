@@ -2792,3 +2792,6 @@ The routine Pages-first workflow must report and assert the JavaScript toolchain
 
 
 - **P4.2.2 first verification attempt:** run `49156102429` stopped at Prettier because the new architecture fixture had a formatting violation; no lint/type/unit/E2E result was inferred from that attempt. The fixture was reformatted before rerunning the complete suite.
+
+
+- **P4.2.2 second verification attempt:** the simplified fixture still failed the repository-wide Prettier check in run `49156299371`; no later checks ran. Replacing the fixture with short, isolated cases to remove formatting ambiguity before the next CI run.
