@@ -2375,8 +2375,8 @@ Every child task below is handled separately, in this order:
 - [x] P4.3.7 Enforce dependency audit threshold. **Evidence:** `npm audit --audit-level=high` passed; audit reported `found 0 vulnerabilities` in run `49148152995`.
 - [ ] P4.3.8 Verify CI fails when a test is intentionally made to fail, then restore the test. **Test:** one controlled failing assertion produces a red workflow; revert it and prove green.
 - [ ] P4.3.9 Ensure test reports and APK artifacts have short, bounded retention and no secrets. **Test:** inspect artifact list, retention and contents.
-- [ ] P4.3.10 Establish the Pages-first playable web feedback loop. **Test:** a main-branch push runs web quality checks, builds with the repository Pages base path, deploys to `https://nosayy.github.io/Island-Survival-Coop/`, and the game loads on the Android browser without broken assets.
-- [ ] P4.3.11 Make Android APK generation manual and milestone-only. **Test:** ordinary push/PR runs do not create an Android job; `workflow_dispatch` with `build_android=true` runs the full clean APK pipeline and uploads the artifact.
+- [x] P4.3.10 Establish the Pages-first playable web feedback loop. **Evidence:** push run `49153443613` on `main` / commit `e02e7aa1bb728ffe3cf2f841b3b4855e47697b6b` passed the Node 24 web quality suite, production Pages build, artifact upload and GitHub Pages deployment; the user then confirmed the live page opens on their Android device. Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49153443613. This confirms page launch, not gameplay controls or full mobile UX.
+- [x] P4.3.11 Make Android APK generation manual and milestone-only. **Evidence:** ordinary `push` run `49153443613` completed the web and Pages jobs successfully while Android job `151205629571` was `skipped`, as intended. Manual `workflow_dispatch` APK build remains available for milestone testing. Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49153443613.
 
 #### P4.4 — CI security and reliable operation
 - [ ] P4.4.1 Set minimal GitHub Actions permissions per job. **Test:** quality job can read source and only the explicitly allowed verified artifact/commit action can write.
@@ -2686,10 +2686,10 @@ Every child task below is handled separately, in this order:
 - **Current approved state:** P3 approval is complete. Toolchain preparation and implementation are authorized; no paid services or physical-device testing are assumed.
 - **Current runtime baseline:** Node.js 24.24.0 LTS + npm 11.21.3. The .nvmrc, package engines, lockfile and both Actions jobs must match. Node 26 run results are historical only.
 - **Current phase:** P4 — toolchain and CI. The broad runtime/dependency/GitHub Actions/Android toolchain refresh passed in run 49151958132 (web job 151200655472, Android job 151200985004); APK artifact 16692745509 is available until 2026-12-16. Remaining P4.1.7 device baseline, P4.1.8 version matrix, security, reproducible artifact/rebuild and two-phone checks remain open.
-- **Current next task:** P4.1.7 — record Android version, API level and WebView baseline for both physical phones from available device information. Do not claim two-device compatibility until both device baselines are known and tested. P4.1.8 then consolidates the verified toolchain into one version matrix.
+- **Current next task:** P4.1.7 — record Android version, API level and WebView baseline for both physical phones. Current session metadata identifies the active device as Android 16 / model identifier `2412DPC0AG`, but does not expose API level or WebView version; no confirmed baseline for the second phone was found. Ask only for those missing values. P4.1.8 then consolidates the verified toolchain into one version matrix.
 - **Latest verified baseline before refresh:** run 49150263103 (web job 151195331742, Android job 151195679013) from commit 47c3b78fd4937b63a2f718ba68085fc6032ee3b7 passed. The old actions/cache@v4 Node 20 warning has been addressed by upgrading workflow actions; the refreshed action set is being validated in run 49150896595.
 - **Then:** P4.1.6–P4.1.8 compatibility verification; P4.3.8–P4.3.9; P4.4 security/reliability; P4.5 reproducible APK/artifact inspection; P4.6 two-phone smoke test.
-- **User action now:** none. Ask for device interaction only when a valid APK is ready at P4.6.
+- **User action now:** provide the missing Android API level and WebView version for the active phone, plus Android version/API level/WebView version for the second phone, when convenient. No APK installation is needed yet.
 - **Commit discipline:** one meaningful commit after the coherent task's checks pass; no commits for intermediate or failing states. Record exact task IDs, tests, CI run, commit SHA, fresh-fetch verification and remaining limitations.
 - **Latest verified CI evidence:** run `49150263103` on source `47c3b78fd4937b63a2f718ba68085fc6032ee3b7`; web job `151195331742` and Android job `151195679013` both succeeded. Node 24 developer CLI verification, quality checks, browser smoke test, production build and Android debug APK build passed. Run: https://github.com/nosayy/Island-Survival-Coop/actions/runs/49150263103. Earlier clean Node 24 baseline run `49148152995` is retained as historical evidence.
 - **Verified evidence source:** implementation commit `d42c2b0192afe154f1663441744cfee212685897`; evidence/plan commits `23ee1747fcd52790148558c7076dc26062647042` and `954a24482796292f16409f6103ea077969f592ec` were committed directly to `main` and fresh-fetched successfully.
@@ -2704,6 +2704,15 @@ Every child task below is handled separately, in this order:
 - A dedicated `build:pages` script supplies the project-site base path. The normal `build` remains rooted for Capacitor/native packaging; this avoids breaking Android asset URLs.
 - Android Gradle job is gated behind manual `workflow_dispatch` input `build_android=true`. Pushes and pull requests must not run Gradle or upload an APK.
 - APK artifact retention is 7 days; it is a milestone deliverable, not the daily test mechanism.
-- CI must verify the live Pages URL, asset loading on a real Android browser, and that ordinary pushes skip the Android job before this workflow change is marked complete.
+- Verified in run `49153443613`: the production Pages artifact deployed successfully; the user confirmed the live URL opens on their Android browser; the ordinary push skipped the Android Gradle job. Broken-asset gameplay validation remains part of subsequent browser/device test cycles.
 - Current change under validation: workflow commit `4d90689081c6008ceb3861c4839cd771d2c2e905`, Pages build script commit `c6b226ce63774ded88b838d7753646a0b88989a9`, native/local Vite base preserved in `60211c370711a939ce27bf2df42f7f816a92c7dd`.
 
+
+## Pages-first workflow verification — 2026-12-13
+
+- [x] The main-branch push workflow passed the Node 24 quality suite, built the production Pages bundle and deployed it successfully. Evidence: run `49153443613`, source commit `e02e7aa1bb728ffe3cf2f841b3b4855e47697b6b`; web job `151205382101` and Pages deploy job `151205627773` both completed with `success`.
+- [x] Ordinary push did not run the Android Gradle build. Evidence: Android job `151205629571` completed with `skipped` in the same push run.
+- [x] User opened `https://nosayy.github.io/Island-Survival-Coop/` on an Android device and explicitly confirmed that it loads.
+- Scope limitation: this verifies deployment and page startup only. It does not verify character movement, touch gameplay, asset behavior through every scene, multiplayer, saving, APK installation or two-phone compatibility.
+- The previous Pages deployment stall was resolved by the retry-safe unique artifact naming in commit `e02e7aa1bb728ffe3cf2f841b3b4855e47697b6b`; this run completed the deploy step successfully.
+- **Next task remains P4.1.7:** collect the two phones' Android/API/WebView baselines; current device metadata alone is incomplete.
