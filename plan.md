@@ -101,6 +101,20 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Herné rozhranie a ovládanie
+- Na dotykových zariadeniach sa postava ovláda virtuálnym joystickom.
+- Samostatné tlačidlá slúžia na interakciu, zbieranie a používanie predmetov.
+- Kontextové tlačidlá sa menia podľa situácie a dostupných akcií.
+- Inventár umožňuje prehľadnú správu a presúvanie predmetov.
+- Hráči si môžu prispôsobiť rozloženie a veľkosť ovládacích prvkov.
+- Na tabletoch je podporovaná klávesnica a myš.
+- Možno upraviť citlivosť kamery a ovládania.
+- Počas hrania zostáva rozhranie minimalistické; podrobné informácie sa zobrazujú v samostatných menu.
+- Stavanie má samostatný režim a ovládanie oddelené od bežného pohybu.
+- Hra je určená na hranie v orientácii na šírku.
+- Samostatné tlačidlo rýchleho prístupu a samostatné obrazovky výroby, výskumu, mapy a správy základne neboli v tejto otázke vybrané ako samostatné požiadavky; ich konkrétne umiestnenie a správanie sa doladia pri návrhu UI.
+- Presné rozloženie HUD, veľkosť tlačidiel, gestá, prístupnosť a mapovanie kláves zostávajú na neskoršie doladenie.
+
 ### Ukladanie sveta a ochrana postupu
 - Spoločný svet sa automaticky ukladá v pravidelných intervaloch.
 - Pri bezpečnom odchode hráča z hry sa uloží aktuálny stav.
@@ -355,7 +369,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 20. [x] Skills and research: activity-specific skills improve through use and unlock efficiency/options; shared lab-based research tree consumes data, samples, plans and special resources; technology progresses from primitive to advanced, some unlocks require discoveries, and optional specialization never restricts the other player.
 21. [x] Multiplayer sessions: private two-player world, invitations by friends list/code, reconnect after internet loss, pause/save when both leave, equal rights, continuous shared-world synchronization and restore from last saved version. Exact host/session ownership and solo continuation rules still need reconciliation.
 22. [x] World saving and recovery: periodic autosaves, save on safe exit, manual pre-expedition/build backups, protection against concurrent overwrite, integrity checks, crash/network recovery from last safe save and shared storage independent of one phone. Exact intervals, backup retention and remote storage design remain for technical planning.
-23. Interface and controls: HUD, inventory screens, interaction, accessibility and touch/keyboard layouts.
+23. [x] Interface and controls: touch joystick, dedicated and contextual action buttons, drag-and-drop inventory, customizable control layout/size, tablet keyboard/mouse support, camera/control sensitivity, minimalist HUD with detailed menus, separate building mode and landscape orientation.
 24. Android presentation and performance targets: camera occlusion, visual settings, device performance and battery/network behavior.
 
 After these core design topics, complete a separate technical-planning pass for engine, rendering, networking/backend, hosting costs and limits, save architecture, GitHub workflow and Android build/distribution. No implementation starts before both passes are agreed.
