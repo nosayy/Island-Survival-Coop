@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createStarterIsland } from "../../src/shared/world/island";
-import { getIslandDrawOrder } from "../../src/client/game/renderers/island-renderer";
+import { getIslandDrawOrder } from "../../src/client/game/renderers/island-render-order";
 
 describe("island render order", () => {
   it("keeps every world cell in the draw list", () => {

@@ -6,6 +6,7 @@ import {
   type TerrainKind,
 } from "../../../shared/world/island";
 import { worldToIsometric, type IsometricDimensions } from "../../../shared/math";
+import { getIslandDrawOrder } from "./island-render-order";
 
 const TERRAIN_COLORS: Readonly<Record<TerrainKind, readonly number[]>> = {
   water: [0x123d49, 0x164653, 0x194b57],
@@ -29,15 +30,6 @@ type RenderLayout = Readonly<{
   offsetX: number;
   offsetY: number;
 }>;
-
-export function getIslandDrawOrder(island: IslandDefinition): IslandCell[] {
-  return [...island.cells].sort((first, second) => {
-    const firstDepth = first.x + first.y;
-    const secondDepth = second.x + second.y;
-
-    return firstDepth - secondDepth || first.x - second.x;
-  });
-}
 
 function createRenderLayout(
   island: IslandDefinition,
