@@ -79,11 +79,11 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - Runtime: Node.js 24.24.0 LTS, npm 11.21.3.
 - Hlavné technológie v repozitári: Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.66.0.
 - CI už vie spustiť webové kontroly a nasadiť Pages. Existuje modulárna štruktúra `src/client`, `src/shared`, `src/server`, `tests`, `assets`.
-- **Skutočný stav hry:** aktuálna scéna zobrazuje iba statický ostrov, palmy a postavu vytvorené grafickými primitívami. Postava sa zatiaľ nedá ovládať. Nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Toto je štartovací vizuálny náčrt, nie hrateľný prototyp.
+- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Aktuálna Phaser scéna však ešte vykresľuje starý statický náčrt; nové dáta ostrova zatiaľ nie sú zobrazené. Postava sa nedá ovládať. Nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
 - Posledné overené Pages nasadenie: run `49153443613`; používateľ potvrdil, že stránka sa na Androide otvorí.
 - Modulárna štruktúra: commit `adf6ddb9f0581cd298e94178998408243411df98` a následné čistenie `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; CI run `49155817655` prešiel.
 - Node 24 a základný toolchain boli overené v run `49151958132` a následných kontrolách verzií.
-- Aktuálny commit na začiatku tohto prepracovania: `a7c2146b8ce653b596a6d7598f19655f204407f6`. Jeho web CI run `49157030082` bol pri poslednej kontrole ešte spustený; neoznačuj ho za úspešný, kým sa nedokončí.
+- Aktuálny technický míľnik: commit `d8015cfe32a97587c038cda12048c61b790e7286`. CI run `49159086695` úspešne dokončil formátovanie, ESLint, TypeScript, unit testy, Playwright browser smoke a produkčný Pages build. Nasadenie Pages v tomto behu ešte nebolo potvrdené; posledné používateľom potvrdené otvorenie stránky zostáva run `49153443613`.
 
 ## 4. Hlavná roadmapa — v tomto poradí
 
@@ -91,9 +91,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 **Cieľ:** otvoriť hru na Androide a naozaj ovládať postavu na ostrove. Toto je najbližšia priorita.
 
 #### A1. Základ sveta
-- [ ] A1.1 Definovať jednotný svetový súradnicový systém a prevod izometrických súradníc. **Test:** prevod tam a späť, hranice, diagonály a známe body.
-- [ ] A1.2 Pridať deterministický seed/random systém. **Test:** rovnaký seed vytvorí rovnaké dáta; oddelené náhodné zdroje sa navzájom neovplyvnia.
-- [ ] A1.3 Vytvoriť dáta jedného ručne navrhnutého ostrova: pobrežie, piesok, džungľa, vyvýšeniny a priechodné zóny. **Test:** validácia hraníc, výšok a priechodnosti.
+- [x] A1.1 Definovať jednotný svetový súradnicový systém a prevod izometrických súradníc. **Dôkaz:** commit `f2606ef`; CI `49159086695` — unit testy, lint, TypeScript, Playwright a produkčný build prešli.
+- [x] A1.2 Pridať deterministický seed/random systém. **Dôkaz:** commit `d987cd9`; CI `49159086695` — opakovateľnosť, oddelenie prúdov, lint, TypeScript, Playwright a produkčný build prešli.
+- [x] A1.3 Vytvoriť dáta jedného ručne navrhnutého ostrova: pobrežie, piesok, džungľa, vyvýšeniny a priechodné zóny. **Dôkaz:** commit `d8015cf`; CI `49159086695` — validácia hraníc, výšok, priechodnosti a súvislej pešej oblasti, plus celý webový testovací balík.
 - [ ] A1.4 Vykresliť ostrov z dát sveta, nie z jednej natvrdo nakreslenej ilustrácie. **Test:** všetky vrstvy sa vykreslia na správnych súradniciach a bez dier.
 - [ ] A1.5 Oddeliť vizuálnu vrstvu od logiky terénu. **Test:** zmena grafiky nezmení výsledky dotazov na terén.
 - [ ] A1.6 Pridať základné dekorácie a objekty s konzistentným izometrickým ukotvením. **Test:** objekty sa správne zoradia a neplávajú nad terénom.
@@ -237,9 +237,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A1.1 — Definovať a otestovať svetové a izometrické súradnice.**
+**A1.4 — Vykresliť ostrov z dát sveta.**
 
-Nič ďalšie nepreskakuj. Najprv dokonči A1.1 s unit testami; potom pokračuj A1.2. Cieľom nie je ďalšia technická dokumentácia, ale postupne sa dostať k ovládateľnej postave na ostrove.
+Použi `createStarterIsland()` ako jediný zdroj terénu. Vykresli vodu, pobrežie, džungľu a vyvýšeniny cez izometrický prevod. Nepoužívaj starú natvrdo kreslenú elipsovú ilustráciu ako zdroj ostrova. Otestuj pokrytie buniek a správne poradie vrstiev. Cieľom je dostať nový dátový ostrov na obrazovku; ovládanie hráča nasleduje v A2.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
