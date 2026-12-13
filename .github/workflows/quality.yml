@@ -20,6 +20,8 @@ concurrency:
 jobs:
   quality:
     name: Web quality and browser smoke test
+    outputs:
+      verified_sha: ${{ steps.commit_lockfile.outputs.verified_sha || steps.source_revision.outputs.verified_sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -103,12 +105,14 @@ jobs:
         run: npm run build
 
       - name: Commit verified formatting and lockfile changes
-        if: success()
+        id: commit_lockfile
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           git add -u
           git add package-lock.json
           if git diff --cached --quiet; then
             echo "No verified generated changes to commit."
+            echo "verified_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -117,6 +121,12 @@ jobs:
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
+          echo "verified_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set verified source revision for non-push runs
+        id: source_revision
+        if: success() && (github.event_name != 'push' || github.ref != 'refs/heads/main')
+        run: echo "verified_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Upload quality evidence
         if: always()
@@ -142,6 +152,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.quality.outputs.verified_sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -162,6 +174,9 @@ jobs:
           npm --version
           test "$(node --version)" = "v24.24.0"
           test "$(npm --version)" = "11.21.3"
+
+      - name: Regenerate lockfile for non-push validation events
+        run: npm install --package-lock-only
 
       - name: Install locked JavaScript dependencies
         run: npm ci
