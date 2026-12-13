@@ -31,6 +31,11 @@ This file is the source of truth for project progress and confirmed design decis
 - The narrative is intended to be open-ended rather than ending the entire game at one fixed final chapter. Players should be able to continue living, building, exploring and progressing together after major story revelations.
 - After the major mystery is revealed, long-term play should combine new expeditions, newly accessible islands/regions, further technologies and ambitious shared construction projects. The specific content and cadence remain to be designed.
 
+### Wildlife and creatures
+- The archipelago combines common realistic tropical wildlife, rare species to discover and a limited number of mysterious creatures connected to the abandoned technological sites and the sea-event mystery.
+- The overall world and creature presentation should remain grounded and believable rather than shifting into a fantasy setting.
+- Exact species, creature behaviors, habitats, threats and ecological interactions remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
