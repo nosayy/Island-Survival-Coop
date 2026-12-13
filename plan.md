@@ -97,7 +97,8 @@ This file is the source of truth for project progress and confirmed design decis
 - The system can automatically sort items into suitable categories.
 - Players can name and label storage containers and create their own categories.
 - Players can manually carry items from storage into their personal inventory or directly to a workstation when needed.
-- The selected design also calls for connected storage access, allowing crafting to draw resources from other storage containers without manual transport. The exact distinction between connected production access and manual item handling must be clarified.
+- Personal use requires players to manually move items from storage into their own inventory.
+- Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
 ### Visual style and camera
@@ -145,7 +146,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 3. [x] Construction materials: technological progression from natural materials through metal and concrete to advanced materials, combined with salvage and recycling from wrecks, ruins and abandoned facilities.
 4. [x] Structural rules: buildings need foundations and supports; badly built sections can be damaged or collapse; stronger materials can reinforce structures later.
 5. [x] Base facilities: living quarters, kitchen and food storage, workshops, warehouses, electrical room, laboratory, farming area, garage/dock/boat repair, decoration/furniture/lighting and base defenses.
-6. [~] Storage: shared access, automatic sorting, specialized limited-capacity containers, labels/custom names and manual carrying are confirmed; clarify how connected storage supplies crafting without manual transfer.
+6. [x] Storage: shared access, automatic sorting, specialized limited-capacity containers, custom labels/names; personal use requires manual carrying, while production workstations can draw materials automatically from connected shared storage.
 7. Crafting: recipe discovery, manual crafting, workstations and production dependencies.
 8. Resource gathering: wood, stone, ores, rare resources, renewable sources and extraction tools.
 9. Farming detail: crop selection, planting, growth, irrigation, harvesting and animal husbandry if included.
