@@ -41,6 +41,10 @@ This file is the source of truth for project progress and confirmed design decis
 - Food and useful plants can be gathered from the natural environment, while players can also establish and gradually expand their own gardens and farms. Exact crops, growing seasons, farming mechanics and progression remain to be designed.
 - Cooking is a complete progression system: recipes and ingredient combinations, food preparation and preservation (such as drying, smoking, baking and storing), advancing from campfires and primitive methods to a modern kitchen. Exact recipes, stations, spoilage rules and progression remain to be designed.
 
+### Water and hydration
+- Drinking water uses a complete progression system: realistic water collection and treatment, from primitive methods to modern equipment and automation.
+- Exact natural water sources, contamination risks, purification methods, storage capacity, water infrastructure and technological tiers remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
