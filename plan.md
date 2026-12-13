@@ -105,6 +105,37 @@ This file is the source of truth for project progress and confirmed design decis
 - Exact island sizes, proportions, biome transition rules and placement remain to be designed.
 - World expansion and unlock conditions remain to be designed.
 
+## Remaining design questions
+
+The following queue tracks the main unresolved design topics. Ask one focused question at a time, accept combinations where appropriate, and remove or mark topics resolved as decisions are confirmed.
+
+1. Building-piece detail: ready-made buildings, modular pieces, detailed individual parts, or a combination.
+2. Foundations and terrain: slopes, uneven ground, stilts, foundations and terrain modification.
+3. Construction materials and building progression: material types, tiers, costs and upgrades.
+4. Structural rules: support, stability, building limits and whether structures can collapse.
+5. Base facilities: essential rooms, furniture, comfort, decoration and functional facilities.
+6. Storage: shared containers, sorting, capacity, access and organization.
+7. Crafting: recipe discovery, manual crafting, workstations and production dependencies.
+8. Resource gathering: wood, stone, ores, rare resources, renewable sources and extraction tools.
+9. Farming detail: crop selection, planting, growth, irrigation, harvesting and animal husbandry if included.
+10. Food management: spoilage, preservation, cooking benefits and expedition rations.
+11. Medical gameplay detail: treatments, medicine crafting, illness progression and recovery.
+12. Combat and self-defense: player weapons, blocking, evasion, non-lethal options and defensive structures.
+13. Threat design: hostile wildlife, technological threats, encounter frequency and safe areas.
+14. Environmental hazards: storms, lightning, floods, volcanic activity, heat, cold and contamination.
+15. Navigation: world map, compass, markers, coordinates, discovered locations and shared map information.
+16. Boats and sea travel: steering, fuel, damage, upgrades, docking and cargo handling.
+17. Diving: oxygen, depth limits, equipment, underwater movement and emergency recovery.
+18. Exploration rewards: points of interest, secrets, wrecks, ruins, rare finds and island access conditions.
+19. Story delivery: journal, clues, optional tasks, major story milestones and how discoveries are shared.
+20. Skills and research detail: skill categories, progression rates, research resources, unlock trees and technology tiers.
+21. Multiplayer sessions: invitations, reconnecting, player absence, ownership and what happens if one player is offline.
+22. World saving and recovery: save frequency, backups, conflicts, rollback and protection against lost progress.
+23. Interface and controls: HUD, inventory screens, interaction, accessibility and touch/keyboard layouts.
+24. Android presentation and performance targets: camera occlusion, visual settings, device performance and battery/network behavior.
+
+After these core design topics, complete a separate technical-planning pass for engine, rendering, networking/backend, hosting costs and limits, save architecture, GitHub workflow and Android build/distribution. No implementation starts before both passes are agreed.
+
 ## Milestones
 
 ### 1. Complete design and technical foundations
