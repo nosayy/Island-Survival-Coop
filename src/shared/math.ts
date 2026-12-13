@@ -42,10 +42,7 @@ export function worldToIsometric(world: Point2D, dimensions: IsometricDimensions
 }
 
 /** Converts an isometric-plane point back into continuous world-grid coordinates. */
-export function isometricToWorld(
-  projected: Point2D,
-  dimensions: IsometricDimensions,
-): Point2D {
+export function isometricToWorld(projected: Point2D, dimensions: IsometricDimensions): Point2D {
   assertFinitePoint(projected);
   assertValidDimensions(dimensions);
 

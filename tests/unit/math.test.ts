@@ -85,8 +85,6 @@ describe("isometric coordinate conversion", () => {
 
   it("rejects non-finite coordinates in both directions", () => {
     expect(() => worldToIsometric({ x: Number.NaN, y: 0 }, tile)).toThrow(RangeError);
-    expect(() =>
-      isometricToWorld({ x: 0, y: Number.POSITIVE_INFINITY }, tile),
-    ).toThrow(RangeError);
+    expect(() => isometricToWorld({ x: 0, y: Number.POSITIVE_INFINITY }, tile)).toThrow(RangeError);
   });
 });
