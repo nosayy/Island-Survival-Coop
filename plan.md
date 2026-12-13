@@ -2205,3 +2205,13 @@ Open decisions before implementation:
 - Wildlife density settings and active-entity budgets for the two Android reference devices.
 - Whether any animals can be domesticated or raised later; livestock farming is already selected as a farming feature, but species and care mechanics remain to be designed separately.
 
+## Current handoff — authoritative next action (2026-12-13)
+
+- **Current phase:** P1 — complete and reconcile game design; P2 — technical architecture is being drafted in parallel only where it does not depend on unresolved gameplay choices.
+- **Current task:** P1.10 — consistency audit of the entire plan against confirmed user decisions and the master register.
+- **Next exact action:** inspect the full plan section by section; identify stale/contradictory statements, duplicated open questions, untracked requirements and mismatched checklist statuses; reconcile only where the user's confirmed decisions make the answer clear; otherwise record one focused unresolved decision without guessing.
+- **After P1.10:** proceed to P1.11 remaining material game-design details, then P1.12 consolidated game-design specification and P1.13 user approval. Continue eligible P2 architecture tasks in dependency-safe parallel only when they do not assume unresolved P1 decisions.
+- **User action currently required:** none. The user is the tester/product approver; no device testing is required during this documentation-only task.
+- **Blockers:** final game-design approval; provider/platform validation; formal technical contracts and measurable budgets. No coding, package installation, CI setup, APK build or deployment is authorized.
+- **Last verified plan commit before this handoff:** `7c6dd07f40299c6bc347fc41f844df6db348ed26`.
+- **Handoff rule:** the next conversation must fetch the current complete `plan.md` from `main`, confirm this handoff against the master register, then continue with P1.10. If work changes the handoff, update it in the same commit and verify by fetching the saved file again.
