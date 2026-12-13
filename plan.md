@@ -34,20 +34,29 @@ This file is the source of truth for project progress and confirmed design decis
 - Android touch controls with a virtual joystick; keyboard support for tablets.
 - Exact control layout, interaction controls and accessibility options remain to be designed.
 
-### World generation and scale
+### World generation, scale and environments
 - Large archipelago target: approximately 20–30 islands.
 - Hybrid world creation:
   - Procedural generation varies the island layout and natural environment between world seeds.
   - Important story locations, laboratories, ruins and other key landmarks are hand-designed.
 - Each shared world uses a seed and must be generated consistently for both players.
+- Confirmed environments/biomes selected for the game:
+  - Tropical jungle.
+  - White sandy beaches.
+  - Volcanic islands.
+  - Rocky islands.
+  - Mangrove swamps.
+  - Mountainous islands.
+  - Abandoned technological islands.
+  - Underwater world (marine environment with underwater exploration areas).
+- The exact distribution of these environments across the 20–30 islands, their transitions, and which are full island types versus localized zones remain to be designed.
 - World expansion and unlock conditions remain to be designed.
-- Individual biomes and their distribution are not yet finalized.
 
 ## Milestones
 
 ### 1. Complete design and technical foundations
 - [ ] Finish the full game design before coding.
-- [ ] Define biomes, island structure, world scale and exploration progression.
+- [ ] Define biome distribution, island structure, world scale and exploration progression.
 - [ ] Define survival, gathering, crafting, building, combat/threats and progression systems.
 - [ ] Define co-op session, shared-world persistence, hosting and recovery requirements.
 - [ ] Choose an engine and Android-compatible rendering/networking approach.
@@ -71,6 +80,8 @@ This file is the source of truth for project progress and confirmed design decis
 
 ### 4. Islands and environment
 - [ ] Build tropical beaches, jungle, coastlines and varied terrain.
+- [ ] Design and populate the selected island environments: tropical jungle, white sandy beaches, volcanic, rocky, mangrove and mountainous islands, plus abandoned technological locations.
+- [ ] Design underwater biomes and exploration areas.
 - [ ] Add optimized vegetation, wildlife, weather and day/night.
 - [ ] Add natural resources and safe and dangerous exploration areas.
 - [ ] Profile performance on both Android phones.
