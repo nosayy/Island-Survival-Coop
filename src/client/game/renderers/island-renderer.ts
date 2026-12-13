@@ -47,11 +47,7 @@ export function createRenderLayout(
   const diagonal = island.width + island.height;
   const tileHeight = Math.max(
     4,
-    Math.min(
-      32,
-      (viewportWidth - 48) / diagonal,
-      (viewportHeight - 96) / (diagonal / 2 + 1),
-    ),
+    Math.min(32, (viewportWidth - 48) / diagonal, (viewportHeight - 96) / (diagonal / 2 + 1)),
   );
   const dimensions = { tileWidth: tileHeight * 2, tileHeight };
   const elevationStep = tileHeight * ELEVATION_STEP_RATIO;
@@ -81,10 +77,7 @@ export function projectDecorationAnchor(
   decoration: IslandDecoration,
   layout: RenderLayout,
 ): Readonly<{ x: number; y: number }> {
-  const projected = worldToIsometric(
-    { x: decoration.x, y: decoration.y },
-    layout.dimensions,
-  );
+  const projected = worldToIsometric({ x: decoration.x, y: decoration.y }, layout.dimensions);
 
   return {
     x: projected.x + layout.offsetX,
@@ -213,18 +206,8 @@ export class IslandRenderer {
       this.graphics.fillStyle(0x2d7048, 1);
       this.graphics.fillEllipse(anchor.x, anchor.y - 31 * scale, 25 * scale, 12 * scale);
       this.graphics.fillStyle(0x438b55, 1);
-      this.graphics.fillEllipse(
-        anchor.x - 7 * scale,
-        anchor.y - 35 * scale,
-        17 * scale,
-        8 * scale,
-      );
-      this.graphics.fillEllipse(
-        anchor.x + 8 * scale,
-        anchor.y - 34 * scale,
-        16 * scale,
-        8 * scale,
-      );
+      this.graphics.fillEllipse(anchor.x - 7 * scale, anchor.y - 35 * scale, 17 * scale, 8 * scale);
+      this.graphics.fillEllipse(anchor.x + 8 * scale, anchor.y - 34 * scale, 16 * scale, 8 * scale);
       this.graphics.fillEllipse(anchor.x, anchor.y - 40 * scale, 13 * scale, 8 * scale);
     } else if (decoration.kind === "boulder") {
       this.graphics.fillStyle(0x465b54, 1);
@@ -309,3 +292,4 @@ export class IslandRenderer {
     }
   }
 }
+2026-12-13T20:45:21.1486974

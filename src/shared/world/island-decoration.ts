@@ -75,9 +75,7 @@ export function validateIslandDecorations(
     }
 
     if (cell.elevation !== decoration.elevation) {
-      errors.push(
-        `Decoration "${decoration.id}" elevation does not match its terrain cell.`,
-      );
+      errors.push(`Decoration "${decoration.id}" elevation does not match its terrain cell.`);
     }
   }
 
