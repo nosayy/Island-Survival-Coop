@@ -24,9 +24,7 @@ describe("island render order", () => {
       expect(current).toBeDefined();
 
       if (previous && current) {
-        expect(previous.x + previous.y).toBeLessThanOrEqual(
-          current.x + current.y,
-        );
+        expect(previous.x + previous.y).toBeLessThanOrEqual(current.x + current.y);
       }
     }
   });

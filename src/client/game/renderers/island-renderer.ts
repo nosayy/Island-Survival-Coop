@@ -47,11 +47,7 @@ function createRenderLayout(
   const diagonal = island.width + island.height;
   const tileHeight = Math.max(
     4,
-    Math.min(
-      32,
-      (viewportWidth - 48) / diagonal,
-      (viewportHeight - 96) / (diagonal / 2 + 1),
-    ),
+    Math.min(32, (viewportWidth - 48) / diagonal, (viewportHeight - 96) / (diagonal / 2 + 1)),
   );
   const dimensions = { tileWidth: tileHeight * 2, tileHeight };
   const elevationStep = tileHeight * ELEVATION_STEP_RATIO;
@@ -132,10 +128,7 @@ export class IslandRenderer {
     cellsByPosition: ReadonlyMap<string, IslandCell>,
     layout: RenderLayout,
   ): void {
-    const projected = worldToIsometric(
-      { x: cell.x, y: cell.y },
-      layout.dimensions,
-    );
+    const projected = worldToIsometric({ x: cell.x, y: cell.y }, layout.dimensions);
     const centerX = projected.x + layout.offsetX;
     const baseCenterY = projected.y + layout.offsetY;
     const elevationOffset = cell.elevation * layout.elevationStep;
@@ -145,12 +138,7 @@ export class IslandRenderer {
     const points = createDiamondPoints(centerX, centerY, halfWidth, halfHeight);
 
     if (cell.elevation > 0) {
-      this.drawVisibleSides(
-        cell,
-        cellsByPosition,
-        points,
-        elevationOffset,
-      );
+      this.drawVisibleSides(cell, cellsByPosition, points, elevationOffset);
     }
 
     this.graphics.fillStyle(getTerrainColor(cell), 1);
