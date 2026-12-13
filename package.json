@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "lint": "eslint .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:pages": "npm run typecheck && vite build --base=/Island-Survival-Coop/"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
