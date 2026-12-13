@@ -146,7 +146,7 @@ jobs:
 
       - name: Pin security-patched Gradle wrapper
         run: |
-          sed -i 's#distributionUrl=.*#distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.1-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i "s#distributionUrl=.*#distributionUrl=https://services.gradle.org/distributions/gradle-9.9.1-all.zip#" android/gradle/wrapper/gradle-wrapper.properties
           chmod +x android/gradlew
           grep -R "com.android.application" android/build.gradle android/*.gradle || true
 
