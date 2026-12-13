@@ -4,7 +4,9 @@ const config: CapacitorConfig = {
   appId: "com.nosayy.islandsurvivalcoop",
   appName: "Island Survival Co-op",
   webDir: "dist",
-  androidScheme: "https",
+  server: {
+    androidScheme: "https",
+  },
 };
 
 export default config;
