@@ -45,6 +45,10 @@ This file is the source of truth for project progress and confirmed design decis
 - Drinking water uses a complete progression system: realistic water collection and treatment, from primitive methods to modern equipment and automation.
 - Exact natural water sources, contamination risks, purification methods, storage capacity, water infrastructure and technological tiers remain to be designed.
 
+### Fatigue and rest
+- A simple fatigue system: characters need to sleep occasionally; if they stay awake too long, their stamina decreases.
+- Exact fatigue accumulation, stamina penalties, sleep duration and recovery rules remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
