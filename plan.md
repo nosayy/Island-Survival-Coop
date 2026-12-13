@@ -559,6 +559,12 @@ The user approved this stack as the direction to validate. Selection does not me
 - Planned test tools: Vitest for unit tests and Playwright for browser/UI end-to-end tests. Android device automation still needs evaluation; manual two-device testing remains required.
 - Static checks: TypeScript strict type-checking, ESLint and formatting checks, with exact versions to be pinned after compatibility validation.
 
+### Confirmed Android test device
+
+- User's primary test phone: POCO X7 Pro, 12 GB RAM. Official manufacturer specifications list MediaTek Dimensity 8400-Ultra, Mali-G720 GPU, 6.67-inch 2712 × 1220 display with up to 120 Hz refresh rate, and 6000 mAh typical battery. Source: Xiaomi global specifications page (https://www.mi.com/global/product/poco-x7-pro/specs/).
+- Treat this as one confirmed test device, not as the minimum supported device. Do not promise 120 FPS or infer sustained performance from the display refresh rate or chipset specifications; profile actual frame times, memory, temperature and battery during real gameplay.
+- Second player's Android model and RAM remain unknown and must be recorded before finalizing minimum-device targets.
+
 ### Validation required before implementation
 - Verify Phaser's isometric/world-rendering suitability and performance on both target Android devices.
 - Verify Capacitor Android build requirements and a GitHub Actions workflow that can produce an installable APK from a clean checkout.
