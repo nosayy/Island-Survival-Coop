@@ -562,9 +562,9 @@ The user approved this stack as the direction to validate. Selection does not me
 ### Confirmed Android test devices
 
 - User's primary test phone: POCO X7 Pro, 12 GB RAM. Official manufacturer specifications list MediaTek Dimensity 8400-Ultra, Mali-G720 GPU, 6.67-inch 2712 × 1220 display with up to 120 Hz refresh rate, and 6000 mAh typical battery. Source: Xiaomi global specifications page (https://www.mi.com/global/product/poco-x7-pro/specs/).
-- Second test phone: HONOR 90. Official HONOR specifications list Snapdragon 7 Gen 1 Accelerated Edition, Adreno 644 GPU, 6.7-inch 2664 × 1200 AMOLED display with up to 120 Hz refresh rate, and 5000 mAh typical battery. RAM/storage configurations vary by market (including 8 GB and 12 GB); exact variant is not yet confirmed. Source: HONOR global specifications (https://www.honor.com/global/phones/honor-90/spec/).
+- Second test phone: HONOR 90, confirmed by the user as the 12 GB RAM variant. Official HONOR specifications list Snapdragon 7 Gen 1 Accelerated Edition, Adreno 644 GPU, 6.7-inch 2664 × 1200 AMOLED display with up to 120 Hz refresh rate, and 5000 mAh typical battery. Source: HONOR global specifications (https://www.honor.com/global/phones/honor-90/spec/).
 - Treat these as the two confirmed test devices, not as proof of the minimum supported device. The HONOR 90 is the less powerful performance reference between the two; do not promise 120 FPS or infer sustained performance from display refresh rate or chipset specifications. Profile actual frame times, memory, temperature and battery during real gameplay.
-- Confirm the HONOR 90 RAM variant before setting memory budgets. Additional lower-end device coverage may still be needed before release.
+- HONOR 90 RAM variant confirmed as 12 GB by the user; use this when defining memory budgets, while still profiling actual runtime memory use. Additional lower-end device coverage may still be needed before release.
 
 
 ### Validation required before implementation
