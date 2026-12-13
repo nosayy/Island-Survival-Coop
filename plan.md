@@ -101,6 +101,15 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Potraviny a ich trvanlivosť
+- Surové potraviny sa postupne kazia.
+- Uvarené jedlá majú inú trvanlivosť než surové suroviny.
+- Sušenie, údenie, solenie a konzervovanie predlžujú trvanlivosť jedla.
+- Chladničky a mrazničky umožňujú dlhodobé skladovanie.
+- Hráči si môžu pripravovať trvanlivé zásoby na dlhé expedície.
+- Pokročilé technológie zlepšujú uchovávanie a spracovanie potravín.
+- Presné časy kazenia, skladovacie podmienky a účinky jednotlivých metód zostávajú na neskoršie doladenie.
+
 ### Pestovanie a farmárčenie
 - Hráči môžu pestovať zeleninu, ovocie a obilniny v záhradách a na poliach.
 - Možné je pestovať aj liečivé a technicky užitočné rastliny.
