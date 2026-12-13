@@ -607,7 +607,7 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [x] Cross-chat startup, continuity and no-repeat procedure recorded.
 
 ### B. Open architecture decisions
-- [ ] Revalidate current versions and compatibility of Phaser, Capacitor, Node, Java/JDK, Android Gradle Plugin, Gradle, Android SDK, TypeScript and GitHub Actions runner images.
+- [x] Revalidate current public version/release information for Phaser, Capacitor, Node.js, Android Gradle Plugin/Gradle, Gradle Actions and GitHub runner images; record remaining unverified compatibility. [ ] Verify exact JDK/SDK/AGP/Gradle/TypeScript/package combination with Capacitor 9's template and a clean CI build.
 - [ ] Confirm the actual minimum Android/API/WebView requirements and whether both test phones meet them.
 - [ ] Decide whether Phaser is the final renderer/framework after an isometric/freeform prototype; documentation alone cannot prove suitability.
 - [ ] Decide whether Cloudflare Durable Objects and SQLite are the final session and persistence platform; initial quota review is not a workload proof.
@@ -681,7 +681,7 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [x] Draft deterministic archipelago generation principles.
 - [x] Draft movement, collision, camera and input principles.
 - [x] Draft freeform construction, inventory/crafting, survival/medical and wildlife technical proposals.
-- [ ] Re-check all provider/framework/runtime documentation against versions available immediately before final architecture approval.
+- [x] Re-check current Phaser, Capacitor, Node.js, Android Gradle Plugin/Gradle, Gradle Actions and GitHub runner documentation; record provisional version candidates and remaining compatibility gaps (2026-12-13).
 - [ ] Decide minimum Android version, browser/WebView baseline, target FPS/frame-time budgets, memory budget, thermal/battery targets and supported quality profiles.
 - [ ] Benchmark a representative isometric scene and freeform placement/collision approach on both phones; documentation review is not a performance test.
 - [ ] Finalize the client/server deployment topology and repository layout, including whether client and backend share one repository or use separate packages.
@@ -780,6 +780,25 @@ Status: a tablet-only workflow with cloud Android builds appears feasible, but i
 - GitHub's Gradle documentation recommends the maintained `gradle/actions/setup-gradle@v6` action; use the Gradle wrapper and pin major action/tool versions. Verify action versions and runner images when implementation is authorized.
 - Sources checked: Capacitor v9 environment setup (https://capacitorjs.com/docs/getting-started/environment-setup); Capacitor Android guide (https://capacitorjs.com/docs/android); Capacitor build command documentation (https://capacitorjs.com/docs/v8/cli/commands/build; re-check the v9 equivalent before implementation); GitHub Actions billing (https://docs.github.com/en/billing/concepts/product-billing/github-actions); Gradle GitHub Actions guide (https://docs.gradle.org/current/userguide/github-actions.html).
 - Review conclusion: keep Capacitor as the leading Android packaging candidate and GitHub Actions as the leading build environment. The user's tablet does not need to host the Android SDK or run Gradle locally if the cloud workflow works. Still prove a clean-checkout build and installable APK before approving the final workflow; no packages, workflows or secrets have been added.
+
+### Current toolchain/version revalidation (2026-12-13)
+
+Status: official release/documentation pages were rechecked during the technical audit. This closes only the documentation re-check task; it does not prove that the complete Android build toolchain is compatible or builds successfully.
+
+- **Phaser:** official Phaser release listings/search result identify Phaser 4.3.0 as the newest release, dated 10 December 2026. Keep 4.3.0 as the candidate version to evaluate. The archive page's rendered cached content may lag behind the current release listing, so re-check the release notes and package metadata when implementation is authorized. Do not pin or install it yet. Source: https://phaser.io/download/archive and https://phaser.io/download/phaser4.
+- **Capacitor:** current official v9 documentation/search result states Node.js 24 or newer. Android runtime support is API 26+ with a compatible WebView; current v9 setup information reports Android Studio 2026.1.4 minimum for local IDE development and Android SDK Platform API 26 or higher. Android Studio is not itself required on the user's tablet if a cloud command-line build can be proven; CI still needs a compatible JDK, SDK packages, Gradle wrapper and Android Gradle Plugin. The environment page's cached rendered content may show v8 while current search metadata identifies v9, so verify the exact v9 page again before pinning versions. Sources: https://capacitorjs.com/docs/getting-started/environment-setup; https://capacitorjs.com/docs/android; https://capacitorjs.com/docs/getting-started.
+- **Node.js:** Node 24 and Node 26 are both listed as LTS on the official release page; Node 27 is Alpha. Node 24.24.0 and 26.15.0 were listed as current patches on 9 December 2026. Both satisfy the documented Capacitor 9 minimum of Node 24. Keep Node 24 LTS as the conservative provisional CI baseline because it meets the minimum and was the previously selected direction; reconsider Node 26 only after Phaser, Capacitor, npm and all build plugins are tested together. Never use Node 27 Alpha for production builds. Sources: https://nodejs.org/en/about/previous-releases; https://nodejs.org/en/blog/release.
+- **Android Gradle Plugin / Gradle:** Android's compatibility table lists AGP 9.4 requiring at least Gradle 9.6.0, AGP 9.3 requiring Gradle 9.5.0, and AGP 9.2 requiring Gradle 9.4.1. This is a compatibility mapping, not a recommendation to use the newest AGP. Capacitor's generated Android project and plugins may impose narrower tested versions; select the pair only after checking Capacitor 9's generated template and building it in CI. Source: https://developer.android.com/build/releases/about-agp.
+- **GitHub Actions / Gradle action:** current Gradle Actions documentation uses `gradle/actions/setup-gradle@v6`, and the release page identifies v6.4.1 as latest at this review. Important free-tooling finding: v6 defaults to an Enhanced Caching provider that uses a commercial component; its documentation offers `cache-provider: basic` as the open-source GitHub Actions cache path, available to private repositories. Since the project must avoid paid tooling, if this action is used, explicitly select `cache-provider: basic` or disable caching; do not silently accept the enhanced provider's terms. The example workflow also uses `actions/setup-java@v5` and Java 17, but the correct Java version must be chosen against the final AGP/Gradle/Capacitor combination. Sources: https://github.com/gradle/actions/releases; https://github.com/gradle/actions/blob/main/docs/setup-gradle.md.
+- **GitHub runner images:** official runner-image release notes show the `ubuntu-latest` label moving to Ubuntu 26.04 in November 2026, while Ubuntu 24.04 remains a separately named image. Pin `ubuntu-24.04` rather than `ubuntu-latest` for the first reproducible build workflow, then deliberately upgrade after testing. Runner images are mutable; record the image/tool versions in build logs. Android SDK package availability and exact installed versions still need to be verified by a clean CI run. Source: https://github.com/actions/runner-images/releases.
+
+Current recommendation (still provisional, not a final approved lockfile):
+- Phaser 4.3.0 candidate.
+- Capacitor 9 candidate.
+- Node.js 24 LTS candidate (latest 24.x patch at implementation time).
+- GitHub Actions runner label `ubuntu-24.04` candidate.
+- Gradle setup action `gradle/actions/setup-gradle@v6` with `cache-provider: basic` if used.
+- Do not select exact JDK, Android Gradle Plugin, Gradle wrapper, Android SDK Build Tools or Capacitor patch versions until the official Capacitor 9 Android template and plugin compatibility have been checked together. Then prove a clean-checkout APK build.
 
 ### Validation required before implementation
 - Verify Phaser's isometric/world-rendering suitability and performance on both target Android devices.
