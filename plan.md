@@ -101,6 +101,17 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Pestovanie a farmárčenie
+- Hráči môžu pestovať zeleninu, ovocie a obilniny v záhradách a na poliach.
+- Možné je pestovať aj liečivé a technicky užitočné rastliny.
+- Skleníky umožňujú pestovanie počas nepriaznivého počasia a v rôznych klimatických oblastiach.
+- Zavlažovanie sa vyvíja od nádrží a potrubí cez čerpadlá až po automatické systémy.
+- Hráči môžu chovať zvieratá na potraviny a ďalšie suroviny.
+- Semená možno zbierať a používať na ďalšie pestovanie.
+- Dostupné plodiny sa líšia podľa klímy, nadmorskej výšky a typu ostrova.
+- Pôdu možno hnojiť, kompostovať a starať sa o jej úrodnosť.
+- Presné druhy plodín a zvierat, časy rastu, výnosy, nároky na starostlivosť a pravidlá chovu zostávajú na neskoršie doladenie.
+
 ### Získavanie surovín
 - Hráči môžu zbierať drevo, konáre, kameň, rastliny a ďalšie prírodné materiály.
 - Stromy možno vyrúbať; lesy sa prirodzene obnovujú rastom.
