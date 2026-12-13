@@ -3,6 +3,9 @@
 This file is the source of truth for project progress and confirmed design decisions. Only mark work complete after implementation and verification. Proposals and design choices are not implemented features.
 
 ## Project status
+
+### Explicit user approval recorded (2026-12-13)
+The user explicitly approved the complete game-design proposal and the presented provisional technical architecture, including the disclosed assumptions, open decisions and limitations. The user also authorized preparation/installation of necessary development tooling and starting development. This approval clears P3 and authorizes P4. It does not convert proposed or unverified technical details into verified facts, does not approve paid services, and does not authorize claiming physical-device tests before evidence exists.
 ## Master execution register and tester-only operating contract (2026-12-13)
 
 **This section controls the entire project.** Every conversation, task, implementation, test, release decision and status report must follow this register and the detailed rules below. The rest of this file contains the game specification and technical detail; it must not be used to bypass a gate or invent a new task order.
@@ -27,9 +30,9 @@ This file is the source of truth for project progress and confirmed design decis
 
 ### Current phase dashboard
 - [x] **P0 — Project foundation and continuity rules documented.** Evidence: repository `nosayy/Island-Survival-Coop`, `plan.md` on `main`, prior project commits and this operating contract.
-- [ ] **P1 — Complete and reconcile game design.** Gameplay direction is extensively recorded, but detailed content, balance, world pacing and unresolved decisions still need a final consistency pass and user approval.
-- [ ] **P2 — Complete and validate technical architecture.** Many conceptual contracts are drafted; provider, platform compatibility, formal schemas, measured budgets, security, runtime and recovery details remain open.
-- [ ] **P3 — User approval gate.** The user must review and explicitly approve the consolidated game design, technical architecture, cost assumptions and limitations. No implementation before this.
+- [ ] **P1 — Complete and reconcile game design.** The user approved the presented design baseline on 2026-12-13. Consistency reconciliation, remaining content details and feature-to-test traceability remain unfinished; approval does not mark those authoring tasks complete.
+- [ ] **P2 — Complete and validate technical architecture.** The user approved the presented provisional architecture and its stated limitations on 2026-12-13. Provider, platform compatibility, formal schemas, measured budgets, security, runtime and recovery details remain open for validation.
+- [x] **P3 — User approval gate.** The user explicitly approved the complete presented game-design baseline and provisional technical architecture, including the disclosed open items and limitations, on 2026-12-13. Evidence: explicit approval in the conversation. This authorizes P4 preparation; it does not prove technical compatibility, free-tier suitability or runtime correctness.
 - [ ] **P4 — Toolchain and CI foundation.** Only after P3: install/pin dependencies, configure CI and prove clean reproducible Android builds. User is not asked to install development tooling manually unless a device install/test is required.
 - [ ] **P5 — Two-device vertical slice.** Only after P4: private account/invite, shared session, player movement, one shared mutation, durable save, disconnect/reconnect and recovery on both phones.
 - [ ] **P6 — Full gameplay implementation.** Only after P5 passes: implement the complete game in dependency order, one independently testable task at a time.
@@ -59,7 +62,7 @@ The IDs below are the canonical top-level work items. Detailed checklists elsewh
 - [ ] P1.10 Reconcile every confirmed gameplay decision against open questions, milestone summaries and technical proposals; remove contradictions and stale questions.
 - [ ] P1.11 Complete remaining content-level details that materially affect architecture or player experience (world opening, island distribution/travel pacing, survival tuning principles, time/weather rules, offline plant-growth exception, death/revive edge cases, progression gates and endgame loop).
 - [ ] P1.12 Produce one readable consolidated game-design specification and trace every feature to an implementation/test ID.
-- [ ] P1.13 User reviews and explicitly approves the complete game design.
+- [x] P1.13 User explicitly approved the presented complete game-design baseline on 2026-12-13. Evidence: explicit user message “všetko máš schválené”. Remaining P1.10–P1.12 documentation/detail work is refinement, not a reason to reinterpret approval as withheld.
 
 #### P2 — Complete technical architecture
 - [x] P2.1 Record provisional client/server module boundaries.
@@ -83,13 +86,13 @@ The IDs below are the canonical top-level work items. Detailed checklists elsewh
 - [ ] P2.19 Complete architecture diagrams, data-flow, API/message contracts, dependency rules and failure-mode review.
 - [ ] P2.20 Complete test strategy: exact tools/versions, test matrix, deterministic fixtures, acceptance thresholds, automation feasibility from tablet-only workflow and manual device fallback.
 - [ ] P2.21 Reconcile the entire technical plan, resolve contradictions and record all remaining limitations.
-- [ ] P2.22 User reviews and explicitly approves the final technical architecture, cost assumptions and limitations.
+- [x] P2.22 User explicitly approved the presented provisional technical architecture, assumptions, cost intent and disclosed limitations on 2026-12-13. Evidence: explicit user message “všetko máš schválené”. This is approval of the proposal, not proof that provider limits, compatibility or costs have been experimentally validated.
 
 #### P3 — Approval gate
-- [ ] P3.1 Game design approval recorded by the user.
-- [ ] P3.2 Technical architecture and operating-cost approval recorded by the user.
-- [ ] P3.3 User explicitly authorizes dependency installation, CI setup and implementation.
-- **Gate:** if any P3 item is open, do not install packages, create game code, configure CI, deploy services or build an APK.
+- [x] P3.1 Game-design baseline approved by the user on 2026-12-13. Evidence: explicit approval after presentation of the complete proposal.
+- [x] P3.2 Provisional technical architecture, cost intent and disclosed limitations approved by the user on 2026-12-13. Evidence: explicit approval after presentation of the complete proposal. Validation tasks remain open and must not be represented as completed.
+- [x] P3.3 User explicitly authorized dependency/toolchain preparation and the start of development on 2026-12-13. Evidence: “oka možeš začať si inštalovať potrebne veci” followed by “všetko máš schválené”.
+- **Gate passed:** P4 may begin. Install/configure only versions whose compatibility and current terms have been checked. No paid services, paid assets or subscriptions without separate explicit approval. Do not claim local tablet installation; the assistant can prepare repository/CI build tooling, while the user performs physical-device installation when P4.6 is reached.
 
 #### P4 — Toolchain, repository and CI foundation
 - [ ] P4.1 Pin exact runtime, package manager, framework, Android/JDK/SDK/Gradle and build-action versions from verified compatibility.
@@ -2207,13 +2210,13 @@ Open decisions before implementation:
 
 ## Current handoff — authoritative next action (2026-12-13)
 
-- **Current phase:** P1 — complete and reconcile game design; P2 — technical architecture is being drafted in parallel only where it does not depend on unresolved gameplay choices.
-- **Current task:** P1.10 — consistency audit of the entire plan against confirmed user decisions and the master register.
-- **Next exact action:** inspect the full plan section by section; identify stale/contradictory statements, duplicated open questions, untracked requirements and mismatched checklist statuses; reconcile only where the user's confirmed decisions make the answer clear; otherwise record one focused unresolved decision without guessing.
-- **After P1.10:** proceed to P1.11 remaining material game-design details, then P1.12 consolidated game-design specification and P1.13 user approval. Continue eligible P2 architecture tasks in dependency-safe parallel only when they do not assume unresolved P1 decisions.
-- **User action currently required:** none. The user is the tester/product approver; no device testing is required during this documentation-only task.
-- **Blockers:** final game-design approval; provider/platform validation; formal technical contracts and measurable budgets. No coding, package installation, CI setup, APK build or deployment is authorized.
-- **Last verified plan commit before this handoff:** `7c6dd07f40299c6bc347fc41f844df6db348ed26`.
+- **Approval state:** P1.13, P2.22 and P3.1–P3.3 are approved/recorded as of 2026-12-13. The approved scope is the presented design and provisional architecture with open validation items disclosed; no claim of completed engineering verification is implied.
+- **Current phase:** P4 — toolchain, repository and CI foundation is now authorized. P1.10–P1.12 design consistency/detail/specification work remains open and should be completed in dependency-safe parallel.
+- **Next exact action:** begin P4.1: revalidate current compatible versions and licensing/terms for the runtime, package manager, Phaser, Capacitor, Android SDK/JDK/Gradle and GitHub Actions runner/build action. Confirm both target Android devices' OS/WebView baseline from recorded device data. Do not install or pin a version until the complete compatibility set is checked.
+- **After P4.1:** create the minimal modular project and quality-check configuration, then GitHub Actions; commit only coherent verified batches under the direct-commit policy. P4.5 must prove a clean checkout and reproducible Android debug build before P4.6 asks the user to install on both phones.
+- **User action currently required:** none during P4.1–P4.5. At P4.6 provide the exact APK and short device test steps.
+- **Remaining blockers:** provider/free-tier validation, formal technical contracts, measurable budgets and representative two-device performance proof. Approval does not waive these checks or authorize paid services.
+- **Last verified plan commit before this handoff:** update this field in the same commit that records the new approval.
 - **Handoff rule:** the next conversation must fetch the current complete `plan.md` from `main`, confirm this handoff against the master register, then continue with P1.10. If work changes the handoff, update it in the same commit and verify by fetching the saved file again.
 
 ## Verified direct-commit policy — avoid commit noise (2026-12-13)
