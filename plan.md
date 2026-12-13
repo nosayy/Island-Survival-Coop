@@ -571,17 +571,138 @@ The final tools and versions are selected only after the engine, JavaScript runt
 - Choose update rates only after measuring bandwidth, server CPU/duration, latency, battery and behavior under packet loss. Include adaptive behavior for weak connections and low-end devices.
 - Define budgets for network bytes, server compute, database storage, memory and frame time before content scale is expanded. Recalculate against the chosen provider's current free-tier quotas and verify provider pricing/limits before launch.
 
+## Technical audit and completion checklist (2026-12-13)
+
+Audit scope: reviewed the current technical-planning sections, provisional stack, device notes, test strategy, dependency order and the detailed proposals already present in this plan. This audit checks planning/documentation completeness, not runtime correctness. No code was changed, no package or test was installed, no service was deployed and no device benchmark was run.
+
+### Audit verdict
+- [x] Repository contains a documented provisional technology direction.
+- [x] Both test phones and user-confirmed RAM variants are recorded.
+- [x] Initial framework, Android packaging/build and backend quota research is documented with source links.
+- [x] High-level module boundaries and major multiplayer/persistence/security/world-generation/gameplay technical proposals exist.
+- [x] The plan explicitly blocks implementation until the user approves the complete design and technical plan.
+- [ ] Final technical architecture is complete, internally consistent and approved. **Not complete.**
+- [ ] The chosen stack is proven compatible end-to-end. **Not complete.**
+- [ ] Performance, network, storage and cost budgets are measured and accepted. **Not complete.**
+- [ ] Test tooling and CI are installed, configured and passing. **Not started by instruction.**
+- [ ] Two-phone multiplayer vertical slice is built and tested. **Not started by instruction.**
+
+### A. Completed planning/research work
+These checkboxes mean the work is documented in this plan; they do not mean the proposed system has been implemented or tested.
+- [x] Provisional stack direction recorded: TypeScript, Phaser, HTML/CSS UI, Capacitor, Cloudflare Durable Objects candidate, SQLite candidate, GitHub Actions.
+- [x] POCO X7 Pro 12 GB and HONOR 90 12 GB recorded as test devices.
+- [x] Phaser isometric feature/limitation review recorded.
+- [x] Capacitor Android packaging and cloud-build feasibility review recorded.
+- [x] Initial Cloudflare Free quota, WebSocket billing/hibernation and storage review recorded.
+- [x] Modular client/server responsibility proposal recorded.
+- [x] Server authority and synchronization responsibility proposal recorded.
+- [x] Save, checkpoint, restore and migration principles recorded.
+- [x] Account, invitation, equal membership and private-world security principles recorded.
+- [x] Deterministic archipelago generation principles recorded.
+- [x] Movement, collision, camera and input proposal recorded.
+- [x] Freeform construction and shared-base technical proposal recorded.
+- [x] Inventory, storage and crafting technical proposal recorded.
+- [x] Survival, health and medical technical proposal recorded.
+- [x] Wildlife and ecosystem technical proposal recorded.
+- [x] Cross-chat startup, continuity and no-repeat procedure recorded.
+
+### B. Open architecture decisions
+- [ ] Revalidate current versions and compatibility of Phaser, Capacitor, Node, Java/JDK, Android Gradle Plugin, Gradle, Android SDK, TypeScript and GitHub Actions runner images.
+- [ ] Confirm the actual minimum Android/API/WebView requirements and whether both test phones meet them.
+- [ ] Decide whether Phaser is the final renderer/framework after an isometric/freeform prototype; documentation alone cannot prove suitability.
+- [ ] Decide whether Cloudflare Durable Objects and SQLite are the final session and persistence platform; initial quota review is not a workload proof.
+- [ ] Decide authentication provider and identity/account recovery model.
+- [ ] Decide whether backup storage is within the same provider or an independent provider, including export and migration path.
+- [ ] Define client/backend project structure, deployment environments and release process.
+- [ ] Resolve session ownership and lifecycle edge cases without weakening the confirmed rule that both players have equal rights and can independently resume the shared world.
+
+### C. Missing technical contracts and specifications
+- [ ] Define versioned data schemas for all persistent game domains and a migration policy.
+- [ ] Define world coordinate conventions, units, origin, isometric projection and conversion rules.
+- [ ] Define deterministic random generator, stable ID generation, world seed/version and cross-client reproducibility guarantees.
+- [ ] Define chunk dimensions, streaming boundaries, terrain representation, collision/navigation data and memory lifecycle.
+- [ ] Define entity lifecycle, ownership, replication relevance and despawn/reload behavior.
+- [ ] Define network message envelope, protocol versioning, sequencing, acknowledgements, retries, ordering, idempotency, validation and payload limits.
+- [ ] Define authoritative movement rules, prediction/reconciliation, interpolation, tick cadence and disconnect handling.
+- [ ] Define conflict/transaction rules for all simultaneous shared-world actions.
+- [ ] Define account authentication, token refresh/revocation, invite security, membership enforcement and abuse/rate-limit policy.
+- [ ] Define database schema/indexes, transaction boundaries, write patterns, retention, backup and restore.
+- [ ] Define save consistency guarantees, autosave frequency, checkpoint intervals, recovery point/objectives and recovery testing.
+- [ ] Define observability and privacy-safe diagnostics, including how the user can submit logs without exposing secrets.
+- [ ] Define asset pipeline, formats, atlases, loading strategy, compression, memory budgets and licensing/source tracking.
+- [ ] Define accessibility and localization approach, safe-area/layout behavior and input rebinding contracts.
+
+### D. Missing measurable budgets
+- [ ] Target and minimum frame rate/frame-time budgets for both phones and quality levels.
+- [ ] CPU/GPU, memory, texture memory, active entity and draw-call budgets.
+- [ ] Thermal throttling, battery drain and sustained-session acceptance thresholds.
+- [ ] Network update cadence, RTT/latency, jitter, packet loss, correction frequency and bandwidth budgets.
+- [ ] Cloud compute, billed requests, database reads/writes, storage, egress and backup budgets for realistic daily play.
+- [ ] World scale/chunk loading time and memory limits.
+- [ ] Maximum active wildlife/building/item counts and worst-case stress scenarios.
+- [ ] CI runtime, monthly included usage, artifact retention and storage budgets.
+
+### E. Test and delivery readiness
+- [x] Candidate test categories are listed: unit, static, browser UI, multiplayer, backend/security, persistence, procedural world, performance, input and CI.
+- [ ] Select exact test libraries/versions after final architecture.
+- [ ] Decide practical Android automation compatible with tablet-only development; document manual fallback.
+- [ ] Write test matrix, fixtures, deterministic seeds and acceptance thresholds.
+- [ ] Configure CI on a clean repository checkout and prove reproducible builds.
+- [ ] Verify secret handling, least-privilege GitHub permissions, dependency scanning and artifact retention.
+- [ ] Build and install a debug APK on both devices.
+- [ ] Run the two-client vertical-slice test, including invite, movement, shared mutation, save, disconnect, reconnect and restore.
+- [ ] Record real device, network, performance, battery and recovery evidence.
+
+### F. Approval and implementation gates
+- [x] No code, dependencies, tests, CI or deployment before the user's approval of the complete design and technical plan.
+- [ ] User reviews and approves the consolidated final game design.
+- [ ] User reviews and approves the final technical architecture, cost assumptions and operational limitations.
+- [ ] Only then authorize installation/toolchain setup.
+- [ ] Only after clean CI/build proof authorize the two-device vertical slice.
+- [ ] Only after vertical-slice acceptance authorize full feature implementation.
+
+### Audit rules for checkbox accuracy
+- A checked item means the described planning/research/documentation action was actually completed and is present in the repository.
+- A checkbox for compatibility, correctness, performance, security, cost, installation, deployment or device testing stays unchecked until there is direct evidence from an actual verification run.
+- A proposal written down is not a validated architecture. A test plan written down is not an installed test suite. A build workflow described is not a working CI pipeline.
+- When a task is completed, record evidence (source/version, command, commit, test output, device and/or artifact) next to the checkbox before checking it.
+- Do not check an entire category merely because one subtask is complete.
+
 ### Dependency-ordered technical planning
-1. Confirm target devices, minimum Android version, landscape/display and performance budgets.
-2. Choose rendering/game framework and Android packaging approach; verify it works with tablet-only authoring and GitHub-based builds.
-3. Define code architecture, module boundaries, data schemas, deterministic world seed and versioning/migration strategy.
-4. Choose multiplayer transport and authoritative session model; resolve world launch/ownership, reconnect, conflict handling and private access.
-5. Choose backend/database/backup provider; calculate real quotas and costs for expected play patterns and growth, and define an exit/migration strategy.
-6. Define networking protocol, update rates, delta compression, interpolation/prediction and security rules.
-7. Define save transactions, autosave cadence, backup retention, integrity validation and disaster recovery.
-8. Select and pin the test toolchain; prove CI can install dependencies, run tests and build from a clean checkout.
-9. Prove a minimal technical vertical slice only after the user approves implementation: install/build Android app, connect two real phones over the internet, exchange movement, persist one shared change, disconnect/reconnect, and restore the saved world.
-10. Only after the vertical slice passes, expand feature implementation in small dependency-ordered milestones.
+- [x] Collect the two actual Android test-device models and user-confirmed RAM variants.
+- [x] Record a provisional client/rendering, Android packaging, backend and repository automation direction selected by the user for validation.
+- [x] Review Phaser's documented isometric capabilities and limitations.
+- [x] Review Capacitor Android packaging and the feasibility of cloud builds through GitHub Actions.
+- [x] Record an initial Cloudflare Workers/Durable Objects/SQLite quota and billing review, including the need to validate WebSocket hibernation and real workload costs.
+- [x] Draft client/server module boundaries and separation of rendering, simulation, transport and persistence.
+- [x] Draft an authoritative multiplayer state/synchronization model.
+- [x] Draft save/checkpoint/recovery principles.
+- [x] Draft account, invitation and private-world security principles.
+- [x] Draft deterministic archipelago generation principles.
+- [x] Draft movement, collision, camera and input principles.
+- [x] Draft freeform construction, inventory/crafting, survival/medical and wildlife technical proposals.
+- [ ] Re-check all provider/framework/runtime documentation against versions available immediately before final architecture approval.
+- [ ] Decide minimum Android version, browser/WebView baseline, target FPS/frame-time budgets, memory budget, thermal/battery targets and supported quality profiles.
+- [ ] Benchmark a representative isometric scene and freeform placement/collision approach on both phones; documentation review is not a performance test.
+- [ ] Finalize the client/server deployment topology and repository layout, including whether client and backend share one repository or use separate packages.
+- [ ] Define complete domain schemas and versioning for players, world, islands/chunks, entities, items, buildings, inventories, recipes, research, wildlife, time/weather, journal and save metadata.
+- [ ] Define stable ID rules, deterministic PRNG algorithm, generation/content version compatibility and migration behavior.
+- [ ] Resolve session lifecycle precisely: either-player launch/resume, simultaneous launch, one-player-online behavior, disconnected avatar protection, both-offline pause, reconnect and server restart.
+- [ ] Select and validate authentication provider and account recovery flow; specify invitation token format, expiry, revocation, rate limits and account compromise handling.
+- [ ] Define transport protocol: message envelope, schema/version, sequence numbers, acknowledgements, retries, ordering, idempotency, rate limits, payload limits and compatibility.
+- [ ] Specify movement authority, client prediction/reconciliation, interpolation, tick/update cadence and degraded-network behavior using measurable acceptance thresholds.
+- [ ] Define the authoritative command transaction model for construction, inventory, crafting, harvesting, combat, research, trade/transfer and simultaneous actions.
+- [ ] Select final database/storage and backup approach; model realistic request, compute, SQL, storage, bandwidth and backup usage for two-player sessions and growth.
+- [ ] Define save schema, transaction boundaries, autosave cadence, checkpoint policy, backup retention, restore procedure, corruption handling and schema migrations.
+- [ ] Define observability: structured logs, correlation IDs, privacy-safe diagnostics, metrics, crash reporting and user-consented bug reports.
+- [ ] Finalize test strategy and exact tool versions, including feasible Android automation from the tablet-only workflow.
+- [ ] Define CI workflows, permissions, secrets handling, artifact retention, cache policy, branch protection/rollback approach and GitHub Free usage limits.
+- [ ] Produce architecture diagrams, dependency rules, API/message contracts, data-flow diagrams and threat model.
+- [ ] Produce a measurable performance/network/storage/cost budget with explicit assumptions and safety margins.
+- [ ] Obtain user approval of the complete game design and final technical plan before implementation.
+- [ ] Only after approval, install dependencies and implement the minimal vertical slice: clean cloud build, install on both phones, private login/invite, shared session, movement synchronization, one shared mutation, save, disconnect/reconnect and recovery.
+- [ ] Pass automated tests and real two-device acceptance checks for the vertical slice before expanding gameplay implementation.
+- [ ] Expand features in dependency order, with tests and evidence for each change.
 
 ### Current process status
 - [x] User requested a repeatable, documented, test-first development process and continuity across chat windows.
