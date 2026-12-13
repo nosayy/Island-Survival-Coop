@@ -622,8 +622,8 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [x] Draft deterministic PRNG/seed-stream and stable-ID requirements (algorithm selection and cross-client tests remain open).
 - [x] Draft world/island/chunk hierarchy, streaming, terrain-query and cross-boundary entity requirements (numeric budgets and benchmarks remain open).
 - [ ] Define entity lifecycle, ownership, replication relevance and despawn/reload behavior.
-- [ ] Define network message envelope, protocol versioning, sequencing, acknowledgements, retries, ordering, idempotency, validation and payload limits.
-- [ ] Define authoritative movement rules, prediction/reconciliation, interpolation, tick cadence and disconnect handling.
+- [x] Draft multiplayer transport/protocol envelope, message classes, sequencing/acknowledgements, retries, idempotency, validation, synchronization and recovery rules; [ ] finalize transport, encoding and numeric limits after provider/device tests.
+- [x] Draft authoritative movement replication, prediction/reconciliation, interpolation and disconnect/reconnect behavior; [ ] select tick/cadence and tuning values from two-device measurements.
 - [ ] Define conflict/transaction rules for all simultaneous shared-world actions.
 - [ ] Define account authentication, token refresh/revocation, invite security, membership enforcement and abuse/rate-limit policy.
 - [ ] Define database schema/indexes, transaction boundaries, write patterns, retention, backup and restore.
@@ -636,7 +636,7 @@ These checkboxes mean the work is documented in this plan; they do not mean the 
 - [ ] Target and minimum frame rate/frame-time budgets for both phones and quality levels.
 - [ ] CPU/GPU, memory, texture memory, active entity and draw-call budgets.
 - [ ] Thermal throttling, battery drain and sustained-session acceptance thresholds.
-- [ ] Network update cadence, RTT/latency, jitter, packet loss, correction frequency and bandwidth budgets.
+- [ ] Measure and accept network update cadence, RTT/latency, jitter, packet loss, correction frequency and bandwidth budgets on both devices.
 - [ ] Cloud compute, billed requests, database reads/writes, storage, egress and backup budgets for realistic daily play.
 - [ ] World scale/chunk loading time and memory limits.
 - [ ] Maximum active wildlife/building/item counts and worst-case stress scenarios.
@@ -888,6 +888,118 @@ Open questions before approval:
 - Which low-impact visual/world effects may be approximated locally without affecting shared outcomes.
 - How to handle temporary network partitions, duplicate commands, out-of-order messages and simultaneous disconnects.
 - Exact server tick rate, snapshot/delta cadence, transform batching, interpolation delay and traffic budgets; these must be measured, not guessed.
+
+### Proposed multiplayer transport and message protocol (2026-12-13)
+
+Status: protocol design proposal, not a selected or tested transport implementation. WebSocket over TLS is the leading candidate for the persistent two-player session because it supports bidirectional messages through a single connection and fits the current Durable Objects candidate. The final transport, library and exact numeric limits remain open until provider compatibility, mobile network behavior and real traffic are measured.
+
+#### 1. Connection and session lifecycle
+- Each phone authenticates independently and establishes its own encrypted connection to the authoritative session service. Never share one player's access token with the other.
+- The server binds the connection to authenticated account ID, player ID, world ID, session epoch and a server-issued connection ID. Every message is checked against that binding; client-supplied identity fields are informational and cannot override authentication context.
+- A world has at most two authorized members. Either member can independently start/resume the shared world. One connected member keeps the session active; when both members have left and the disconnect/grace policy completes, the server commits a durable checkpoint and pauses simulation.
+- Distinguish temporary network loss, app backgrounding, intentional leave, authentication expiry and server shutdown. They must not all be treated as immediate world shutdown.
+- On reconnect, authenticate again or refresh the session securely, verify membership and session epoch, then reconcile from the server's committed world revision. Do not trust a cached "connected" flag from the client.
+- Use heartbeat/lease messages to detect dead connections, but do not use a heartbeat as a gameplay tick. Timeout and grace values must be tuned against mobile radio sleep, Android background limits and observed network jitter.
+- A reconnecting player resumes the same player identity and authoritative character state. Define a safe disconnected-avatar policy (protected/inert, no combat participation, no resource consumption) so the remaining player cannot exploit or accidentally harm the absent player.
+
+#### 2. Versioned message envelope
+Every application message uses a bounded, versioned envelope containing:
+- protocol major/minor version;
+- message type and message schema version;
+- message ID and, where applicable, command ID;
+- world ID and session epoch;
+- connection-scoped sequence number;
+- optional acknowledgement/highest contiguous received sequence and selective acknowledgement information;
+- optional entity/region ID and expected entity/world revision;
+- server timestamp or simulation tick where ordering/time semantics require it;
+- payload length and validated payload.
+
+Rules:
+- The authenticated connection supplies the authoritative sender identity; never accept a payload field as proof of who sent it.
+- Reject unsupported major protocol versions. Minor versions may add optional fields only under a documented compatibility policy.
+- Validate type, field bounds, enum values, numeric ranges, message size and world membership before processing.
+- Unknown optional message types may be ignored only when explicitly marked safely ignorable; unknown state-mutating commands are rejected.
+- Use a correlation ID for request/result tracing. Do not include passwords, refresh tokens, invite secrets or unnecessary personal data in game messages or diagnostics.
+- Define serialization only after comparing compact binary formats and JSON/typed-object formats for developer safety, payload size, debugging and implementation complexity. Do not prematurely lock a serialization library.
+
+#### 3. Message classes and delivery guarantees
+Separate traffic by semantics; one global reliable ordered stream for every update would allow a lost cosmetic/transform packet to delay unrelated gameplay.
+
+**Reliable, idempotent commands/results**
+- Build/remove/repair, item pickup/drop/transfer, crafting queue changes, research contributions, revive/treatment, loot claims, discovery unlocks, boat upgrades and other discrete state mutations.
+- Each command has a globally unique command ID generated for that action attempt, an expected revision or precondition, and bounded validated parameters.
+- The server stores/deduplicates committed command IDs for a defined retention window and returns the original result on retry. Reusing an ID with different content is rejected.
+- Commands that change multiple records execute atomically. A successful response includes command ID, accepted status, authoritative revision, result code and compact delta/reference; a rejected response includes a stable reason code and current revision/state reference.
+- Retry with bounded exponential backoff and jitter while the command remains valid. Do not create a new command ID for a retry of the same user action. Stop retrying when the server definitively rejects it or the session epoch changes.
+
+**Sequenced, replaceable state updates**
+- Player movement/aim/boat steering and other high-frequency state samples may use unreliable or latest-value delivery where supported. Include sequence/tick numbers so stale packets are discarded.
+- If an update is lost, the next current state supersedes it; do not queue old movement samples and replay them late.
+- Local player movement may be predicted for responsiveness. Remote players are interpolated from timestamped authoritative samples; extrapolation is short and bounded, then the client holds/requests fresh state.
+- Server correction is explicit and measurable. Do not hide large corrections with long smoothing that leaves players visibly in the wrong place.
+
+**Reliable ordered stream/state**
+- Authentication/session events, checkpoint/revision changes, chunk baseline responses, schema/content negotiation and critical lifecycle transitions require reliable delivery or a request/response recovery path.
+- Large region/chunk data should be chunked at the application layer with bounded piece count, transfer ID, checksums and resume/abort policy. A partially received region is never treated as complete.
+
+#### 4. Sequence, acknowledgement and ordering
+- Maintain independent sequence spaces per connection and traffic channel. A sequence number is monotonic within its defined epoch; reconnect starts a new connection epoch so old packets cannot be mistaken for current messages.
+- Acknowledgements confirm receipt, not necessarily durable commit. For mutations, only the server's explicit committed command result confirms that the world change is durable.
+- Reliable messages use acknowledgement/retry and bounded deduplication. Unreliable state samples use latest-sequence-wins semantics.
+- Do not assume network arrival order equals gameplay order. The server serializes authoritative commands according to validation/commit order and records the resulting world revision.
+- Entity/container/world revisions protect against stale writes. If the expected revision no longer matches, reject or safely re-evaluate the command according to its declared policy; never silently apply it to a different state.
+- Time-sensitive actions include server tick/deadline validation. Client wall-clock timestamps are not trusted for combat, crafting completion, cooldowns or resource regeneration.
+- Define wraparound behavior or use a sufficiently wide sequence representation with explicit epoch handling.
+
+#### 5. Initial synchronization, deltas and reconnect
+- After connection, negotiate protocol and content/schema compatibility, authenticate world membership and receive the current session/world revision.
+- Load the minimum player-relevant region baseline, then subscribe to additional regions based on both players' positions and relevance rules.
+- Each baseline carries world ID, session epoch, region key, generator/content version, baseline revision and integrity metadata. The client activates it only after complete validation.
+- After baseline, apply ordered deltas newer than its revision. Detect gaps; request missing deltas if retained, otherwise discard the incomplete cache and request a new baseline/checkpoint.
+- Use entity tombstones/removal revisions so a delayed stale packet cannot resurrect a removed object.
+- On reconnect, compare the last confirmed server revision and cache version. The server decides whether to send missing changes or a fresh baseline; a client cannot choose an older checkpoint to overwrite the canonical world.
+- If both players enter the same region, one canonical server state feeds both connections. Do not create per-client copies of wildlife, loot, containers or production.
+- Bound delta history and define the fallback point where a full baseline is cheaper/safer than replaying many changes.
+
+#### 6. Interest management and bandwidth control
+- Replicate detailed state only for entities relevant to either player. The union of both players' interest areas drives shared simulation/replication; per-client visibility may still differ for presentation or discovery.
+- Use distance/visibility/activity tiers: nearby entities receive detailed updates; medium-range entities receive reduced cadence/state; distant regions use population summaries or meaningful events rather than individual frame updates.
+- Batch nearby entity transforms and coalesce repeated updates. Do not send one message per entity per render frame.
+- Keep critical commands and results separate from replaceable movement traffic so movement bursts cannot starve item transfers, revives or saves.
+- Apply bounded queues and backpressure. When congested, drop obsolete replaceable samples first; never drop a committed command result without a recovery/query mechanism.
+- Compress only when measured payload size justifies CPU and memory cost on the two phones. Avoid repeatedly compressing tiny messages.
+- Record per-message-type bytes, messages/sec, retransmissions, queue depth, RTT, jitter, packet loss/gaps, server processing time and correction magnitude. Use aggregate/privacy-safe telemetry.
+
+#### 7. Movement cadence and prediction (candidate values only)
+- Keep render FPS, local input sampling, local simulation, server simulation tick and network replication cadence independent.
+- Benchmark server simulation candidates around 20 and 30 ticks/second. Benchmark movement replication around 10, 15 and 20 updates/second with adaptive coalescing; these are experiment points, not selected production values.
+- Do not target 60 network updates/second merely because a phone renders at 60 FPS. Higher message rates can increase traffic, server work and battery use without reducing end-to-end latency.
+- Client prediction should use the same movement constraints/constants version as the server where practical. The server remains authoritative for collision, terrain limits, speed, stamina/status modifiers and interactions.
+- Reconcile using authoritative position/velocity/tick; apply small corrections smoothly and large corrections with a clear bounded recovery strategy. Record correction frequency and magnitude.
+- Interactions such as harvesting, attacks, pickups and building placement are server-validated against authoritative position/range, not the predicted client position alone.
+- Exact tick, interpolation buffer, prediction horizon, maximum tolerated RTT/jitter/loss and traffic targets remain open until two-device network tests.
+
+#### 8. Failure, abuse and resource limits
+- Validate every inbound message before expensive work; enforce per-connection and per-account rate limits by message class.
+- Set hard bounds for payload size, nested collection size, command complexity, chunk transfer size, outstanding requests, retry count and queued bytes. Exact values are selected from provider limits and stress tests.
+- Reject malformed, oversized, replayed, cross-world, unauthorized and stale-epoch messages. Avoid leaking whether another private world or account exists.
+- Rate-limit invite redemption, reconnect attempts, chat-like user-generated content if added, and expensive world actions. No arbitrary client-supplied SQL or script execution.
+- On server overload, preserve authoritative committed state and critical commands; degrade distant detail/optional effects before compromising consistency.
+- Define behavior for server restart, provider outage, database timeout, half-open WebSocket, app background/kill, airplane mode, rapid reconnect and simultaneous disconnect.
+- Ensure disconnect does not duplicate pending commands: client queries command status by existing command ID before retrying uncertain mutations.
+
+#### 9. Required protocol verification
+- [ ] Select transport and serialization after checking the chosen backend's supported connection lifecycle and limits.
+- [ ] Define exact envelope fields, encoding, schema compatibility and message type registry.
+- [ ] Define sequence/ack windows, deduplication retention, retry/backoff and command-result query behavior.
+- [ ] Define reliable vs replaceable message classes and ordering domains.
+- [ ] Define baseline/delta retention, gap detection, tombstones and chunk transfer recovery.
+- [ ] Define interest-management tiers, batching, backpressure and per-message bandwidth budgets.
+- [ ] Choose server tick, movement send cadence, interpolation buffer and prediction/reconciliation parameters from measured tests.
+- [ ] Define timeout/grace/heartbeat behavior for Android backgrounding, mobile radio loss and reconnect.
+- [ ] Define payload, rate, queue and outstanding-request limits against actual provider limits.
+- [ ] Test duplicate, reordered, delayed, dropped and corrupted messages; packet loss, jitter, high RTT, app kill, server restart and simultaneous disconnect.
+- [ ] Verify both clients converge to identical canonical state after command conflicts, reconnect and checkpoint restore.
 
 ### Proposed world persistence, checkpoints and recovery design (2026-12-13)
 
