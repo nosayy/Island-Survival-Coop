@@ -177,11 +177,19 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Inspect generated Capacitor Android template
+        run: |
+          echo "=== Generated Gradle wrapper ==="
+          cat android/gradle/wrapper/gradle-wrapper.properties
+          echo "=== Generated Android Gradle plugin declarations ==="
+          grep -R -nE "com.android.application|com.android.library|com.android.tools.build:gradle|org.jetbrains.kotlin.android|kotlinVersion|compileSdk|minSdk|targetSdk" android/*.gradle android/app/*.gradle android/capacitor-cordova-android-plugins/*.gradle 2>/dev/null || true
+          echo "=== JDK used by Android build ==="
+          java -version
+
       - name: Pin security-patched Gradle wrapper
         run: |
           sed -i "s#distributionUrl=.*#distributionUrl=https://services.gradle.org/distributions/gradle-9.9.1-all.zip#" android/gradle/wrapper/gradle-wrapper.properties
           chmod +x android/gradlew
-          grep -R "com.android.application" android/build.gradle android/*.gradle || true
 
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v6
