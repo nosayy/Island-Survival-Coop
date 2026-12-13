@@ -49,6 +49,11 @@ This file is the source of truth for project progress and confirmed design decis
 - A simple fatigue system: characters need to sleep occasionally; if they stay awake too long, their stamina decreases.
 - Exact fatigue accumulation, stamina penalties, sleep duration and recovery rules remain to be designed.
 
+### Health, injuries and illness
+- A realistic but forgiving health system includes wounds, fractures, infections, poisoning and tropical diseases.
+- These conditions should be treatable with resources and methods players can obtain or develop in the game; the system should create meaningful survival choices without becoming an overly punishing medical simulator.
+- Exact symptoms, severity, treatment recipes, recovery times and medical technology progression remain to be designed.
+
 ### Visual style and camera
 - Realistic stylization: natural-looking tropical environments with gently stylized characters, animals, buildings and objects.
 - Visual assets should share a consistent art direction and be suitable for Android performance.
