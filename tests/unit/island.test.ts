@@ -111,8 +111,8 @@ describe("starter island data", () => {
     const disconnected: IslandDefinition = {
       ...island,
       cells: island.cells.map((cell) =>
-        cell.x === 11 && cell.y === 7
-          ? { ...cell, terrain: "rock", elevation: 2, passable: false }
+        cell.x === 11 && cell.y > 0 && cell.y < island.height - 1
+          ? { ...cell, terrain: "water", elevation: 0, passable: false }
           : cell,
       ),
     };

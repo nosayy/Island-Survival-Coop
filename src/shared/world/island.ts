@@ -140,7 +140,11 @@ export function validateIsland(island: IslandDefinition): string[] {
 
     cellsByPosition.set(key, cell);
 
-    if (!Number.isInteger(cell.elevation) || cell.elevation < 0 || cell.elevation > MAX_ISLAND_ELEVATION) {
+    if (
+      !Number.isInteger(cell.elevation) ||
+      cell.elevation < 0 ||
+      cell.elevation > MAX_ISLAND_ELEVATION
+    ) {
       errors.push(`Cell (${cell.x}, ${cell.y}) has invalid elevation.`);
     }
 
@@ -180,6 +184,10 @@ export function validateIsland(island: IslandDefinition): string[] {
 
   if (landCellCount === 0) {
     errors.push("Island must contain at least one land cell.");
+  }
+
+  if (!island.cells.some((cell) => cell.passable)) {
+    errors.push("Island must contain at least one passable cell.");
   }
 
   if (errors.length === 0) {
