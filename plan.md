@@ -963,3 +963,99 @@ Open decisions before implementation:
 - Exact touch layout, default button sizes/positions and keyboard mappings.
 - How to handle severe desynchronization, blocked-spawn recovery and movement while one player remains online after the other disconnects.
 
+### Proposed freeform construction and shared-base building design (2026-12-13)
+
+Status: proposal only; exact building catalog, dimensions, structural rules and costs are not finalized. No construction code, assets or placement tools have been implemented.
+
+Design goals:
+- Let both players create a personalized, expandable base without forcing the whole world onto a visible square grid.
+- Support construction from individual architectural parts rather than only complete prefabricated rooms.
+- Keep placement understandable and precise on Android touch screens while retaining keyboard/mouse support on tablets.
+- Ensure both clients see the same accepted placement, costs, collision and structural-support result.
+- Make the system performant on mobile and robust against invalid or conflicting multiplayer commands.
+
+Placement model and building mode:
+- Use continuous world-space placement with position, rotation and supported dimensions for each piece. Do not quantize every piece to a mandatory tile grid.
+- Provide optional snapping assistance for edges, corners, foundation points, wall endpoints and compatible connection sockets. Snapping can be toggled or adjusted; the player can still place freely where rules permit.
+- Separate normal play from a dedicated build mode. In build mode, the character does not move; the player can pan/zoom the camera, select a piece, preview placement, rotate, adjust height where allowed, confirm or cancel.
+- Use a translucent placement preview with clear states: valid, invalid, missing materials, unsupported or obstructed. Show the final footprint/clearance and the resource cost before confirmation.
+- Keep build controls contextual and touch-friendly: rotate, height/position adjustment, snap toggle, confirm, cancel and dismantle. Avoid tiny precision handles; allow drag plus coarse/fine adjustment controls.
+- On tablets, support keyboard shortcuts and mouse placement using the same placement rules and command contract as touch.
+- Build mode and camera controls are client presentation/input state. The server validates the final world-space placement and owns the canonical result.
+
+Building piece families:
+- Foundations and support elements: foundation blocks/piles, footings, pillars, beams and support frames adapted to uneven terrain.
+- Floors and platforms: floor panels, raised platforms, balconies, walkways and ramps.
+- Walls and openings: solid walls, partial walls, windows, shutters, doors, gates and frames.
+- Roofs and upper structures: roof panels, slopes, ridges, ceilings and overhangs.
+- Vertical circulation: stairs, ladders and later lifts where progression warrants them.
+- Utility and facility modules: storage, workstations, power equipment, pipes/cables, lighting, defenses and decorative elements.
+- Furniture and decoration: beds, tables, shelves, seating, signs, lights and personal details.
+- Exact catalog, piece dimensions, variants and unlock tiers remain to be designed; do not assume all categories are available from the start.
+
+Terrain adaptation and foundations:
+- Query authoritative terrain height, normal, slope and ground material for each placement footprint.
+- Allow foundations to adapt to uneven ground within supported limits using adjustable support heights or suitable foundation variants.
+- Prevent placement when slope, water depth, unstable ground or clearance exceeds the piece's supported rules; explain the reason in the preview.
+- Support construction above shallow water or shoreline only through appropriate foundation/pier pieces; do not let ordinary floor pieces float without support.
+- Keep visual terrain meshes separate from gameplay placement/collision data so cosmetic detail cannot create false placement failures.
+- Validate player access, doors, stairs and walkways after placement; avoid creating obvious blocked entrances or impossible connections.
+
+Connections, alignment and structural support:
+- Give compatible pieces stable connection points/sockets and typed connection rules (for example foundation-to-pillar, pillar-to-beam, wall-to-floor, roof-to-wall). Snapping assists alignment but does not force a grid.
+- Use a clear support graph or equivalent lightweight structural model. Floors, walls and roofs must have valid support paths to foundations, terrain anchors or approved structural supports.
+- Structural checks should be deterministic and server-authoritative. Avoid expensive full-world physics simulation for every placement; update only the affected connected structure/region.
+- Provide understandable feedback for unsupported pieces and identify which support is missing. Do not silently accept a placement that will immediately collapse.
+- If structural damage/collapse is part of gameplay, introduce it gradually and communicate risk before confirmation. Exact load limits, material strength and collapse behavior remain open.
+- Dismantling a support must trigger a preview/validation of affected connected pieces; prevent accidental mass collapse through a clear warning and confirmation policy.
+
+Collision, navigation and interaction:
+- Each piece has a gameplay footprint, collision profile, interaction points and optional navigation openings separate from its visual mesh.
+- Server validates overlap with terrain, existing structures, resource nodes, players and important landmarks according to piece-specific rules. Some pieces may intentionally overlap or attach to other pieces through valid sockets.
+- Keep walkable openings through doors, gates, stairs and corridors consistent with character navigation/collision.
+- Construction updates collision/navigation data only in the affected region; do not rebuild the entire island on every placement.
+- Ensure players cannot walk through solid walls/foundations but can pass through valid openings. Decorative items should not block movement unless explicitly designed to do so.
+
+Materials, crafting and progression:
+- Each piece has a data-defined recipe, material cost, construction time if used, required tool/station and unlock condition.
+- Begin with natural materials such as wood, branches and stone; later progression can introduce metal, concrete and advanced technological materials, consistent with the confirmed progression direction.
+- Show a clear cost breakdown and missing materials before the player confirms construction.
+- Deduct shared resources atomically on the server when a placement is accepted; two simultaneous builds must not spend the same final materials twice.
+- If construction is multi-stage, represent it as a persistent construction site with visible progress and remaining requirements; exact labor, time and repair rules remain open.
+- Dismantling returns a defined salvage amount based on material, condition and progression rules; do not duplicate items through concurrent dismantle/repair actions.
+
+Co-op authority and conflict handling:
+- Both authenticated members have equal permission to place, rotate, upgrade, repair and dismantle shared structures.
+- A placement command includes a unique command ID, world revision or relevant region revision, piece definition/version, transform, selected snap/connection intent and expected material transaction.
+- Server validates membership, unlocks, inventory, terrain, collision, support, connection compatibility and resource availability before committing the new piece and resource deduction atomically.
+- The accepted structure receives a stable entity ID and authoritative transform/version. The server broadcasts a compact construction event/delta to both clients.
+- If both players build in the same space or spend the same materials, the server serializes/validates commands; one may be rejected with a clear reason and updated preview.
+- Dismantle, move, rotate, upgrade and repair are also authoritative commands with revision checks. A stale client cannot move or delete a newer version of a structure.
+- Client previews are local only and never visible as completed shared structures until accepted by the server.
+
+Performance, rendering and usability:
+- Store building definitions as data and render them through reusable asset/material pipelines; avoid unique heavy runtime objects for every cosmetic variation.
+- Use simple collision shapes and spatial indexing. Batch static visual geometry where safe, but preserve independent selection, damage and dismantle identity for each piece.
+- Stream distant base regions with simplified visual detail while keeping canonical state and collision behavior correct when activated.
+- Use clear selection outlines/highlights and an information panel showing piece name, condition, material, support status and available actions.
+- Provide undo-like protection only for uncommitted previews or clearly reversible recent local UI actions; committed shared-world changes require explicit server commands and should not be silently rolled back.
+- Test visual readability, touch precision and placement feedback on both phone aspect ratios and tablet keyboard/mouse.
+
+Required construction tests:
+- Place, rotate, snap and freely position each piece family on flat terrain, slopes, beaches, rock, shallow water and raised supports.
+- Verify invalid overlaps, missing resources, locked recipes, unsupported structures and blocked paths are rejected with accurate feedback.
+- Test support chains, dismantling load-bearing pieces, upgrades and any collapse behavior in seeded repeatable scenarios.
+- Have both players build, move, upgrade and dismantle simultaneously; verify no duplicated pieces, item duplication, double spending or divergent client state.
+- Disconnect during placement/resource deduction and reconnect; verify atomicity and exactly-once outcomes.
+- Stress-test large bases with many independent pieces for memory, rendering, collision-query cost and edit responsiveness on both Android devices.
+- Verify saved structures retain stable IDs, transforms, material state, support links and collision behavior after restart, restore and content updates.
+
+Open decisions before implementation:
+- Exact building piece catalog, sizes, material recipes, unlock order and construction-time rules.
+- Whether construction uses optional snap points only or also offers a temporary fine alignment grid; default should remain freeform.
+- Structural realism level: simple support rules vs material/load simulation, including whether unsupported structures can collapse.
+- Whether players can move completed pieces directly or must dismantle and rebuild; if moving is allowed, define cost and conflict behavior.
+- Exact terrain slope/water placement limits and how foundations adapt to terrain.
+- Whether construction sites require active player work or progress over time while at least one player is online.
+- How to handle access permissions for future guest/member features; initial two-player world keeps both members equal.
+
