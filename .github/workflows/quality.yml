@@ -105,8 +105,8 @@ jobs:
       - name: Browser smoke tests
         run: npm run test:e2e
 
-      - name: Production web build
-        run: npm run build
+      - name: Production GitHub Pages build
+        run: npm run build:pages
 
       - name: Upload quality evidence
         if: always()
