@@ -101,6 +101,16 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Ukladanie sveta a ochrana postupu
+- Spoločný svet sa automaticky ukladá v pravidelných intervaloch.
+- Pri bezpečnom odchode hráča z hry sa uloží aktuálny stav.
+- Hráči môžu ručne vytvoriť zálohu pred veľkou expedíciou alebo prestavbou základne.
+- Ukladanie musí chrániť pred tým, aby súbežné zmeny oboch hráčov navzájom prepísali ich postup.
+- Systém kontroluje integritu uložených dát a dokáže odhaliť poškodenie.
+- Po páde hry alebo výpadku internetu sa svet obnoví z posledného bezpečného uloženia.
+- Spoločné uloženie je nezávislé od konkrétneho telefónu; svet nesmie byť viazaný iba na jedno zariadenie.
+- Presná frekvencia automatického ukladania, počet a uchovávanie záloh, synchronizačné transakcie a technológia vzdialeného uloženia sa určia v technickom plánovaní.
+
 ### Online multiplayer a spoločný svet
 - Svet je súkromný a prístupný iba týmto dvom hráčom; cudzí hráči sa doň nepripájajú.
 - Hráči sa pozývajú do sveta cez herný zoznam priateľov alebo pomocou kódu.
@@ -344,7 +354,7 @@ The following queue tracks the main unresolved design topics. Ask one focused qu
 19. [x] Story delivery: shared automatic journal, found documents/letters/recordings, major location/technology milestones, environmental storytelling, co-op secrets, shared story progress and non-linear discovery without time pressure.
 20. [x] Skills and research: activity-specific skills improve through use and unlock efficiency/options; shared lab-based research tree consumes data, samples, plans and special resources; technology progresses from primitive to advanced, some unlocks require discoveries, and optional specialization never restricts the other player.
 21. [x] Multiplayer sessions: private two-player world, invitations by friends list/code, reconnect after internet loss, pause/save when both leave, equal rights, continuous shared-world synchronization and restore from last saved version. Exact host/session ownership and solo continuation rules still need reconciliation.
-22. World saving and recovery: save frequency, backups, conflicts, rollback and protection against lost progress.
+22. [x] World saving and recovery: periodic autosaves, save on safe exit, manual pre-expedition/build backups, protection against concurrent overwrite, integrity checks, crash/network recovery from last safe save and shared storage independent of one phone. Exact intervals, backup retention and remote storage design remain for technical planning.
 23. Interface and controls: HUD, inventory screens, interaction, accessibility and touch/keyboard layouts.
 24. Android presentation and performance targets: camera occlusion, visual settings, device performance and battery/network behavior.
 
