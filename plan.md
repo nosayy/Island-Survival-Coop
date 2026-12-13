@@ -101,6 +101,17 @@ This file is the source of truth for project progress and confirmed design decis
 - Production workstations can automatically draw required materials from connected shared storage without players manually carrying each ingredient to the machine.
 - Exact storage sizes, sorting rules, permissions and production access rules remain to be designed.
 
+### Liečenie a medicína
+- Základné zdravotné problémy možno riešiť bylinkami a prírodnými liečivami.
+- Hráči môžu ošetrovať rany obväzmi, dlahami a ďalšími pomôckami.
+- Systém zahŕňa liečenie zlomenín a vážnejších zranení.
+- Infekcie, otravy a tropické choroby si vyžadujú vhodnú liečbu.
+- Lieky možno vyrábať v chemickej alebo laboratórnej dielni.
+- Pokročilé zdravotnícke zariadenia umožnia diagnostiku a náročnejšie ošetrenie.
+- Hráči môžu navzájom ošetrovať a liečiť jeden druhého.
+- Zotavovanie prebieha postupne; rehabilitácia a neliečené zranenia môžu mať následky.
+- Presné choroby, symptómy, liečebné recepty, dĺžka zotavovania a účinky neliečenia zostávajú na neskoršie doladenie.
+
 ### Potraviny a ich trvanlivosť
 - Surové potraviny sa postupne kazia.
 - Uvarené jedlá majú inú trvanlivosť než surové suroviny.
