@@ -186,7 +186,7 @@ export class BootScene extends Phaser.Scene {
     ].join("\n");
     this.inventoryLabel?.setText(label);
     this.game.canvas.dataset.inventoryLabel = label;
-    const details = contents.length ? contents.join("\\n") : "Batoh je prázdny.";
+    const details = contents.length ? contents.join("\n") : "Batoh je prázdny.";
     this.inventoryContents?.setText(details);
     for (const button of this.inventoryDropButtons ?? []) button.destroy();
     this.inventoryDropButtons = [];
