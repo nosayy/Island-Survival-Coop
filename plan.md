@@ -222,7 +222,10 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 6. Oprav všetky zlyhania a zopakuj celý balík.
 7. Až po úspechu vytvor jeden commit priamo na `main`.
 8. Over commit a CI; potom aktualizuj stav tejto úlohy a jej dôkaz.
-9. Pri zmenách hrateľnosti nasaď Pages a vykonaj testovací cyklus: test → screenshot → oprava → nový screenshot. Screenshoty majú byť cielené, nie zbytočne opakované.
+9. Pri každej zmene hry, ktorá ovplyvňuje obraz, pohyb, animácie, ovládanie, kameru alebo UI, je **povinná vizuálna kontrola screenshotmi aj videom**. Nestačí iba úspešný unit/E2E test ani kontrola súradníc.
+10. Vytvor screenshoty relevantných stavov a video celého dôležitého priebehu (napr. pohyb, zmena smeru, zastavenie, interakcia). Screenshoty aj video si skutočne prezri a skontroluj chyby, plynulosť, vizuálne artefakty a správanie na cieľovom rozložení.
+11. Ak nájdeš problém, oprav ho a zopakuj celý vizuálny cyklus: test → screenshot + video → kontrola → oprava → nový screenshot + video → opätovná kontrola. Úloha sa nesmie označiť ako hotová, kým nie sú skontrolované oba typy dôkazov.
+12. Dočasné screenshoty a videá ukladaj do testovacích artefaktov alebo dočasne do repozitára; po kontrole ich odstráň z pracovného stromu/repozitára, ak nie sú výslovne určené ako trvalé herné assety. V pláne ponechaj stručný záznam, čo sa kontrolovalo a s akým výsledkom.
 
 ### CI a nástroje
 - Node.js 24.24.0 LTS a npm 11.21.3 sú pevný baseline.
@@ -236,8 +239,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - implementácia zodpovedá jej opisu,
 - automatické testy pokrývajú kritické správanie,
 - relevantná regresia prešla,
+- pri vizuálnych/herne viditeľných zmenách boli povinne vytvorené a skutočne skontrolované screenshoty aj video; chyby boli opravené a dôkazy po kontrole znovu zachytené,
 - Pages build/deploy prešiel, ak sa týka klienta,
-- dôkaz je zapísaný pri úlohe,
+- stručný záznam kontroly screenshotov a videa aj ostatný dôkaz je zapísaný pri úlohe,
 - používateľský test je vyžiadaný iba vtedy, keď je potrebný reálny telefón alebo subjektívne prijatie.
 
 ## 6. Aktuálna ďalšia úloha
