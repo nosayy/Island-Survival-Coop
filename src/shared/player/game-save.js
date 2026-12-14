@@ -110,7 +110,8 @@ function normalizeSave(data, island) {
       !Number.isInteger(entry.position.x) ||
       !Number.isInteger(entry.position.y) ||
       !query.isPassableAt(entry.position.x, entry.position.y)
-    ) return null;
+    )
+      return null;
     placedIds.add(entry.id);
     placedObjects.push({
       id: entry.id,

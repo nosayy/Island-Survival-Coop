@@ -20,11 +20,7 @@ const PLACEMENT_OFFSETS = [
 ];
 
 function isValidPosition(position) {
-  return (
-    position &&
-    Number.isFinite(position.x) &&
-    Number.isFinite(position.y)
-  );
+  return position && Number.isFinite(position.x) && Number.isFinite(position.y);
 }
 
 /** Places a crafted shelter on nearby passable ground without overlapping another object. */
@@ -75,9 +71,7 @@ export function placeBuildableObject(
 export function overlapsBuildableObject(position, objects, radius = 0.2) {
   if (!isValidPosition(position) || !Array.isArray(objects)) return false;
   return objects.some((object) => {
-    const definition = Object.values(BUILDABLE_OBJECTS).find(
-      (entry) => entry.id === object.typeId,
-    );
+    const definition = Object.values(BUILDABLE_OBJECTS).find((entry) => entry.id === object.typeId);
     return (
       definition &&
       Math.hypot(position.x - object.position.x, position.y - object.position.y) <

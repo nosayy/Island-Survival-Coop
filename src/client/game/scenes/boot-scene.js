@@ -80,12 +80,32 @@ export class BootScene extends Phaser.Scene {
       .setVisible(false);
     this.craftingButton.on("pointerdown", this.craftAtWorkbench, this);
     this.shelterCraftingButton = this.add
-      .text(0, 0, "VYROBIŤ PRÍSTREŠOK", { color: "#fff4df", backgroundColor: "#76502f", fontFamily: "system-ui, sans-serif", fontSize: "10px", fontStyle: "bold", padding: { x: 9, y: 7 } })
-      .setOrigin(0.5).setDepth(1000).setInteractive({ useHandCursor: true }).setVisible(false);
+      .text(0, 0, "VYROBIŤ PRÍSTREŠOK", {
+        color: "#fff4df",
+        backgroundColor: "#76502f",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "10px",
+        fontStyle: "bold",
+        padding: { x: 9, y: 7 },
+      })
+      .setOrigin(0.5)
+      .setDepth(1000)
+      .setInteractive({ useHandCursor: true })
+      .setVisible(false);
     this.shelterCraftingButton.on("pointerdown", this.craftShelterKit, this);
     this.placeShelterButton = this.add
-      .text(0, 0, "POSTAVIŤ PRÍSTREŠOK", { color: "#fff4df", backgroundColor: "#315f49", fontFamily: "system-ui, sans-serif", fontSize: "10px", fontStyle: "bold", padding: { x: 9, y: 7 } })
-      .setOrigin(0.5).setDepth(1000).setInteractive({ useHandCursor: true }).setVisible(false);
+      .text(0, 0, "POSTAVIŤ PRÍSTREŠOK", {
+        color: "#fff4df",
+        backgroundColor: "#315f49",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "10px",
+        fontStyle: "bold",
+        padding: { x: 9, y: 7 },
+      })
+      .setOrigin(0.5)
+      .setDepth(1000)
+      .setInteractive({ useHandCursor: true })
+      .setVisible(false);
     this.placeShelterButton.on("pointerdown", this.placeShelter, this);
     this.inventoryLabel = this.add
       .text(16, 16, "BATOH\n0/12", {
@@ -293,7 +313,11 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.inventoryItems = JSON.stringify(this.inventory.slots);
     this.game.canvas.dataset.inventoryUsedSlots = String(this.inventory.slots.length);
     this.game.canvas.dataset.inventoryCapacity = String(this.inventory.slotCapacity);
-    const itemNames = { driftwood: "Konár", wooden_peg: "Drevený kolík", shelter_kit: "Prístrešok" };
+    const itemNames = {
+      driftwood: "Konár",
+      wooden_peg: "Drevený kolík",
+      shelter_kit: "Prístrešok",
+    };
     const totals = new Map();
     for (const slot of this.inventory.slots) {
       totals.set(slot.itemId, (totals.get(slot.itemId) ?? 0) + slot.amount);
@@ -370,7 +394,14 @@ export class BootScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const layout = createRenderLayout(this.island, width, height);
     const cameraOffset = getPlayerCameraOffset(this.player, layout, width, height);
-    this.islandRenderer?.render(this.island, width, height, cameraOffset, this.collectables, this.placedObjects);
+    this.islandRenderer?.render(
+      this.island,
+      width,
+      height,
+      cameraOffset,
+      this.collectables,
+      this.placedObjects,
+    );
     this.virtualJoystick?.resize(width, height);
     this.playerRenderer?.render(
       this.island,

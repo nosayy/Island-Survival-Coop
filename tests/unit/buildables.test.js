@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createStarterIsland } from "../../src/shared/world/island";
-import {
-  overlapsBuildableObject,
-  placeBuildableObject,
-} from "../../src/shared/player/buildables";
+import { overlapsBuildableObject, placeBuildableObject } from "../../src/shared/player/buildables";
 
 describe("buildable objects", () => {
   it("places a shelter on nearby passable ground", () => {

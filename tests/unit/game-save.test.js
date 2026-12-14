@@ -60,9 +60,7 @@ describe("local game save", () => {
       playerPosition: { x: 12, y: 3 },
       inventory: createInventory(),
       collectables: createStarterCollectables(island),
-      placedObjects: [
-        { id: "shelter-1", typeId: "starter-shelter", position: { x: 13, y: 3 } },
-      ],
+      placedObjects: [{ id: "shelter-1", typeId: "starter-shelter", position: { x: 13, y: 3 } }],
     };
     expect(saveGameState(state, island, storage)).toBe(true);
     expect(loadGameState(island, storage)?.placedObjects).toEqual(state.placedObjects);
