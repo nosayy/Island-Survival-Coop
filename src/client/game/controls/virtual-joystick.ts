@@ -72,12 +72,9 @@ export class VirtualJoystick {
   private readonly handlePointerMove = (pointer: Phaser.Input.Pointer): void => {
     if (!this.state.active) return;
 
-    const pointerId = this.state.pointerId;
-    if (pointerId === null) return;
-
     this.state = updateTouchJoystick(
       this.state,
-      pointerId,
+      pointer.id,
       { x: pointer.x, y: pointer.y },
       this.radius,
       DEAD_ZONE,
