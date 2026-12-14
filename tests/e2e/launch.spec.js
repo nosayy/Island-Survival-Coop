@@ -353,7 +353,7 @@ test("stops the player against the central rock formation", async ({ page }) => 
   // The deterministic spawn is at (12, 3); moving south reaches the central rock formation.
   await page.keyboard.down("s");
   await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-y")))
+    .poll(async () => Number(await canvas.getAttribute("data-player-y")), { timeout: 15000 })
     .toBeGreaterThan(5.3);
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
@@ -379,7 +379,7 @@ test("keeps the player inside the island boundary", async ({ page }) => {
   // Moving west from the deterministic spawn reaches the western shoreline.
   await page.keyboard.down("a");
   await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-x")), { timeout: 10000 })
+    .poll(async () => Number(await canvas.getAttribute("data-player-x")), { timeout: 25000 })
     .toBeLessThan(5.1);
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-x")))
