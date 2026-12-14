@@ -53,6 +53,28 @@ describe("local game save", () => {
     });
   });
 
+  it("round-trips placed shelters and rejects invalid buildable objects", () => {
+    const island = createStarterIsland();
+    const storage = createMemoryStorage();
+    const state = {
+      playerPosition: { x: 12, y: 3 },
+      inventory: createInventory(),
+      collectables: createStarterCollectables(island),
+      placedObjects: [
+        { id: "shelter-1", typeId: "starter-shelter", position: { x: 13, y: 3 } },
+      ],
+    };
+    expect(saveGameState(state, island, storage)).toBe(true);
+    expect(loadGameState(island, storage)?.placedObjects).toEqual(state.placedObjects);
+    const invalid = {
+      version: 2,
+      ...state,
+      placedObjects: [{ id: "bad", typeId: "unknown", position: { x: 13, y: 3 } }],
+    };
+    storage.setItem(GAME_SAVE_KEY, JSON.stringify(invalid));
+    expect(loadGameState(island, storage)).toBeNull();
+  });
+
   it("returns null when the save is missing, malformed or incompatible with the island", () => {
     const island = createStarterIsland();
     expect(loadGameState(island, createMemoryStorage())).toBeNull();
