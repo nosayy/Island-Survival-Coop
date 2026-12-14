@@ -48,7 +48,12 @@ export class BootScene extends Phaser.Scene {
     const inputVector = combineMovementVectors(joystickVector, keyboardVector);
     this.player = updatePlayerMovement(this.player, inputVector, delta);
     const layout = createRenderLayout(this.island, this.scale.width, this.scale.height);
-    const cameraOffset = getPlayerCameraOffset(this.player, layout, this.scale.width, this.scale.height);
+    const cameraOffset = getPlayerCameraOffset(
+      this.player,
+      layout,
+      this.scale.width,
+      this.scale.height,
+    );
     this.islandRenderer?.setCameraOffset(cameraOffset);
     this.playerRenderer?.render(
       this.island,
@@ -66,7 +71,14 @@ export class BootScene extends Phaser.Scene {
     const cameraOffset = getPlayerCameraOffset(this.player, layout, width, height);
     this.islandRenderer?.render(this.island, width, height, cameraOffset);
     this.virtualJoystick?.resize(width, height);
-    this.playerRenderer?.render(this.island, this.player, width, height, this.time?.now ?? 0, cameraOffset);
+    this.playerRenderer?.render(
+      this.island,
+      this.player,
+      width,
+      height,
+      this.time?.now ?? 0,
+      cameraOffset,
+    );
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));

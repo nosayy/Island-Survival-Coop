@@ -17,7 +17,14 @@ export class PlayerRenderer {
     this.layout = null;
   }
 
-  render(island, player, viewportWidth, viewportHeight, elapsedMs = 0, cameraOffset = { x: 0, y: 0 }) {
+  render(
+    island,
+    player,
+    viewportWidth,
+    viewportHeight,
+    elapsedMs = 0,
+    cameraOffset = { x: 0, y: 0 },
+  ) {
     if (this.island !== island) {
       this.island = island;
       this.query = createIslandQuery(island);
@@ -36,7 +43,8 @@ export class PlayerRenderer {
     const elevation =
       this.query.getElevationAt(Math.round(player.position.x), Math.round(player.position.y)) ?? 0;
     const anchorX = projected.x + layout.offsetX + cameraOffset.x;
-    const anchorY = projected.y + layout.offsetY - elevation * layout.elevationStep + cameraOffset.y;
+    const anchorY =
+      projected.y + layout.offsetY - elevation * layout.elevationStep + cameraOffset.y;
     const scale = layout.dimensions.tileHeight / 16;
     const walking = animation.motionState === "walking";
     const stride = walking ? [0, 1, 0, -1][animation.frameIndex] * 1.5 * scale : 0;
