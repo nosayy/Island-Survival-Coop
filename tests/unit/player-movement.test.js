@@ -76,6 +76,13 @@ describe("player movement", () => {
     ).toBeCloseTo(2.4);
   });
 
+  it("preserves analog input strength after the isometric transform", () => {
+    const player = createPlayer();
+    const halfInput = updatePlayerMovement(player, { x: 0.5, y: 0 }, 1000);
+
+    expect(Math.hypot(halfInput.velocity.x, halfInput.velocity.y)).toBeCloseTo(1.2);
+  });
+
   it("produces the same position for equivalent frame-delta totals", () => {
     const player = createPlayer();
     const oneStep = updatePlayerMovement(player, { x: 0.6, y: -0.8 }, 1000);

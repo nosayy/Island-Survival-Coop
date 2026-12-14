@@ -58,6 +58,7 @@ export function updatePlayerMovement(
     throw new RangeError("Camera rotation must be a finite number.");
   }
 
+  const inputStrength = Math.min(1, Math.hypot(inputVector.x, inputVector.y));
   const input = normalizeVector(inputVector);
   if (input.x === 0 && input.y === 0) {
     return {
@@ -106,6 +107,12 @@ function normalizeVector(vector) {
   if (magnitude === 0) return { x: 0, y: 0 };
   const scale = Math.min(1, 1 / magnitude);
   return { x: vector.x * scale, y: vector.y * scale };
+}
+
+function normalizeUnitVector(vector) {
+  const magnitude = Math.hypot(vector.x, vector.y);
+  if (magnitude === 0) return { x: 0, y: 0 };
+  return { x: vector.x / magnitude, y: vector.y / magnitude };
 }
 
 function assertFiniteVector(vector) {
