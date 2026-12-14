@@ -147,8 +147,13 @@ export class BootScene extends Phaser.Scene {
     for (const slot of this.inventory.slots) {
       totals.set(slot.itemId, (totals.get(slot.itemId) ?? 0) + slot.amount);
     }
-    const contents = [...totals].map(([itemId, amount]) => `${itemNames[itemId] ?? itemId} ×${amount}`);
-    const label = [`BATOH  ${this.inventory.slots.length}/${this.inventory.slotCapacity}`, ...contents].join("\n");
+    const contents = [...totals].map(
+      ([itemId, amount]) => `${itemNames[itemId] ?? itemId} ×${amount}`,
+    );
+    const label = [
+      `BATOH  ${this.inventory.slots.length}/${this.inventory.slotCapacity}`,
+      ...contents,
+    ].join("\n");
     this.inventoryLabel?.setText(label);
     this.game.canvas.dataset.inventoryLabel = label;
   }

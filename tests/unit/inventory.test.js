@@ -20,7 +20,10 @@ describe("player inventory", () => {
     const first = addInventoryItem(initial, "driftwood", 3);
     const second = addInventoryItem(first.inventory, "driftwood", 4);
     expect(first.inventory.slots).toEqual([{ itemId: "driftwood", amount: 3 }]);
-    expect(second.inventory.slots).toEqual([{ itemId: "driftwood", amount: 5 }, { itemId: "driftwood", amount: 2 }]);
+    expect(second.inventory.slots).toEqual([
+      { itemId: "driftwood", amount: 5 },
+      { itemId: "driftwood", amount: 2 },
+    ]);
     expect(second.added).toBe(4);
     expect(second.remainder).toBe(0);
     expect(initial.slots).toEqual([]);
