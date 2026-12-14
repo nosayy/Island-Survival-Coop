@@ -77,9 +77,13 @@ export function updatePlayerMovement(
   if (hasInput) {
     const cosine = Math.cos(cameraRotation);
     const sine = Math.sin(cameraRotation);
+    const normalizedInput = {
+      x: input.x / inputStrength,
+      y: input.y / inputStrength,
+    };
     const worldDirection = {
-      x: input.x * cosine - input.y * sine,
-      y: input.x * sine + input.y * cosine,
+      x: normalizedInput.x * cosine - normalizedInput.y * sine,
+      y: normalizedInput.x * sine + normalizedInput.y * cosine,
     };
     const targetSpeed = speed * inputStrength;
     const projectedDirection = {
