@@ -34,7 +34,6 @@ test("shows a touch collect button and collects the nearby driftwood", async ({ 
   );
 });
 
-
 test("opens and closes the inventory with the I key", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
