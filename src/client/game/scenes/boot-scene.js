@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
 import { createStarterCollectables } from "../../../shared/world/collectable";
 import { createPlayerEntity } from "../../../shared/player/player-entity";
+import { addInventoryItem, createInventory } from "../../../shared/player/inventory";
 import { selectInteractionTarget } from "../../../shared/player/interaction-targeting";
 import { collectResource } from "../../../shared/world/collectable";
 import { resolvePlayerCollisions } from "../../../shared/player/player-collision";
@@ -25,6 +26,8 @@ export class BootScene extends Phaser.Scene {
   create() {
     this.island = createStarterIsland();
     this.collectables = createStarterCollectables(this.island);
+    this.inventory = createInventory();
+    this.updateInventoryDebugData();
     this.player = createPlayerEntity("local-player", this.island);
     this.playerRenderer = new PlayerRenderer(this);
     this.islandRenderer = new IslandRenderer(this);
@@ -103,12 +106,31 @@ export class BootScene extends Phaser.Scene {
 
   collectCurrentTarget() {
     if (!this.interactionTarget) return;
+    const inventoryResult = addInventoryItem(
+      this.inventory,
+      this.interactionTarget.itemId,
+      this.interactionTarget.amount,
+    );
+    if (inventoryResult.remainder > 0) {
+      this.game.canvas.dataset.inventoryFull = "true";
+      return;
+    }
     const result = collectResource(this.collectables, this.interactionTarget.id);
     if (!result.collected) return;
+    this.inventory = inventoryResult.inventory;
+    this.updateInventoryDebugData();
+    this.game.canvas.dataset.inventoryFull = "false";
     this.collectables = result.collectables;
     this.game.canvas.dataset.lastCollectedItem = result.item.itemId;
     this.interactionTarget = null;
     this.drawIsland();
+  }
+
+  updateInventoryDebugData() {
+    if (!this.game?.canvas || !this.inventory) return;
+    this.game.canvas.dataset.inventoryItems = JSON.stringify(this.inventory.slots);
+    this.game.canvas.dataset.inventoryUsedSlots = String(this.inventory.slots.length);
+    this.game.canvas.dataset.inventoryCapacity = String(this.inventory.slotCapacity);
   }
 
   drawIsland() {
@@ -149,5 +171,6 @@ export class BootScene extends Phaser.Scene {
     this.player = undefined;
     this.island = undefined;
     this.collectables = undefined;
+    this.inventory = undefined;
   }
 }
