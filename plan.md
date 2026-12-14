@@ -16,7 +16,8 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ### Pevné rozhodnutia
 - **Kamera:** 2.5D izometrická, plynulé približovanie a otáčanie, sledovanie hráča.
-- **Vizuál:** realisticky štylizovaný tropický svet; jednotný vzhľad prostredia, postáv, zvierat a predmetov.
+- **Vizuál:** štylizovaný low-poly / geometrický 2.5D svet s atmosférou survival hier; výrazné polygonálne plochy, jednotná paleta, vrstvené terény, mäkké tiene a ručne tvarované SVG/sprites. Referencie nálady: Valheim a The Long Dark, bez kopírovania ich assetov.
+- **Engine:** Phaser 4.3.0 zostáva. Žiadny prechod na Godot ani plnohodnotné 3D.
 - **Postavy:** dvaja ľudskí preživší s vlastným vzhľadom, oblečením a výbavou.
 - **Platforma:** Android telefóny ako hlavná platforma; tablet s klávesnicou/myšou tiež podporený.
 - **Ovládanie:** virtuálny joystick a kontextové dotykové tlačidlá; klávesnica/myš na tablete.
@@ -75,6 +76,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - Repo: `nosayy/Island-Survival-Coop`, hlavná vetva `main`.
 - Testovacia stránka: https://nosayy.github.io/Island-Survival-Coop/
 - Vývojový režim: GitHub Pages, testovanie v Android prehliadači. APK sa teraz pravidelne nevyrába; až pri skutočnej potrebe natívneho Android testu.
+- **Rozdelenie práce:** asistent navrhuje a vytvára grafiku, implementuje ju a kontroluje technickú kvalitu; používateľ je tester na Android zariadeniach a dáva vizuálnu/spätnú väzbu.
 - Zariadenia: POCO X7 Pro 12 GB RAM a HONOR 90 12 GB RAM; používateľ potvrdil Android 16 na oboch.
 - Runtime: Node.js 24.24.0 LTS, npm 11.21.3; čistý JavaScript bez TypeScript kompilátora.
 - Hlavné technológie v repozitári: JavaScript ES modules, Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, Vitest 5.1.2, Playwright 1.66.0. TypeScript, `tsconfig.json` a typová kontrola boli odstránené.
@@ -90,7 +92,12 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - A2.4: pohyb hráča v `src/shared/player/player-movement.js`, vykreslenie placeholder postavy v `src/client/game/renderers/player-renderer.js` a integrácia v `boot-scene.js`. Pohyb je testovaný v ôsmich smeroch, pri rôznych frame delta, s analógovou silou a rotáciou kamery. Playwright overuje pohyb cez joystick aj klávesnicu. CI `49214117642` — 76 unit testov, 5 browser testov, formátovanie, ESLint, produkčný build aj Pages deploy prešli.
 - A2.5: `player-movement.js` používa zrýchlenie, brzdenie a 60 Hz interné kroky, aby pohyb zostal stabilný pri rôznych FPS. Testy pokrývajú rozbeh, maximálnu rýchlosť, spomalenie, postupnú zmenu smeru, analógovú silu a ekvivalentné frame delta. Playwright overuje, že rýchlosť po pustení joysticku/klávesnice klesá a postava sa zastaví. CI `49214962305` — 78 unit testov, 5 browser testov, formátovanie, ESLint, produkčný build a Pages deploy prešli.
 
-## 4. Hlavná roadmapa — v tomto poradí
+## 4. Vizuálna premena — aktívna priorita
+- [~] Vytvoriť jednotný geometrický low-poly štýl pre štartovací ostrov, dekorácie, pracovný stôl a hráčsku postavu. Prvý renderovací priechod je v commite `637050e`; CI najprv zlyhalo na formátovaní CSS, automatický formatter následne upravil JavaScript a CSS formátovanie bolo opravené v commite `823748f`. Vyžaduje sa opakovaná CI kontrola a nové screenshoty.
+- [ ] Prerobiť celý ostrov: členité pobrežie, prirodzenejšie plochy terénu, výškové hrany, vegetačné skupiny, skalné formácie a vodné detaily.
+- [ ] Vytvoriť konzistentné herné assety pre hráča, zdroje, pracoviská, stavby a UI; neoznačiť za hotové bez vizuálnej kontroly screenshotov.
+
+## 5. Hlavná roadmapa — v tomto poradí
 
 ### FÁZA A — Hrateľné jadro na jednom zariadení
 **Cieľ:** otvoriť hru na Androide a naozaj ovládať postavu na ostrove. Toto je najbližšia priorita.
