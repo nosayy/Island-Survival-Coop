@@ -29,7 +29,11 @@ describe("starter crafting", () => {
       slots: [{ itemId: "driftwood", amount: 1 }],
     };
     const result = craftRecipe(fullInventory, "wooden-peg", STARTER_WORKBENCH.position);
-    expect(result).toMatchObject({ crafted: false, reason: "inventory-full", inventory: fullInventory });
+    expect(result).toMatchObject({
+      crafted: false,
+      reason: "inventory-full",
+      inventory: fullInventory,
+    });
   });
 
   it("rejects unknown recipes without changing inventory", () => {

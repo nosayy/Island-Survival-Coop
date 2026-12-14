@@ -146,7 +146,13 @@ export class IslandRenderer {
     this.graphics.fillRect(anchor.x - 12 * scale, anchor.y - 12 * scale, 4 * scale, 13 * scale);
     this.graphics.fillRect(anchor.x + 8 * scale, anchor.y - 12 * scale, 4 * scale, 13 * scale);
     this.graphics.fillStyle(0x805536, 1);
-    this.graphics.fillRoundedRect(anchor.x - 17 * scale, anchor.y - 17 * scale, 34 * scale, 7 * scale, 2 * scale);
+    this.graphics.fillRoundedRect(
+      anchor.x - 17 * scale,
+      anchor.y - 17 * scale,
+      34 * scale,
+      7 * scale,
+      2 * scale,
+    );
     this.graphics.fillStyle(0xb17b4d, 1);
     this.graphics.fillRect(anchor.x - 14 * scale, anchor.y - 16 * scale, 28 * scale, 2 * scale);
     this.graphics.fillStyle(0x3e291d, 1);
