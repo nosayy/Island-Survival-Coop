@@ -231,6 +231,21 @@ test("crafts two wooden pegs at the nearby workbench and persists the result", a
   );
 });
 
+test("shows clear error feedback when crafting without required materials", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 722 });
+  await startFreshGame(page);
+  const canvas = page.locator("#game-root canvas");
+
+  await expect(canvas).toHaveAttribute("data-crafting-station-nearby", "true");
+  await expect(canvas).toHaveAttribute("data-crafting-ready", "false");
+  await page.keyboard.press("c");
+
+  await expect(canvas).toHaveAttribute("data-crafting-result", "missing-materials");
+  await expect(canvas).toHaveAttribute("data-feedback-message", "Chýbajú materiály.");
+  await expect(canvas).toHaveAttribute("data-feedback-type", "error");
+  await expect(canvas).toHaveAttribute("data-inventory-items", "[]");
+});
+
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.addInitScript(() => {
     if (!sessionStorage.getItem("island-test-save-reset")) {
