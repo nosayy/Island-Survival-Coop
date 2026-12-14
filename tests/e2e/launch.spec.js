@@ -357,13 +357,13 @@ test("stops the player against the central rock formation", async ({ page }) => 
   await page.keyboard.down("a");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")), { timeout: 15000 })
-    .toBeGreaterThan(5.3);
+    .toBeGreaterThan(5.1);
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
     .toBe(0);
   const rockEdgeY = Number(await canvas.getAttribute("data-player-y"));
   const rockEdgeX = Number(await canvas.getAttribute("data-player-x"));
-  expect(rockEdgeY).toBeLessThan(7.5);
+  expect(rockEdgeY).toBeLessThan(5.5);
   expect(rockEdgeX).toBeLessThan(10);
   await page.screenshot({ path: "test-results/player-rock-collision.png" });
   await page.waitForTimeout(350);
@@ -381,8 +381,7 @@ test("keeps the player inside the island boundary", async ({ page }) => {
   });
   await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
-  // Screen-up-left (W+A) moves toward the western island boundary.
-  await page.keyboard.down("w");
+  // Screen-left (A) follows the diagonal ground path to the western coastline.
   await page.keyboard.down("a");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-x")), { timeout: 25000 })
@@ -396,6 +395,5 @@ test("keeps the player inside the island boundary", async ({ page }) => {
   await page.screenshot({ path: "test-results/player-island-boundary.png" });
   await page.waitForTimeout(350);
   expect(Number(await canvas.getAttribute("data-player-x"))).toBeCloseTo(boundaryX, 1);
-  await page.keyboard.up("w");
   await page.keyboard.up("a");
 });
