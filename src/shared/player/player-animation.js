@@ -35,9 +35,7 @@ export function getPlayerAnimationFrame(
   }
 
   const frameIndex =
-    player.motionState === "idle"
-      ? 0
-      : Math.floor(elapsedMs / frameDurationMs) % walkFrameCount;
+    player.motionState === "idle" ? 0 : Math.floor(elapsedMs / frameDurationMs) % walkFrameCount;
 
   return {
     direction: player.direction,

@@ -37,22 +37,18 @@ describe("player animation frame selection", () => {
     ];
 
     for (const direction of directions) {
-      expect(
-        getPlayerAnimationFrame(createPlayer({ direction }), 200).direction,
-      ).toBe(direction);
+      expect(getPlayerAnimationFrame(createPlayer({ direction }), 200).direction).toBe(direction);
     }
   });
 
   it("rejects invalid animation state and timing values", () => {
-    expect(() => getPlayerAnimationFrame(createPlayer({ direction: "up" }), 0)).toThrow(
+    expect(() => getPlayerAnimationFrame(createPlayer({ direction: "up" }), 0)).toThrow(RangeError);
+    expect(() => getPlayerAnimationFrame(createPlayer({ motionState: "running" }), 0)).toThrow(
       RangeError,
     );
-    expect(() =>
-      getPlayerAnimationFrame(createPlayer({ motionState: "running" }), 0),
-    ).toThrow(RangeError);
     expect(() => getPlayerAnimationFrame(createPlayer(), -1)).toThrow(RangeError);
-    expect(() =>
-      getPlayerAnimationFrame(createPlayer(), 0, { frameDurationMs: 0 }),
-    ).toThrow(RangeError);
+    expect(() => getPlayerAnimationFrame(createPlayer(), 0, { frameDurationMs: 0 })).toThrow(
+      RangeError,
+    );
   });
 });
