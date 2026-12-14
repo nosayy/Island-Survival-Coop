@@ -47,7 +47,7 @@ export class BootScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     this.interactButton.on("pointerdown", this.collectCurrentTarget, this);
     this.inventoryLabel = this.add
-      .text(16, 16, "BATOH\\n0/12", {
+      .text(16, 16, "BATOH\n0/12", {
         color: "#f4ead7",
         backgroundColor: "#17251f",
         fontFamily: "system-ui, sans-serif",
@@ -148,7 +148,7 @@ export class BootScene extends Phaser.Scene {
       totals.set(slot.itemId, (totals.get(slot.itemId) ?? 0) + slot.amount);
     }
     const contents = [...totals].map(([itemId, amount]) => `${itemNames[itemId] ?? itemId} ×${amount}`);
-    this.inventoryLabel?.setText([`BATOH  ${this.inventory.slots.length}/${this.inventory.slotCapacity}`, ...contents].join("\\n"));
+    this.inventoryLabel?.setText([`BATOH  ${this.inventory.slots.length}/${this.inventory.slotCapacity}`, ...contents].join("\n"));
   }
 
   drawIsland() {
