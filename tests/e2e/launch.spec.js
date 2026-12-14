@@ -13,6 +13,16 @@ test("collects the nearby starter driftwood once with the E key", async ({ page 
   await expect(canvas).toHaveAttribute("data-world-collectables", "0");
 });
 
+test("shows a touch collect button and collects the nearby driftwood", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 722 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-interaction-button-visible", "true");
+  await page.getByText("ZOBRAŤ").click();
+  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(canvas).toHaveAttribute("data-last-collected-item", "driftwood");
+});
+
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
