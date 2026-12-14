@@ -31,7 +31,6 @@ describe("island render order", () => {
   });
 });
 
-
 describe("island renderer camera offset", () => {
   it("moves collectables with the world instead of leaving them fixed on screen", () => {
     const positions = [];
