@@ -4,6 +4,7 @@ const KEY_NAMES = new Set(["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdow
 export const MOUSE_INPUT_RADIUS = 64;
 export const MOUSE_INPUT_DEAD_ZONE = 0.14;
 
+/** Creates a clean keyboard-and-mouse input snapshot. */
 export function createKeyboardMouseInputState() {
   return {
     pressedKeys: [],
@@ -64,6 +65,7 @@ export function cancelKeyboardMouseInput() {
   return createKeyboardMouseInputState();
 }
 
+/** Combines keyboard and mouse drag input into a vector capped at unit speed. */
 export function getKeyboardMouseVector(state) {
   const keys = new Set(state.pressedKeys);
   const keyboardX =
