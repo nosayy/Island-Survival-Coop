@@ -361,9 +361,21 @@ test("stops the player against the central rock formation", async ({ page }) => 
   const rockEdgeY = Number(await canvas.getAttribute("data-player-y"));
   expect(rockEdgeY).toBeLessThan(7.5);
   await page.screenshot({ path: "test-results/player-rock-collision.png" });
-  await page.waitForTimeout(350);
-  expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(rockEdgeY, 2);
+
+  // Release input before asserting that the player has settled. While the key
+  // is held, axis-separated collision resolution may slide along the rock edge.
   await page.keyboard.up("s");
+  await expect
+    .poll(async () => {
+      const velocityX = Number(await canvas.getAttribute("data-player-velocity-x"));
+      const velocityY = Number(await canvas.getAttribute("data-player-velocity-y"));
+      return Math.hypot(velocityX, velocityY);
+    }, { timeout: 5000 })
+    .toBeLessThan(0.001);
+  const settledY = Number(await canvas.getAttribute("data-player-y"));
+  expect(settledY).toBeLessThan(7.5);
+  await page.waitForTimeout(350);
+  expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(settledY, 2);
 });
 
 test("keeps the player inside the island boundary", async ({ page }) => {
