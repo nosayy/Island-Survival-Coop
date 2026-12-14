@@ -34,6 +34,26 @@ test("shows a touch collect button and collects the nearby driftwood", async ({ 
   );
 });
 
+
+test("opens and closes the inventory with the I key", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 722 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-inventory-open", "false");
+  await page.keyboard.press("i");
+  await expect(canvas).toHaveAttribute("data-inventory-open", "true");
+  await page.keyboard.press("i");
+  await expect(canvas).toHaveAttribute("data-inventory-open", "false");
+});
+
+test("opens the inventory from the touch interface", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 722 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await page.mouse.click(82, 72);
+  await expect(canvas).toHaveAttribute("data-inventory-open", "true");
+});
+
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
