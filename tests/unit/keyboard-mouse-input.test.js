@@ -109,7 +109,7 @@ describe("keyboard and mouse movement input", () => {
   it("clears all input after focus loss or cancellation", () => {
     let state = setKeyboardKey(createKeyboardMouseInputState(), "w", true);
     state = beginMouseInput(state, 4, { x: 10, y: 10 });
-    state = updateMouseInput(state, 4, { x: 10, y: 90 });
+    state = updateMouseInput(state, 4, { x: 90, y: 10 });
 
     expect(getKeyboardMouseVector(cancelKeyboardMouseInput())).toEqual({
       x: 0,
