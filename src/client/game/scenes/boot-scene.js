@@ -256,18 +256,46 @@ export class BootScene extends Phaser.Scene {
   showFeedback(message, type = "success") {
     if (!this.feedbackToast || !this.game?.canvas) return;
     this.feedbackTimer?.remove(false);
+    this.feedbackTween?.stop();
+
+    const icon = type === "error" ? "!" : "✓";
+    const targetY = Math.max(72, this.scale.height - 220);
     this.feedbackToast
-      .setText(message)
-      .setPosition(this.scale.width / 2, this.scale.height - 220)
+      .setText(`${icon}  ${message}`)
+      .setPosition(this.scale.width / 2, targetY + 10)
       .setBackgroundColor(type === "error" ? "#713d32" : "#245b49")
-      .setAlpha(1)
+      .setScale(0.96)
+      .setAlpha(0)
       .setVisible(true);
     this.game.canvas.dataset.feedbackMessage = message;
     this.game.canvas.dataset.feedbackType = type;
-    this.feedbackTimer = this.time.delayedCall(2400, () => {
-      this.feedbackToast?.setAlpha(0).setVisible(false);
-      this.game.canvas.dataset.feedbackMessage = "";
-      this.game.canvas.dataset.feedbackType = "";
+    this.game.canvas.dataset.feedbackIcon = icon;
+    this.game.canvas.dataset.feedbackVisible = "true";
+
+    this.feedbackTween = this.tweens.add({
+      targets: this.feedbackToast,
+      y: targetY,
+      alpha: 1,
+      scale: 1,
+      duration: 160,
+      ease: "Cubic.Out",
+    });
+    this.feedbackTimer = this.time.delayedCall(2200, () => {
+      this.feedbackTween?.stop();
+      this.feedbackTween = this.tweens.add({
+        targets: this.feedbackToast,
+        y: targetY - 8,
+        alpha: 0,
+        duration: 180,
+        ease: "Cubic.In",
+        onComplete: () => {
+          this.feedbackToast?.setVisible(false);
+          this.game.canvas.dataset.feedbackMessage = "";
+          this.game.canvas.dataset.feedbackType = "";
+          this.game.canvas.dataset.feedbackIcon = "";
+          this.game.canvas.dataset.feedbackVisible = "false";
+        },
+      });
     });
   }
 
@@ -506,6 +534,7 @@ export class BootScene extends Phaser.Scene {
     this.placeShelterButton?.destroy();
     this.craftingButton?.destroy();
     this.feedbackTimer?.remove(false);
+    this.feedbackTween?.stop();
     this.feedbackToast?.destroy();
     this.feedbackToast = undefined;
     this.inventoryToggle?.destroy();
