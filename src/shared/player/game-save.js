@@ -1,5 +1,6 @@
 import { createIslandQuery } from "../world/island-query";
 import { addInventoryItem, createInventory } from "./inventory";
+import { BUILDABLE_OBJECTS } from "./buildables";
 
 export const GAME_SAVE_KEY = "island-survival-coop.save.v1";
 
@@ -12,7 +13,7 @@ function getDefaultStorage() {
 }
 
 function normalizeSave(data, island) {
-  if (!data || data.version !== 1 || !island) return null;
+  if (!data || ![1, 2].includes(data.version) || !island) return null;
   const query = createIslandQuery(island);
   const position = data.playerPosition;
   if (
@@ -86,11 +87,36 @@ function normalizeSave(data, island) {
     });
   }
 
+  const rawPlacedObjects = data.version === 1 ? [] : data.placedObjects;
+  if (!Array.isArray(rawPlacedObjects) || rawPlacedObjects.length > 200) return null;
+  const placedIds = new Set();
+  const placedObjects = [];
+  for (const entry of rawPlacedObjects) {
+    if (
+      !entry ||
+      typeof entry.id !== "string" ||
+      !entry.id.trim() ||
+      placedIds.has(entry.id) ||
+      !Object.values(BUILDABLE_OBJECTS).some((definition) => definition.id === entry.typeId) ||
+      !entry.position ||
+      !Number.isInteger(entry.position.x) ||
+      !Number.isInteger(entry.position.y) ||
+      !query.isPassableAt(entry.position.x, entry.position.y)
+    ) return null;
+    placedIds.add(entry.id);
+    placedObjects.push({
+      id: entry.id,
+      typeId: entry.typeId,
+      position: { x: entry.position.x, y: entry.position.y },
+    });
+  }
+
   return {
-    version: 1,
+    version: 2,
     playerPosition: { x: position.x, y: position.y },
     inventory,
     collectables,
+    placedObjects,
   };
 }
 
