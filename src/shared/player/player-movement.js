@@ -1,4 +1,3 @@
-
 export const DEFAULT_PLAYER_SPEED = 2.4;
 export const DEFAULT_PLAYER_ACCELERATION = 18;
 export const DEFAULT_PLAYER_DECELERATION = 20;
