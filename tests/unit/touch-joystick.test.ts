@@ -80,8 +80,8 @@ describe("touch joystick input", () => {
 
     expect(() => updateTouchJoystick(started, 1, { x: 10, y: 0 }, 0, 0.1)).toThrow("radius");
     expect(() => updateTouchJoystick(started, 1, { x: 10, y: 0 }, 50, 1)).toThrow("dead zone");
-    expect(() =>
-      updateTouchJoystick(started, 1, { x: Number.NaN, y: 0 }, 50, 0.1),
-    ).toThrow("finite");
+    expect(() => updateTouchJoystick(started, 1, { x: Number.NaN, y: 0 }, 50, 0.1)).toThrow(
+      "finite",
+    );
   });
 });
