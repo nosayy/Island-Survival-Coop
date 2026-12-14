@@ -3,6 +3,16 @@ import { createIslandQuery } from "../world/island-query";
 export const DEFAULT_PLAYER_COLLISION_RADIUS = 0.2;
 const MAX_COLLISION_STEP = 0.08;
 const COLLISION_SAMPLE_ANGLES = Array.from({ length: 8 }, (_, index) => (index * Math.PI) / 4);
+const islandQueries = new WeakMap();
+
+function getIslandQuery(island) {
+  let query = islandQueries.get(island);
+  if (!query) {
+    query = createIslandQuery(island);
+    islandQueries.set(island, query);
+  }
+  return query;
+}
 
 /** Moves a player without crossing water, blocked terrain, or the island boundary. */
 export function resolvePlayerCollisions(
@@ -21,7 +31,7 @@ export function resolvePlayerCollisions(
     throw new RangeError("Player collision radius must be between 0 and 0.5.");
   }
 
-  const query = createIslandQuery(island);
+  const query = getIslandQuery(island);
   const target = player.position;
   let x = player.previousPosition?.x ?? target.x;
   let y = player.previousPosition?.y ?? target.y;

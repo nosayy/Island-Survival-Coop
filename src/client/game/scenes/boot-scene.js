@@ -53,7 +53,8 @@ export class BootScene extends Phaser.Scene {
       { ...movedPlayer, previousPosition },
       this.island,
     );
-    const { previousPosition: _previousPosition, ...playerState } = resolvedPlayer;
+    const playerState = { ...resolvedPlayer };
+    delete playerState.previousPosition;
     this.player = playerState;
     const layout = createRenderLayout(this.island, this.scale.width, this.scale.height);
     const cameraOffset = getPlayerCameraOffset(
