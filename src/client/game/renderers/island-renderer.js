@@ -69,8 +69,9 @@ export class IslandRenderer {
     this.scene = scene;
     this.graphics = scene.add.graphics().setDepth(0);
   }
-  render(island, viewportWidth, viewportHeight) {
+  render(island, viewportWidth, viewportHeight, cameraOffset = { x: 0, y: 0 }) {
     this.graphics.clear();
+    this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
     const layout = createRenderLayout(island, viewportWidth, viewportHeight);
     const orderedCells = getIslandDrawOrder(island);
     const decorations = getDecorationDrawOrder(createStarterIslandDecorations(island));
@@ -85,6 +86,9 @@ export class IslandRenderer {
     this.scene.game.canvas.dataset.islandId = island.id;
     this.scene.game.canvas.dataset.worldTiles = String(orderedCells.length);
     this.scene.game.canvas.dataset.worldDecorations = String(decorations.length);
+  }
+  setCameraOffset(cameraOffset) {
+    this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
   }
   destroy() {
     this.graphics.destroy();

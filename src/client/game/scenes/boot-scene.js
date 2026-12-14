@@ -1,6 +1,8 @@
 import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
 import { createPlayerEntity } from "../../../shared/player/player-entity";
+import { getPlayerCameraOffset } from "../../../shared/player/player-camera";
+import { createRenderLayout } from "../../../shared/world/island-decoration-layout";
 import {
   combineMovementVectors,
   updatePlayerMovement,
@@ -45,20 +47,26 @@ export class BootScene extends Phaser.Scene {
     );
     const inputVector = combineMovementVectors(joystickVector, keyboardVector);
     this.player = updatePlayerMovement(this.player, inputVector, delta);
+    const layout = createRenderLayout(this.island, this.scale.width, this.scale.height);
+    const cameraOffset = getPlayerCameraOffset(this.player, layout, this.scale.width, this.scale.height);
+    this.islandRenderer?.setCameraOffset(cameraOffset);
     this.playerRenderer?.render(
       this.island,
       this.player,
       this.scale.width,
       this.scale.height,
       time,
+      cameraOffset,
     );
   }
 
   drawIsland() {
     const { width, height } = this.scale;
-    this.islandRenderer?.render(this.island, width, height);
+    const layout = createRenderLayout(this.island, width, height);
+    const cameraOffset = getPlayerCameraOffset(this.player, layout, width, height);
+    this.islandRenderer?.render(this.island, width, height, cameraOffset);
     this.virtualJoystick?.resize(width, height);
-    this.playerRenderer?.render(this.island, this.player, width, height, this.time?.now ?? 0);
+    this.playerRenderer?.render(this.island, this.player, width, height, this.time?.now ?? 0, cameraOffset);
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));
