@@ -149,9 +149,27 @@ test("renders and restores a placed starter shelter", async ({ page }) => {
         playerPosition: { x: 12, y: 3 },
         inventory: { slotCapacity: 12, stackLimit: 99, slots: [] },
         collectables: [
-          { id: "driftwood-01", itemId: "driftwood", amount: 1, position: { x: 12, y: 4 }, collected: false },
-          { id: "driftwood-02", itemId: "driftwood", amount: 1, position: { x: 6, y: 4 }, collected: false },
-          { id: "driftwood-03", itemId: "driftwood", amount: 1, position: { x: 16, y: 4 }, collected: false },
+          {
+            id: "driftwood-01",
+            itemId: "driftwood",
+            amount: 1,
+            position: { x: 12, y: 4 },
+            collected: false,
+          },
+          {
+            id: "driftwood-02",
+            itemId: "driftwood",
+            amount: 1,
+            position: { x: 6, y: 4 },
+            collected: false,
+          },
+          {
+            id: "driftwood-03",
+            itemId: "driftwood",
+            amount: 1,
+            position: { x: 16, y: 4 },
+            collected: false,
+          },
         ],
         placedObjects: [
           { id: "starter-shelter-1", typeId: "starter-shelter", position: { x: 13, y: 3 } },
