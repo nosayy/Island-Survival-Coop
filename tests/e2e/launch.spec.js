@@ -103,6 +103,27 @@ test("restores collected resources and inventory after reloading the game", asyn
   await expect(restoredCanvas).toHaveAttribute("data-world-collectables", "0");
 });
 
+test("crafts two wooden pegs at the nearby workbench and persists the result", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 722 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-crafting-station", "starter-workbench");
+  await expect(canvas).toHaveAttribute("data-crafting-station-nearby", "true");
+  await expect(canvas).toHaveAttribute("data-crafting-ready", "false");
+  await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-crafting-ready", "true");
+  await page.keyboard.press("c");
+  await expect(canvas).toHaveAttribute("data-crafting-result", "crafted");
+  await expect(canvas).toHaveAttribute("data-last-crafted-item", "wooden_peg");
+  await expect(canvas).toHaveAttribute("data-inventory-items", '[{"itemId":"wooden_peg","amount":2}]');
+  await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\\nDrevený kolík ×2");
+  await page.screenshot({ path: "test-results/workbench-crafting-mobile.png" });
+  await page.reload();
+  const restoredCanvas = page.locator("#game-root canvas");
+  await expect(restoredCanvas).toHaveAttribute("data-inventory-items", '[{"itemId":"wooden_peg","amount":2}]');
+});
+
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
