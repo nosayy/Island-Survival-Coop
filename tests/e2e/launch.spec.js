@@ -148,3 +148,26 @@ test("stops the player against the central rock formation", async ({ page }) => 
   expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(rockEdgeY, 2);
   await page.keyboard.up("s");
 });
+
+test("keeps the player inside the island boundary", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  const initialX = Number(await canvas.getAttribute("data-player-x"));
+
+  // Moving west from the deterministic spawn reaches the western shoreline.
+  await page.keyboard.down("a");
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-x")))
+    .toBeLessThan(initialX - 0.5);
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-velocity-x")))
+    .toBe(0);
+  const boundaryX = Number(await canvas.getAttribute("data-player-x"));
+  expect(boundaryX).toBeGreaterThan(3);
+  expect(boundaryX).toBeLessThan(5);
+  await page.screenshot({ path: "test-results/player-island-boundary.png" });
+  await page.waitForTimeout(350);
+  expect(Number(await canvas.getAttribute("data-player-x"))).toBeCloseTo(boundaryX, 2);
+  await page.keyboard.up("a");
+});
