@@ -46,14 +46,14 @@ export function collectResource(collectables, collectableId) {
     return { ...collectable, collected: true };
   });
 
+  if (!collected) {
+    return { collected: false, collectables, item: null };
+  }
+
+  const source = collectables.find((entry) => entry.id === collectableId);
   return {
-    collected,
+    collected: true,
     collectables: nextCollectables,
-    item: collected
-      ? {
-          itemId: collectables.find((entry) => entry.id === collectableId).itemId,
-          amount: collectables.find((entry) => entry.id === collectableId).amount,
-        }
-      : null,
+    item: { itemId: source.itemId, amount: source.amount },
   };
 }
