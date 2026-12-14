@@ -153,8 +153,6 @@ test("keeps the player inside the island boundary", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
-  const initialX = Number(await canvas.getAttribute("data-player-x"));
-
   // Moving west from the deterministic spawn reaches the western shoreline.
   await page.keyboard.down("a");
   await expect
