@@ -47,7 +47,8 @@ function findDefaultSpawn(island: IslandDefinition): Point2D {
   const candidates = island.cells
     .filter((cell) => cell.passable)
     .sort((first, second) => {
-      const terrainPriority = Number(first.terrain !== "sand") - Number(second.terrain !== "sand");
+      const terrainPriority =
+        Number(first.terrain !== "sand") - Number(second.terrain !== "sand");
       if (terrainPriority !== 0) return terrainPriority;
 
       const firstDistance = Math.abs(first.x - centerX) + Math.abs(first.y - centerY);
@@ -115,7 +116,10 @@ export function validatePlayerEntity(entity: unknown, island: IslandDefinition):
 
   if (!isFinitePoint(entity.velocity)) {
     errors.push("Player velocity must contain finite x and y coordinates.");
-  } else if (entity.motionState === "idle" && (entity.velocity.x !== 0 || entity.velocity.y !== 0)) {
+  } else if (
+    entity.motionState === "idle" &&
+    (entity.velocity.x !== 0 || entity.velocity.y !== 0)
+  ) {
     errors.push("An idle player must have zero velocity.");
   }
 
