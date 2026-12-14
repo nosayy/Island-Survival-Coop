@@ -1,4 +1,6 @@
-import { addInventoryItem, removeInventoryItem } from "./inventory";\n\nexport const STARTER_WORKBENCH = Object.freeze({
+import { addInventoryItem, removeInventoryItem } from "./inventory";
+
+export const STARTER_WORKBENCH = Object.freeze({
   id: "starter-workbench",
   position: { x: 11, y: 3 },
 });
@@ -57,5 +59,3 @@ export function craftRecipe(inventory, recipeId, playerPosition, station = START
 
   return { crafted: true, reason: null, inventory: nextInventory, recipe };
 }
-
-import { addInventoryItem, removeInventoryItem } from "./inventory";

@@ -70,7 +70,12 @@ export class KeyboardMouseInput {
       this.scene.events.emit("interact");
       return;
     }
-    if (key === "c") {\n      event.preventDefault();\n      this.scene.events.emit("craft");\n      return;\n    }\n    if (!MOVEMENT_KEYS.has(key)) return;
+    if (key === "c") {\n      event.preventDefault();\n      this.scene.events.emit("craft");\n      return;\n    }\n    if (key === "c") {
+      event.preventDefault();
+      this.scene.events.emit("craft");
+      return;
+    }
+    if (!MOVEMENT_KEYS.has(key)) return;
     event.preventDefault();
     this.state = setKeyboardKey(this.state, key, true);
     this.updateCanvasState();
