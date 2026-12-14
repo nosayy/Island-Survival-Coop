@@ -113,6 +113,9 @@ test("crafts two wooden pegs at the nearby workbench and persists the result", a
   await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
   await page.keyboard.press("e");
   await expect(canvas).toHaveAttribute("data-crafting-ready", "true");
+  await expect(canvas).toHaveAttribute("data-crafting-button-visible", "true");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "test-results/workbench-ready-mobile.png" });
   await page.keyboard.press("c");
   await expect(canvas).toHaveAttribute("data-crafting-result", "crafted");
   await expect(canvas).toHaveAttribute("data-last-crafted-item", "wooden_peg");
