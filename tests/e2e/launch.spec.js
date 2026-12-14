@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("collects the nearby starter driftwood once with the E key", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-world-collectables", "1");
@@ -23,7 +23,7 @@ test("collects the nearby starter driftwood once with the E key", async ({ page 
 
 test("shows a touch collect button and collects the nearby driftwood", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-interaction-button-visible", "true");
@@ -38,7 +38,7 @@ test("shows a touch collect button and collects the nearby driftwood", async ({ 
 
 test("opens and closes the inventory with the I key", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-inventory-open", "false");
@@ -50,7 +50,7 @@ test("opens and closes the inventory with the I key", async ({ page }) => {
 
 test("opens the inventory from the touch interface", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await page.mouse.click(82, 72);
@@ -59,7 +59,7 @@ test("opens the inventory from the touch interface", async ({ page }) => {
 
 test("drops one item into the world and allows picking it up again", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
@@ -110,9 +110,8 @@ test("restores collected resources and inventory after reloading the game", asyn
 
 test("crafts two wooden pegs at the nearby workbench and persists the result", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
-  await page.removeAllInitScripts();
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-crafting-station", "starter-workbench");
   await expect(canvas).toHaveAttribute("data-crafting-station-nearby", "true");
@@ -141,7 +140,7 @@ test("crafts two wooden pegs at the nearby workbench and persists the result", a
 });
 
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
   const canvas = page.locator("#game-root canvas");
@@ -155,7 +154,7 @@ test("loads the game shell and renders the data-driven starter island", async ({
 
 test("responds to joystick pointer movement and resets on release", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-virtual-joystick", "ready");
@@ -188,7 +187,7 @@ test("responds to joystick pointer movement and resets on release", async ({ pag
 
 test("maps keyboard and mouse drag to normalized movement input", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
 
@@ -212,7 +211,7 @@ test("maps keyboard and mouse drag to normalized movement input", async ({ page 
 
 test("moves the player with keyboard input and returns to idle on release", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   const initialX = Number(await canvas.getAttribute("data-player-x"));
@@ -239,7 +238,7 @@ test("moves the player with keyboard input and returns to idle on release", asyn
 
 test("keeps the data-driven island rendered after a mobile resize", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
@@ -252,7 +251,7 @@ test("keeps the data-driven island rendered after a mobile resize", async ({ pag
 
 test("stops the player at the shoreline instead of walking into water", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   const initialY = Number(await canvas.getAttribute("data-player-y"));
@@ -276,7 +275,7 @@ test("stops the player at the shoreline instead of walking into water", async ({
 
 test("stops the player against the central rock formation", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
 
@@ -298,7 +297,7 @@ test("stops the player against the central rock formation", async ({ page }) => 
 
 test("keeps the player inside the island boundary", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.addInitScript(() => { if (!sessionStorage.getItem("island-test-save-reset")) { localStorage.removeItem("island-survival-coop.save.v1"); sessionStorage.setItem("island-test-save-reset", "1"); } });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   // Moving west from the deterministic spawn reaches the western shoreline.
