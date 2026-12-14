@@ -268,6 +268,10 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - stručný záznam kontroly screenshotov a videa aj ostatný dôkaz je zapísaný pri úlohe,
 - používateľský test je vyžiadaný iba vtedy, keď je potrebný reálny telefón alebo subjektívne prijatie.
 
+### Oprava smerovania ovládania (2026-12-14)
+- Používateľ nahlásil, že pohyb je invertovaný. Príčina: joystick/klávesnica posielali screen-space vektor, ale movement ho interpretoval ako izometrické world-space osi.
+- Oprava prevádza screen-space vektor inverznou projekciou 2:1 na izometrické osi ešte pred otočením kamery. Testy ôsmich smerov a E2E movement review teraz očakávajú hore/hore, doprava/doprava atď. CI a Android overenie čakajú.
+
 ## 6. Aktuálna ďalšia úloha
 
 **A3.4 — Pridať prvý použiteľný stavebný objekt.**

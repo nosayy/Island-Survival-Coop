@@ -69,7 +69,13 @@ export function updatePlayerMovement(
   }
 
   const inputStrength = Math.min(1, Math.hypot(inputVector.x, inputVector.y));
-  const input = normalizeVector(inputVector);
+  // Controls describe screen directions; convert them back to isometric ground axes.
+  // This is the inverse of worldToIsometric's 2:1 ground projection.
+  const screenInput = normalizeVector(inputVector);
+  const input = normalizeVector({
+    x: screenInput.x / dimensions.tileWidth + screenInput.y / dimensions.tileHeight,
+    y: screenInput.y / dimensions.tileHeight - screenInput.x / dimensions.tileWidth,
+  });
   const hasInput = input.x !== 0 || input.y !== 0;
   let direction = player.direction;
   let targetVelocity = { x: 0, y: 0 };
@@ -78,8 +84,8 @@ export function updatePlayerMovement(
     const cosine = Math.cos(cameraRotation);
     const sine = Math.sin(cameraRotation);
     const normalizedInput = {
-      x: input.x / inputStrength,
-      y: input.y / inputStrength,
+      x: input.x,
+      y: input.y,
     };
     const worldDirection = {
       x: normalizedInput.x * cosine - normalizedInput.y * sine,

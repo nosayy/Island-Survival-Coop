@@ -28,14 +28,14 @@ test("records an eight-direction player movement review", async ({ page }) => {
   await canvas.focus();
 
   const movements = [
-    { keys: ["w"], direction: "north-east" },
-    { keys: ["w", "d"], direction: "east" },
-    { keys: ["d"], direction: "south-east" },
-    { keys: ["s", "d"], direction: "south" },
-    { keys: ["s"], direction: "south-west" },
-    { keys: ["s", "a"], direction: "west" },
-    { keys: ["a"], direction: "north-west" },
-    { keys: ["w", "a"], direction: "north" },
+    { keys: ["w"], direction: "north" },
+    { keys: ["w", "d"], direction: "north-east" },
+    { keys: ["d"], direction: "east" },
+    { keys: ["s", "d"], direction: "south-east" },
+    { keys: ["s"], direction: "south" },
+    { keys: ["s", "a"], direction: "south-west" },
+    { keys: ["a"], direction: "west" },
+    { keys: ["w", "a"], direction: "north-west" },
   ];
 
   for (const movement of movements) {
@@ -44,6 +44,8 @@ test("records an eight-direction player movement review", async ({ page }) => {
     const startY = Number(await canvas.getAttribute("data-player-y"));
 
     for (const key of movement.keys) await page.keyboard.down(key);
+    const expectedInputY = movement.keys.includes("w") ? -1 : movement.keys.includes("s") ? 1 : 0;
+    await expect(canvas).toHaveAttribute("data-keyboard-mouse-y", expectedInputY.toFixed(3));
     await expect(canvas).toHaveAttribute("data-player-motion", "walking");
     await expect(canvas).toHaveAttribute("data-player-direction", movement.direction);
     await page.waitForTimeout(450);

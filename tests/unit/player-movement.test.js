@@ -35,14 +35,14 @@ describe("player movement", () => {
 
   it("moves along the eight isometric ground directions", () => {
     const directions = [
-      { input: { x: 0, y: -1 }, direction: "north-east" },
-      { input: { x: 1, y: -1 }, direction: "east" },
-      { input: { x: 1, y: 0 }, direction: "south-east" },
-      { input: { x: 1, y: 1 }, direction: "south" },
-      { input: { x: 0, y: 1 }, direction: "south-west" },
-      { input: { x: -1, y: 1 }, direction: "west" },
-      { input: { x: -1, y: 0 }, direction: "north-west" },
-      { input: { x: -1, y: -1 }, direction: "north" },
+      { input: { x: 0, y: -1 }, direction: "north" },
+      { input: { x: 1, y: -1 }, direction: "north-east" },
+      { input: { x: 1, y: 0 }, direction: "east" },
+      { input: { x: 1, y: 1 }, direction: "south-east" },
+      { input: { x: 0, y: 1 }, direction: "south" },
+      { input: { x: -1, y: 1 }, direction: "south-west" },
+      { input: { x: -1, y: 0 }, direction: "west" },
+      { input: { x: -1, y: -1 }, direction: "north-west" },
     ];
 
     for (const { input, direction } of directions) {
@@ -131,7 +131,7 @@ describe("player movement", () => {
       cameraRotation: Math.PI / 2,
     });
 
-    expect(moved.direction).toBe("south-east");
+    expect(moved.direction).toBe("east");
   });
 
   it("clamps oversized input and combines independent input sources", () => {
