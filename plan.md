@@ -246,9 +246,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A3.3 — Overiť crafting pri pracovnom stole.**
+**A3.4 — Pridať prvý použiteľný stavebný objekt.**
 
-**A2.7:** skutočný zoom 1.55× potvrdil používateľ na Androide; posledná úprava mierky konára je 72 % a čaká iba na subjektívne potvrdenie veľkosti. **A3.2:** odhadzovanie a opätovný zber už používateľ potvrdil. Lokálne ukladanie inventára, pozície a stavu zdrojov je nasadené; CI `49266534923` prešlo vrátane reload testu. A3.3 má implementovaný prvý pracovný stôl a recept, čaká na CI a vizuálnu kontrolu. Multiplayer neskôr prejde na serverové ukladanie.
+**A2.7:** skutočný zoom 1.55× potvrdil používateľ na Androide; posledná úprava mierky konára je 72 % a čaká iba na subjektívne potvrdenie veľkosti. **A3.2:** odhadzovanie a opätovný zber už používateľ potvrdil. Lokálne ukladanie inventára, pozície a stavu zdrojov je nasadené; CI `49266534923` prešlo vrátane reload testu. A3.3 má implementovaný prvý pracovný stôl a recept; CI `49275472080` prešlo a screenshoty aj video boli prezreté. Čaká iba na Android manuálne potvrdenie. Multiplayer neskôr prejde na serverové ukladanie.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
@@ -269,5 +269,6 @@ Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. A
 - [x] Overiť, že sa v otvorenom batohu zobrazuje tlačidlo ODHODIŤ a že sa dá použiť. **Používateľ potvrdil funkčnosť (2026-12-14).**
 - [x] Overiť, že odhodený predmet spadne do sveta a dá sa znovu zdvihnúť. **Používateľ potvrdil funkčnosť (2026-12-14).**
 - [ ] Overiť na Androide, že po obnovení stránky zostane inventár aj stav zdrojov zachovaný. **Lokálne ukladanie je nasadené; čaká na manuálne potvrdenie.**
+- [ ] Overiť na Androide prvý crafting: zobrazenie tlačidla pri pracovnom stole, premena 1× konár na 2× drevený kolík a zachovanie výsledku po obnovení stránky. **Čaká na manuálne potvrdenie.**
 
-**Výsledok manuálneho testu:** používateľ potvrdil základný ostrov, pohyb, kolízie, zber, batoh a ukotvenie konára. Používateľ potvrdil skutočné priblíženie, zber aj odhadzovanie. Konár bol zmenšený na 72 %; nové nasadenie čaká na subjektívne potvrdenie jeho veľkosti. Lokálne ukladanie je nasadené a automaticky overené v Playwright; čaká na potvrdenie po obnovení stránky na Androide. Pracovný stôl a crafting sú v implementácii A3.3.
+**Výsledok manuálneho testu:** používateľ potvrdil základný ostrov, pohyb, kolízie, zber, batoh a ukotvenie konára. Používateľ potvrdil skutočné priblíženie, zber aj odhadzovanie. Konár bol zmenšený na 72 %; nové nasadenie čaká na subjektívne potvrdenie jeho veľkosti. Lokálne ukladanie je nasadené a automaticky overené v Playwright; čaká na potvrdenie po obnovení stránky na Androide. Pracovný stôl a crafting sú nasadené; automatické testy a vizuálna kontrola screenshotov/videa prešli, čaká sa na Android potvrdenie.
