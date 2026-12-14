@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
+import { createStarterCollectables } from "../../../shared/world/collectable";
 import { createPlayerEntity } from "../../../shared/player/player-entity";
 import { resolvePlayerCollisions } from "../../../shared/player/player-collision";
 import { getPlayerCameraOffset } from "../../../shared/player/player-camera";
@@ -21,6 +22,7 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     this.island = createStarterIsland();
+    this.collectables = createStarterCollectables(this.island);
     this.player = createPlayerEntity("local-player", this.island);
     this.playerRenderer = new PlayerRenderer(this);
     this.islandRenderer = new IslandRenderer(this);
@@ -78,7 +80,7 @@ export class BootScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const layout = createRenderLayout(this.island, width, height);
     const cameraOffset = getPlayerCameraOffset(this.player, layout, width, height);
-    this.islandRenderer?.render(this.island, width, height, cameraOffset);
+    this.islandRenderer?.render(this.island, width, height, cameraOffset, this.collectables);
     this.virtualJoystick?.resize(width, height);
     this.playerRenderer?.render(
       this.island,
@@ -106,5 +108,6 @@ export class BootScene extends Phaser.Scene {
     this.title = undefined;
     this.player = undefined;
     this.island = undefined;
+    this.collectables = undefined;
   }
 }
