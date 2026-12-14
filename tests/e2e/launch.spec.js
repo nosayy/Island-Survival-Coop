@@ -322,17 +322,20 @@ test("stops the player at the shoreline instead of walking into water", async ({
   const canvas = page.locator("#game-root canvas");
   const initialY = Number(await canvas.getAttribute("data-player-y"));
 
-  // The deterministic starter spawn is on the northern beach; W moves toward the ocean.
+  // W is a screen-up input, so it travels diagonally across the isometric ground plane.
   await page.keyboard.down("w");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")))
-    .toBeLessThan(initialY - 0.5);
+    .toBeLessThan(initialY - 1);
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-x")))
+    .toBeLessThan(11);
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
     .toBe(0);
   const shorelineY = Number(await canvas.getAttribute("data-player-y"));
-  expect(shorelineY).toBeGreaterThan(1.45);
-  expect(shorelineY).toBeLessThan(2.1);
+  expect(shorelineY).toBeGreaterThan(0.3);
+  expect(shorelineY).toBeLessThan(1.2);
   await page.screenshot({ path: "test-results/player-shoreline-collision.png" });
   await page.waitForTimeout(350);
   expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(shorelineY, 2);
@@ -350,8 +353,8 @@ test("stops the player against the central rock formation", async ({ page }) => 
   await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
 
-  // The deterministic spawn is at (12, 3); moving south reaches the central rock formation.
-  await page.keyboard.down("s");
+  // Screen-left (A) maps diagonally across the ground plane into the central rock formation.
+  await page.keyboard.down("a");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")), { timeout: 15000 })
     .toBeGreaterThan(5.3);
@@ -359,11 +362,13 @@ test("stops the player against the central rock formation", async ({ page }) => 
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
     .toBe(0);
   const rockEdgeY = Number(await canvas.getAttribute("data-player-y"));
+  const rockEdgeX = Number(await canvas.getAttribute("data-player-x"));
   expect(rockEdgeY).toBeLessThan(7.5);
+  expect(rockEdgeX).toBeLessThan(10);
   await page.screenshot({ path: "test-results/player-rock-collision.png" });
   await page.waitForTimeout(350);
   expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(rockEdgeY, 2);
-  await page.keyboard.up("s");
+  await page.keyboard.up("a");
 });
 
 test("keeps the player inside the island boundary", async ({ page }) => {
@@ -376,7 +381,8 @@ test("keeps the player inside the island boundary", async ({ page }) => {
   });
   await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
-  // Moving west from the deterministic spawn reaches the western shoreline.
+  // Screen-up-left (W+A) moves toward the western island boundary.
+  await page.keyboard.down("w");
   await page.keyboard.down("a");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-x")), { timeout: 25000 })
@@ -385,10 +391,11 @@ test("keeps the player inside the island boundary", async ({ page }) => {
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-x")))
     .toBe(0);
   const boundaryX = Number(await canvas.getAttribute("data-player-x"));
-  expect(boundaryX).toBeGreaterThan(3);
-  expect(boundaryX).toBeLessThan(5);
+  expect(boundaryX).toBeGreaterThan(1.2);
+  expect(boundaryX).toBeLessThan(2.3);
   await page.screenshot({ path: "test-results/player-island-boundary.png" });
   await page.waitForTimeout(350);
   expect(Number(await canvas.getAttribute("data-player-x"))).toBeCloseTo(boundaryX, 1);
+  await page.keyboard.up("w");
   await page.keyboard.up("a");
 });

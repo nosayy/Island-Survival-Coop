@@ -252,6 +252,14 @@ Toto je záväzná kontrolná brána pre každú technickú aj vizuálnu zmenu. 
 9. **Po každej oprave opakovať celý dotknutý regresný balík**, nielen test, ktorý predtým zlyhal. Stav úlohy sa označí ako hotový až po úspešnom CI a požadovanom vizuálnom/Android overení.
 10. **Používateľ nie je náhradný QA:** používateľ poskytuje hernú spätnú väzbu a vykonáva iba testy, ktoré vyžadujú reálne Android zariadenie alebo subjektívne posúdenie. Technické chyby musí čo najskôr zachytiť automatizované testovanie a vlastná kontrola pred commitom.
 
+### Diagnostika izometrického pohybu — CI 49292323425
+
+- CI po prvom inverse-isometric prevode prešlo unit testami, lintom a formátovaním, ale zlyhali 3 E2E kolízne scenáre.
+- Trace pre breh ukázal, že hráč sa skutočne zastavil na pobreží (Y ≈ 0.702); test však stále očakával starú world-axis trasu. Test skalnej formácie používal pohyb priamo na juh, ktorý po zmene screen-space ovládania obchádzal skaly. Test hranice ostrova očakával príliš úzke staré X pásmo; hráč sa zastavil na hranici pri X ≈ 1.717.
+- Zistená ďalšia chyba návrhu: po inverse projekcii sa normalizoval world-space vektor, čo spôsobovalo rozdielnu rýchlosť na obrazovke podľa smeru. Kandidát opravy zachováva normalizovanú dĺžku v screen-space a testuje projektovanú rýchlosť.
+- E2E kolízne scenáre sa upravujú podľa skutočnej izometrickej projekcie. Očakávania blokovania sa nemenia na slabšie; menia sa len smery testovacích trás a kontrolované hranice.
+- **Stav:** kandidát čaká na automatické overenie; nie je hotový, kým neprejde celý CI vrátane E2E a deployu. Android overenie nasleduje až po úspešnom CI.
+
 ### Bežný vývojový cyklus
 1. Vyber najbližšiu nedokončenú úlohu v roadmap.
 2. Prečítaj súvisiaci kód a testy.

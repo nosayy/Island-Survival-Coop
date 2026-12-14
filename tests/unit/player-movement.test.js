@@ -58,7 +58,11 @@ describe("player movement", () => {
       });
 
       expect(moved.direction).toBe(direction);
-      expect(Math.hypot(moved.velocity.x, moved.velocity.y)).toBeCloseTo(2.4);
+      const projectedVelocity = worldToIsometric(moved.velocity, {
+        tileWidth: 2,
+        tileHeight: 1,
+      });
+      expect(Math.hypot(projectedVelocity.x, projectedVelocity.y)).toBeCloseTo(2.4);
       expect(
         Math.hypot(projectedEnd.x - projectedStart.x, projectedEnd.y - projectedStart.y),
       ).toBeGreaterThan(0);
@@ -71,18 +75,26 @@ describe("player movement", () => {
     const horizontal = updatePlayerMovement(player, { x: 1, y: 0 }, 1000);
     const diagonal = updatePlayerMovement(player, { x: 1, y: 1 }, 1000);
 
+    const projectedStart = worldToIsometric(player.position, { tileWidth: 2, tileHeight: 1 });
+    const projectedHorizontal = worldToIsometric(horizontal.position, {
+      tileWidth: 2,
+      tileHeight: 1,
+    });
+    const projectedDiagonal = worldToIsometric(diagonal.position, { tileWidth: 2, tileHeight: 1 });
     const horizontalDistance = Math.hypot(
-      horizontal.position.x - player.position.x,
-      horizontal.position.y - player.position.y,
+      projectedHorizontal.x - projectedStart.x,
+      projectedHorizontal.y - projectedStart.y,
     );
     const diagonalDistance = Math.hypot(
-      diagonal.position.x - player.position.x,
-      diagonal.position.y - player.position.y,
+      projectedDiagonal.x - projectedStart.x,
+      projectedDiagonal.y - projectedStart.y,
     );
+    const horizontalVelocity = worldToIsometric(horizontal.velocity, { tileWidth: 2, tileHeight: 1 });
+    const diagonalVelocity = worldToIsometric(diagonal.velocity, { tileWidth: 2, tileHeight: 1 });
 
     expect(horizontalDistance).toBeCloseTo(diagonalDistance);
-    expect(Math.hypot(horizontal.velocity.x, horizontal.velocity.y)).toBeCloseTo(2.4);
-    expect(Math.hypot(diagonal.velocity.x, diagonal.velocity.y)).toBeCloseTo(2.4);
+    expect(Math.hypot(horizontalVelocity.x, horizontalVelocity.y)).toBeCloseTo(2.4);
+    expect(Math.hypot(diagonalVelocity.x, diagonalVelocity.y)).toBeCloseTo(2.4);
   });
 
   it("accelerates smoothly from rest and respects the maximum speed", () => {
@@ -99,7 +111,8 @@ describe("player movement", () => {
     const player = createPlayer();
     const halfInput = updatePlayerMovement(player, { x: 0.5, y: 0 }, 1000);
 
-    expect(Math.hypot(halfInput.velocity.x, halfInput.velocity.y)).toBeCloseTo(1.2);
+    const projectedVelocity = worldToIsometric(halfInput.velocity, { tileWidth: 2, tileHeight: 1 });
+    expect(Math.hypot(projectedVelocity.x, projectedVelocity.y)).toBeCloseTo(1.2);
   });
 
   it("produces the same position for equivalent frame-delta totals", () => {
