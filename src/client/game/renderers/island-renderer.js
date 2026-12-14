@@ -94,7 +94,9 @@ export class IslandRenderer {
     const firstCollectable = visibleCollectables[0];
     if (firstCollectable) {
       const projected = worldToIsometric(firstCollectable.position, layout.dimensions);
-      const cell = cellsByPosition.get(`${firstCollectable.position.x},${firstCollectable.position.y}`);
+      const cell = cellsByPosition.get(
+        `${firstCollectable.position.x},${firstCollectable.position.y}`,
+      );
       const anchor = {
         x: projected.x + layout.offsetX,
         y: projected.y + layout.offsetY - (cell?.elevation ?? 0) * layout.elevationStep,
@@ -117,9 +119,21 @@ export class IslandRenderer {
     this.collectableGraphics.fillStyle(0x102b20, 0.25);
     this.collectableGraphics.fillEllipse(0, -1 * scale, 16 * scale, 5 * scale);
     this.collectableGraphics.fillStyle(0x65452e, 1);
-    this.collectableGraphics.fillRoundedRect(-7 * scale, -5 * scale, 13 * scale, 3 * scale, 1.5 * scale);
+    this.collectableGraphics.fillRoundedRect(
+      -7 * scale,
+      -5 * scale,
+      13 * scale,
+      3 * scale,
+      1.5 * scale,
+    );
     this.collectableGraphics.fillStyle(0x9a7046, 1);
-    this.collectableGraphics.fillRoundedRect(-5 * scale, -7 * scale, 12 * scale, 3 * scale, 1.5 * scale);
+    this.collectableGraphics.fillRoundedRect(
+      -5 * scale,
+      -7 * scale,
+      12 * scale,
+      3 * scale,
+      1.5 * scale,
+    );
     this.collectableGraphics.fillStyle(0xc39a65, 1);
     this.collectableGraphics.fillCircle(6 * scale, -5.5 * scale, 1.2 * scale);
   }
