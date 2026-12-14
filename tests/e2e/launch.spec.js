@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+test("collects the nearby starter driftwood once with the E key", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "1");
+  await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(canvas).toHaveAttribute("data-last-collected-item", "driftwood");
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+});
+
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
