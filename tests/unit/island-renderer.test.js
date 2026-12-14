@@ -34,35 +34,45 @@ describe("island render order", () => {
 });
 
 describe("island renderer camera offset", () => {
-  it("moves collectables with the world instead of leaving them fixed on screen", () => {
+  it("moves every collectable with the world instead of leaving them fixed on screen", () => {
     const positions = [];
     const renderer = Object.create(IslandRenderer.prototype);
     renderer.graphics = {
       setPosition: (x, y) => positions.push(["world", x, y]),
     };
-    renderer.collectableGraphics = {
-      setPosition: (x, y) => positions.push(["collectable", x, y]),
-    };
-    renderer.collectableAnchor = { x: 240, y: 180 };
+    renderer.collectableGraphics = new Map([
+      [
+        "first",
+        {
+          graphics: { setPosition: (x, y) => positions.push(["first", x, y]) },
+          anchor: { x: 240, y: 180 },
+        },
+      ],
+      [
+        "second",
+        {
+          graphics: { setPosition: (x, y) => positions.push(["second", x, y]) },
+          anchor: { x: 80, y: 40 },
+        },
+      ],
+    ]);
 
     renderer.setCameraOffset({ x: -35, y: 22 });
 
     expect(positions).toEqual([
       ["world", -35, 22],
-      ["collectable", 205, 202],
+      ["first", 205, 202],
+      ["second", 45, 62],
     ]);
   });
 
-  it("does not reposition a collectable layer when no collectable exists", () => {
+  it("does not reposition any collectable when the world has none", () => {
     const positions = [];
     const renderer = Object.create(IslandRenderer.prototype);
     renderer.graphics = {
       setPosition: (x, y) => positions.push(["world", x, y]),
     };
-    renderer.collectableGraphics = {
-      setPosition: (x, y) => positions.push(["collectable", x, y]),
-    };
-    renderer.collectableAnchor = null;
+    renderer.collectableGraphics = new Map();
 
     renderer.setCameraOffset({ x: 10, y: -8 });
 
