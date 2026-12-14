@@ -1,8 +1,7 @@
 import { MAX_ISLAND_ELEVATION } from "./island";
 import { worldToIsometric } from "../math";
 const ELEVATION_STEP_RATIO = 0.75;
-// The fit-to-screen baseline made the player and resources too small on phones.
-// Keep a closer player-follow camera; the island can extend beyond the viewport.
+// Zoom is applied around the player by the renderers, not by resizing the terrain.
 const CAMERA_ZOOM = 1.55;
 export function createRenderLayout(island, viewportWidth, viewportHeight) {
   const diagonal = island.width + island.height;
@@ -10,7 +9,7 @@ export function createRenderLayout(island, viewportWidth, viewportHeight) {
     4,
     Math.min(32, (viewportWidth - 48) / diagonal, (viewportHeight - 96) / (diagonal / 2 + 1)),
   );
-  const tileHeight = Math.min(32, fitTileHeight * CAMERA_ZOOM);
+  const tileHeight = fitTileHeight;
   const dimensions = { tileWidth: tileHeight * 2, tileHeight };
   const elevationStep = tileHeight * ELEVATION_STEP_RATIO;
   const corners = [

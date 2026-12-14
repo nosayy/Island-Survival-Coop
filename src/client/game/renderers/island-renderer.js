@@ -69,9 +69,12 @@ export class IslandRenderer {
     this.scene = scene;
     this.graphics = scene.add.graphics().setDepth(0);
     this.collectableGraphics = new Map();
+    this.layout = null;
   }
   render(island, viewportWidth, viewportHeight, cameraOffset = { x: 0, y: 0 }, collectables = []) {
     this.graphics.clear();
+    const layout = createRenderLayout(island, viewportWidth, viewportHeight);
+    this.graphics.setScale(layout.zoom);
     this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
     const visibleCollectables = collectables.filter((entry) => !entry.collected);
     const visibleIds = new Set(visibleCollectables.map((entry) => entry.id));
@@ -81,7 +84,7 @@ export class IslandRenderer {
         this.collectableGraphics.delete(id);
       }
     }
-    const layout = createRenderLayout(island, viewportWidth, viewportHeight);
+    this.layout = layout;
     const orderedCells = getIslandDrawOrder(island);
     const decorations = getDecorationDrawOrder(createStarterIslandDecorations(island));
     const cellsByPosition = new Map(island.cells.map((cell) => [`${cell.x},${cell.y}`, cell]));
@@ -115,7 +118,9 @@ export class IslandRenderer {
   setCameraOffset(cameraOffset) {
     this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
     for (const entry of this.collectableGraphics.values()) {
-      entry.graphics.setPosition(entry.anchor.x + cameraOffset.x, entry.anchor.y + cameraOffset.y);
+      const zoom = this.layout?.zoom ?? 1;
+      entry.graphics.setScale(zoom);
+      entry.graphics.setPosition(entry.anchor.x * zoom + cameraOffset.x, entry.anchor.y * zoom + cameraOffset.y);
     }
   }
   destroy() {
@@ -127,8 +132,9 @@ export class IslandRenderer {
     // Keep resources readable on portrait phones, where the island tiles are small.
     const scale = Math.max(1, layout.dimensions.tileHeight / 16);
     graphics.clear();
-    graphics.setPosition(anchor.x + cameraOffset.x, anchor.y + cameraOffset.y);
-    graphics.setDepth(anchor.y + 2);
+    graphics.setScale(layout.zoom);
+    graphics.setPosition(anchor.x * layout.zoom + cameraOffset.x, anchor.y * layout.zoom + cameraOffset.y);
+    graphics.setDepth(anchor.y * layout.zoom + cameraOffset.y + 2);
     graphics.fillStyle(0x102b20, 0.3);
     graphics.fillEllipse(0, -2 * scale, 30 * scale, 10 * scale);
     graphics.fillStyle(0xd8ad68, 0.18);

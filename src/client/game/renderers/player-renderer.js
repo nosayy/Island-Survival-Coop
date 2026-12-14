@@ -39,20 +39,23 @@ export class PlayerRenderer {
     const projected = worldToIsometric(player.position, layout.dimensions);
     const elevation =
       this.query.getElevationAt(Math.round(player.position.x), Math.round(player.position.y)) ?? 0;
-    const anchorX = projected.x + layout.offsetX + cameraOffset.x;
+    const zoom = layout.zoom ?? 1;
+    const anchorX = (projected.x + layout.offsetX) * zoom + cameraOffset.x;
     const anchorY =
-      projected.y + layout.offsetY - elevation * layout.elevationStep + cameraOffset.y;
+      (projected.y + layout.offsetY - elevation * layout.elevationStep) * zoom + cameraOffset.y;
     const scale = layout.dimensions.tileHeight / 16;
     const walking = animation.motionState === "walking";
     const stride = walking ? [0, 1, 0, -1][animation.frameIndex] * 1.5 * scale : 0;
     const bodyBob = walking && animation.frameIndex % 2 === 1 ? -0.6 * scale : 0;
 
     this.shadow.clear();
-    this.shadow.setPosition(anchorX, anchorY - scale);
+    this.shadow.setScale(zoom);
+    this.shadow.setPosition(anchorX, anchorY - scale * zoom);
     this.shadow.fillStyle(0x10251c, 0.3);
     this.shadow.fillEllipse(0, 0, 13 * scale, 5 * scale);
 
     this.graphics.clear();
+    this.graphics.setScale(zoom);
     this.graphics.setPosition(anchorX, anchorY);
     this.graphics.setDepth(anchorY);
     this.graphics.fillStyle(0x273b3b, 1);

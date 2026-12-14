@@ -13,8 +13,11 @@ export function getPlayerCameraOffset(player, layout, viewportWidth, viewportHei
     throw new RangeError("Camera viewport dimensions must be positive finite numbers.");
   const projected = worldToIsometric(player.position, layout.dimensions);
   const scale = layout.dimensions.tileHeight / 16;
+  const zoom = layout.zoom ?? 1;
+  const playerX = projected.x + layout.offsetX;
+  const playerY = projected.y + layout.offsetY - 12 * scale;
   return {
-    x: viewportWidth / 2 - (projected.x + layout.offsetX),
-    y: viewportHeight / 2 - (projected.y + layout.offsetY - 12 * scale),
+    x: viewportWidth / 2 - playerX * zoom,
+    y: viewportHeight / 2 - playerY * zoom,
   };
 }

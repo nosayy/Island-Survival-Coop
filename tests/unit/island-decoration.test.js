@@ -59,7 +59,7 @@ describe("starter island decorations", () => {
     const tablet = projectDecorationAnchor(decoration, createRenderLayout(island, 844, 390));
     expect(mobile).not.toEqual(tablet);
     expect(createRenderLayout(island, 375, 722).zoom).toBe(1.55);
-    expect(createRenderLayout(island, 375, 722).dimensions.tileHeight).toBeGreaterThan(10);
+    expect(createRenderLayout(island, 375, 722).dimensions.tileHeight).toBeLessThan(10);
     expect(Number.isFinite(mobile.x) && Number.isFinite(mobile.y)).toBe(true);
     expect(Number.isFinite(tablet.x) && Number.isFinite(tablet.y)).toBe(true);
   });

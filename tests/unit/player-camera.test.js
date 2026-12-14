@@ -4,8 +4,8 @@ const layout = { dimensions: { tileWidth: 32, tileHeight: 16 }, offsetX: 100, of
 describe("player camera offset", () => {
   it("places the player near the viewport centre", () => {
     expect(getPlayerCameraOffset({ position: { x: 4, y: 6 } }, layout, 400, 300)).toEqual({
-      x: 132,
-      y: 2,
+      x: 98,
+      y: 0,
     });
   });
   it("moves the world opposite to player movement", () => {

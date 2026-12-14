@@ -110,7 +110,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - [x] A2.4 Implementovať osem smerov pohybu relatívne ku kamere. **Dôkaz:** `player-movement.js` prevádza obrazový vstup cez izometrickú transformáciu, normalizuje svetovú rýchlosť, zachováva analógovú silu a podporuje rotáciu kamery; `player-renderer.js` zobrazuje dočasný ľudský placeholder. Unit testy pokrývajú osem smerov, diagonály, frame delta, rotáciu kamery, analógovú silu a validitu hráčskej entity. Playwright overuje pohyb joystickom aj klávesnicou. CI `49213942432` — 76 unit testov, 5 browser testov, formátovanie, ESLint a produkčný build prešli.
 - [x] A2.5 Pridať zrýchlenie a spomalenie. **Dôkaz:** `player-movement.js` používa akceleráciu, brzdenie, postupnú zmenu vektora a pevné 60 Hz simulačné kroky. Unit testy pokrývajú rozbeh, limit rýchlosti, analógový vstup, spomalenie, zmenu smeru a rovnaký výsledok pri rôznych frame delta. Playwright overuje pokles rýchlosti po pustení ovládania a návrat do idle. CI `49214962305` — 78 unit testov, 5 browser testov, formátovanie, ESLint, produkčný build aj Pages deploy prešli.
 - [x] A2.6 Pridať placeholder animáciu idle/chôdza a otáčanie v ôsmich smeroch. **Dôkaz:** commity 3079012, df4f9aa, 82b022b, oprava c065cf5; CI 49219553960 prešlo. Vizuál zostáva dočasný placeholder, nie finálna postava.
-- [~] A2.7 Kamera sleduje hráča. Pôvodný fit-to-screen záber bol na telefóne príliš vzdialený; commit `4d61a39` zavádza bližší základný zoom 1.55×, aby boli hráč a zdroje čitateľnejšie. Unit test kontroluje mobilný zoom. **Zostáva:** CI, vizuálna kontrola screenshotu/videa a používateľské potvrdenie na Androide. Rotácia a nastaviteľné priblíženie zostávajú na ďalšie rozšírenie.
+- [~] A2.7 Kamera sleduje hráča. Prvý pokus `4d61a39` iba zväčšil geometriu sveta a nebol skutočným zoomom kamery. Oprava aplikuje zoom 1.55× okolo hráča na terén, dekorácie, zdroje aj postavu; HUD ostáva nezväčšený. **Zostáva:** CI, vizuálna kontrola screenshotu/videa a používateľské potvrdenie na Androide.
 - [x] A2.8 Zapájať hranice sveta a kolízie s terénom. Implementácia v `src/shared/player/player-collision.js` a `src/client/game/scenes/boot-scene.js`; browser testy pokrývajú vodu, centrálnu skalnú formáciu a západnú hranicu ostrova. Finálny testovací commit `9f059c7`; CI run `49242189634` úspešne dokončil kontroly a Pages deploy. Screenshoty `player-shoreline-collision.png`, `player-rock-collision.png`, `player-island-boundary.png` a video pohybu boli vizuálne prezreté; pohyb sa zastaví pred prekážkami a hranicou. Používateľ potvrdil kontrolu kolízií na zariadení.
 - [x] A2.9 Pridať základné interakčné cielenie. Modul `src/shared/player/interaction-targeting.js` vyberá najbližší povolený cieľ, kontroluje dosah a priechodnú priamu viditeľnosť; pri rovnakej vzdialenosti používa stabilné ID. Testy pokrývajú dosah, prekážku, vypnuté ciele, nerozhodný výber aj neplatné vstupy. CI `49244187491` — lint, unit testy, browser smoke testy, produkčný build a Pages deploy prešli. Cielenie zatiaľ nie je napojené na hernú akciu; to patrí do A3.1.
 
@@ -248,7 +248,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 **A2.7 — Overiť bližší zoom kamery na Androide; súbežne A3.2 odhadzovanie a opätovný zber.**
 
-**Kamera:** commit `4d61a39` zväčšuje základnú mierku sveta 1.55× oproti automatickému fitu; nasleduje CI, vizuálna kontrola a Android test. **A3.2:** CI a Pages deploy pre odhadzovanie prešli vo workflow `49254436154` (attempt 2). Kamera konára je potvrdená používateľom na Androide. Po úspešnom Android teste odhodenia/opätovného zberu doplniť ukladanie inventára.
+**Kamera:** predchádzajúci pokus bol chybný — menil iba mierku sveta. Nová oprava aplikuje skutočné 1.55× priblíženie okolo hráča; čaká na CI, vizuálnu kontrolu a Android test. **A3.2:** CI a Pages deploy pre odhadzovanie prešli vo workflow `49254436154` (attempt 2). Kamera konára je potvrdená používateľom na Androide. Po úspešnom Android teste odhodenia/opätovného zberu doplniť ukladanie inventára.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
@@ -263,8 +263,9 @@ Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. A
 - [x] Prísť ku konáru a stlačiť ZOBRAŤ; potvrdiť zobrazenie tlačidla, zmiznutie konára a „Konár ×1“ v HUD. **Používateľ: OK (2026-12-14).**
 - [x] Otvoriť a zavrieť batoh dotykovým tlačidlom. **Používateľ: OK (2026-12-14).**
 - [x] Zavrieť a znovu otvoriť batoh; potvrdiť, že predmet zostane v inventári. **Používateľ: OK (2026-12-14).**
-- [x] Po oprave kamery odísť od konára a potvrdiť, že zostáva na pôvodnom mieste vo svete. **Používateľ: OK (2026-12-14).**
+- [x] Overiť, že konár zostáva na pôvodnom mieste vo svete po odchode hráča. **Používateľ: OK (2026-12-14).**
+- [ ] Overiť skutočné priblíženie celej scény kamerou vrátane hráča, terénu a predmetov. **Predchádzajúci pokus nebol skutočný zoom; nová oprava čaká na nasadenie a Android test.**
 - [ ] Overiť, že sa v otvorenom batohu zobrazuje tlačidlo ODHODIŤ a že sa dá použiť. **Ešte netestované.**
 - [ ] Overiť, že odhodený predmet spadne do sveta a dá sa znovu zdvihnúť. **Funkcia ešte nie je dokončená.**
 
-**Výsledok manuálneho testu:** používateľ potvrdil aj opravu kamery pri konári (2026-12-14). Základný ostrov, pohyb, kolízie, zber, základný batoh a ukotvenie konára sú manuálne potvrdené; odhadzovanie a opätovný zber čakajú na jeden nový Android test.
+**Výsledok manuálneho testu:** používateľ potvrdil základný ostrov, pohyb, kolízie, zber, batoh a ukotvenie konára. Predchádzajúca zmena mierky nebola skutočným priblížením kamery; oprava kamery, odhadzovanie a opätovný zber čakajú na nasadenie a nový Android test.
