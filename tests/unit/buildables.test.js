@@ -17,8 +17,13 @@ describe("buildable objects", () => {
     const island = createStarterIsland();
     const first = placeBuildableObject([], island, { x: 12, y: 3 });
     const second = placeBuildableObject(first.placedObjects, island, first.object.position);
-    expect(second.placed).toBe(false);
-    expect(second.reason).toBe("no-valid-ground");
+    expect(second.placed).toBe(true);
+    expect(
+      Math.hypot(
+        second.object.position.x - first.object.position.x,
+        second.object.position.y - first.object.position.y,
+      ),
+    ).toBeGreaterThanOrEqual(0.84);
   });
 
   it("rejects unknown object types and invalid player positions", () => {
