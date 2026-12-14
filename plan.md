@@ -76,10 +76,10 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - Testovacia stránka: https://nosayy.github.io/Island-Survival-Coop/
 - Vývojový režim: GitHub Pages, testovanie v Android prehliadači. APK sa teraz pravidelne nevyrába; až pri skutočnej potrebe natívneho Android testu.
 - Zariadenia: POCO X7 Pro 12 GB RAM a HONOR 90 12 GB RAM; používateľ potvrdil Android 16 na oboch.
-- Runtime: Node.js 24.24.0 LTS, npm 11.21.3.
-- Hlavné technológie v repozitári: Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.66.0.
+- Runtime: Node.js 24.24.0 LTS, npm 11.21.3; čistý JavaScript bez TypeScript kompilátora.
+- Hlavné technológie v repozitári: JavaScript ES modules, Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, Vitest 5.1.2, Playwright 1.66.0. TypeScript, `tsconfig.json` a typová kontrola boli odstránené.
 - CI už vie spustiť webové kontroly a nasadiť Pages. Existuje modulárna štruktúra `src/client`, `src/shared`, `src/server`, `tests`, `assets`.
-- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Phaser scéna vykresľuje všetkých 384 buniek a šesť dátovo definovaných dekorácií (palmy, paprade, balvan) cez spoločné izometrické ukotvenie a hĺbkové radenie. Playwright overuje počet buniek aj dekorácií na desktope, mobile a po zmene veľkosti viewportu. Existuje renderer-independent hráčska entita so stabilným ID, deterministickým spawnom na priechodnom piesku, smerom, nulovou rýchlosťou, stavom idle a validáciou/JSON serializáciou. Postava sa zatiaľ nedá ovládať a nie je vykreslená v scéne. Nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
+- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Phaser scéna vykresľuje všetkých 384 buniek a šesť dátovo definovaných dekorácií cez spoločné izometrické ukotvenie a hĺbkové radenie. Existuje hráčska dátová entita s bezpečným spawnom a JSON validáciou. Na scéne je viditeľný virtuálny joystick; dotykový vstup vracia normalizovaný vektor, zvláda dead-zone, diagonály, multitouch a reset pri pustení/prerušení. Ovládanie zatiaľ nie je napojené na pohyb hráča. Postava ešte nie je vykreslená, nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
 - Posledné overené Pages nasadenie: run `49153443613`; používateľ potvrdil, že stránka sa na Androide otvorí.
 - Modulárna štruktúra: commit `adf6ddb9f0581cd298e94178998408243411df98` a následné čistenie `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; CI run `49155817655` prešiel.
 - Node 24 a základný toolchain boli overené v run `49151958132` a následných kontrolách verzií.
@@ -101,7 +101,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 #### A2. Hráč a ovládanie
 - [x] A2.1 Vytvoriť hráčsku entitu s pozíciou, smerom, rýchlosťou a stavom idle. **Dôkaz:** commit `f76bdbec`; testy `player-entity.test.ts` pokrývajú stabilný spawn na priechodnom teréne, smer, nulovú rýchlosť, validáciu a JSON round-trip; CI `49210110229` — formátovanie, ESLint, TypeScript, unit testy, Playwright a produkčný build prešli.
-- [ ] A2.2 Pridať virtuálny joystick pre dotykové zariadenia. **Test:** všetky smery, plynulé pustenie, multitouch a bezpečné správanie pri prerušení dotyku.
+- [x] A2.2 Pridať virtuálny joystick pre dotykové zariadenia. **Dôkaz:** migrácia a finálny JS commit `9a8da284`; `touch-joystick.test.js` overuje všetky smery, normalizované diagonály, dead-zone, clamp, multitouch, pustenie a cancel; Playwright `launch.spec.js` overuje dotykové posunutie a reset po pustení. CI `49211801920` — lint, 57 unit testov, browser smoke testy, Pages build a deploy prešli.
 - [ ] A2.3 Pridať klávesnicu a myš pre tablet. **Test:** rovnaké herné príkazy ako pri dotykovom ovládaní.
 - [ ] A2.4 Implementovať osem smerov pohybu relatívne ku kamere. **Test:** všetky smery a diagonály; diagonála neposkytuje vyššiu rýchlosť.
 - [ ] A2.5 Pridať zrýchlenie a spomalenie. **Test:** pohyb sa rozbieha a zastavuje prirodzene bez trhnutia.
@@ -214,7 +214,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 2. Prečítaj súvisiaci kód a testy.
 3. Implementuj iba rozsah danej úlohy.
 4. Pridaj automatické testy pre logiku a Playwright smoke/E2E test pre správanie v prehliadači, keď je to vhodné.
-5. Spusť formátovanie, lint, TypeScript, unit testy, E2E a produkčný Pages build.
+5. Spusť formátovanie, lint, unit testy, E2E a produkčný Pages build. Projekt používa čistý JavaScript; TypeScript ani typová kontrola sa už nespúšťajú.
 6. Oprav všetky zlyhania a zopakuj celý balík.
 7. Až po úspechu vytvor jeden commit priamo na `main`.
 8. Over commit a CI; potom aktualizuj stav tejto úlohy a jej dôkaz.
@@ -238,9 +238,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A2.2 — Pridať virtuálny joystick pre dotykové zariadenia.**
+**A2.3 — Pridať klávesnicu a myš pre tablet.**
 
-Vytvor samostatný dotykový ovládací modul s dead-zone, normalizovaným vektorom smeru a bezpečným resetom pri pustení dotyku, prerušení pointeru alebo strate focusu. Zatiaľ ho nepripájaj k pohybu postavy; najprv musí byť ovládací vstup testovateľný samostatne. **Test:** všetky smery, diagonály s normalizovanou veľkosťou, dead-zone, pointer cancel, multitouch a bezpečné správanie pri prerušení dotyku.
+Vytvor renderer-independent mapovanie klávesnice a myši na rovnaký vstupný vektor ako joystick. Ovládanie má podporovať WASD/šípky a myš ako alternatívny vstup; pri súčasnom dotyku a klávesnici musí byť výsledok deterministický. Zatiaľ ho nepripájaj k pohybu postavy. **Test:** WASD, šípky, uvoľnenie klávesov, focus loss, klik/ťah myšou, kombinácia vstupov a nulový vstup po prerušení.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
