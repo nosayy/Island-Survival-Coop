@@ -2,7 +2,11 @@ import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
 import { createStarterCollectables } from "../../../shared/world/collectable";
 import { createPlayerEntity } from "../../../shared/player/player-entity";
-import { addInventoryItem, createInventory, removeInventoryItem } from "../../../shared/player/inventory";
+import {
+  addInventoryItem,
+  createInventory,
+  removeInventoryItem,
+} from "../../../shared/player/inventory";
 import { selectInteractionTarget } from "../../../shared/player/interaction-targeting";
 import { collectResource } from "../../../shared/world/collectable";
 import { resolvePlayerCollisions } from "../../../shared/player/player-collision";

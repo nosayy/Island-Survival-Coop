@@ -53,13 +53,15 @@ test("opens the inventory from the touch interface", async ({ page }) => {
   await expect(canvas).toHaveAttribute("data-inventory-open", "true");
 });
 
-
 test("drops one collected item from the open inventory", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await page.keyboard.press("e");
-  await expect(canvas).toHaveAttribute("data-inventory-items", '[{"itemId":"driftwood","amount":1}]');
+  await expect(canvas).toHaveAttribute(
+    "data-inventory-items",
+    '[{"itemId":"driftwood","amount":1}]',
+  );
   await page.keyboard.press("i");
   await expect(canvas).toHaveAttribute("data-inventory-open", "true");
   await expect(canvas).toHaveAttribute("data-inventory-drop-buttons", "1");
