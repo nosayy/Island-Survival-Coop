@@ -45,7 +45,13 @@ export class BootScene extends Phaser.Scene {
     );
     const inputVector = combineMovementVectors(joystickVector, keyboardVector);
     this.player = updatePlayerMovement(this.player, inputVector, delta);
-    this.playerRenderer?.render(this.island, this.player, this.scale.width, this.scale.height, time);
+    this.playerRenderer?.render(
+      this.island,
+      this.player,
+      this.scale.width,
+      this.scale.height,
+      time,
+    );
   }
 
   drawIsland() {
