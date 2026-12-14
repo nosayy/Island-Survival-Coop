@@ -123,7 +123,7 @@ export class PlayerRenderer {
     dataset.playerX = player.position.x.toFixed(3);
     dataset.playerY = player.position.y.toFixed(3);
     dataset.playerDirection = player.direction;
-    dataset.playerMotion = player.motionState;
+    dataset.playerMotion = animation.motionState;
     dataset.playerAnimationFrame = String(animation.frameIndex);
     dataset.playerVelocityX = player.velocity.x.toFixed(3);
     dataset.playerVelocityY = player.velocity.y.toFixed(3);

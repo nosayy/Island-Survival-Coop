@@ -93,9 +93,25 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - A2.5: `player-movement.js` používa zrýchlenie, brzdenie a 60 Hz interné kroky, aby pohyb zostal stabilný pri rôznych FPS. Testy pokrývajú rozbeh, maximálnu rýchlosť, spomalenie, postupnú zmenu smeru, analógovú silu a ekvivalentné frame delta. Playwright overuje, že rýchlosť po pustení joysticku/klávesnice klesá a postava sa zastaví. CI `49214962305` — 78 unit testov, 5 browser testov, formátovanie, ESLint, produkčný build a Pages deploy prešli.
 
 ## 4. Vizuálna premena — aktívna priorita
-- [~] Vytvoriť jednotný geometrický low-poly štýl pre štartovací ostrov, dekorácie, pracovný stôl a hráčsku postavu. Prvý renderovací priechod je v commite `637050e`; CI najprv zlyhalo na formátovaní CSS, automatický formatter následne upravil JavaScript a CSS formátovanie bolo opravené v commite `823748f`. Vyžaduje sa opakovaná CI kontrola a nové screenshoty.
-- [ ] Prerobiť celý ostrov: členité pobrežie, prirodzenejšie plochy terénu, výškové hrany, vegetačné skupiny, skalné formácie a vodné detaily.
-- [ ] Vytvoriť konzistentné herné assety pre hráča, zdroje, pracoviská, stavby a UI; neoznačiť za hotové bez vizuálnej kontroly screenshotov.
+
+### Záväzný výtvarný štandard
+- Celá hra používa **geometrický low-poly / 2.5D štýl**: objekty sa skladajú z ostrých mnohouholníkov a jasne oddelených farebných plôch. Zaoblený kreslený/želatínový vzhľad sa nepoužíva.
+- **Stromy a rastliny:** vrstvené trojuholníky a polygonálne listy, viac odtieňov zelenej, čitateľná svetlá a tienistá strana.
+- **Skaly:** nepravidelné brúsené mnohouholníky s kontrastnými svetlými a tmavými fazetami.
+- **Voda:** geometrické odlesky, polygonálne farebné plochy a jemné pohyblivé svetelné detaily.
+- **Terén:** väčšie súvislé nepravidelné plochy, ostré fazety, výškové bočné steny a plynulé farebné prechody; nie sterilná šachovnica.
+- **Budovy, predmety a postavy:** rovnaká polygonálna geometria, konzistentná mierka, hrany a materiálové farby. Žiadne miešanie s mäkkými zaoblenými placeholdermi.
+- **Svetlo:** jeden konzistentný smer osvetlenia pre všetky objekty; gradienty slúžia na objem a atmosféru, nie na rozmazanie hrán.
+- **Technika:** SVG/Canvas polygonálne plochy, opätovné používanie geometrie a obmedzenie zbytočných draw callov; cieľom je plynulý beh na Android zariadeniach aj pri veľkom počte objektov.
+- **Paleta:** lesná zelená `#527B50`, zem `#A18A60`, voda `#7899A3`, drevo `#C58D55`, kameň `#69717B`, atmosféra `#D5C9A6`.
+
+### Stav a úlohy
+- [~] Prvý renderovací priechod: ostrovné plochy, palmy, skaly, paprade, pracovný stôl a hráč dostali prvé geometrické úpravy v commite `637050e`. Zatiaľ nejde o hotový ani vizuálne schválený výsledok.
+- [ ] Opraviť a znovu overiť browser smoke testy po prvom art passe; posledný run `49282441849` zlyhal na chýbajúcom/nesprávnom `data-player-motion="idle"` a deploy bol preskočený.
+- [ ] Prerobiť celý ostrov: členité pobrežie, prirodzené terénne plochy, výškové hrany, vegetačné skupiny, skalné formácie a polygonálnu vodu.
+- [ ] Zjednotiť všetky assety: hráč, zdroje, pracoviská, budovy, rastliny, zvieratá, predmety a UI.
+- [ ] Každý vizuálny cyklus uzavrieť: browser test → screenshot → vizuálna kontrola → oprava → nový screenshot. Uvádzať presné cesty screenshotov; Android vzhľad označiť ako overený až po používateľovom teste.
+- [ ] Overiť výkon pri veľkom počte dekorácií na Android zariadeniach; browser FPS nie je náhradou za fyzický test.
 
 ## 5. Hlavná roadmapa — v tomto poradí
 
