@@ -53,7 +53,22 @@ test("opens the inventory from the touch interface", async ({ page }) => {
   await expect(canvas).toHaveAttribute("data-inventory-open", "true");
 });
 
-test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
+
+test("drops one collected item from the open inventory", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 722 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-inventory-items", '[{"itemId":"driftwood","amount":1}]');
+  await page.keyboard.press("i");
+  await expect(canvas).toHaveAttribute("data-inventory-open", "true");
+  await expect(canvas).toHaveAttribute("data-inventory-drop-buttons", "1");
+  await page.mouse.click(100, 158);
+  await expect(canvas).toHaveAttribute("data-last-dropped-item", "driftwood");
+  await expect(canvas).toHaveAttribute("data-inventory-items", "[]");
+  await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  0/12");
+});
+\ntest("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
   const canvas = page.locator("#game-root canvas");
