@@ -121,6 +121,9 @@ jobs:
       - name: Production GitHub Pages build
         run: npm run build:pages
 
+      - name: Archive verified Pages build
+        run: tar -czf pages-build.tar.gz -C dist .
+
       - name: Upload quality evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -130,7 +133,7 @@ jobs:
             npm-audit.json
             playwright-report/
             test-results/
-            dist/
+            pages-build.tar.gz
           if-no-files-found: warn
           retention-days: 3
 
@@ -155,6 +158,11 @@ jobs:
         with:
           name: quality-evidence
           path: .
+
+      - name: Restore verified Pages build
+        run: |
+          mkdir -p dist
+          tar -xzf pages-build.tar.gz -C dist
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
