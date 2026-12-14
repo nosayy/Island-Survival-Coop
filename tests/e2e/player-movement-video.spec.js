@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+async function startFreshGame(page) {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.reload();
+}
+
 test.use({ video: "on" });
 
 test("records an eight-direction player movement review", async ({ page }) => {
@@ -10,7 +16,7 @@ test("records an eight-direction player movement review", async ({ page }) => {
     }
   });
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
   await expect(canvas).toHaveAttribute("data-player-motion", "idle");

@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+async function startFreshGame(page) {
+  await startFreshGame(page);
+  await page.evaluate(() => localStorage.removeItem("island-survival-coop.save.v1"));
+  await page.reload();
+}
+
 test("collects the nearby starter driftwood once with the E key", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.addInitScript(() => {
@@ -8,7 +14,7 @@ test("collects the nearby starter driftwood once with the E key", async ({ page 
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-world-collectables", "1");
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  0/12");
@@ -34,7 +40,7 @@ test("shows a touch collect button and collects the nearby driftwood", async ({ 
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-interaction-button-visible", "true");
   await page.mouse.click(289, 646);
@@ -54,7 +60,7 @@ test("opens and closes the inventory with the I key", async ({ page }) => {
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-inventory-open", "false");
   await page.keyboard.press("i");
@@ -71,7 +77,7 @@ test("opens the inventory from the touch interface", async ({ page }) => {
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await page.mouse.click(82, 72);
   await expect(canvas).toHaveAttribute("data-inventory-open", "true");
@@ -85,7 +91,7 @@ test("drops one item into the world and allows picking it up again", async ({ pa
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
   await page.keyboard.press("e");
@@ -119,7 +125,7 @@ test("drops one item into the world and allows picking it up again", async ({ pa
 
 test("restores collected resources and inventory after reloading the game", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-game-save-loaded", "false");
   await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
@@ -141,7 +147,7 @@ test("crafts two wooden pegs at the nearby workbench and persists the result", a
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-crafting-station", "starter-workbench");
   await expect(canvas).toHaveAttribute("data-crafting-station-nearby", "true");
@@ -176,7 +182,7 @@ test("loads the game shell and renders the data-driven starter island", async ({
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   await expect(page).toHaveTitle("Island Survival Co-op");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toBeVisible();
@@ -195,7 +201,7 @@ test("responds to joystick pointer movement and resets on release", async ({ pag
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-virtual-joystick", "ready");
   const initialPlayerX = Number(await canvas.getAttribute("data-player-x"));
@@ -233,7 +239,7 @@ test("maps keyboard and mouse drag to normalized movement input", async ({ page 
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
 
   await expect(canvas).toHaveAttribute("data-keyboard-mouse-ready", "true");
@@ -262,7 +268,7 @@ test("moves the player with keyboard input and returns to idle on release", asyn
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   const initialX = Number(await canvas.getAttribute("data-player-x"));
 
@@ -294,7 +300,7 @@ test("keeps the data-driven island rendered after a mobile resize", async ({ pag
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
   await expect(canvas).toHaveAttribute("data-world-decorations", "6");
@@ -312,7 +318,7 @@ test("stops the player at the shoreline instead of walking into water", async ({
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   const initialY = Number(await canvas.getAttribute("data-player-y"));
 
@@ -341,7 +347,7 @@ test("stops the player against the central rock formation", async ({ page }) => 
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
 
   // The deterministic spawn is at (12, 3); moving south reaches the rock at (12, 8).
@@ -368,7 +374,7 @@ test("keeps the player inside the island boundary", async ({ page }) => {
       sessionStorage.setItem("island-test-save-reset", "1");
     }
   });
-  await page.goto("/");
+  await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
   // Moving west from the deterministic spawn reaches the western shoreline.
   await page.keyboard.down("a");
