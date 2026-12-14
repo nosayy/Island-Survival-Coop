@@ -17,14 +17,19 @@ test("responds to joystick pointer movement and resets on release", async ({ pag
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-virtual-joystick", "ready");
+  const initialPlayerX = Number(await canvas.getAttribute("data-player-x"));
   await page.mouse.move(77, 645);
   await page.mouse.down();
   await page.mouse.move(126, 645);
   await expect(canvas).toHaveAttribute("data-joystick-active", "true");
   await expect(canvas).toHaveAttribute("data-joystick-x", "1.000");
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-x")))
+    .toBeGreaterThan(initialPlayerX);
   await page.mouse.up();
   await expect(canvas).toHaveAttribute("data-joystick-active", "false");
   await expect(canvas).toHaveAttribute("data-joystick-x", "0.000");
+  await expect(canvas).toHaveAttribute("data-player-motion", "idle");
 });
 
 test("maps keyboard and mouse drag to normalized movement input", async ({ page }) => {

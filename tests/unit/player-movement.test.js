@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createStarterIsland } from "../../src/shared/world/island";
-import { createPlayerEntity } from "../../src/shared/player/player-entity";
+import {
+  createPlayerEntity,
+  validatePlayerEntity,
+} from "../../src/shared/player/player-entity";
 import {
   combineMovementVectors,
   getScreenDirection,
@@ -111,6 +114,15 @@ describe("player movement", () => {
 
     expect(combined).toEqual({ x: 1, y: 0 });
     expect(Math.hypot(moved.velocity.x, moved.velocity.y)).toBeCloseTo(2.4);
+  });
+
+  it("keeps a moving player entity valid for persistence", () => {
+    const island = createStarterIsland();
+    const player = createPlayerEntity("local-player", island);
+    const moved = updatePlayerMovement(player, { x: 1, y: 0 }, 250);
+
+    expect(moved.motionState).toBe("walking");
+    expect(validatePlayerEntity(moved, island)).toEqual([]);
   });
 
   it("maps screen vectors to the eight facing directions", () => {

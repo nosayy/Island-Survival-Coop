@@ -6,14 +6,29 @@ export class PlayerRenderer {
   constructor(scene) {
     this.scene = scene;
     this.graphics = scene.add.graphics().setDepth(10);
+    this.island = null;
+    this.query = null;
+    this.layoutKey = null;
+    this.layout = null;
   }
 
   render(island, player, viewportWidth, viewportHeight) {
-    const layout = createRenderLayout(island, viewportWidth, viewportHeight);
+    if (this.island !== island) {
+      this.island = island;
+      this.query = createIslandQuery(island);
+      this.layoutKey = null;
+    }
+
+    const layoutKey = `${viewportWidth}x${viewportHeight}`;
+    if (this.layoutKey !== layoutKey) {
+      this.layout = createRenderLayout(island, viewportWidth, viewportHeight);
+      this.layoutKey = layoutKey;
+    }
+
+    const layout = this.layout;
     const projected = worldToIsometric(player.position, layout.dimensions);
-    const query = createIslandQuery(island);
     const elevation =
-      query.getElevationAt(Math.round(player.position.x), Math.round(player.position.y)) ?? 0;
+      this.query.getElevationAt(Math.round(player.position.x), Math.round(player.position.y)) ?? 0;
     const anchorX = projected.x + layout.offsetX;
     const anchorY = projected.y + layout.offsetY - elevation * layout.elevationStep;
     const scale = layout.dimensions.tileHeight / 16;
@@ -61,5 +76,12 @@ export class PlayerRenderer {
 
   destroy() {
     this.graphics.destroy();
+    delete this.scene.game.canvas.dataset.playerX;
+    delete this.scene.game.canvas.dataset.playerY;
+    delete this.scene.game.canvas.dataset.playerDirection;
+    delete this.scene.game.canvas.dataset.playerMotion;
+    this.island = null;
+    this.query = null;
+    this.layout = null;
   }
 }
