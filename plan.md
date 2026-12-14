@@ -115,8 +115,8 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - [x] A2.9 Pridať základné interakčné cielenie. Modul `src/shared/player/interaction-targeting.js` vyberá najbližší povolený cieľ, kontroluje dosah a priechodnú priamu viditeľnosť; pri rovnakej vzdialenosti používa stabilné ID. Testy pokrývajú dosah, prekážku, vypnuté ciele, nerozhodný výber aj neplatné vstupy. CI `49244187491` — lint, unit testy, browser smoke testy, produkčný build a Pages deploy prešli. Cielenie zatiaľ nie je napojené na hernú akciu; to patrí do A3.1.
 
 #### A3. Prvá skutočná herná slučka
-- [ ] A3.1 Pridať jeden zberateľný objekt (napr. konár). **Test:** dosah, interakcia, odobratie zo sveta a žiadne dvojité získanie.
-- [ ] A3.2 Pridať jednoduchý inventár a zobrazenie získaného predmetu. **Test:** počet, kapacita, pridanie a odobratie.
+- [x] A3.1 Pridať jeden zberateľný objekt (konár). Implementované: dátový model a jednorazové vyzdvihnutie, vykreslenie, výber cieľa cez A2.9, kláves E aj dotykové tlačidlo. Automatické testy dosahu/prekážky/jednorazového zberu a E2E zberu prešli v CI `49246261965`. **Zostáva:** používateľské overenie na Androide (pozri sekciu 8).
+- [~] A3.2 Pridať jednoduchý inventár a zobrazenie získaného predmetu. Implementované: kapacita 12 slotov, pridanie/odobranie v dátovom modeli, HUD, otvárateľný panel klávesom I a dotykom, tlačidlo na odobratie jedného kusu z inventára. Inventár je zatiaľ iba v pamäti aktuálnej relácie; odobratý predmet sa zatiaľ nevracia do sveta. Základ inventára a panel prešli CI `49249240480`; posledná zmena odoberania čaká na opravu E2E testu. **Zostáva:** úspešná CI pre aktuálnu verziu, návrat odhodeného predmetu do sveta a používateľské overenie na Androide.
 - [ ] A3.3 Pridať jeden jednoduchý recept a pracovný bod. **Test:** správne suroviny sa spotrebujú iba raz a vznikne správny predmet.
 - [ ] A3.4 Pridať jednu použiteľnú staviteľnú vec (napr. jednoduchý prístrešok alebo ohnisko). **Test:** umiestnenie, kolízie a zobrazenie po opätovnom načítaní.
 - [ ] A3.5 Pridať základnú spätnú väzbu: interakčné ikony, zvuky/efekty podľa možností, potvrdenie získania a chybové stavy. **Test:** hráč rozumie výsledku každej akcie.
@@ -246,9 +246,23 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A3.1 — Pridať prvý skutočný zberateľný objekt.**
+**A3.2 — Dokončiť správanie inventára a odhadzovanie predmetov.**
 
-Najprv vytvor dátový model zberateľného objektu a jeho bezpečnú jednorazovú akciu; následne ho umiestni na vhodné priechodné miesto ostrova, vykresli a napoj na A2.9. Testuj dosah, blokovanie, odobratie zo sveta a ochranu pred dvojitým získaním.
+Najprv opraviť zlyhávajúci browser test po poslednej zmene tlačidla ODHODIŤ. Potom zmeniť odhodenie tak, aby predmet vznikol ako zberateľný objekt na bezpečnom priechodnom mieste pri hráčovi a dal sa znovu zdvihnúť. Overiť plný inventár, viac kusov, opätovný zber a žiadne duplikáty. Až potom pridať ukladanie inventára.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
+
+
+## 8. Čo má používateľ overiť na Androide
+
+Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. Automatické CI ich nenahrádza.
+
+- [ ] Otvoriť https://nosayy.github.io/Island-Survival-Coop/ na telefóne a potvrdiť, že sa ostrov načíta bez čiernej obrazovky alebo chybového hlásenia.
+- [ ] Pohybovať postavou joystickom vo všetkých smeroch; potvrdiť, že sa zastaví pri vode, skalách a hranici ostrova.
+- [ ] Prísť ku konáru a stlačiť ZOBRAŤ; potvrdiť, že konár zmizne zo sveta a v HUD pribudne „Konár ×1“.
+- [ ] Otvoriť batoh dotykovým tlačidlom; potvrdiť, že sa zobrazí obsah a tlačidlo ODHODIŤ.
+- [ ] Zavrieť a znovu otvoriť batoh; potvrdiť, že sa obsah nestratí počas otvorenia/zatvorenia panelu.
+- [ ] Zatiaľ NEPOVAŽOVAŤ odhodenie za hotové: aktuálna implementácia predmet z inventára odstráni, ale ešte ho neuloží späť do sveta.
+
+Používateľské výsledky doplniť po jednotlivých bodoch; nič neoznačovať automaticky.
