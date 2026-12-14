@@ -68,7 +68,8 @@ test("drops one collected item from the open inventory", async ({ page }) => {
   await expect(canvas).toHaveAttribute("data-inventory-items", "[]");
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  0/12");
 });
-\ntest("loads the game shell and renders the data-driven starter island", async ({ page }) => {
+
+test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
   const canvas = page.locator("#game-root canvas");
