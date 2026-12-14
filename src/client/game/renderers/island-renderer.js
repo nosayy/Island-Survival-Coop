@@ -68,14 +68,19 @@ export class IslandRenderer {
   constructor(scene) {
     this.scene = scene;
     this.graphics = scene.add.graphics().setDepth(0);
-    this.collectableGraphics = scene.add.graphics();
-    this.collectableAnchor = null;
+    this.collectableGraphics = new Map();
   }
   render(island, viewportWidth, viewportHeight, cameraOffset = { x: 0, y: 0 }, collectables = []) {
     this.graphics.clear();
     this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
-    this.collectableGraphics.clear();
-    this.collectableAnchor = null;
+    const visibleCollectables = collectables.filter((entry) => !entry.collected);
+    const visibleIds = new Set(visibleCollectables.map((entry) => entry.id));
+    for (const [id, entry] of this.collectableGraphics) {
+      if (!visibleIds.has(id)) {
+        entry.graphics.destroy();
+        this.collectableGraphics.delete(id);
+      }
+    }
     const layout = createRenderLayout(island, viewportWidth, viewportHeight);
     const orderedCells = getIslandDrawOrder(island);
     const decorations = getDecorationDrawOrder(createStarterIslandDecorations(island));
@@ -90,59 +95,62 @@ export class IslandRenderer {
     this.scene.game.canvas.dataset.islandId = island.id;
     this.scene.game.canvas.dataset.worldTiles = String(orderedCells.length);
     this.scene.game.canvas.dataset.worldDecorations = String(decorations.length);
-    const visibleCollectables = collectables.filter((entry) => !entry.collected);
-    const firstCollectable = visibleCollectables[0];
-    if (firstCollectable) {
-      const projected = worldToIsometric(firstCollectable.position, layout.dimensions);
-      const cell = cellsByPosition.get(
-        `${firstCollectable.position.x},${firstCollectable.position.y}`,
-      );
+    for (const collectable of visibleCollectables) {
+      const projected = worldToIsometric(collectable.position, layout.dimensions);
+      const cell = cellsByPosition.get(`${collectable.position.x},${collectable.position.y}`);
       const anchor = {
         x: projected.x + layout.offsetX,
         y: projected.y + layout.offsetY - (cell?.elevation ?? 0) * layout.elevationStep,
       };
-      this.collectableAnchor = anchor;
-      this.drawCollectable(firstCollectable, anchor, layout, cameraOffset);
+      let entry = this.collectableGraphics.get(collectable.id);
+      if (!entry) {
+        entry = { graphics: this.scene.add.graphics(), anchor };
+        this.collectableGraphics.set(collectable.id, entry);
+      }
+      entry.anchor = anchor;
+      this.drawCollectable(entry.graphics, collectable, anchor, layout, cameraOffset);
     }
     this.scene.game.canvas.dataset.worldCollectables = String(visibleCollectables.length);
   }
   setCameraOffset(cameraOffset) {
     this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
-    if (this.collectableAnchor) {
-      this.collectableGraphics.setPosition(
-        this.collectableAnchor.x + cameraOffset.x,
-        this.collectableAnchor.y + cameraOffset.y,
+    for (const entry of this.collectableGraphics.values()) {
+      entry.graphics.setPosition(
+        entry.anchor.x + cameraOffset.x,
+        entry.anchor.y + cameraOffset.y,
       );
     }
   }
   destroy() {
     this.graphics.destroy();
-    this.collectableGraphics.destroy();
+    for (const entry of this.collectableGraphics.values()) entry.graphics.destroy();
+    this.collectableGraphics.clear();
   }
-  drawCollectable(collectable, anchor, layout, cameraOffset) {
+  drawCollectable(graphics, collectable, anchor, layout, cameraOffset) {
     const scale = layout.dimensions.tileHeight / 16;
-    this.collectableGraphics.setPosition(anchor.x + cameraOffset.x, anchor.y + cameraOffset.y);
-    this.collectableGraphics.setDepth(anchor.y + 1);
-    this.collectableGraphics.fillStyle(0x102b20, 0.25);
-    this.collectableGraphics.fillEllipse(0, -1 * scale, 16 * scale, 5 * scale);
-    this.collectableGraphics.fillStyle(0x65452e, 1);
-    this.collectableGraphics.fillRoundedRect(
+    graphics.clear();
+    graphics.setPosition(anchor.x + cameraOffset.x, anchor.y + cameraOffset.y);
+    graphics.setDepth(anchor.y + 1);
+    graphics.fillStyle(0x102b20, 0.25);
+    graphics.fillEllipse(0, -1 * scale, 16 * scale, 5 * scale);
+    graphics.fillStyle(0x65452e, 1);
+    graphics.fillRoundedRect(
       -7 * scale,
       -5 * scale,
       13 * scale,
       3 * scale,
       1.5 * scale,
     );
-    this.collectableGraphics.fillStyle(0x9a7046, 1);
-    this.collectableGraphics.fillRoundedRect(
+    graphics.fillStyle(0x9a7046, 1);
+    graphics.fillRoundedRect(
       -5 * scale,
       -7 * scale,
       12 * scale,
       3 * scale,
       1.5 * scale,
     );
-    this.collectableGraphics.fillStyle(0xc39a65, 1);
-    this.collectableGraphics.fillCircle(6 * scale, -5.5 * scale, 1.2 * scale);
+    graphics.fillStyle(0xc39a65, 1);
+    graphics.fillCircle(6 * scale, -5.5 * scale, 1.2 * scale);
   }
   drawDecoration(decoration, layout) {
     const anchor = projectDecorationAnchor(decoration, layout);

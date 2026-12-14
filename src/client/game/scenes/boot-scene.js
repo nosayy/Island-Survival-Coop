@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
-import { createStarterCollectables } from "../../../shared/world/collectable";
+import { createStarterCollectables, dropResource } from "../../../shared/world/collectable";
 import { createPlayerEntity } from "../../../shared/player/player-entity";
 import {
   addInventoryItem,
@@ -218,11 +218,25 @@ export class BootScene extends Phaser.Scene {
   }
 
   dropInventoryItem(itemId) {
+    const worldResult = dropResource(
+      this.collectables,
+      this.island,
+      this.player.position,
+      itemId,
+      1,
+    );
+    if (!worldResult.dropped) {
+      this.game.canvas.dataset.dropFailed = "no-safe-ground";
+      return;
+    }
     const result = removeInventoryItem(this.inventory, itemId, 1);
     if (result.removed !== 1) return;
+    this.collectables = worldResult.collectables;
     this.inventory = result.inventory;
     this.game.canvas.dataset.lastDroppedItem = itemId;
+    this.game.canvas.dataset.dropFailed = "";
     this.updateInventoryDebugData();
+    this.drawIsland();
   }
 
   toggleInventory() {

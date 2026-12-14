@@ -53,7 +53,7 @@ test("opens the inventory from the touch interface", async ({ page }) => {
   await expect(canvas).toHaveAttribute("data-inventory-open", "true");
 });
 
-test("drops one collected item from the open inventory", async ({ page }) => {
+test("drops one item into the world and allows picking it up again", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
@@ -69,6 +69,17 @@ test("drops one collected item from the open inventory", async ({ page }) => {
   await expect(canvas).toHaveAttribute("data-last-dropped-item", "driftwood");
   await expect(canvas).toHaveAttribute("data-inventory-items", "[]");
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  0/12");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "1");
+  await expect(canvas).toHaveAttribute("data-interaction-target", /^dropped-driftwood-/);
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(canvas).toHaveAttribute(
+    "data-inventory-items",
+    '[{"itemId":"driftwood","amount":1}]',
+  );
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-inventory-items", '[{"itemId":"driftwood","amount":1}]');
+  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
 });
 
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {

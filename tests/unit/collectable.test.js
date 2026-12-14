@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collectResource, createStarterCollectables } from "../../src/shared/world/collectable";
+import { collectResource, createStarterCollectables, dropResource } from "../../src/shared/world/collectable";
 import { createStarterIsland } from "../../src/shared/world/island";
 
 describe("starter collectables", () => {
@@ -55,5 +55,51 @@ describe("starter collectables", () => {
       ),
     };
     expect(createStarterCollectables(blockedIsland)).toEqual([]);
+  });
+});
+
+
+describe("dropped world resources", () => {
+  it("drops an item on the nearest free passable tile near the player", () => {
+    const island = createStarterIsland();
+    const initial = createStarterCollectables(island);
+    const collected = collectResource(initial, "driftwood-01");
+    const result = dropResource(collected.collectables, island, { x: 12, y: 3 }, "driftwood");
+
+    expect(result.dropped).toBe(true);
+    expect(result.collectable).toMatchObject({
+      id: "dropped-driftwood-01",
+      itemId: "driftwood",
+      amount: 1,
+      collected: false,
+    });
+    expect(result.collectable.position).not.toEqual({ x: 12, y: 3 });
+    const cell = island.cells.find(
+      (entry) => entry.x === result.collectable.position.x && entry.y === result.collectable.position.y,
+    );
+    expect(cell?.passable).toBe(true);
+    expect(collected.collectables).toHaveLength(1);
+    expect(result.collectables).toHaveLength(2);
+  });
+
+  it("uses a different free tile and unique id for each active dropped resource", () => {
+    const island = createStarterIsland();
+    const first = dropResource([], island, { x: 12, y: 3 }, "driftwood");
+    const second = dropResource(first.collectables, island, { x: 12, y: 3 }, "driftwood");
+
+    expect(second.dropped).toBe(true);
+    expect(second.collectable.id).not.toBe(first.collectable.id);
+    expect(second.collectable.position).not.toEqual(first.collectable.position);
+  });
+
+  it("leaves the world unchanged when no safe tile is available", () => {
+    const island = createStarterIsland();
+    const blockedIsland = { ...island, cells: island.cells.map((cell) => ({ ...cell, passable: false })) };
+    const collectables = createStarterCollectables(island);
+    const result = dropResource(collectables, blockedIsland, { x: 12, y: 3 }, "driftwood");
+
+    expect(result.dropped).toBe(false);
+    expect(result.collectables).toBe(collectables);
+    expect(result.collectable).toBeNull();
   });
 });
