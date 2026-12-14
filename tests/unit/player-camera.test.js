@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { getPlayerCameraOffset } from "../../src/shared/player/player-camera";
-const layout = { dimensions: { tileWidth: 32, tileHeight: 16 }, offsetX: 100, offsetY: 80, zoom: 1.55 };
+const layout = {
+  dimensions: { tileWidth: 32, tileHeight: 16 },
+  offsetX: 100,
+  offsetY: 80,
+  zoom: 1.55,
+};
 describe("player camera offset", () => {
   it("places the player near the viewport centre", () => {
     expect(getPlayerCameraOffset({ position: { x: 4, y: 6 } }, layout, 400, 300)).toEqual({
