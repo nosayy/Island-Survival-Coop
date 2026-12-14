@@ -27,34 +27,17 @@ test("records an eight-direction player movement review", async ({ page }) => {
   await page.waitForTimeout(500);
   await canvas.focus();
 
-  // The default spawn is close to the northern beach. Move into the open
-  // interior first so all eight review directions have clear space.
-  await page.keyboard.down("s");
-  await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-x")))
-    .toBeGreaterThan(14.8);
-  await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-y")))
-    .toBeGreaterThan(5.8);
-  await page.keyboard.up("s");
-  await expect
-    .poll(async () =>
-      Math.hypot(
-        Number(await canvas.getAttribute("data-player-velocity-x")),
-        Number(await canvas.getAttribute("data-player-velocity-y")),
-      ),
-    )
-    .toBeLessThan(0.001);
-
+  // Start by moving inland, then follow a closed loop so no direction
+  // pushes the player into the northern beach before the review is complete.
   const movements = [
-    { keys: ["w"], direction: "north" },
-    { keys: ["w", "d"], direction: "north-east" },
-    { keys: ["d"], direction: "east" },
-    { keys: ["s", "d"], direction: "south-east" },
     { keys: ["s"], direction: "south" },
     { keys: ["s", "a"], direction: "south-west" },
     { keys: ["a"], direction: "west" },
     { keys: ["w", "a"], direction: "north-west" },
+    { keys: ["w"], direction: "north" },
+    { keys: ["w", "d"], direction: "north-east" },
+    { keys: ["d"], direction: "east" },
+    { keys: ["s", "d"], direction: "south-east" },
   ];
 
   for (const movement of movements) {
