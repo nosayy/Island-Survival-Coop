@@ -60,6 +60,11 @@ export class KeyboardMouseInput {
 
   handleKeyDown = (event) => {
     const key = event.key.toLowerCase();
+    if (key === "i") {
+      event.preventDefault();
+      this.scene.events.emit("toggle-inventory");
+      return;
+    }
     if (key === "e") {
       event.preventDefault();
       this.scene.events.emit("interact");
