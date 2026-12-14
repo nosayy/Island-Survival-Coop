@@ -1,6 +1,7 @@
 import { isometricToWorld } from "../math";
 
 // Player movement uses world-grid units per second after the isometric transform.
+// Analog input strength remains proportional after conversion.
 // A normalized screen vector is converted before its world-space speed is applied.
 export const DEFAULT_PLAYER_SPEED = 2.4;
 export const DEFAULT_ISOMETRIC_DIMENSIONS = Object.freeze({
