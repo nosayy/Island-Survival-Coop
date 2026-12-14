@@ -74,7 +74,7 @@ export class IslandRenderer {
   render(island, viewportWidth, viewportHeight, cameraOffset = { x: 0, y: 0 }, collectables = []) {
     this.graphics.clear();
     const layout = createRenderLayout(island, viewportWidth, viewportHeight);
-    this.graphics.setScale(layout.zoom);
+    this.graphics.setScale?.(layout.zoom);
     this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
     const visibleCollectables = collectables.filter((entry) => !entry.collected);
     const visibleIds = new Set(visibleCollectables.map((entry) => entry.id));
@@ -119,7 +119,7 @@ export class IslandRenderer {
     this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
     for (const entry of this.collectableGraphics.values()) {
       const zoom = this.layout?.zoom ?? 1;
-      entry.graphics.setScale(zoom);
+      entry.graphics.setScale?.(zoom);
       entry.graphics.setPosition(
         entry.anchor.x * zoom + cameraOffset.x,
         entry.anchor.y * zoom + cameraOffset.y,
@@ -135,7 +135,7 @@ export class IslandRenderer {
     // Keep resources readable on portrait phones, where the island tiles are small.
     const scale = Math.max(1, layout.dimensions.tileHeight / 16);
     graphics.clear();
-    graphics.setScale(layout.zoom);
+    graphics.setScale?.(layout.zoom);
     graphics.setPosition(
       anchor.x * layout.zoom + cameraOffset.x,
       anchor.y * layout.zoom + cameraOffset.y,

@@ -49,13 +49,13 @@ export class PlayerRenderer {
     const bodyBob = walking && animation.frameIndex % 2 === 1 ? -0.6 * scale : 0;
 
     this.shadow.clear();
-    this.shadow.setScale(zoom);
+    this.shadow.setScale?.(zoom);
     this.shadow.setPosition(anchorX, anchorY - scale * zoom);
     this.shadow.fillStyle(0x10251c, 0.3);
     this.shadow.fillEllipse(0, 0, 13 * scale, 5 * scale);
 
     this.graphics.clear();
-    this.graphics.setScale(zoom);
+    this.graphics.setScale?.(zoom);
     this.graphics.setPosition(anchorX, anchorY);
     this.graphics.setDepth(anchorY);
     this.graphics.fillStyle(0x273b3b, 1);
