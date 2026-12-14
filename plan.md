@@ -248,7 +248,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 **A3.2 — Dokončiť správanie inventára a odhadzovanie predmetov.**
 
-Najprv opraviť zlyhávajúci browser test po poslednej zmene tlačidla ODHODIŤ. Potom zmeniť odhodenie tak, aby predmet vznikol ako zberateľný objekt na bezpečnom priechodnom mieste pri hráčovi a dal sa znovu zdvihnúť. Overiť plný inventár, viac kusov, opätovný zber a žiadne duplikáty. Až potom pridať ukladanie inventára.
+CI prešla po oprave testovacieho prostredia Phaser (commit `0f17c11`, workflow `49253205176`); browser smoke testy aj produkčný Pages build/deploy sú úspešné. Oprava kamery pre zberateľný konár je v commite `c400e1a` a jej automatické testy sú zahrnuté v úspešnej CI. Zostáva používateľské overenie na Androide a povinná vizuálna kontrola screenshotom aj videom. Potom zmeniť odhodenie tak, aby predmet vznikol ako zberateľný objekt na bezpečnom priechodnom mieste pri hráčovi a dal sa znovu zdvihnúť. Overiť plný inventár, viac kusov, opätovný zber a žiadne duplikáty. Až potom pridať ukladanie inventára.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
@@ -263,6 +263,7 @@ Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. A
 - [x] Prísť ku konáru a stlačiť ZOBRAŤ; potvrdiť zobrazenie tlačidla, zmiznutie konára a „Konár ×1“ v HUD. **Používateľ: OK (2026-12-14).**
 - [x] Otvoriť a zavrieť batoh dotykovým tlačidlom. **Používateľ: OK (2026-12-14).**
 - [x] Zavrieť a znovu otvoriť batoh; potvrdiť, že predmet zostane v inventári. **Používateľ: OK (2026-12-14).**
+- [ ] Po oprave kamery odísť od konára a potvrdiť, že zostáva na pôvodnom mieste vo svete. **Čaká na používateľské overenie; CI a Pages deploy prešli (2026-12-14).**
 - [ ] Overiť, že sa v otvorenom batohu zobrazuje tlačidlo ODHODIŤ a že sa dá použiť. **Ešte netestované.**
 - [ ] Overiť, že odhodený predmet spadne do sveta a dá sa znovu zdvihnúť. **Funkcia ešte nie je dokončená.**
 
