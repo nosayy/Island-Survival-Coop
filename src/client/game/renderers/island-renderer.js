@@ -71,7 +71,7 @@ export class IslandRenderer {
     this.collectableGraphics = new Map();
     this.layout = null;
   }
-  render(island, viewportWidth, viewportHeight, cameraOffset = { x: 0, y: 0 }, collectables = []) {
+  render(island, viewportWidth, viewportHeight, cameraOffset = { x: 0, y: 0 }, collectables = [], placedObjects = []) {
     this.graphics.clear();
     const layout = createRenderLayout(island, viewportWidth, viewportHeight);
     this.graphics.setScale?.(layout.zoom);
@@ -98,6 +98,8 @@ export class IslandRenderer {
     this.scene.game.canvas.dataset.islandId = island.id;
     this.scene.game.canvas.dataset.worldTiles = String(orderedCells.length);
     this.drawWorkbench(layout);
+    for (const object of placedObjects) this.drawShelter(object, layout);
+    this.scene.game.canvas.dataset.worldBuildables = String(placedObjects.length);
     this.scene.game.canvas.dataset.worldDecorations = String(decorations.length);
     for (const collectable of visibleCollectables) {
       const projected = worldToIsometric(collectable.position, layout.dimensions);
@@ -190,6 +192,56 @@ export class IslandRenderer {
     g.fillStyle(0xd1ad76, 1);
     g.fillRoundedRect(anchor.x + 5 * s, anchor.y - 29 * s, 7 * s, 2 * s, 1 * s);
     this.scene.game.canvas.dataset.craftingStation = STARTER_WORKBENCH.id;
+  }
+  drawShelter(object, layout) {
+    if (object.typeId !== "starter-shelter") return;
+    const projected = worldToIsometric(object.position, layout.dimensions);
+    const x = projected.x + layout.offsetX;
+    const y = projected.y + layout.offsetY - layout.elevationStep;
+    const s = layout.dimensions.tileHeight / 16;
+    const g = this.graphics;
+    g.fillStyle(0x10251c, 0.38);
+    g.fillEllipse(x, y, 46 * s, 15 * s);
+    // Angular timber frame, with the entrance left open and visible.
+    g.fillStyle(0x49311f, 1);
+    g.fillPoints([
+      new Phaser.Math.Vector2(x - 19 * s, y - 2 * s),
+      new Phaser.Math.Vector2(x - 16 * s, y - 2 * s),
+      new Phaser.Math.Vector2(x - 16 * s, y - 28 * s),
+      new Phaser.Math.Vector2(x - 19 * s, y - 26 * s),
+    ], true, true);
+    g.fillStyle(0x795334, 1);
+    g.fillPoints([
+      new Phaser.Math.Vector2(x + 16 * s, y - 2 * s),
+      new Phaser.Math.Vector2(x + 19 * s, y - 2 * s),
+      new Phaser.Math.Vector2(x + 19 * s, y - 26 * s),
+      new Phaser.Math.Vector2(x + 16 * s, y - 28 * s),
+    ], true, true);
+    g.fillStyle(0x65452b, 1);
+    g.fillPoints([
+      new Phaser.Math.Vector2(x - 22 * s, y - 25 * s),
+      new Phaser.Math.Vector2(x, y - 43 * s),
+      new Phaser.Math.Vector2(x + 22 * s, y - 25 * s),
+      new Phaser.Math.Vector2(x + 18 * s, y - 22 * s),
+      new Phaser.Math.Vector2(x, y - 36 * s),
+      new Phaser.Math.Vector2(x - 18 * s, y - 22 * s),
+    ], true, true);
+    g.fillStyle(0xb78a52, 1);
+    g.fillPoints([
+      new Phaser.Math.Vector2(x - 22 * s, y - 25 * s),
+      new Phaser.Math.Vector2(x, y - 43 * s),
+      new Phaser.Math.Vector2(x, y - 36 * s),
+      new Phaser.Math.Vector2(x - 18 * s, y - 22 * s),
+    ], true, true);
+    g.fillStyle(0x8d6740, 1);
+    g.fillPoints([
+      new Phaser.Math.Vector2(x, y - 43 * s),
+      new Phaser.Math.Vector2(x + 22 * s, y - 25 * s),
+      new Phaser.Math.Vector2(x + 18 * s, y - 22 * s),
+      new Phaser.Math.Vector2(x, y - 36 * s),
+    ], true, true);
+    g.lineStyle(1.2 * s, 0x3e2d20, 0.9);
+    g.lineBetween(x - 17 * s, y - 22 * s, x + 17 * s, y - 22 * s);
   }
   drawCollectable(graphics, collectable, anchor, layout, cameraOffset) {
     // Keep dropped resources readable, but slightly smaller than the previous mobile pass.
