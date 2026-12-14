@@ -11,6 +11,15 @@ describe("starter crafting", () => {
     expect(inventory.slots).toEqual([{ itemId: "driftwood", amount: 1 }]);
   });
 
+  it("crafts a shelter kit from four driftwood and four wooden pegs", () => {
+    let inventory = addInventoryItem(createInventory(), "driftwood", 4).inventory;
+    inventory = addInventoryItem(inventory, "wooden_peg", 4).inventory;
+    const result = craftRecipe(inventory, "starter-shelter-kit", STARTER_WORKBENCH.position);
+    expect(result.crafted).toBe(true);
+    expect(result.inventory.slots).toEqual([{ itemId: "shelter_kit", amount: 1 }]);
+    expect(inventory.slots).toHaveLength(2);
+  });
+
   it("does not consume materials when the player is too far from the workbench", () => {
     const inventory = addInventoryItem(createInventory(), "driftwood", 1).inventory;
     const result = craftRecipe(inventory, "wooden-peg", { x: 14, y: 3 });
