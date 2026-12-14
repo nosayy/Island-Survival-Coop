@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
 import { createStarterCollectables } from "../../../shared/world/collectable";
 import { createPlayerEntity } from "../../../shared/player/player-entity";
-import { addInventoryItem, createInventory } from "../../../shared/player/inventory";
+import { addInventoryItem, createInventory, removeInventoryItem } from "../../../shared/player/inventory";
 import { selectInteractionTarget } from "../../../shared/player/interaction-targeting";
 import { collectResource } from "../../../shared/world/collectable";
 import { resolvePlayerCollisions } from "../../../shared/player/player-collision";
@@ -76,6 +76,7 @@ export class BootScene extends Phaser.Scene {
       .setDepth(999)
       .setStrokeStyle(1, 0x789080, 0.9)
       .setVisible(false);
+    this.inventoryDropButtons = [];
     this.inventoryContents = this.add
       .text(28, 110, "Batoh je prázdny.", {
         color: "#f4ead7",
@@ -187,13 +188,35 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.inventoryLabel = label;
     const details = contents.length ? contents.join("\\n") : "Batoh je prázdny.";
     this.inventoryContents?.setText(details);
+    for (const button of this.inventoryDropButtons ?? []) button.destroy();
+    this.inventoryDropButtons = [];
+    [...totals].forEach(([itemId, amount], index) => {
+      const button = this.add
+        .text(28, 146 + index * 34, `ODHODIŤ 1× ${itemNames[itemId] ?? itemId}`, {
+          color: "#fff2e8",
+          backgroundColor: "#754536",
+          fontFamily: "system-ui, sans-serif",
+          fontSize: "10px",
+          fontStyle: "bold",
+          padding: { x: 8, y: 6 },
+        })
+        .setDepth(1001)
+        .setInteractive({ useHandCursor: true });
+      button.on("pointerdown", () => this.dropInventoryItem(itemId), this);
+      button.setVisible(Boolean(this.inventoryOpen));
+      this.inventoryDropButtons.push(button);
+      button.setData("itemId", itemId);
+      button.setData("amount", amount);
+    });
+    this.inventoryPanel?.setSize(220, Math.max(112, 94 + totals.size * 34));
+    this.game.canvas.dataset.inventoryDropButtons = String(this.inventoryDropButtons.length);
     this.game.canvas.dataset.inventoryOpen = String(Boolean(this.inventoryOpen));
   }
 
-  toggleInventory() {
+  dropInventoryItem(itemId) {\n    const result = removeInventoryItem(this.inventory, itemId, 1);\n    if (result.removed !== 1) return;\n    this.inventory = result.inventory;\n    this.game.canvas.dataset.lastDroppedItem = itemId;\n    this.updateInventoryDebugData();\n  }\n\n  toggleInventory() {
     this.inventoryOpen = !this.inventoryOpen;
     this.inventoryPanel?.setVisible(this.inventoryOpen);
-    this.inventoryContents?.setVisible(this.inventoryOpen);
+    this.inventoryContents?.setVisible(this.inventoryOpen);\n    for (const button of this.inventoryDropButtons ?? []) button.setVisible(this.inventoryOpen);
     this.inventoryToggle?.setText(this.inventoryOpen ? "ZAVRIEŤ BATOH" : "OTVORIŤ BATOH");
     if (this.game?.canvas) this.game.canvas.dataset.inventoryOpen = String(this.inventoryOpen);
   }
@@ -216,7 +239,7 @@ export class BootScene extends Phaser.Scene {
     this.inventoryLabel?.setPosition(16, 16);
     this.inventoryToggle?.setPosition(16, 62);
     this.inventoryPanel?.setPosition(16, 98);
-    this.inventoryContents?.setPosition(28, 110);
+    this.inventoryContents?.setPosition(28, 110);\n    this.inventoryDropButtons?.forEach((button, index) => button.setPosition(28, 146 + index * 34));
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));
@@ -229,7 +252,7 @@ export class BootScene extends Phaser.Scene {
     this.inventoryToggle?.off("pointerdown", this.toggleInventory, this);
     this.inventoryToggle?.destroy();
     this.inventoryPanel?.destroy();
-    this.inventoryContents?.destroy();
+    this.inventoryContents?.destroy();\n    for (const button of this.inventoryDropButtons ?? []) button.destroy();\n    this.inventoryDropButtons = [];
     this.interactButton?.off("pointerdown", this.collectCurrentTarget, this);
     this.interactButton?.destroy();
     this.inventoryLabel?.destroy();
