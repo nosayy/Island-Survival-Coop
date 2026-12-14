@@ -145,6 +145,8 @@ describe("player movement", () => {
     });
 
     expect(moved.direction).toBe("east");
+    const projectedVelocity = worldToIsometric(moved.velocity, { tileWidth: 2, tileHeight: 1 });
+    expect(Math.hypot(projectedVelocity.x, projectedVelocity.y)).toBeCloseTo(2.4);
   });
 
   it("clamps oversized input and combines independent input sources", () => {

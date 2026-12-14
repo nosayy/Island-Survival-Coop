@@ -101,11 +101,15 @@ export function updatePlayerMovement(
       x: ((worldDirection.x - worldDirection.y) * dimensions.tileWidth) / 2,
       y: ((worldDirection.x + worldDirection.y) * dimensions.tileHeight) / 2,
     };
+    const projectedMagnitude = Math.hypot(projectedDirection.x, projectedDirection.y);
 
-    targetVelocity = {
-      x: worldDirection.x * targetSpeed,
-      y: worldDirection.y * targetSpeed,
-    };
+    targetVelocity =
+      projectedMagnitude === 0
+        ? { x: 0, y: 0 }
+        : {
+            x: (worldDirection.x * targetSpeed) / projectedMagnitude,
+            y: (worldDirection.y * targetSpeed) / projectedMagnitude,
+          };
     direction = getScreenDirection(projectedDirection);
   }
 
