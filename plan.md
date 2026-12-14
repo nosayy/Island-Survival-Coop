@@ -116,7 +116,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 #### A3. Prvá skutočná herná slučka
 - [x] A3.1 Pridať jeden zberateľný objekt (konár). Implementované: dátový model a jednorazové vyzdvihnutie, vykreslenie, výber cieľa cez A2.9, kláves E aj dotykové tlačidlo. Automatické testy dosahu/prekážky/jednorazového zberu a E2E zberu prešli v CI `49246261965`. **Android manuálne overenie:** používateľ potvrdil, že tlačidlo ZOBRAŤ sa zobrazí, konár po vyzdvihnutí zmizne a HUD ukáže „Konár ×1“ (2026-12-14).
-- [~] A3.2 Pridať jednoduchý inventár a zobrazenie získaného predmetu. Implementované: kapacita 12 slotov, pridanie/odobranie v dátovom modeli, HUD, panel klávesom I a dotykom, tlačidlo ODHODIŤ 1×. Nová implementácia vytvára odhodený predmet na najbližšom voľnom priechodnom políčku pri hráčovi; pri nedostatku bezpečného miesta sa inventár nezmení. Renderer podporuje viac predmetov naraz. **Automatické testy doplnené:** bezpečné miesto, obsadené políčko, jedinečné ID, návrat predmetu do sveta a opätovný zber bez duplikátov. **Android manuálne overenie:** základné otvorenie/zatvorenie a zachovanie predmetu potvrdené (2026-12-14); odhodenie a opätovný zber čakajú na CI a následný test. Inventár je zatiaľ iba v pamäti aktuálnej relácie. **Zostáva:** úspešná CI, Android test odhodenia/opätovného zberu a potom ukladanie inventára.
+- [~] A3.2 Pridať jednoduchý inventár a zobrazenie získaného predmetu. Implementované: kapacita 12 slotov, pridanie/odobranie v dátovom modeli, HUD, panel klávesom I a dotykom, tlačidlo ODHODIŤ 1×. Odhodený predmet vzniká na najbližšom voľnom priechodnom políčku pri hráčovi; pri nedostatku bezpečného miesta sa inventár nezmení. Renderer podporuje viac predmetov naraz. **Automatické testy:** bezpečné miesto, obsadené políčko, jedinečné ID, odhodenie, opätovný zber a žiadne duplikáty. CI `49254436154` (attempt 2): formátovanie, ESLint, unit testy, Playwright browser smoke testy, produkčný build aj GitHub Pages deploy prešli. Video testu: `quality-evidence.zip → test-results/launch-drops-one-item-into-9c630--allows-picking-it-up-again-chromium/video.webm`; video a vybraný frame boli vizuálne skontrolované. **Android manuálne overenie:** otvorenie/zatvorenie a zachovanie predmetu potvrdené (2026-12-14); odhodenie a opätovný zber čakajú na používateľa. Inventár je zatiaľ iba v pamäti aktuálnej relácie. **Zostáva:** Android test odhodenia/opätovného zberu a potom ukladanie inventára.
 - [ ] A3.3 Pridať jeden jednoduchý recept a pracovný bod. **Test:** správne suroviny sa spotrebujú iba raz a vznikne správny predmet.
 - [ ] A3.4 Pridať jednu použiteľnú staviteľnú vec (napr. jednoduchý prístrešok alebo ohnisko). **Test:** umiestnenie, kolízie a zobrazenie po opätovnom načítaní.
 - [ ] A3.5 Pridať základnú spätnú väzbu: interakčné ikony, zvuky/efekty podľa možností, potvrdenie získania a chybové stavy. **Test:** hráč rozumie výsledku každej akcie.
@@ -246,9 +246,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A3.2 — Dokončiť správanie inventára a odhadzovanie predmetov.**
+**A3.2 — Android overenie odhadzovania a opätovného zberu; následne ukladanie inventára.**
 
-CI prešla po oprave testovacieho prostredia Phaser (commit `0f17c11`, workflow `49253205176`); browser smoke testy aj produkčný Pages build/deploy sú úspešné. Oprava kamery pre zberateľný konár je v commite `c400e1a` a jej automatické testy sú zahrnuté v úspešnej CI. Zostáva používateľské overenie na Androide a povinná vizuálna kontrola screenshotom aj videom. Potom zmeniť odhodenie tak, aby predmet vznikol ako zberateľný objekt na bezpečnom priechodnom mieste pri hráčovi a dal sa znovu zdvihnúť. Overiť plný inventár, viac kusov, opätovný zber a žiadne duplikáty. Až potom pridať ukladanie inventára.
+CI a Pages deploy pre implementáciu odhadzovania prešli vo workflow `49254436154` (attempt 2). Kamera konára je už potvrdená používateľom na Androide. **Najbližší krok:** používateľské overenie tlačidla ODHODIŤ, zobrazenia predmetu na zemi a jeho opätovného zdvihnutia. Automatické testy pokrývajú voľné/priechodné miesto, obsadené políčko, jedinečné ID a opätovný zber bez duplikátov; plný inventár pokrýva dátový model. Po úspešnom Android teste doplniť ukladanie inventára.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
@@ -263,8 +263,8 @@ Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. A
 - [x] Prísť ku konáru a stlačiť ZOBRAŤ; potvrdiť zobrazenie tlačidla, zmiznutie konára a „Konár ×1“ v HUD. **Používateľ: OK (2026-12-14).**
 - [x] Otvoriť a zavrieť batoh dotykovým tlačidlom. **Používateľ: OK (2026-12-14).**
 - [x] Zavrieť a znovu otvoriť batoh; potvrdiť, že predmet zostane v inventári. **Používateľ: OK (2026-12-14).**
-- [ ] Po oprave kamery odísť od konára a potvrdiť, že zostáva na pôvodnom mieste vo svete. **Čaká na používateľské overenie; CI a Pages deploy prešli (2026-12-14).**
+- [x] Po oprave kamery odísť od konára a potvrdiť, že zostáva na pôvodnom mieste vo svete. **Používateľ: OK (2026-12-14).**
 - [ ] Overiť, že sa v otvorenom batohu zobrazuje tlačidlo ODHODIŤ a že sa dá použiť. **Ešte netestované.**
 - [ ] Overiť, že odhodený predmet spadne do sveta a dá sa znovu zdvihnúť. **Funkcia ešte nie je dokončená.**
 
-**Výsledok manuálneho testu:** všetkých 7 používateľom nahlásených kontrol je OK. Manuálne overenie základného ostrova, pohybu, kolízií, zberu a základného batohu je tým potvrdené; odhadzovanie predmetov ostáva otvorené.
+**Výsledok manuálneho testu:** používateľ potvrdil aj opravu kamery pri konári (2026-12-14). Základný ostrov, pohyb, kolízie, zber, základný batoh a ukotvenie konára sú manuálne potvrdené; odhadzovanie a opätovný zber čakajú na jeden nový Android test.
