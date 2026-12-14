@@ -2,7 +2,7 @@ name: Quality checks and GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, "quality/**"]
     paths-ignore:
       - "plan.md"
       - "**/*.md"
@@ -81,7 +81,11 @@ jobs:
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Apply automatic JavaScript formatting"
-            git push origin HEAD:main
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              git push origin HEAD:main
+            else
+              echo "Validation branch: formatting commit remains on this branch."
+            fi
           fi
 
       - name: Check formatting
