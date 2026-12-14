@@ -127,3 +127,24 @@ test("stops the player at the shoreline instead of walking into water", async ({
   expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(shorelineY, 2);
   await page.keyboard.up("w");
 });
+
+test("stops the player against the central rock formation", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+
+  // The deterministic spawn is at (12, 3); moving south reaches the rock at (12, 8).
+  await page.keyboard.down("s");
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-y")))
+    .toBeGreaterThan(6.5);
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
+    .toBe(0);
+  const rockEdgeY = Number(await canvas.getAttribute("data-player-y"));
+  expect(rockEdgeY).toBeLessThan(7.5);
+  await page.screenshot({ path: "test-results/player-rock-collision.png" });
+  await page.waitForTimeout(350);
+  expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(rockEdgeY, 2);
+  await page.keyboard.up("s");
+});
