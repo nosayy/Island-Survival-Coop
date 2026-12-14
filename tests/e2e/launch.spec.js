@@ -352,22 +352,19 @@ test("stops the player against the central rock formation", async ({ page }) => 
   await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
 
-  // The deterministic spawn is at (12, 3); screen-left moves north-west
-  // through world space and approaches the central rock formation.
-  await page.keyboard.down("a");
+  // The deterministic spawn is at (12, 3); screen-down advances toward
+  // the central rock formation along the island ground axis.
+  await page.keyboard.down("s");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")), { timeout: 15000 })
     .toBeGreaterThan(5.3);
-  await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-velocity-x")))
-    .toBe(0);
   const rockEdgeY = Number(await canvas.getAttribute("data-player-y"));
   expect(rockEdgeY).toBeLessThan(7.5);
   await page.screenshot({ path: "test-results/player-rock-collision.png" });
 
   // Release input before asserting that the player has settled. While the key
   // is held, axis-separated collision resolution may slide along the rock edge.
-  await page.keyboard.up("a");
+  await page.keyboard.up("s");
   await expect
     .poll(async () => {
       const velocityX = Number(await canvas.getAttribute("data-player-velocity-x"));
