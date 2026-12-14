@@ -15,7 +15,7 @@ test("collects the nearby starter driftwood once with the E key", async ({ page 
     '[{"itemId":"driftwood","amount":1}]',
   );
   await expect(canvas).toHaveAttribute("data-inventory-used-slots", "1");
-  await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\\nKonár ×1");
+  await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\nKonár ×1");
   await page.keyboard.press("e");
   await expect(canvas).toHaveAttribute("data-world-collectables", "0");
 });
