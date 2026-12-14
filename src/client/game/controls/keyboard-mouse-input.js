@@ -70,7 +70,6 @@ export class KeyboardMouseInput {
       this.scene.events.emit("interact");
       return;
     }
-    if (key === "c") {\n      event.preventDefault();\n      this.scene.events.emit("craft");\n      return;\n    }\n    if (key === "c") {
       event.preventDefault();
       this.scene.events.emit("craft");
       return;
