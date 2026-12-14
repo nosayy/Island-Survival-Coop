@@ -95,11 +95,11 @@ test("restores collected resources and inventory after reloading the game", asyn
   await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
   await page.keyboard.press("e");
   await expect(canvas).toHaveAttribute("data-game-save-status", "saved");
-  await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\\nKonár ×1");
+  await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\nKonár ×1");
   await page.reload();
   const restoredCanvas = page.locator("#game-root canvas");
   await expect(restoredCanvas).toHaveAttribute("data-game-save-loaded", "true");
-  await expect(restoredCanvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\\nKonár ×1");
+  await expect(restoredCanvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\nKonár ×1");
   await expect(restoredCanvas).toHaveAttribute("data-world-collectables", "0");
 });
 
