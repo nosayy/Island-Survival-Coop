@@ -123,12 +123,7 @@ export class VirtualJoystick {
       (this.radius + 14) * 2,
     );
     this.graphics.fillStyle(0x8ca49b, 0.24);
-    this.graphics.fillEllipse(
-      this.center.x,
-      this.center.y,
-      this.radius * 2,
-      this.radius * 2,
-    );
+    this.graphics.fillEllipse(this.center.x, this.center.y, this.radius * 2, this.radius * 2);
     this.graphics.fillStyle(0xe4eee7, 0.82);
     this.graphics.fillEllipse(
       this.center.x + this.state.vector.x * this.radius,
