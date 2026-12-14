@@ -269,6 +269,7 @@ Toto je záväzná kontrolná brána pre každú technickú aj vizuálnu zmenu. 
 ### CI a nástroje
 - Node.js 24.24.0 LTS a npm 11.21.3 sú pevný baseline.
 - Bežné commity spúšťajú webové kontroly a GitHub Pages deploy.
+- Pages build artefakt sa pripravuje v samostatnom jobe `upload-pages` a až následne nasadzuje v jobe `deploy-pages` (commit `b830fd4`). Tým sa odstránil race condition pri okamžitom čítaní artefaktu v deploy jobe. Overené runom `49303847307`.
 - Android Gradle/APK zostáva manuálny krok až pri natívnom míľniku; nesmie spomaľovať každú hernú zmenu.
 - Závislosti sa nemenia bez kompatibilitnej kontroly a úspešnej CI.
 - Žiadne platené služby bez samostatného súhlasu. Bezplatné limity poskytovateľov treba overiť pred výberom a opakovane pri zmenách cien/limitov.
@@ -284,10 +285,12 @@ Toto je záväzná kontrolná brána pre každú technickú aj vizuálnu zmenu. 
 - používateľský test je vyžiadaný iba vtedy, keď je potrebný reálny telefón alebo subjektívne prijatie.
 
 ### Oprava smerovania ovládania (2026-12-14)
-- Používateľ nahlásil, že pohyb je invertovaný. Príčina: joystick/klávesnica posielali screen-space vektor, ale movement ho interpretoval ako izometrické world-space osi.
-- Oprava prevádza screen-space vektor inverznou projekciou 2:1 na izometrické osi ešte pred otočením kamery. Prvý CI beh `49292104692` odhalil, že normalizačná pomocná funkcia iba orezáva vektory nad jednotkovú dĺžku; inverzný prevod preto vyžadoval explicitné delenie jeho veľkosťou. Opravené aj čakanie E2E testu na registráciu klávesnice. Nová CI kontrola a Android overenie čakajú.
-
-**Aktuálny stav po commite `9240ffcc`:** CI `49292323425` zlyhalo v 3 E2E regresných testoch kolízií (breh, centrálna skalná formácia, hranica ostrova); unit testy, lint a formátovanie prešli. Produkčný build a deploy sa pre zlyhanie E2E nespustili. To znamená, že prevod smerov zatiaľ nie je potvrdený ako bezpečný a Android test sa nesmie vyžiadať. Ďalší krok: preskúmať trace/video a opraviť súradnicový prevod tak, aby súčasne platili smerové aj kolízne invarianty; potom zopakovať celý regresný balík.
+- Používateľ nahlásil invertované smery. Príčina: joystick/klávesnica posielali screen-space vektor, ktorý pohyb interpretoval ako izometrické world-space osi.
+- `src/shared/player/player-movement.js` teraz prevádza screen-space vstup inverznou 2:1 izometrickou projekciou a normalizuje výsledný world vektor pred aplikovaním rýchlosti. Opravená aj normalizácia, ktorá predtým iba orezávala vektory nad jednotkovú dĺžku.
+- Pri regresii sa potvrdilo, že kolízny systém zámerne umožňuje kĺzanie po hrane, keď je zablokovaná iba jedna svetová os. Test brehu preto teraz čaká na skutočný kontakt s prekážkou, overuje zablokovanie aspoň jednej osi a po uvoľnení vstupu kontroluje bezpečné zastavenie. Test pohybu v ôsmich smeroch používa uzavretú trasu vo vnútri ostrova, aby predčasne nenarazil na pobrežie.
+- Vizuálne dôkazy z finálneho CI boli prezreté: `test-results/player-shoreline-collision.png`, `player-rock-collision.png`, `player-island-boundary.png`, `player-movement-review.png` a video `test-results/player-movement-video-reco-56f33-tion-player-movement-review-chromium/video.webm`.
+- **Overenie:** CI run `49303847307` — formátovanie, lint, unit testy, všetkých 16 Playwright browser testov a produkčný Pages build prešli. GitHub Pages deploy takisto úspešne skončil; stránka: https://nosayy.github.io/Island-Survival-Coop/. Zmeny testov a CI workflow sú v commitoch `61495f9`, `b830fd4`, `02bd133` a `e7d0fda`.
+- **Zostáva:** používateľské potvrdenie nového smerovania priamo na Androide. Automatické browser testy nenahrádzajú fyzický test joysticku a klávesnice.
 
 ## 6. Aktuálna ďalšia úloha
 
@@ -304,7 +307,7 @@ Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo oprav�
 Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. Automatické CI ich nenahrádza.
 
 - [x] Otvoriť hru na telefóne a potvrdiť, že sa ostrov načíta bez čiernej obrazovky alebo chybového hlásenia. **Používateľ: OK (2026-12-14).**
-- [x] Pohybovať postavou joystickom vo všetkých smeroch; potvrdiť zastavenie pri vode, skalách a hranici ostrova. **Používateľ: OK (2026-12-14).**
+- [~] Pohybovať postavou joystickom vo všetkých smeroch; potvrdiť zastavenie pri vode, skalách a hranici ostrova. Pôvodný test bol potvrdený používateľom (2026-12-14), ale následná oprava invertovaných smerov zmenila prevod ovládania. Kolízne browser testy opäť prešli v CI `49303847307`; nové Android potvrdenie ešte čaká.
 - [x] Prísť ku konáru a stlačiť ZOBRAŤ; potvrdiť zobrazenie tlačidla, zmiznutie konára a „Konár ×1“ v HUD. **Používateľ: OK (2026-12-14).**
 - [x] Otvoriť a zavrieť batoh dotykovým tlačidlom. **Používateľ: OK (2026-12-14).**
 - [x] Zavrieť a znovu otvoriť batoh; potvrdiť, že predmet zostane v inventári. **Používateľ: OK (2026-12-14).**
