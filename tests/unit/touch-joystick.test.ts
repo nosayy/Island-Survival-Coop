@@ -27,13 +27,7 @@ describe("touch joystick input", () => {
 
     for (const direction of directions) {
       const started = beginTouchJoystick(createTouchJoystickState(), 1, { x: 0, y: 0 });
-      const moved = updateTouchJoystick(
-        started,
-        1,
-        direction.point,
-        50,
-        0.15,
-      );
+      const moved = updateTouchJoystick(started, 1, direction.point, 50, 0.15);
 
       expect(moved.vector.x).toBeCloseTo(direction.expected.x);
       expect(moved.vector.y).toBeCloseTo(direction.expected.y);
@@ -84,12 +78,8 @@ describe("touch joystick input", () => {
   it("rejects invalid radius, dead zone, and pointer coordinates", () => {
     const started = beginTouchJoystick(createTouchJoystickState(), 1, { x: 0, y: 0 });
 
-    expect(() => updateTouchJoystick(started, 1, { x: 10, y: 0 }, 0, 0.1)).toThrow(
-      "radius",
-    );
-    expect(() => updateTouchJoystick(started, 1, { x: 10, y: 0 }, 50, 1)).toThrow(
-      "dead zone",
-    );
+    expect(() => updateTouchJoystick(started, 1, { x: 10, y: 0 }, 0, 0.1)).toThrow("radius");
+    expect(() => updateTouchJoystick(started, 1, { x: 10, y: 0 }, 50, 1)).toThrow("dead zone");
     expect(() =>
       updateTouchJoystick(started, 1, { x: Number.NaN, y: 0 }, 50, 0.1),
     ).toThrow("finite");
