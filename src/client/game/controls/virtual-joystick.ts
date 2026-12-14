@@ -26,7 +26,6 @@ export class VirtualJoystick {
     scene.scale.on(Phaser.Scale.Events.RESIZE, this.handleResize);
     scene.events.on(Phaser.Scenes.Events.PAUSE, this.handleCancel);
     scene.game.events.on("blur", this.handleCancel);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy);
 
     this.scene.game.canvas.dataset.virtualJoystick = "ready";
     this.resize(scene.scale.width, scene.scale.height);
