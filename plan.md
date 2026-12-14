@@ -237,6 +237,21 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 5. Technické pravidlá a overovanie
 
+### Povinná prevencia chýb pred každým commitom (2026-12-14)
+
+Toto je záväzná kontrolná brána pre každú technickú aj vizuálnu zmenu. Cieľom je zachytiť chyby skôr, než sa dostanú do `main` alebo k používateľovi.
+
+1. **Najprv zistiť, až potom meniť:** načítať aktuálny kód, volajúcich, závislosti, dátové kontrakty a súvisiace testy. Pri nejasnom správaní nesmie implementácia vychádzať z odhadu.
+2. **Vopred určiť riziká a regresie:** spísať, ktoré systémy môže zmena ovplyvniť, aké invarianty musia zostať zachované a ktoré existujúce scenáre sa musia zopakovať.
+3. **Overiť matematiku a súradnice samostatne:** pri pohybe, kamere, projekcii, kolíziách a geometrii najprv skontrolovať transformačné vzťahy na konkrétnych vstupoch a všetkých smeroch/hraniciach; až potom ich implementovať.
+4. **Testovať viac než nový prípad:** pridať alebo upraviť unit testy pre normálne, nulové, hraničné a kombinované vstupy; E2E testy musia pokrývať aj susedné existujúce správanie a regresie.
+5. **Pred commitom spustiť celý relevantný balík:** formatter, lint, všetky unit testy, všetky relevantné E2E/browser testy a produkčný build. Ak lokálne prostredie niektorý test nevie spustiť, nesmie sa predstierať, že prešiel; obmedzenie a náhradný dôkaz treba zapísať.
+6. **Urobiť nezávislú kontrolu diffu:** skontrolovať každý zmenený riadok, importy, duplicity, nepoužité premenné, vedľajšie účinky, hranice systémov a to, či testy naozaj dokazujú požadované správanie.
+7. **Žiadne oslabovanie testov kvôli zelenému CI:** pri zlyhaní najprv preskúmať logy, trace/video a skutočný stav hry. Časové limity upravovať iba pri preukázanom časovom probléme; očakávania kolízií, smerov a výsledkov sa nesmú meniť tak, aby zakryli regresiu.
+8. **Commit je povolený až po lokálnom úspechu kontrolnej brány.** Po commite musí prejsť aj GitHub CI a deploy. Pri zlyhaní sa ďalší commit nevytvára naslepo; najprv sa nájde príčina a oprava sa znovu otestuje.
+9. **Po každej oprave opakovať celý dotknutý regresný balík**, nielen test, ktorý predtým zlyhal. Stav úlohy sa označí ako hotový až po úspešnom CI a požadovanom vizuálnom/Android overení.
+10. **Používateľ nie je náhradný QA:** používateľ poskytuje hernú spätnú väzbu a vykonáva iba testy, ktoré vyžadujú reálne Android zariadenie alebo subjektívne posúdenie. Technické chyby musí čo najskôr zachytiť automatizované testovanie a vlastná kontrola pred commitom.
+
 ### Bežný vývojový cyklus
 1. Vyber najbližšiu nedokončenú úlohu v roadmap.
 2. Prečítaj súvisiaci kód a testy.
@@ -271,6 +286,8 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 ### Oprava smerovania ovládania (2026-12-14)
 - Používateľ nahlásil, že pohyb je invertovaný. Príčina: joystick/klávesnica posielali screen-space vektor, ale movement ho interpretoval ako izometrické world-space osi.
 - Oprava prevádza screen-space vektor inverznou projekciou 2:1 na izometrické osi ešte pred otočením kamery. Prvý CI beh `49292104692` odhalil, že normalizačná pomocná funkcia iba orezáva vektory nad jednotkovú dĺžku; inverzný prevod preto vyžadoval explicitné delenie jeho veľkosťou. Opravené aj čakanie E2E testu na registráciu klávesnice. Nová CI kontrola a Android overenie čakajú.
+
+**Aktuálny stav po commite `9240ffcc`:** CI `49292323425` zlyhalo v 3 E2E regresných testoch kolízií (breh, centrálna skalná formácia, hranica ostrova); unit testy, lint a formátovanie prešli. Produkčný build a deploy sa pre zlyhanie E2E nespustili. To znamená, že prevod smerov zatiaľ nie je potvrdený ako bezpečný a Android test sa nesmie vyžiadať. Ďalší krok: preskúmať trace/video a opraviť súradnicový prevod tak, aby súčasne platili smerové aj kolízne invarianty; potom zopakovať celý regresný balík.
 
 ## 6. Aktuálna ďalšia úloha
 
