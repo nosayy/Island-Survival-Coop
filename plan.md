@@ -112,7 +112,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - [x] A2.6 Pridať placeholder animáciu idle/chôdza a otáčanie v ôsmich smeroch. **Dôkaz:** commity 3079012, df4f9aa, 82b022b, oprava c065cf5; CI 49219553960 prešlo. Vizuál zostáva dočasný placeholder, nie finálna postava.
 - [x] A2.7 Pridať kameru sledujúcu hráča. **Dôkaz:** commit 229ddae, oprava očakávaných súradníc 29bfc58; CI 49220320940 prešlo. Zoom a rotácia kamery zostávajú na ďalšie rozšírenie.
 - [x] A2.8 Zapájať hranice sveta a kolízie s terénom. Implementácia v `src/shared/player/player-collision.js` a `src/client/game/scenes/boot-scene.js`; browser testy pokrývajú vodu, centrálnu skalnú formáciu a západnú hranicu ostrova. Finálny testovací commit `9f059c7`; CI run `49242189634` úspešne dokončil kontroly a Pages deploy. Screenshoty `player-shoreline-collision.png`, `player-rock-collision.png`, `player-island-boundary.png` a video pohybu boli vizuálne prezreté; pohyb sa zastaví pred prekážkami a hranicou. Používateľ potvrdil kontrolu kolízií na zariadení.
-- [ ] A2.9 Pridať základné interakčné cielenie. **Test:** vyberie najbližší dostupný objekt, odmietne vzdialený alebo blokovaný cieľ.
+- [x] A2.9 Pridať základné interakčné cielenie. Modul `src/shared/player/interaction-targeting.js` vyberá najbližší povolený cieľ, kontroluje dosah a priechodnú priamu viditeľnosť; pri rovnakej vzdialenosti používa stabilné ID. Testy pokrývajú dosah, prekážku, vypnuté ciele, nerozhodný výber aj neplatné vstupy. CI `49244187491` — lint, unit testy, browser smoke testy, produkčný build a Pages deploy prešli. Cielenie zatiaľ nie je napojené na hernú akciu; to patrí do A3.1.
 
 #### A3. Prvá skutočná herná slučka
 - [ ] A3.1 Pridať jeden zberateľný objekt (napr. konár). **Test:** dosah, interakcia, odobratie zo sveta a žiadne dvojité získanie.
@@ -246,9 +246,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A2.9 — Pridať základné interakčné cielenie.**
+**A3.1 — Pridať prvý skutočný zberateľný objekt.**
 
-Vytvor renderer-independent systém výberu najbližšieho dostupného cieľa. Over dosah, blokovanie prekážkou a deterministický výber pri rovnakej vzdialenosti. Nepriraďuj interakciu dekoráciám bez herného dôvodu; API nech prijíma všeobecné kandidáty s ID a pozíciou. Následne pokračuj A3.1 zberateľným objektom.
+Najprv vytvor dátový model zberateľného objektu a jeho bezpečnú jednorazovú akciu; následne ho umiestni na vhodné priechodné miesto ostrova, vykresli a napoj na A2.9. Testuj dosah, blokovanie, odobratie zo sveta a ochranu pred dvojitým získaním.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
