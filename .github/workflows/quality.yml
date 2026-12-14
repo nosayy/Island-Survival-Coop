@@ -141,22 +141,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
-  deploy-pages:
-    name: Deploy playable web build to GitHub Pages
+  upload-pages:
+    name: Prepare GitHub Pages artifact
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: quality
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
       - name: Download verified web build
         uses: actions/download-artifact@v6
         with:
@@ -173,6 +165,22 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: dist
+
+  deploy-pages:
+    name: Deploy playable web build to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: upload-pages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Deploy to GitHub Pages
         id: deployment
