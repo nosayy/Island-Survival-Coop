@@ -27,7 +27,6 @@ export class BootScene extends Phaser.Scene {
     this.island = createStarterIsland();
     this.collectables = createStarterCollectables(this.island);
     this.inventory = createInventory();
-    this.updateInventoryDebugData();
     this.player = createPlayerEntity("local-player", this.island);
     this.playerRenderer = new PlayerRenderer(this);
     this.islandRenderer = new IslandRenderer(this);
@@ -47,6 +46,18 @@ export class BootScene extends Phaser.Scene {
       .setDepth(1000)
       .setInteractive({ useHandCursor: true });
     this.interactButton.on("pointerdown", this.collectCurrentTarget, this);
+    this.inventoryLabel = this.add
+      .text(16, 16, "BATOH\\n0/12", {
+        color: "#f4ead7",
+        backgroundColor: "#17251f",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "13px",
+        fontStyle: "bold",
+        lineSpacing: 4,
+        padding: { x: 10, y: 8 },
+      })
+      .setDepth(1000);
+    this.updateInventoryDebugData();
     this.title = this.add
       .text(0, 0, "A NEW WORLD AWAITS", {
         color: "#e8e4d7",
@@ -131,6 +142,13 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.inventoryItems = JSON.stringify(this.inventory.slots);
     this.game.canvas.dataset.inventoryUsedSlots = String(this.inventory.slots.length);
     this.game.canvas.dataset.inventoryCapacity = String(this.inventory.slotCapacity);
+    const itemNames = { driftwood: "Konár" };
+    const totals = new Map();
+    for (const slot of this.inventory.slots) {
+      totals.set(slot.itemId, (totals.get(slot.itemId) ?? 0) + slot.amount);
+    }
+    const contents = [...totals].map(([itemId, amount]) => `${itemNames[itemId] ?? itemId} ×${amount}`);
+    this.inventoryLabel?.setText([`BATOH  ${this.inventory.slots.length}/${this.inventory.slotCapacity}`, ...contents].join("\\n"));
   }
 
   drawIsland() {
@@ -148,6 +166,7 @@ export class BootScene extends Phaser.Scene {
       cameraOffset,
     );
     this.interactButton?.setPosition(width - 86, height - 76);
+    this.inventoryLabel?.setPosition(16, 16);
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));
@@ -158,6 +177,8 @@ export class BootScene extends Phaser.Scene {
     this.events.off("interact", this.collectCurrentTarget, this);
     this.interactButton?.off("pointerdown", this.collectCurrentTarget, this);
     this.interactButton?.destroy();
+    this.inventoryLabel?.destroy();
+    this.inventoryLabel = undefined;
     this.interactButton = undefined;
     this.keyboardMouseInput?.destroy();
     this.keyboardMouseInput = undefined;
