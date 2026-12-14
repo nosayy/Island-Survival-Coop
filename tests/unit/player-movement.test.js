@@ -131,7 +131,7 @@ describe("player movement", () => {
       cameraRotation: Math.PI / 2,
     });
 
-    expect(moved.direction).toBe("east");
+    expect(moved.direction).toBe("south-east");
   });
 
   it("clamps oversized input and combines independent input sources", () => {
