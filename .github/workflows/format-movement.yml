@@ -24,7 +24,11 @@ jobs:
       - run: npm ci
       - name: Format movement modules and tests
         run: |
-          npx prettier --write             src/client/game/renderers/player-renderer.js             src/client/game/scenes/boot-scene.js             src/shared/player/player-movement.js             tests/unit/player-movement.test.js \
+          npx prettier --write \
+            src/client/game/renderers/player-renderer.js \
+            src/client/game/scenes/boot-scene.js \
+            src/shared/player/player-movement.js \
+            tests/unit/player-movement.test.js \
             tests/e2e/launch.spec.js
       - name: Commit formatting directly to main
         env:
