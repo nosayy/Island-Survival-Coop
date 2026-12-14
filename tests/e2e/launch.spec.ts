@@ -30,7 +30,7 @@ test("responds to joystick pointer movement and resets on release", async ({ pag
   await expect(canvas).toHaveAttribute("data-joystick-x", "0.000");
 });
 
-test("keeps the data-driven island rendered after a mobile resize", async ({ page }) =>
+test("keeps the data-driven island rendered after a mobile resize", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
 
