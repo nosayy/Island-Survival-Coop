@@ -83,8 +83,8 @@ export function updateTouchJoystick(
   return {
     ...state,
     vector: {
-      x: deltaX * scale * radius,
-      y: deltaY * scale * radius,
+      x: deltaX * scale,
+      y: deltaY * scale,
     },
   };
 }
