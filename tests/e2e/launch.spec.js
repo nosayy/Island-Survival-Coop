@@ -104,3 +104,26 @@ test("keeps the data-driven island rendered after a mobile resize", async ({ pag
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
   await expect(canvas).toHaveAttribute("data-world-decorations", "6");
 });
+
+test("stops the player at the shoreline instead of walking into water", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  const initialY = Number(await canvas.getAttribute("data-player-y"));
+
+  // The deterministic starter spawn is on the northern beach; W moves toward the ocean.
+  await page.keyboard.down("w");
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-y")))
+    .toBeLessThan(initialY - 0.5);
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
+    .toBe(0);
+  const shorelineY = Number(await canvas.getAttribute("data-player-y"));
+  expect(shorelineY).toBeGreaterThan(1.45);
+  expect(shorelineY).toBeLessThan(2.1);
+  await page.screenshot({ path: "test-results/player-shoreline-collision.png" });
+  await page.waitForTimeout(350);
+  expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(shorelineY, 2);
+  await page.keyboard.up("w");
+});
