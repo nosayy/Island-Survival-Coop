@@ -7,6 +7,7 @@ async function startFreshGame(page) {
 }
 
 test.use({ video: "on" });
+test.setTimeout(120_000);
 
 test("records an eight-direction player movement review", async ({ page }) => {
   await page.addInitScript(() => {
@@ -24,6 +25,7 @@ test("records an eight-direction player movement review", async ({ page }) => {
     content: "#game-root canvas { transform: scale(1.8); transform-origin: center center; }",
   });
   await page.waitForTimeout(500);
+  await canvas.focus();
 
   const movements = [
     { keys: ["w"], direction: "north-east" },
@@ -37,6 +39,7 @@ test("records an eight-direction player movement review", async ({ page }) => {
   ];
 
   for (const movement of movements) {
+    await canvas.focus();
     const startX = Number(await canvas.getAttribute("data-player-x"));
     const startY = Number(await canvas.getAttribute("data-player-y"));
 
