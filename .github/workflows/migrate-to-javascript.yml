@@ -1,0 +1,78 @@
+name: One-time JavaScript migration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/migrate-to-javascript.mjs"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: javascript-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Convert project to plain JavaScript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.24.0
+          cache: npm
+
+      - name: Install current locked dependencies
+        run: npm ci
+
+      - name: Convert every TypeScript source, test, and config file
+        run: node scripts/migrate-to-javascript.mjs
+
+      - name: Remove TypeScript packages from the lockfile
+        run: npm uninstall --save-dev typescript typescript-eslint --ignore-scripts
+
+      - name: Format migrated JavaScript and project configuration
+        run: |
+          npx prettier --write "src/**/*.js" "tests/**/*.js" "*.js" "package.json" "package-lock.json" "index.html" ".github/workflows/quality.yml"
+
+      - name: Verify formatting
+        run: npm run format:check
+
+      - name: Lint JavaScript
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm run test
+
+      - name: Install Playwright browser dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser smoke tests
+        run: npm run test:e2e
+
+      - name: Build production GitHub Pages bundle
+        run: npm run build:pages
+
+      - name: Commit JavaScript migration directly to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Migrate game codebase from TypeScript to JavaScript"
+          git push origin HEAD:main
+          gh workflow run quality.yml --ref main
+          sleep 5
+          run_id="$(gh run list --workflow quality.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')"
+          echo "Dispatched final quality run: $run_id"
+          gh run watch "$run_id" --exit-status

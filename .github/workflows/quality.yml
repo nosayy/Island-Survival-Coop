@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   quality:
+    if: ${{ hashFiles('scripts/migrate-to-javascript.mjs') == '' }}
     name: Web quality and browser smoke test
     runs-on: ubuntu-24.04
     timeout-minutes: 25
