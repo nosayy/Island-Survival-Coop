@@ -22,12 +22,7 @@ body {
 #app {
   position: relative;
   isolation: isolate;
-  background: radial-gradient(
-    ellipse at 50% 38%,
-    #31584b 0%,
-    #183b37 58%,
-    #102b30 100%
-  );
+  background: radial-gradient(ellipse at 50% 38%, #31584b 0%, #183b37 58%, #102b30 100%);
 }
 
 #game-root,
@@ -56,11 +51,7 @@ body {
   padding: 11px 15px;
   border: 1px solid rgb(224 213 180 / 22%);
   border-radius: 13px;
-  background: linear-gradient(
-    135deg,
-    rgb(24 43 37 / 88%),
-    rgb(15 34 34 / 82%)
-  );
+  background: linear-gradient(135deg, rgb(24 43 37 / 88%), rgb(15 34 34 / 82%));
   box-shadow:
     0 8px 26px rgb(3 18 17 / 25%),
     inset 0 1px rgb(255 255 255 / 6%);
