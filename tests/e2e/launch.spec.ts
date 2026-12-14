@@ -8,6 +8,7 @@ test("loads the game shell and renders the data-driven starter island", async ({
   await expect(canvas).toBeVisible();
   await expect(canvas).toHaveAttribute("data-island-id", "starter-island");
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
+  await expect(canvas).toHaveAttribute("data-world-decorations", "6");
   await expect(page.getByText("Development build")).toBeVisible();
   await page.screenshot({ path: "test-results/starter-island-desktop.png" });
 });
@@ -19,8 +20,10 @@ test("keeps the data-driven island rendered after a mobile resize", async ({ pag
   const canvas = page.locator("#game-root canvas");
 
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
+  await expect(canvas).toHaveAttribute("data-world-decorations", "6");
   await page.screenshot({ path: "test-results/starter-island-mobile.png" });
 
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
+  await expect(canvas).toHaveAttribute("data-world-decorations", "6");
 });
