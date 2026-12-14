@@ -1,3 +1,4 @@
+// Shared, renderer-independent movement input for tablet keyboard and mouse.
 const KEY_NAMES = new Set([
   "w",
   "a",

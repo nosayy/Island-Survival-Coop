@@ -1,0 +1,34 @@
+name: Format keyboard and mouse input
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/shared/input/keyboard-mouse-input.js"
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci
+      - name: Format the changed JavaScript module
+        run: npx prettier --write src/shared/input/keyboard-mouse-input.js
+      - name: Commit formatting directly to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/shared/input/keyboard-mouse-input.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Format keyboard and mouse input module"
+            git push origin HEAD:main
+          fi
