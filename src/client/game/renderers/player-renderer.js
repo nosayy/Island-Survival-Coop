@@ -25,10 +25,28 @@ export class PlayerRenderer {
 
     // Temporary human-shaped placeholder; the animated character replaces it in A2.6.
     this.graphics.fillStyle(0x273b3b, 1);
-    this.graphics.fillRoundedRect(anchorX - 4 * scale, anchorY - 8 * scale, 3 * scale, 8 * scale, 1);
-    this.graphics.fillRoundedRect(anchorX + 1 * scale, anchorY - 8 * scale, 3 * scale, 8 * scale, 1);
+    this.graphics.fillRoundedRect(
+      anchorX - 4 * scale,
+      anchorY - 8 * scale,
+      3 * scale,
+      8 * scale,
+      1,
+    );
+    this.graphics.fillRoundedRect(
+      anchorX + 1 * scale,
+      anchorY - 8 * scale,
+      3 * scale,
+      8 * scale,
+      1,
+    );
     this.graphics.fillStyle(0x426b78, 1);
-    this.graphics.fillRoundedRect(anchorX - 5 * scale, anchorY - 17 * scale, 10 * scale, 10 * scale, 3);
+    this.graphics.fillRoundedRect(
+      anchorX - 5 * scale,
+      anchorY - 17 * scale,
+      10 * scale,
+      10 * scale,
+      3,
+    );
     this.graphics.fillStyle(0xc58c67, 1);
     this.graphics.fillCircle(anchorX, anchorY - 20 * scale, 4 * scale);
     this.graphics.fillStyle(0x302a27, 1);

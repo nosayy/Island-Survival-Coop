@@ -53,7 +53,9 @@ describe("player movement", () => {
 
       expect(moved.direction).toBe(direction);
       expect(Math.hypot(moved.velocity.x, moved.velocity.y)).toBeCloseTo(2.4);
-      expect(Math.hypot(projectedEnd.x - projectedStart.x, projectedEnd.y - projectedStart.y)).toBeGreaterThan(0);
+      expect(
+        Math.hypot(projectedEnd.x - projectedStart.x, projectedEnd.y - projectedStart.y),
+      ).toBeGreaterThan(0);
       expect(moved.motionState).toBe("walking");
     }
   });
@@ -63,14 +65,15 @@ describe("player movement", () => {
     const horizontal = updatePlayerMovement(player, { x: 1, y: 0 }, 1000);
     const diagonal = updatePlayerMovement(player, { x: 1, y: 1 }, 1000);
 
-    expect(Math.hypot(
-      horizontal.position.x - player.position.x,
-      horizontal.position.y - player.position.y,
-    )).toBeCloseTo(2.4);
-    expect(Math.hypot(
-      diagonal.position.x - player.position.x,
-      diagonal.position.y - player.position.y,
-    )).toBeCloseTo(2.4);
+    expect(
+      Math.hypot(
+        horizontal.position.x - player.position.x,
+        horizontal.position.y - player.position.y,
+      ),
+    ).toBeCloseTo(2.4);
+    expect(
+      Math.hypot(diagonal.position.x - player.position.x, diagonal.position.y - player.position.y),
+    ).toBeCloseTo(2.4);
   });
 
   it("produces the same position for equivalent frame-delta totals", () => {
@@ -88,21 +91,15 @@ describe("player movement", () => {
 
   it("rotates movement with the camera orientation", () => {
     const player = createPlayer();
-    const moved = updatePlayerMovement(
-      player,
-      { x: 0, y: -1 },
-      1000,
-      { cameraRotation: Math.PI / 2 },
-    );
+    const moved = updatePlayerMovement(player, { x: 0, y: -1 }, 1000, {
+      cameraRotation: Math.PI / 2,
+    });
 
     expect(moved.direction).toBe("east");
   });
 
   it("clamps oversized input and combines independent input sources", () => {
-    const combined = combineMovementVectors(
-      { x: 1, y: 0 },
-      { x: 1, y: 0 },
-    );
+    const combined = combineMovementVectors({ x: 1, y: 0 }, { x: 1, y: 0 });
     const moved = updatePlayerMovement(createPlayer(), { x: 4, y: 0 }, 1000);
 
     expect(combined).toEqual({ x: 1, y: 0 });
@@ -123,8 +120,6 @@ describe("player movement", () => {
     expect(() =>
       updatePlayerMovement(player, { x: 1, y: 0 }, 10, { cameraRotation: Number.NaN }),
     ).toThrow("rotation");
-    expect(() =>
-      updatePlayerMovement(player, { x: Number.NaN, y: 0 }, 10),
-    ).toThrow("finite");
+    expect(() => updatePlayerMovement(player, { x: Number.NaN, y: 0 }, 10)).toThrow("finite");
   });
 });

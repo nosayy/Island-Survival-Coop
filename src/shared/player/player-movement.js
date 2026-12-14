@@ -73,9 +73,7 @@ export function updatePlayerMovement(
     x: input.x * cosine - input.y * sine,
     y: input.x * sine + input.y * cosine,
   };
-  const worldDirection = normalizeVector(
-    isometricToWorld(screenDirection, dimensions),
-  );
+  const worldDirection = normalizeVector(isometricToWorld(screenDirection, dimensions));
   const velocity = {
     x: worldDirection.x * speed,
     y: worldDirection.y * speed,
@@ -111,11 +109,7 @@ function normalizeVector(vector) {
 }
 
 function assertFiniteVector(vector) {
-  if (
-    !vector ||
-    !Number.isFinite(vector.x) ||
-    !Number.isFinite(vector.y)
-  ) {
+  if (!vector || !Number.isFinite(vector.x) || !Number.isFinite(vector.y)) {
     throw new RangeError("Movement input must contain finite x and y values.");
   }
 }
