@@ -1,0 +1,41 @@
+name: Format player movement JavaScript
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/shared/player/player-movement.js"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci
+      - name: Format movement modules and tests
+        run: |
+          npx prettier --write             src/client/game/renderers/player-renderer.js             src/client/game/scenes/boot-scene.js             src/shared/player/player-movement.js             tests/unit/player-movement.test.js
+      - name: Commit formatting directly to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/client/game/renderers/player-renderer.js src/client/game/scenes/boot-scene.js src/shared/player/player-movement.js tests/unit/player-movement.test.js
+          git commit -m "Format isometric player movement modules"
+          git push origin HEAD:main
+          gh workflow run quality.yml --ref main
+          sleep 5
+          run_id="$(gh run list --workflow quality.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')"
+          echo "Final quality run: $run_id"
+          gh run watch "$run_id" --exit-status

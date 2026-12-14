@@ -1,5 +1,6 @@
 import { isometricToWorld } from "../math";
 
+// Player movement uses world-grid units per second after the isometric transform.
 export const DEFAULT_PLAYER_SPEED = 2.4;
 export const DEFAULT_ISOMETRIC_DIMENSIONS = Object.freeze({
   tileWidth: 2,
