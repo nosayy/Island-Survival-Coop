@@ -1,6 +1,5 @@
 import Phaser from "phaser";
 import {
-  MAX_ISLAND_ELEVATION,
   type IslandCell,
   type IslandDefinition,
   type TerrainKind,
@@ -31,8 +30,6 @@ const TERRAIN_SIDE_COLORS: Readonly<Record<TerrainKind, number>> = {
   jungle: 0x28583e,
   rock: 0x43554d,
 };
-
-const ELEVATION_STEP_RATIO = 0.75;
 
 type DrawItem =
   | Readonly<{ kind: "cell"; x: number; y: number; cell: IslandCell }>
