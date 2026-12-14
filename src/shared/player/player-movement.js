@@ -55,22 +55,16 @@ export function updatePlayerMovement(
   assertFiniteVector(player.velocity);
 
   if (!Number.isFinite(deltaMs) || deltaMs < 0) {
-    throw new RangeError(
-      "Movement delta must be a finite non-negative number.",
-    );
+    throw new RangeError("Movement delta must be a finite non-negative number.");
   }
   if (!Number.isFinite(speed) || speed <= 0) {
     throw new RangeError("Player speed must be a finite positive number.");
   }
   if (!Number.isFinite(acceleration) || acceleration <= 0) {
-    throw new RangeError(
-      "Player acceleration must be a finite positive number.",
-    );
+    throw new RangeError("Player acceleration must be a finite positive number.");
   }
   if (!Number.isFinite(deceleration) || deceleration <= 0) {
-    throw new RangeError(
-      "Player deceleration must be a finite positive number.",
-    );
+    throw new RangeError("Player deceleration must be a finite positive number.");
   }
   if (!Number.isFinite(cameraRotation)) {
     throw new RangeError("Camera rotation must be a finite number.");
@@ -89,9 +83,7 @@ export function updatePlayerMovement(
       x: input.x * cosine - input.y * sine,
       y: input.x * sine + input.y * cosine,
     };
-    const worldDirection = normalizeUnitVector(
-      isometricToWorld(screenDirection, dimensions),
-    );
+    const worldDirection = normalizeUnitVector(isometricToWorld(screenDirection, dimensions));
     const targetSpeed = speed * inputStrength;
 
     targetVelocity = {
@@ -108,11 +100,7 @@ export function updatePlayerMovement(
   const position = { ...player.position };
 
   for (let step = 0; step < stepCount; step += 1) {
-    const nextVelocity = moveTowardsVector(
-      velocity,
-      targetVelocity,
-      movementRate * stepSeconds,
-    );
+    const nextVelocity = moveTowardsVector(velocity, targetVelocity, movementRate * stepSeconds);
     position.x += ((velocity.x + nextVelocity.x) / 2) * stepSeconds;
     position.y += ((velocity.y + nextVelocity.y) / 2) * stepSeconds;
     velocity = nextVelocity;
@@ -127,10 +115,7 @@ export function updatePlayerMovement(
     position,
     direction,
     velocity,
-    motionState:
-      Math.hypot(velocity.x, velocity.y) > STOP_SPEED_EPSILON
-        ? "walking"
-        : "idle",
+    motionState: Math.hypot(velocity.x, velocity.y) > STOP_SPEED_EPSILON ? "walking" : "idle",
   };
 }
 

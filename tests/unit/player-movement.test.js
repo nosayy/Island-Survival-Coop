@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createStarterIsland } from "../../src/shared/world/island";
-import {
-  createPlayerEntity,
-  validatePlayerEntity,
-} from "../../src/shared/player/player-entity";
+import { createPlayerEntity, validatePlayerEntity } from "../../src/shared/player/player-entity";
 import {
   combineMovementVectors,
   getScreenDirection,
@@ -28,9 +25,7 @@ describe("player movement", () => {
     expect(Math.hypot(released.velocity.x, released.velocity.y)).toBeLessThan(
       Math.hypot(player.velocity.x, player.velocity.y),
     );
-    expect(
-      Math.hypot(released.velocity.x, released.velocity.y),
-    ).toBeGreaterThan(0);
+    expect(Math.hypot(released.velocity.x, released.velocity.y)).toBeGreaterThan(0);
     expect(released.motionState).toBe("walking");
     expect(stopped.position).not.toEqual(player.position);
     expect(stopped.velocity).toEqual({ x: 0, y: 0 });
@@ -38,9 +33,7 @@ describe("player movement", () => {
     expect(stopped.direction).toBe(player.direction);
   });
 
-  it(
-    "moves in all eight screen directions through the isometric transform",
-    () => {
+  it("moves in all eight screen directions through the isometric transform", () => {
     const directions = [
       { input: { x: 0, y: -1 }, direction: "north" },
       { input: { x: 1, y: -1 }, direction: "north-east" },
@@ -67,10 +60,7 @@ describe("player movement", () => {
       expect(moved.direction).toBe(direction);
       expect(Math.hypot(moved.velocity.x, moved.velocity.y)).toBeCloseTo(2.4);
       expect(
-        Math.hypot(
-          projectedEnd.x - projectedStart.x,
-          projectedEnd.y - projectedStart.y,
-        ),
+        Math.hypot(projectedEnd.x - projectedStart.x, projectedEnd.y - projectedStart.y),
       ).toBeGreaterThan(0);
       expect(moved.motionState).toBe("walking");
     }
@@ -91,12 +81,8 @@ describe("player movement", () => {
     );
 
     expect(horizontalDistance).toBeCloseTo(diagonalDistance);
-    expect(
-      Math.hypot(horizontal.velocity.x, horizontal.velocity.y),
-    ).toBeCloseTo(2.4);
-    expect(
-      Math.hypot(diagonal.velocity.x, diagonal.velocity.y),
-    ).toBeCloseTo(2.4);
+    expect(Math.hypot(horizontal.velocity.x, horizontal.velocity.y)).toBeCloseTo(2.4);
+    expect(Math.hypot(diagonal.velocity.x, diagonal.velocity.y)).toBeCloseTo(2.4);
   });
 
   it("accelerates smoothly from rest and respects the maximum speed", () => {
@@ -106,9 +92,7 @@ describe("player movement", () => {
 
     expect(Math.hypot(early.velocity.x, early.velocity.y)).toBeGreaterThan(0);
     expect(Math.hypot(early.velocity.x, early.velocity.y)).toBeLessThan(2.4);
-    expect(
-      Math.hypot(fullyAccelerated.velocity.x, fullyAccelerated.velocity.y),
-    ).toBeCloseTo(2.4);
+    expect(Math.hypot(fullyAccelerated.velocity.x, fullyAccelerated.velocity.y)).toBeCloseTo(2.4);
   });
 
   it("preserves analog input strength after the isometric transform", () => {
@@ -138,9 +122,7 @@ describe("player movement", () => {
 
     expect(turningNorth.velocity.x).toBeGreaterThan(0);
     expect(turningNorth.velocity.y).toBeLessThan(0);
-    expect(
-      Math.hypot(turningNorth.velocity.x, turningNorth.velocity.y),
-    ).toBeLessThan(2.4);
+    expect(Math.hypot(turningNorth.velocity.x, turningNorth.velocity.y)).toBeLessThan(2.4);
   });
 
   it("rotates movement with the camera orientation", () => {
@@ -175,28 +157,22 @@ describe("player movement", () => {
     expect(getScreenDirection({ x: 0, y: 0 })).toBeNull();
   });
 
-  it(
-    "rejects invalid time, speed, acceleration, deceleration, camera rotation, and input",
-    () => {
+  it("rejects invalid time, speed, acceleration, deceleration, camera rotation, and input", () => {
     const player = createPlayer();
 
     expect(() => updatePlayerMovement(player, { x: 1, y: 0 }, -1)).toThrow("delta");
-    expect(() =>
-      updatePlayerMovement(player, { x: 1, y: 0 }, 10, { speed: 0 }),
-    ).toThrow("speed");
-    expect(() =>
-      updatePlayerMovement(player, { x: 1, y: 0 }, 10, { acceleration: 0 }),
-    ).toThrow("acceleration");
-    expect(() =>
-      updatePlayerMovement(player, { x: 1, y: 0 }, 10, { deceleration: 0 }),
-    ).toThrow("deceleration");
+    expect(() => updatePlayerMovement(player, { x: 1, y: 0 }, 10, { speed: 0 })).toThrow("speed");
+    expect(() => updatePlayerMovement(player, { x: 1, y: 0 }, 10, { acceleration: 0 })).toThrow(
+      "acceleration",
+    );
+    expect(() => updatePlayerMovement(player, { x: 1, y: 0 }, 10, { deceleration: 0 })).toThrow(
+      "deceleration",
+    );
     expect(() =>
       updatePlayerMovement(player, { x: 1, y: 0 }, 10, {
         cameraRotation: Number.NaN,
       }),
     ).toThrow("rotation");
-    expect(() =>
-      updatePlayerMovement(player, { x: Number.NaN, y: 0 }, 10),
-    ).toThrow("finite");
+    expect(() => updatePlayerMovement(player, { x: Number.NaN, y: 0 }, 10)).toThrow("finite");
   });
 });
