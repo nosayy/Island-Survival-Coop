@@ -16,11 +16,11 @@ test("collects the nearby starter driftwood once with the E key", async ({ page 
   });
   await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
-  await expect(canvas).toHaveAttribute("data-world-collectables", "1");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "3");
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  0/12");
   await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
   await page.keyboard.press("e");
-  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "2");
   await expect(canvas).toHaveAttribute("data-last-collected-item", "driftwood");
   await expect(canvas).toHaveAttribute(
     "data-inventory-items",
@@ -106,7 +106,7 @@ test("drops one item into the world and allows picking it up again", async ({ pa
   await expect(canvas).toHaveAttribute("data-last-dropped-item", "driftwood");
   await expect(canvas).toHaveAttribute("data-inventory-items", "[]");
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  0/12");
-  await expect(canvas).toHaveAttribute("data-world-collectables", "1");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "3");
   await expect(canvas).toHaveAttribute("data-interaction-target", /^dropped-driftwood-/);
   await page.screenshot({ path: "test-results/dropped-driftwood-mobile.png" });
   await page.keyboard.press("e");
@@ -136,7 +136,7 @@ test("restores collected resources and inventory after reloading the game", asyn
   const restoredCanvas = page.locator("#game-root canvas");
   await expect(restoredCanvas).toHaveAttribute("data-game-save-loaded", "true");
   await expect(restoredCanvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\nKonár ×1");
-  await expect(restoredCanvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(restoredCanvas).toHaveAttribute("data-world-collectables", "2");
 });
 
 test("crafts two wooden pegs at the nearby workbench and persists the result", async ({ page }) => {
