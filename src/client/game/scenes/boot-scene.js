@@ -253,6 +253,7 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.shelterPlacementReady = String(hasShelterKit);
   }
 
+  // Keep success and error cues brief, legible, and independent of audio assets.
   showFeedback(message, type = "success") {
     if (!this.feedbackToast || !this.game?.canvas) return;
     this.feedbackTimer?.remove(false);
