@@ -106,9 +106,10 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - **Paleta:** lesná zelená `#527B50`, zem `#A18A60`, voda `#7899A3`, drevo `#C58D55`, kameň `#69717B`, atmosféra `#D5C9A6`.
 
 ### Stav a úlohy
+- [x] Overiť aktuálny vizuálny build v CI: run `49289674827` prešiel a obsahuje screenshot `test-results/starter-island-mobile.png`; screenshot bol vizuálne prezretý. Potvrdil, že prvý low-poly priechod ešte stále vytvára príliš výrazný diamantový raster.
 - [~] Prvý renderovací priechod: ostrovné plochy, palmy, skaly, paprade, pracovný stôl a hráč dostali prvé geometrické úpravy v commite `637050e`. Zatiaľ nejde o hotový ani vizuálne schválený výsledok.
-- [ ] Opraviť a znovu overiť browser smoke testy po prvom art passe; posledný run `49282441849` zlyhal na chýbajúcom/nesprávnom `data-player-motion="idle"` a deploy bol preskočený.
-- [ ] Prerobiť celý ostrov: členité pobrežie, prirodzené terénne plochy, výškové hrany, vegetačné skupiny, skalné formácie a polygonálnu vodu.
+- [x] Stabilizovať browser smoke testy po prvom art passe: commit `6206086` upravil časové limity kolíznych kontrol a fokus canvasu; CI run `49289674827` úspešne dokončil unit testy, Playwright browser testy, produkčný Pages build aj deploy.
+- [~] Prerobiť celý ostrov: členité pobrežie, prirodzené terénne plochy, výškové hrany, vegetačné skupiny, skalné formácie a polygonálnu vodu. Mobilný screenshot z runu `49289674827` bol prezretý; súčasné farebné/obrysové kosoštvorce stále pôsobia ako šachovnica. Nasledujúci renderovací priechod odstráni obrysy jednotlivých buniek a zjednotí základné materiálové farby.
 - [ ] Zjednotiť všetky assety: hráč, zdroje, pracoviská, budovy, rastliny, zvieratá, predmety a UI.
 - [ ] Každý vizuálny cyklus uzavrieť: browser test → screenshot → vizuálna kontrola → oprava → nový screenshot. Uvádzať presné cesty screenshotov; Android vzhľad označiť ako overený až po používateľovom teste.
 - [ ] Overiť výkon pri veľkom počte dekorácií na Android zariadeniach; browser FPS nie je náhradou za fyzický test.

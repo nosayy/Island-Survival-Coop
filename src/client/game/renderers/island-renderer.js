@@ -22,9 +22,8 @@ const TERRAIN_SIDE_COLORS = {
   rock: 0x43554d,
 };
 function getTerrainColor(cell) {
-  const colors = TERRAIN_COLORS[cell.terrain];
-  const variant = (cell.x * 17 + cell.y * 31) % colors.length;
-  return colors[variant] ?? colors[0] ?? 0xffffff;
+  // Adjacent cells share one material color so the terrain reads as a continuous landform.
+  return TERRAIN_COLORS[cell.terrain]?.[1] ?? 0xffffff;
 }
 function createDiamondPoints(centerX, centerY, halfWidth, halfHeight) {
   return [
@@ -386,12 +385,7 @@ export class IslandRenderer {
         this.graphics.lineBetween(centerX - 4, centerY, centerX + 3, centerY - 1);
       }
     }
-    this.graphics.lineStyle(
-      0.65,
-      cell.terrain === "water" ? 0x77a9a0 : 0x173f32,
-      cell.terrain === "water" ? 0.12 : 0.18,
-    );
-    this.graphics.strokePoints(points, true, true);
+    // Do not outline every diamond: neighboring cells should merge into broad terrain masses.
     if (cell.terrain === "sand") {
       const neighbors = [
         [cell.x + 1, cell.y],
@@ -400,7 +394,7 @@ export class IslandRenderer {
         [cell.x, cell.y - 1],
       ];
       if (neighbors.some(([x, y]) => cellsByPosition.get(`${x},${y}`)?.terrain === "water")) {
-        this.graphics.lineStyle(1.1, 0xf1e3bd, 0.48);
+        this.graphics.lineStyle(0.9, 0xf1e3bd, 0.3);
         this.graphics.lineBetween(points[0].x, points[0].y, points[1].x, points[1].y);
       }
     }
