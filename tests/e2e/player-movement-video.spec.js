@@ -14,14 +14,14 @@ test("records an eight-direction player movement review", async ({ page }) => {
   await page.waitForTimeout(500);
 
   const movements = [
-    { keys: ["d"], direction: "east" },
-    { keys: ["s", "d"], direction: "south-east" },
-    { keys: ["s"], direction: "south" },
-    { keys: ["s", "a"], direction: "south-west" },
-    { keys: ["a"], direction: "west" },
-    { keys: ["w", "a"], direction: "north-west" },
-    { keys: ["w"], direction: "north" },
-    { keys: ["w", "d"], direction: "north-east" },
+    { keys: ["w"], direction: "north-east" },
+    { keys: ["w", "d"], direction: "east" },
+    { keys: ["d"], direction: "south-east" },
+    { keys: ["s", "d"], direction: "south" },
+    { keys: ["s"], direction: "south-west" },
+    { keys: ["s", "a"], direction: "west" },
+    { keys: ["a"], direction: "north-west" },
+    { keys: ["w", "a"], direction: "north" },
   ];
 
   for (const movement of movements) {

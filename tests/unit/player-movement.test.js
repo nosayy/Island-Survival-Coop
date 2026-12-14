@@ -33,16 +33,16 @@ describe("player movement", () => {
     expect(stopped.direction).toBe(player.direction);
   });
 
-  it("moves in all eight screen directions through the isometric transform", () => {
+  it("moves along the eight isometric ground directions", () => {
     const directions = [
-      { input: { x: 0, y: -1 }, direction: "north" },
-      { input: { x: 1, y: -1 }, direction: "north-east" },
-      { input: { x: 1, y: 0 }, direction: "east" },
-      { input: { x: 1, y: 1 }, direction: "south-east" },
-      { input: { x: 0, y: 1 }, direction: "south" },
-      { input: { x: -1, y: 1 }, direction: "south-west" },
-      { input: { x: -1, y: 0 }, direction: "west" },
-      { input: { x: -1, y: -1 }, direction: "north-west" },
+      { input: { x: 0, y: -1 }, direction: "north-east" },
+      { input: { x: 1, y: -1 }, direction: "east" },
+      { input: { x: 1, y: 0 }, direction: "south-east" },
+      { input: { x: 1, y: 1 }, direction: "south" },
+      { input: { x: 0, y: 1 }, direction: "south-west" },
+      { input: { x: -1, y: 1 }, direction: "west" },
+      { input: { x: -1, y: 0 }, direction: "north-west" },
+      { input: { x: -1, y: -1 }, direction: "north" },
     ];
 
     for (const { input, direction } of directions) {

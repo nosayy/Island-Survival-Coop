@@ -1,4 +1,3 @@
-import { isometricToWorld } from "../math";
 
 export const DEFAULT_PLAYER_SPEED = 2.4;
 export const DEFAULT_PLAYER_ACCELERATION = 18;
@@ -37,7 +36,7 @@ export function combineMovementVectors(...vectors) {
 
 /**
  * Advances a player with frame-rate-independent acceleration and braking.
- * Input is screen-relative; camera rotation is clockwise in radians.
+ * Input follows the isometric world's ground axes; camera rotation is clockwise in radians.
  */
 export function updatePlayerMovement(
   player,
@@ -79,18 +78,21 @@ export function updatePlayerMovement(
   if (hasInput) {
     const cosine = Math.cos(cameraRotation);
     const sine = Math.sin(cameraRotation);
-    const screenDirection = {
+    const worldDirection = {
       x: input.x * cosine - input.y * sine,
       y: input.x * sine + input.y * cosine,
     };
-    const worldDirection = normalizeUnitVector(isometricToWorld(screenDirection, dimensions));
     const targetSpeed = speed * inputStrength;
+    const projectedDirection = {
+      x: ((worldDirection.x - worldDirection.y) * dimensions.tileWidth) / 2,
+      y: ((worldDirection.x + worldDirection.y) * dimensions.tileHeight) / 2,
+    };
 
     targetVelocity = {
       x: worldDirection.x * targetSpeed,
       y: worldDirection.y * targetSpeed,
     };
-    direction = getScreenDirection(screenDirection);
+    direction = getScreenDirection(projectedDirection);
   }
 
   const movementRate = hasInput ? acceleration : deceleration;
@@ -147,12 +149,6 @@ function normalizeVector(vector) {
   if (magnitude === 0) return { x: 0, y: 0 };
   const scale = Math.min(1, 1 / magnitude);
   return { x: vector.x * scale, y: vector.y * scale };
-}
-
-function normalizeUnitVector(vector) {
-  const magnitude = Math.hypot(vector.x, vector.y);
-  if (magnitude === 0) return { x: 0, y: 0 };
-  return { x: vector.x / magnitude, y: vector.y / magnitude };
 }
 
 function assertFiniteVector(vector) {
