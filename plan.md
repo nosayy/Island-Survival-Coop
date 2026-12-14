@@ -151,7 +151,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 ### FÁZA B — Súkromný online co-op pre dvoch
 **Cieľ:** rovnaký svet funguje na dvoch samostatných Android telefónoch cez internet.
 
-- [ ] B1 Vybrať a overiť poskytovateľa účtov, relácie, servera a databázy podľa aktuálnych bezplatných limitov a pravidiel. **Test:** reálny prototyp pripojenia a nákladový limit.
+- [~] B1 Vybrať a overiť poskytovateľa účtov, relácie, servera a databázy. **Predbežný návrh:** Cloudflare Workers + SQLite Durable Object pre autoritatívny svet a WebSocket; Firebase Authentication pre identitu. Porovnanie limitov, rizík a akceptačné testy sú v docs/BACKEND_DECISION.md. **Ešte nehotové:** reálny dvojklientový prototyp, token verification, reconnect/hibernácia a meranie limitov; bez toho sa B1 neoznačí za dokončené.
 - [ ] B2 Zaviesť účty a bezpečné prihlásenie. **Test:** oddelené identity, obnova relácie a odmietnutie neplatných tokenov.
 - [ ] B3 Vytvoriť súkromný svet a pozvánku/kód pre presne dvoch hráčov. **Test:** tretí účet sa nepripojí.
 - [ ] B4 Zaviesť autoritatívnu reláciu sveta. **Test:** iba jedna aktívna inštancia sveta, bezpečné spustenie a obnovenie.
