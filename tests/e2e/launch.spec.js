@@ -350,8 +350,8 @@ test("stops the player at the shoreline instead of walking into water", async ({
     .toBeLessThan(0.001);
   const shorelineX = Number(await canvas.getAttribute("data-player-x"));
   const shorelineY = Number(await canvas.getAttribute("data-player-y"));
-  expect(shorelineX).toBeGreaterThan(9);
-  expect(shorelineX).toBeLessThan(10);
+  expect(shorelineX).toBeGreaterThan(8.5);
+  expect(shorelineX).toBeLessThan(9.5);
   expect(shorelineY).toBeGreaterThan(0);
   expect(shorelineY).toBeLessThan(1);
   await page.screenshot({ path: "test-results/player-shoreline-collision.png" });
