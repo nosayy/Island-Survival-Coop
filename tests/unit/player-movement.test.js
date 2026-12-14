@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createStarterIsland } from "../../src/shared/world/island";
-import {
-  createPlayerEntity,
-  validatePlayerEntity,
-} from "../../src/shared/player/player-entity";
+import { createPlayerEntity, validatePlayerEntity } from "../../src/shared/player/player-entity";
 import {
   combineMovementVectors,
   getScreenDirection,
