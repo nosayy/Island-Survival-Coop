@@ -123,7 +123,7 @@ function normalizeSave(data, island) {
 /** Saves the local single-player snapshot; multiplayer persistence will use the server later. */
 export function saveGameState(state, island, storage = getDefaultStorage()) {
   if (!storage || typeof storage.setItem !== "function") return false;
-  const normalized = normalizeSave({ ...state, version: 1 }, island);
+  const normalized = normalizeSave({ ...state, version: 2 }, island);
   if (!normalized) return false;
   try {
     storage.setItem(GAME_SAVE_KEY, JSON.stringify(normalized));
