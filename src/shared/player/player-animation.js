@@ -43,3 +43,23 @@ export function getPlayerAnimationFrame(
     frameIndex,
   };
 }
+
+const PLAYER_FACING_ROTATIONS = Object.freeze({
+  north: -Math.PI / 2,
+  "north-east": -Math.PI / 4,
+  east: 0,
+  "south-east": Math.PI / 4,
+  south: Math.PI / 2,
+  "south-west": (Math.PI * 3) / 4,
+  west: Math.PI,
+  "north-west": -(Math.PI * 3) / 4,
+});
+
+/** Returns the screen-space rotation needed to face one of the eight directions. */
+export function getPlayerFacingRotation(direction) {
+  const rotation = PLAYER_FACING_ROTATIONS[direction];
+  if (rotation === undefined) {
+    throw new RangeError("Player facing rotation requires a valid direction.");
+  }
+  return rotation;
+}

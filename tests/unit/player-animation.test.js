@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPlayerAnimationFrame } from "../../src/shared/player/player-animation";
+import { getPlayerAnimationFrame, getPlayerFacingRotation } from "../../src/shared/player/player-animation";
 
 function createPlayer(overrides = {}) {
   return {
@@ -50,5 +50,26 @@ describe("player animation frame selection", () => {
     expect(() => getPlayerAnimationFrame(createPlayer(), 0, { frameDurationMs: 0 })).toThrow(
       RangeError,
     );
+  });
+});
+
+describe("player facing rotation", () => {
+  it("maps all eight directions to distinct screen-space rotations", () => {
+    const directions = [
+      "north",
+      "north-east",
+      "east",
+      "south-east",
+      "south",
+      "south-west",
+      "west",
+      "north-west",
+    ];
+    const rotations = directions.map(getPlayerFacingRotation);
+
+    expect(new Set(rotations).size).toBe(8);
+    expect(getPlayerFacingRotation("east")).toBe(0);
+    expect(getPlayerFacingRotation("south")).toBe(Math.PI / 2);
+    expect(() => getPlayerFacingRotation("up")).toThrow(RangeError);
   });
 });
