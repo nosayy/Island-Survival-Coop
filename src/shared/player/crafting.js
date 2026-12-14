@@ -1,4 +1,4 @@
-export const STARTER_WORKBENCH = Object.freeze({
+import { addInventoryItem, removeInventoryItem } from "./inventory";\n\nexport const STARTER_WORKBENCH = Object.freeze({
   id: "starter-workbench",
   position: { x: 11, y: 3 },
 });

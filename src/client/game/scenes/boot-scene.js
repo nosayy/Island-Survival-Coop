@@ -9,7 +9,6 @@ import {
 } from "../../../shared/player/inventory";
 import { selectInteractionTarget } from "../../../shared/player/interaction-targeting";
 import { loadGameState, saveGameState } from "../../../shared/player/game-save";
-import { craftRecipe, STARTER_WORKBENCH } from "../../../shared/player/crafting";
 import { collectResource } from "../../../shared/world/collectable";
 import { resolvePlayerCollisions } from "../../../shared/player/player-collision";
 import { getPlayerCameraOffset } from "../../../shared/player/player-camera";
@@ -47,7 +46,6 @@ export class BootScene extends Phaser.Scene {
     this.keyboardMouseInput = new KeyboardMouseInput(this);
     this.events.on("interact", this.collectCurrentTarget, this);
     this.events.on("toggle-inventory", this.toggleInventory, this);
-    this.events.on("craft", this.craftAtWorkbench, this);
     this.interactButton = this.add
       .text(0, 0, "ZOBRAŤ", {
         color: "#f7f3e8",
@@ -61,20 +59,6 @@ export class BootScene extends Phaser.Scene {
       .setDepth(1000)
       .setInteractive({ useHandCursor: true });
     this.interactButton.on("pointerdown", this.collectCurrentTarget, this);
-    this.craftingButton = this.add
-      .text(0, 0, "VYROBIŤ KOLÍKY ×2", {
-        color: "#fff4df",
-        backgroundColor: "#76502f",
-        fontFamily: "system-ui, sans-serif",
-        fontSize: "11px",
-        fontStyle: "bold",
-        padding: { x: 10, y: 8 },
-      })
-      .setOrigin(0.5)
-      .setDepth(1000)
-      .setInteractive({ useHandCursor: true })
-      .setVisible(false);
-    this.craftingButton.on("pointerdown", this.craftAtWorkbench, this);
     this.inventoryLabel = this.add
       .text(16, 16, "BATOH\n0/12", {
         color: "#f4ead7",
@@ -156,7 +140,6 @@ export class BootScene extends Phaser.Scene {
     this.interactButton?.setVisible(Boolean(this.interactionTarget));
     this.game.canvas.dataset.interactionButtonVisible = String(Boolean(this.interactionTarget));
     this.interactButton?.setPosition(this.scale.width - 86, this.scale.height - 76);
-    this.updateCraftingAvailability();
     const layout = createRenderLayout(this.island, this.scale.width, this.scale.height);
     const cameraOffset = getPlayerCameraOffset(
       this.player,
@@ -173,33 +156,6 @@ export class BootScene extends Phaser.Scene {
       time,
       cameraOffset,
     );
-  }
-
-  updateCraftingAvailability() {
-    const nearWorkbench =
-      Math.hypot(
-        this.player.position.x - STARTER_WORKBENCH.position.x,
-        this.player.position.y - STARTER_WORKBENCH.position.y,
-      ) <= 1.5;
-    const hasDriftwood = this.inventory.slots.some(
-      (slot) => slot.itemId === "driftwood" && slot.amount >= 1,
-    );
-    const available = nearWorkbench && hasDriftwood;
-    this.craftingButton?.setVisible(available);
-    this.craftingButton?.setPosition(this.scale.width - 116, this.scale.height - 132);
-    this.game.canvas.dataset.craftingStationNearby = String(nearWorkbench);
-    this.game.canvas.dataset.craftingReady = String(available);
-  }
-
-  craftAtWorkbench() {
-    const result = craftRecipe(this.inventory, "wooden-peg", this.player.position);
-    this.game.canvas.dataset.craftingResult = result.reason ?? "crafted";
-    if (!result.crafted) return;
-    this.inventory = result.inventory;
-    this.updateInventoryDebugData();
-    this.persistGameState();
-    this.game.canvas.dataset.lastCraftedItem = result.recipe.outputs[0].itemId;
-    this.drawIsland();
   }
 
   collectCurrentTarget() {
@@ -242,7 +198,7 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.inventoryItems = JSON.stringify(this.inventory.slots);
     this.game.canvas.dataset.inventoryUsedSlots = String(this.inventory.slots.length);
     this.game.canvas.dataset.inventoryCapacity = String(this.inventory.slotCapacity);
-    const itemNames = { driftwood: "Konár", wooden_peg: "Drevený kolík" };
+    const itemNames = { driftwood: "Konár" };
     const totals = new Map();
     for (const slot of this.inventory.slots) {
       totals.set(slot.itemId, (totals.get(slot.itemId) ?? 0) + slot.amount);
@@ -330,7 +286,6 @@ export class BootScene extends Phaser.Scene {
       cameraOffset,
     );
     this.interactButton?.setPosition(width - 86, height - 76);
-    this.craftingButton?.setPosition(width - 116, height - 132);
     this.inventoryLabel?.setPosition(16, 16);
     this.inventoryToggle?.setPosition(16, 62);
     this.inventoryPanel?.setPosition(16, 98);
@@ -345,10 +300,7 @@ export class BootScene extends Phaser.Scene {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
     this.events.off("interact", this.collectCurrentTarget, this);
     this.events.off("toggle-inventory", this.toggleInventory, this);
-    this.events.off("craft", this.craftAtWorkbench, this);
     this.inventoryToggle?.off("pointerdown", this.toggleInventory, this);
-    this.craftingButton?.off("pointerdown", this.craftAtWorkbench, this);
-    this.craftingButton?.destroy();
     this.inventoryToggle?.destroy();
     this.inventoryPanel?.destroy();
     this.inventoryContents?.destroy();

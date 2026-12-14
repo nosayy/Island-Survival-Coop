@@ -2,7 +2,6 @@ import Phaser from "phaser";
 import {} from "../../../shared/world/island";
 import { createStarterIslandDecorations } from "../../../shared/world/island-decoration";
 import { worldToIsometric } from "../../../shared/math";
-import { STARTER_WORKBENCH } from "../../../shared/player/crafting";
 import {
   createRenderLayout,
   getDecorationDrawOrder,
@@ -98,7 +97,6 @@ export class IslandRenderer {
     }
     this.scene.game.canvas.dataset.islandId = island.id;
     this.scene.game.canvas.dataset.worldTiles = String(orderedCells.length);
-    this.drawWorkbench(layout);
     this.scene.game.canvas.dataset.worldDecorations = String(decorations.length);
     for (const collectable of visibleCollectables) {
       const projected = worldToIsometric(collectable.position, layout.dimensions);
@@ -132,34 +130,6 @@ export class IslandRenderer {
     this.graphics.destroy();
     for (const entry of this.collectableGraphics.values()) entry.graphics.destroy();
     this.collectableGraphics.clear();
-  }
-  drawWorkbench(layout) {
-    const cell = this.scene.game.canvas.dataset.islandId ? STARTER_WORKBENCH.position : null;
-    if (!cell) return;
-    const projected = worldToIsometric(cell, layout.dimensions);
-    const anchor = {
-      x: projected.x + layout.offsetX,
-      y: projected.y + layout.offsetY - layout.elevationStep,
-    };
-    const scale = layout.dimensions.tileHeight / 16;
-    this.graphics.fillStyle(0x102b20, 0.3);
-    this.graphics.fillEllipse(anchor.x, anchor.y - 1 * scale, 34 * scale, 10 * scale);
-    this.graphics.fillStyle(0x4a3020, 1);
-    this.graphics.fillRect(anchor.x - 12 * scale, anchor.y - 12 * scale, 4 * scale, 13 * scale);
-    this.graphics.fillRect(anchor.x + 8 * scale, anchor.y - 12 * scale, 4 * scale, 13 * scale);
-    this.graphics.fillStyle(0x805536, 1);
-    this.graphics.fillRoundedRect(
-      anchor.x - 17 * scale,
-      anchor.y - 17 * scale,
-      34 * scale,
-      7 * scale,
-      2 * scale,
-    );
-    this.graphics.fillStyle(0xb17b4d, 1);
-    this.graphics.fillRect(anchor.x - 14 * scale, anchor.y - 16 * scale, 28 * scale, 2 * scale);
-    this.graphics.fillStyle(0x3e291d, 1);
-    this.graphics.fillRect(anchor.x - 3 * scale, anchor.y - 24 * scale, 6 * scale, 5 * scale);
-    this.scene.game.canvas.dataset.craftingStation = STARTER_WORKBENCH.id;
   }
   drawCollectable(graphics, collectable, anchor, layout, cameraOffset) {
     // Keep dropped resources readable, but slightly smaller than the previous mobile pass.

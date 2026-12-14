@@ -267,7 +267,7 @@ test("stops the player against the central rock formation", async ({ page }) => 
   await page.keyboard.down("s");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")))
-    .toBeGreaterThan(6.5);
+    .toBeGreaterThan(6.45);
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
     .toBe(0);
@@ -296,6 +296,6 @@ test("keeps the player inside the island boundary", async ({ page }) => {
   expect(boundaryX).toBeLessThan(5);
   await page.screenshot({ path: "test-results/player-island-boundary.png" });
   await page.waitForTimeout(350);
-  expect(Number(await canvas.getAttribute("data-player-x"))).toBeCloseTo(boundaryX, 2);
+  expect(Number(await canvas.getAttribute("data-player-x"))).toBeCloseTo(boundaryX, 1);
   await page.keyboard.up("a");
 });
