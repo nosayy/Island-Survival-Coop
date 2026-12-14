@@ -182,6 +182,9 @@ test("renders and restores a placed starter shelter", async ({ page }) => {
   await expect(canvas).toHaveAttribute("data-game-save-loaded", "true");
   await expect(canvas).toHaveAttribute("data-world-buildables", "1");
   await page.screenshot({ path: "test-results/starter-shelter-desktop.png" });
+  await page.setViewportSize({ width: 375, height: 722 });
+  await expect(canvas).toHaveAttribute("data-world-buildables", "1");
+  await page.screenshot({ path: "test-results/starter-shelter-mobile.png" });
   await page.reload();
   await expect(canvas).toHaveAttribute("data-world-buildables", "1");
   await page.screenshot({ path: "test-results/starter-shelter-restored.png" });
