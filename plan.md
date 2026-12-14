@@ -79,13 +79,14 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - Runtime: Node.js 24.24.0 LTS, npm 11.21.3; čistý JavaScript bez TypeScript kompilátora.
 - Hlavné technológie v repozitári: JavaScript ES modules, Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, Vitest 5.1.2, Playwright 1.66.0. TypeScript, `tsconfig.json` a typová kontrola boli odstránené.
 - CI už vie spustiť webové kontroly a nasadiť Pages. Existuje modulárna štruktúra `src/client`, `src/shared`, `src/server`, `tests`, `assets`.
-- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Phaser scéna vykresľuje všetkých 384 buniek a šesť dátovo definovaných dekorácií cez spoločné izometrické ukotvenie a hĺbkové radenie. Existuje hráčska dátová entita s bezpečným spawnom a JSON validáciou. Na scéne je viditeľný virtuálny joystick; dotykový vstup vracia normalizovaný vektor, zvláda dead-zone, diagonály, multitouch a reset pri pustení/prerušení. Ovládanie zatiaľ nie je napojené na pohyb hráča. Postava ešte nie je vykreslená, nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
-- Posledné overené Pages nasadenie: run `49211801920` — po migrácii na JavaScript prešli všetky kontroly a GitHub Pages deploy.
+- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Phaser scéna vykresľuje všetkých 384 buniek a šesť dátovo definovaných dekorácií cez spoločné izometrické ukotvenie a hĺbkové radenie. Existuje hráčska dátová entita s bezpečným spawnom a JSON validáciou. Na scéne je viditeľný virtuálny joystick; dotykový vstup vracia normalizovaný vektor, zvláda dead-zone, diagonály, multitouch a reset pri pustení/prerušení. Samostatný vstupný modul pre tablet podporuje WASD, šípky a myšou ťahaný smerový vstup; kombinované vektory sú normalizované a pri strate focusu sa bezpečne resetujú. Ani jeden vstup zatiaľ nie je napojený na pohyb hráča. Postava ešte nie je vykreslená, nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
+- Posledné overené Pages nasadenie: run `49212551629` — po doplnení klávesnice a myši prešli všetky kontroly a GitHub Pages deploy.
 - Modulárna štruktúra: commit `adf6ddb9f0581cd298e94178998408243411df98` a následné čistenie `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; CI run `49155817655` prešiel.
 - Node 24 a základný toolchain boli overené v run `49151958132` a následných kontrolách verzií.
 - A1.6: commit `436cbdbf7acc17c5584d1e3df0739c7687bfa503`; browser test assertion commit `508e542ce25558e041458311377058575a547922`. CI run `49209560198` úspešne dokončil formátovanie, ESLint, TypeScript, unit testy, Playwright browser smoke testy a produkčný Pages build; následne úspešne nasadil GitHub Pages. Screenshoty: `test-results/starter-island-desktop.png` a `test-results/starter-island-mobile.png`.
 - Migrácia na čistý JavaScript: commit `9a8da2848f57d98880f1ee33796d220b8c05db68`; všetkých 25 projektových `.ts` súborov prevedených na `.js`, odstránený `tsconfig.json`, TypeScript a `typescript-eslint` závislosti aj typová kontrola. V hlavnom strome nezostal žiadny `.ts` súbor ani `node_modules`. CI `49211660243` — formátovanie, ESLint, 57 unit testov, Playwright browser testy a produkčný Pages build prešli.
-- A2.1: hráčska dátová entita v `src/shared/player/player-entity.js`; testy `tests/unit/player-entity.test.js` pokrývajú stabilný spawn na priechodnom teréne, smer, nulovú rýchlosť, validáciu a JSON round-trip. Finálna CI `49211801920` — formátovanie, ESLint, unit testy, Playwright a produkčný Pages build/deploy prešli.
+- A2.1: hráčska dátová entita v `src/shared/player/player-entity.js`; testy `tests/unit/player-entity.test.js` pokrývajú stabilný spawn na priechodnom teréne, smer, nulovú rýchlosť, validáciu a JSON round-trip. CI `49211801920` prešla.
+- A2.3: vstup klávesnice/myši v `src/shared/input/keyboard-mouse-input.js` a `src/client/game/controls/keyboard-mouse-input.js`; 9 unit testov a Playwright test `maps keyboard and mouse drag to normalized movement input`. CI `49212551629` — 66 unit testov, 4 browser testy, formátovanie, ESLint, produkčný build a Pages deploy prešli.
 
 ## 4. Hlavná roadmapa — v tomto poradí
 
@@ -103,7 +104,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 #### A2. Hráč a ovládanie
 - [x] A2.1 Vytvoriť hráčsku entitu s pozíciou, smerom, rýchlosťou a stavom idle. **Dôkaz:** `src/shared/player/player-entity.js`; `player-entity.test.js` pokrýva stabilný spawn na priechodnom teréne, smer, nulovú rýchlosť, validáciu a JSON round-trip. Finálna CI `49211801920` prešla.
 - [x] A2.2 Pridať virtuálny joystick pre dotykové zariadenia. **Dôkaz:** migrácia a finálny JS commit `9a8da284`; `touch-joystick.test.js` overuje všetky smery, normalizované diagonály, dead-zone, clamp, multitouch, pustenie a cancel; Playwright `launch.spec.js` overuje dotykové posunutie a reset po pustení. CI `49211801920` — lint, 57 unit testov, browser smoke testy, Pages build a deploy prešli.
-- [ ] A2.3 Pridať klávesnicu a myš pre tablet. **Test:** rovnaké herné príkazy ako pri dotykovom ovládaní.
+- [x] A2.3 Pridať klávesnicu a myš pre tablet. **Dôkaz:** `keyboard-mouse-input.js` mapuje WASD/šípky a myšou ťahaný smerový vstup na normalizovaný vektor; 9 unit testov pokrýva smery, diagonály, opačné klávesy, pustenie, multitouch ownership, kombinované vstupy a reset. Playwright overuje klávesnicu aj myš. CI `49212551629` — 66 unit testov, 4 browser testy, lint, formátovanie, produkčný build a Pages deploy prešli.
 - [ ] A2.4 Implementovať osem smerov pohybu relatívne ku kamere. **Test:** všetky smery a diagonály; diagonála neposkytuje vyššiu rýchlosť.
 - [ ] A2.5 Pridať zrýchlenie a spomalenie. **Test:** pohyb sa rozbieha a zastavuje prirodzene bez trhnutia.
 - [ ] A2.6 Pridať animáciu idle/chôdza a správne otáčanie postavy. **Test:** prechody stavov bez blikania a zaseknutia.
@@ -239,9 +240,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A2.3 — Pridať klávesnicu a myš pre tablet.**
+**A2.4 — Implementovať osem smerov pohybu relatívne ku kamere.**
 
-Vytvor renderer-independent mapovanie klávesnice a myši na rovnaký vstupný vektor ako joystick. Ovládanie má podporovať WASD/šípky a myš ako alternatívny vstup; pri súčasnom dotyku a klávesnici musí byť výsledok deterministický. Zatiaľ ho nepripájaj k pohybu postavy. **Test:** WASD, šípky, uvoľnenie klávesov, focus loss, klik/ťah myšou, kombinácia vstupov a nulový vstup po prerušení.
+Vytvor renderer-independent pohybový krok, ktorý číta normalizovaný vektor z dotykového joysticku alebo klávesnice/myši a aktualizuje pozíciu hráča v čase `delta`. Pohyb musí mať rovnakú maximálnu rýchlosť v každom smere; diagonála nesmie byť rýchlejšia. Najprv implementuj pohyb v svetových súradniciach a až potom ho napoj na izometrické vykreslenie. **Test:** osem smerov, diagonály s rovnakou rýchlosťou, rôzne dĺžky frame delta, nulový vstup a reprodukovateľný výsledok.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
