@@ -57,6 +57,7 @@ test("drops one item into the world and allows picking it up again", async ({ pa
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
   await page.keyboard.press("e");
   await expect(canvas).toHaveAttribute(
     "data-inventory-items",

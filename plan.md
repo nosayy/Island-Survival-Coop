@@ -265,7 +265,7 @@ Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. A
 - [x] Zavrieť a znovu otvoriť batoh; potvrdiť, že predmet zostane v inventári. **Používateľ: OK (2026-12-14).**
 - [x] Overiť, že konár zostáva na pôvodnom mieste vo svete po odchode hráča. **Používateľ: OK (2026-12-14).**
 - [x] Overiť skutočné priblíženie celej scény kamerou vrátane hráča, terénu a predmetov. **Používateľ: obraz je teraz bližší a lepšie viditeľný (2026-12-14); CI + Pages deploy `49257613147` prešli.**
-- [~] Doladiť veľkosť konára po skutočnom zoomovaní. Používateľ potvrdil funkčný zber aj odhadzovanie, ale konár je priveľký; upravená mierka kresby na 0.72× pôvodnej veľkosti, čaká na CI a Android potvrdenie.
+- [~] Doladiť veľkosť konára po skutočnom zoomovaní. Používateľ potvrdil funkčný zber aj odhadzovanie, ale konár je priveľký; upravená mierka kresby na 0.72× pôvodnej veľkosti. CI odhalila race condition v E2E teste (stláčal E pred pripravením interakčného cieľa); test teraz explicitne čaká na cieľ pred zberom. Čaká na opakovanú CI a Android potvrdenie.
 - [ ] Overiť, že sa v otvorenom batohu zobrazuje tlačidlo ODHODIŤ a že sa dá použiť. **Ešte netestované.**
 - [ ] Overiť, že odhodený predmet spadne do sveta a dá sa znovu zdvihnúť. **Funkcia ešte nie je dokončená.**
 
