@@ -60,7 +60,6 @@ export function collectResource(collectables, collectableId) {
   };
 }
 
-
 /** Creates a dropped resource on the nearest free, passable tile near a player. */
 export function dropResource(collectables, island, position, itemId, amount = 1) {
   if (!Array.isArray(collectables)) throw new TypeError("Collectables must be an array.");
@@ -97,14 +96,14 @@ export function dropResource(collectables, island, position, itemId, amount = 1)
         distance > DROP_SEARCH_RADIUS + 0.5 ||
         !query.isPassableAt(x, y) ||
         occupied.has(key)
-      ) continue;
+      )
+        continue;
       candidates.push({ x, y, distance });
     }
   }
 
   candidates.sort(
-    (first, second) =>
-      first.distance - second.distance || first.y - second.y || first.x - second.x,
+    (first, second) => first.distance - second.distance || first.y - second.y || first.x - second.x,
   );
   const tile = candidates[0];
   if (!tile) return { dropped: false, collectables, collectable: null };

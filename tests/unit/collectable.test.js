@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { collectResource, createStarterCollectables, dropResource } from "../../src/shared/world/collectable";
+import {
+  collectResource,
+  createStarterCollectables,
+  dropResource,
+} from "../../src/shared/world/collectable";
 import { createStarterIsland } from "../../src/shared/world/island";
 
 describe("starter collectables", () => {
@@ -58,7 +62,6 @@ describe("starter collectables", () => {
   });
 });
 
-
 describe("dropped world resources", () => {
   it("drops an item on the nearest free passable tile near the player", () => {
     const island = createStarterIsland();
@@ -75,7 +78,8 @@ describe("dropped world resources", () => {
     });
     expect(result.collectable.position).not.toEqual({ x: 12, y: 3 });
     const cell = island.cells.find(
-      (entry) => entry.x === result.collectable.position.x && entry.y === result.collectable.position.y,
+      (entry) =>
+        entry.x === result.collectable.position.x && entry.y === result.collectable.position.y,
     );
     expect(cell?.passable).toBe(true);
     expect(collected.collectables).toHaveLength(1);
@@ -94,7 +98,10 @@ describe("dropped world resources", () => {
 
   it("leaves the world unchanged when no safe tile is available", () => {
     const island = createStarterIsland();
-    const blockedIsland = { ...island, cells: island.cells.map((cell) => ({ ...cell, passable: false })) };
+    const blockedIsland = {
+      ...island,
+      cells: island.cells.map((cell) => ({ ...cell, passable: false })),
+    };
     const collectables = createStarterCollectables(island);
     const result = dropResource(collectables, blockedIsland, { x: 12, y: 3 }, "driftwood");
 

@@ -115,10 +115,7 @@ export class IslandRenderer {
   setCameraOffset(cameraOffset) {
     this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
     for (const entry of this.collectableGraphics.values()) {
-      entry.graphics.setPosition(
-        entry.anchor.x + cameraOffset.x,
-        entry.anchor.y + cameraOffset.y,
-      );
+      entry.graphics.setPosition(entry.anchor.x + cameraOffset.x, entry.anchor.y + cameraOffset.y);
     }
   }
   destroy() {
@@ -134,21 +131,9 @@ export class IslandRenderer {
     graphics.fillStyle(0x102b20, 0.25);
     graphics.fillEllipse(0, -1 * scale, 16 * scale, 5 * scale);
     graphics.fillStyle(0x65452e, 1);
-    graphics.fillRoundedRect(
-      -7 * scale,
-      -5 * scale,
-      13 * scale,
-      3 * scale,
-      1.5 * scale,
-    );
+    graphics.fillRoundedRect(-7 * scale, -5 * scale, 13 * scale, 3 * scale, 1.5 * scale);
     graphics.fillStyle(0x9a7046, 1);
-    graphics.fillRoundedRect(
-      -5 * scale,
-      -7 * scale,
-      12 * scale,
-      3 * scale,
-      1.5 * scale,
-    );
+    graphics.fillRoundedRect(-5 * scale, -7 * scale, 12 * scale, 3 * scale, 1.5 * scale);
     graphics.fillStyle(0xc39a65, 1);
     graphics.fillCircle(6 * scale, -5.5 * scale, 1.2 * scale);
   }

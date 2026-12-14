@@ -78,7 +78,10 @@ test("drops one item into the world and allows picking it up again", async ({ pa
     '[{"itemId":"driftwood","amount":1}]',
   );
   await page.keyboard.press("e");
-  await expect(canvas).toHaveAttribute("data-inventory-items", '[{"itemId":"driftwood","amount":1}]');
+  await expect(canvas).toHaveAttribute(
+    "data-inventory-items",
+    '[{"itemId":"driftwood","amount":1}]',
+  );
   await expect(canvas).toHaveAttribute("data-world-collectables", "0");
 });
 
