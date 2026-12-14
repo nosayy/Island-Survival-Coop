@@ -24,6 +24,8 @@ test("collects the nearby starter driftwood once with the E key", async ({ page 
   await expect(canvas).toHaveAttribute("data-last-collected-item", "driftwood");
   await expect(canvas).toHaveAttribute("data-feedback-message", "Získané: Konár ×1");
   await expect(canvas).toHaveAttribute("data-feedback-type", "success");
+  await expect(canvas).toHaveAttribute("data-feedback-icon", "✓");
+  await expect(canvas).toHaveAttribute("data-feedback-visible", "true");
   await expect(canvas).toHaveAttribute(
     "data-inventory-items",
     '[{"itemId":"driftwood","amount":1}]',
@@ -243,6 +245,8 @@ test("shows clear error feedback when crafting without required materials", asyn
   await expect(canvas).toHaveAttribute("data-crafting-result", "missing-materials");
   await expect(canvas).toHaveAttribute("data-feedback-message", "Chýbajú materiály.");
   await expect(canvas).toHaveAttribute("data-feedback-type", "error");
+  await expect(canvas).toHaveAttribute("data-feedback-icon", "!");
+  await expect(canvas).toHaveAttribute("data-feedback-visible", "true");
   await expect(canvas).toHaveAttribute("data-inventory-items", "[]");
 });
 
