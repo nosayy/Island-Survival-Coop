@@ -204,8 +204,8 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.craftingReady = String(available);
     this.game.canvas.dataset.craftingButtonVisible = String(available);
     const hasShelterMaterials =
-      this.inventory.slots.some((slot) => slot.itemId === "driftwood" && slot.amount >= 4) &&
-      this.inventory.slots.some((slot) => slot.itemId === "wooden_peg" && slot.amount >= 4);
+      this.inventory.slots.some((slot) => slot.itemId === "driftwood" && slot.amount >= 1) &&
+      this.inventory.slots.some((slot) => slot.itemId === "wooden_peg" && slot.amount >= 2);
     const hasShelterKit = this.inventory.slots.some(
       (slot) => slot.itemId === "shelter_kit" && slot.amount >= 1,
     );
