@@ -2,6 +2,8 @@ import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
 import { createStarterCollectables } from "../../../shared/world/collectable";
 import { createPlayerEntity } from "../../../shared/player/player-entity";
+import { selectInteractionTarget } from "../../../shared/player/interaction-targeting";
+import { collectResource } from "../../../shared/world/collectable";
 import { resolvePlayerCollisions } from "../../../shared/player/player-collision";
 import { getPlayerCameraOffset } from "../../../shared/player/player-camera";
 import { createRenderLayout } from "../../../shared/world/island-decoration-layout";
@@ -28,6 +30,7 @@ export class BootScene extends Phaser.Scene {
     this.islandRenderer = new IslandRenderer(this);
     this.virtualJoystick = new VirtualJoystick(this);
     this.keyboardMouseInput = new KeyboardMouseInput(this);
+    this.events.on("interact", this.collectCurrentTarget, this);
     this.title = this.add
       .text(0, 0, "A NEW WORLD AWAITS", {
         color: "#e8e4d7",
@@ -58,6 +61,12 @@ export class BootScene extends Phaser.Scene {
     const playerState = { ...resolvedPlayer };
     delete playerState.previousPosition;
     this.player = playerState;
+    this.interactionTarget = selectInteractionTarget(
+      this.player,
+      this.collectables.filter((entry) => !entry.collected),
+      this.island,
+    );
+    this.game.canvas.dataset.interactionTarget = this.interactionTarget?.id ?? "";
     const layout = createRenderLayout(this.island, this.scale.width, this.scale.height);
     const cameraOffset = getPlayerCameraOffset(
       this.player,
@@ -74,6 +83,16 @@ export class BootScene extends Phaser.Scene {
       time,
       cameraOffset,
     );
+  }
+
+  collectCurrentTarget() {
+    if (!this.interactionTarget) return;
+    const result = collectResource(this.collectables, this.interactionTarget.id);
+    if (!result.collected) return;
+    this.collectables = result.collectables;
+    this.game.canvas.dataset.lastCollectedItem = result.item.itemId;
+    this.interactionTarget = null;
+    this.drawIsland();
   }
 
   drawIsland() {
@@ -97,6 +116,7 @@ export class BootScene extends Phaser.Scene {
 
   shutdown() {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
+    this.events.off("interact", this.collectCurrentTarget, this);
     this.keyboardMouseInput?.destroy();
     this.keyboardMouseInput = undefined;
     this.virtualJoystick?.destroy();
