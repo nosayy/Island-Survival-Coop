@@ -12,7 +12,7 @@ describe("starter crafting", () => {
   });
 
   it("crafts a shelter kit from two driftwood and two wooden pegs", () => {
-    let inventory = addInventoryItem(createInventory(), "driftwood", 2).inventory;
+    let inventory = addInventoryItem(createInventory(), "driftwood", 1).inventory;
     inventory = addInventoryItem(inventory, "wooden_peg", 2).inventory;
     const result = craftRecipe(inventory, "starter-shelter-kit", STARTER_WORKBENCH.position);
     expect(result.crafted).toBe(true);
