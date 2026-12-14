@@ -57,7 +57,6 @@ export class PlayerRenderer {
 
     this.graphics.clear();
     this.graphics.setPosition(anchorX, anchorY);
-    this.graphics.setRotation(getPlayerFacingRotation(animation.direction));
     this.graphics.setDepth(anchorY);
     this.graphics.fillStyle(0x273b3b, 1);
     this.graphics.fillRoundedRect(
