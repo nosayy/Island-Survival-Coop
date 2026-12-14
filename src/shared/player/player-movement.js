@@ -55,16 +55,22 @@ export function updatePlayerMovement(
   assertFiniteVector(player.velocity);
 
   if (!Number.isFinite(deltaMs) || deltaMs < 0) {
-    throw new RangeError("Movement delta must be a finite non-negative number.");
+    throw new RangeError(
+      "Movement delta must be a finite non-negative number.",
+    );
   }
   if (!Number.isFinite(speed) || speed <= 0) {
     throw new RangeError("Player speed must be a finite positive number.");
   }
   if (!Number.isFinite(acceleration) || acceleration <= 0) {
-    throw new RangeError("Player acceleration must be a finite positive number.");
+    throw new RangeError(
+      "Player acceleration must be a finite positive number.",
+    );
   }
   if (!Number.isFinite(deceleration) || deceleration <= 0) {
-    throw new RangeError("Player deceleration must be a finite positive number.");
+    throw new RangeError(
+      "Player deceleration must be a finite positive number.",
+    );
   }
   if (!Number.isFinite(cameraRotation)) {
     throw new RangeError("Camera rotation must be a finite number.");
@@ -122,7 +128,9 @@ export function updatePlayerMovement(
     direction,
     velocity,
     motionState:
-      Math.hypot(velocity.x, velocity.y) > STOP_SPEED_EPSILON ? "walking" : "idle",
+      Math.hypot(velocity.x, velocity.y) > STOP_SPEED_EPSILON
+        ? "walking"
+        : "idle",
   };
 }
 
