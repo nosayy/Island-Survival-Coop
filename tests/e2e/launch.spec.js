@@ -22,6 +22,8 @@ test("collects the nearby starter driftwood once with the E key", async ({ page 
   await page.keyboard.press("e");
   await expect(canvas).toHaveAttribute("data-world-collectables", "2");
   await expect(canvas).toHaveAttribute("data-last-collected-item", "driftwood");
+  await expect(canvas).toHaveAttribute("data-feedback-message", "Získané: Konár ×1");
+  await expect(canvas).toHaveAttribute("data-feedback-type", "success");
   await expect(canvas).toHaveAttribute(
     "data-inventory-items",
     '[{"itemId":"driftwood","amount":1}]',
@@ -104,6 +106,7 @@ test("drops one item into the world and allows picking it up again", async ({ pa
   await expect(canvas).toHaveAttribute("data-inventory-drop-buttons", "1");
   await page.mouse.click(100, 158);
   await expect(canvas).toHaveAttribute("data-last-dropped-item", "driftwood");
+  await expect(canvas).toHaveAttribute("data-feedback-message", "Predmet odhodený.");
   await expect(canvas).toHaveAttribute("data-inventory-items", "[]");
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  0/12");
   await expect(canvas).toHaveAttribute("data-world-collectables", "3");
@@ -212,6 +215,8 @@ test("crafts two wooden pegs at the nearby workbench and persists the result", a
   await page.keyboard.press("c");
   await expect(canvas).toHaveAttribute("data-crafting-result", "crafted");
   await expect(canvas).toHaveAttribute("data-last-crafted-item", "wooden_peg");
+  await expect(canvas).toHaveAttribute("data-feedback-message", "Vyrobené: Drevené kolíky ×2");
+  await expect(canvas).toHaveAttribute("data-feedback-type", "success");
   await expect(canvas).toHaveAttribute(
     "data-inventory-items",
     '[{"itemId":"wooden_peg","amount":2}]',

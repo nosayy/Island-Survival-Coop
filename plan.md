@@ -294,7 +294,7 @@ Toto je záväzná kontrolná brána pre každú technickú aj vizuálnu zmenu. 
 
 ## 6. Aktuálna ďalšia úloha
 
-**A3.5 — Pridať základnú spätnú väzbu na interakcie.** A3.4 je browser/CI overené; čaká iba na Android potvrdenie.
+**A3.5 — Pridať základnú spätnú väzbu na interakcie.** Pracuje sa na spoločnej notifikácii pre úspešné/neúspešné akcie; zatiaľ bez potvrdenia CI.
 
 **A2.7:** skutočný zoom 1.55× potvrdil používateľ na Androide; posledná úprava mierky konára je 72 % a čaká iba na subjektívne potvrdenie veľkosti. **A3.2:** odhadzovanie a opätovný zber už používateľ potvrdil. Lokálne ukladanie inventára, pozície a stavu zdrojov je nasadené; CI `49266534923` prešlo vrátane reload testu. A3.3 má implementovaný prvý pracovný stôl a recept; browser testy prešli, čaká Android potvrdenie. A3.4 prístrešok je nasadený a overený v CI `49310409946`; čaká Android potvrdenie. Multiplayer neskôr prejde na serverové ukladanie.
 

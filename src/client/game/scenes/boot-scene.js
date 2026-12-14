@@ -159,6 +159,22 @@ export class BootScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    this.feedbackToast = this.add
+      .text(0, 0, "", {
+        color: "#f4ead7",
+        backgroundColor: "#17251f",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "12px",
+        fontStyle: "bold",
+        padding: { x: 13, y: 9 },
+        align: "center",
+        wordWrap: { width: Math.min(290, this.scale.width - 32) },
+      })
+      .setOrigin(0.5)
+      .setDepth(1100)
+      .setAlpha(0)
+      .setVisible(false);
+
     this.drawIsland();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
@@ -237,37 +253,84 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.shelterPlacementReady = String(hasShelterKit);
   }
 
+  showFeedback(message, type = "success") {
+    if (!this.feedbackToast || !this.game?.canvas) return;
+    this.feedbackTimer?.remove(false);
+    this.feedbackToast
+      .setText(message)
+      .setPosition(this.scale.width / 2, this.scale.height - 220)
+      .setBackgroundColor(type === "error" ? "#713d32" : "#245b49")
+      .setAlpha(1)
+      .setVisible(true);
+    this.game.canvas.dataset.feedbackMessage = message;
+    this.game.canvas.dataset.feedbackType = type;
+    this.feedbackTimer = this.time.delayedCall(2400, () => {
+      this.feedbackToast?.setAlpha(0).setVisible(false);
+      this.game.canvas.dataset.feedbackMessage = "";
+      this.game.canvas.dataset.feedbackType = "";
+    });
+  }
+
+  showFailureFeedback(reason) {
+    const messages = {
+      "out-of-range": "Príď bližšie k pracovnému stolu.",
+      "missing-materials": "Chýbajú materiály.",
+      "inventory-full": "Batoh je plný.",
+      "no-safe-ground": "Tu nie je bezpečné miesto na odhodenie.",
+      "no-valid-ground": "Tu sa prístrešok nedá postaviť.",
+      "invalid-placement": "Prístrešok sa nedá umiestniť.",
+      "unknown-object": "Neznámy stavebný objekt.",
+      "unknown-recipe": "Neznámy recept.",
+    };
+    this.showFeedback(messages[reason] ?? "Akcia sa nepodarila.", "error");
+  }
+
   craftAtWorkbench() {
     const result = craftRecipe(this.inventory, "wooden-peg", this.player.position);
     this.game.canvas.dataset.craftingResult = result.reason ?? "crafted";
-    if (!result.crafted) return;
+    if (!result.crafted) {
+      this.showFailureFeedback(result.reason);
+      return;
+    }
     this.inventory = result.inventory;
     this.updateInventoryDebugData();
     this.persistGameState();
     this.game.canvas.dataset.lastCraftedItem = result.recipe.outputs[0].itemId;
+    this.showFeedback("Vyrobené: Drevené kolíky ×2");
     this.drawIsland();
   }
 
   craftShelterKit() {
     const result = craftRecipe(this.inventory, "starter-shelter-kit", this.player.position);
     this.game.canvas.dataset.shelterCraftingResult = result.reason ?? "crafted";
-    if (!result.crafted) return;
+    if (!result.crafted) {
+      this.showFailureFeedback(result.reason);
+      return;
+    }
     this.inventory = result.inventory;
     this.updateInventoryDebugData();
     this.persistGameState();
+    this.showFeedback("Vyrobená stavebná súprava: Prístrešok");
     this.updateCraftingAvailability();
   }
 
   placeShelter() {
     const result = placeBuildableObject(this.placedObjects, this.island, this.player.position);
     this.game.canvas.dataset.shelterPlacementResult = result.reason ?? "placed";
-    if (!result.placed) return;
+    if (!result.placed) {
+      this.showFailureFeedback(result.reason);
+      return;
+    }
     const inventoryResult = removeInventoryItem(this.inventory, "shelter_kit", 1);
-    if (inventoryResult.removed !== 1) return;
+    if (inventoryResult.removed !== 1) {
+      this.showFeedback("Stavebná súprava sa nenašla v batohu.", "error");
+      return;
+    }
     this.placedObjects = result.placedObjects;
     this.inventory = inventoryResult.inventory;
     this.updateInventoryDebugData();
     this.persistGameState();
+    this.showFeedback("Prístrešok postavený.");
     this.drawIsland();
     this.updateCraftingAvailability();
   }
@@ -281,6 +344,7 @@ export class BootScene extends Phaser.Scene {
     );
     if (inventoryResult.remainder > 0) {
       this.game.canvas.dataset.inventoryFull = "true";
+      this.showFeedback("Batoh je plný.", "error");
       return;
     }
     const result = collectResource(this.collectables, this.interactionTarget.id);
@@ -291,6 +355,7 @@ export class BootScene extends Phaser.Scene {
     this.collectables = result.collectables;
     this.persistGameState();
     this.game.canvas.dataset.lastCollectedItem = result.item.itemId;
+    this.showFeedback("Získané: Konár ×1");
     this.interactionTarget = null;
     this.drawIsland();
   }
@@ -368,6 +433,7 @@ export class BootScene extends Phaser.Scene {
     );
     if (!worldResult.dropped) {
       this.game.canvas.dataset.dropFailed = "no-safe-ground";
+      this.showFeedback("Tu nie je bezpečné miesto na odhodenie.", "error");
       return;
     }
     const result = removeInventoryItem(this.inventory, itemId, 1);
@@ -377,6 +443,7 @@ export class BootScene extends Phaser.Scene {
     this.persistGameState();
     this.game.canvas.dataset.lastDroppedItem = itemId;
     this.game.canvas.dataset.dropFailed = "";
+    this.showFeedback("Predmet odhodený.");
     this.updateInventoryDebugData();
     this.drawIsland();
   }
@@ -412,6 +479,7 @@ export class BootScene extends Phaser.Scene {
       cameraOffset,
     );
     this.interactButton?.setPosition(width - 86, height - 76);
+    this.feedbackToast?.setPosition(width / 2, height - 220);
     this.craftingButton?.setPosition(width - 116, height - 132);
     this.shelterCraftingButton?.setPosition(width - 126, height - 178);
     this.placeShelterButton?.setPosition(width - 126, height - 178);
@@ -437,6 +505,9 @@ export class BootScene extends Phaser.Scene {
     this.shelterCraftingButton?.destroy();
     this.placeShelterButton?.destroy();
     this.craftingButton?.destroy();
+    this.feedbackTimer?.remove(false);
+    this.feedbackToast?.destroy();
+    this.feedbackToast = undefined;
     this.inventoryToggle?.destroy();
     this.inventoryPanel?.destroy();
     this.inventoryContents?.destroy();
