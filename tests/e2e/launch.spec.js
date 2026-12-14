@@ -327,18 +327,30 @@ test("stops the player at the shoreline instead of walking into water", async ({
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")))
     .toBeLessThan(initialY - 0.5);
+  // Screen-up maps diagonally into world space. At this shoreline the X
+  // component is blocked first, while collision resolution permits edge sliding.
   await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
+    .poll(async () => Number(await canvas.getAttribute("data-player-velocity-x")))
     .toBe(0);
+  await page.keyboard.up("w");
+  await expect
+    .poll(async () =>
+      Math.hypot(
+        Number(await canvas.getAttribute("data-player-velocity-x")),
+        Number(await canvas.getAttribute("data-player-velocity-y")),
+      ),
+    )
+    .toBeLessThan(0.001);
+  const shorelineX = Number(await canvas.getAttribute("data-player-x"));
   const shorelineY = Number(await canvas.getAttribute("data-player-y"));
-  // Screen-up is a diagonal in isometric world coordinates, so the player
-  // reaches the north-west shoreline at a lower grid Y than in the old controls.
+  expect(shorelineX).toBeGreaterThan(11);
+  expect(shorelineX).toBeLessThan(12);
   expect(shorelineY).toBeGreaterThan(0);
   expect(shorelineY).toBeLessThan(1);
   await page.screenshot({ path: "test-results/player-shoreline-collision.png" });
   await page.waitForTimeout(350);
+  expect(Number(await canvas.getAttribute("data-player-x"))).toBeCloseTo(shorelineX, 2);
   expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(shorelineY, 2);
-  await page.keyboard.up("w");
 });
 
 test("stops the player against the central rock formation", async ({ page }) => {
