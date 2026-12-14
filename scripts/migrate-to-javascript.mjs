@@ -2,6 +2,7 @@ import { readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import ts from "typescript";
 
+// This one-time conversion leaves GitHub Actions workflow files untouched.
 const root = process.cwd();
 const ignored = new Set(["node_modules", ".git", "dist", "coverage", "playwright-report", "test-results"]);
 
