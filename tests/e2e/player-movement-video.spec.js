@@ -1,0 +1,50 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ video: "on" });
+
+test("records an eight-direction player movement review", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-player-motion", "idle");
+
+  const movements = [
+    { keys: ["d"], direction: "east" },
+    { keys: ["s", "d"], direction: "south-east" },
+    { keys: ["s"], direction: "south" },
+    { keys: ["s", "a"], direction: "south-west" },
+    { keys: ["a"], direction: "west" },
+    { keys: ["w", "a"], direction: "north-west" },
+    { keys: ["w"], direction: "north" },
+    { keys: ["w", "d"], direction: "north-east" },
+  ];
+
+  for (const movement of movements) {
+    const startX = Number(await canvas.getAttribute("data-player-x"));
+    const startY = Number(await canvas.getAttribute("data-player-y"));
+
+    for (const key of movement.keys) await page.keyboard.down(key);
+    await expect(canvas).toHaveAttribute("data-player-motion", "walking");
+    await expect(canvas).toHaveAttribute("data-player-direction", movement.direction);
+    await page.waitForTimeout(450);
+
+    const endX = Number(await canvas.getAttribute("data-player-x"));
+    const endY = Number(await canvas.getAttribute("data-player-y"));
+    expect(Math.hypot(endX - startX, endY - startY)).toBeGreaterThan(0.005);
+
+    for (const key of movement.keys) await page.keyboard.up(key);
+    await page.waitForTimeout(180);
+  }
+
+  await expect(canvas).toHaveAttribute("data-player-motion", "idle");
+  await expect
+    .poll(async () =>
+      Math.hypot(
+        Number(await canvas.getAttribute("data-player-velocity-x")),
+        Number(await canvas.getAttribute("data-player-velocity-y")),
+      ),
+    )
+    .toBeLessThan(0.001);
+
+  await page.screenshot({ path: "test-results/player-movement-review.png" });
+});
