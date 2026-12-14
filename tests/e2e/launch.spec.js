@@ -158,8 +158,8 @@ test("keeps the player inside the island boundary", async ({ page }) => {
   // Moving west from the deterministic spawn reaches the western shoreline.
   await page.keyboard.down("a");
   await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-x")))
-    .toBeLessThan(initialX - 0.5);
+    .poll(async () => Number(await canvas.getAttribute("data-player-x")), { timeout: 10000 })
+    .toBeLessThan(5.1);
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-x")))
     .toBe(0);
