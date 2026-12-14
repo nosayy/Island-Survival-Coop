@@ -90,10 +90,7 @@ export function updateTouchJoystick(
 }
 
 /** Ends tracking only when the released pointer owns the joystick. */
-export function endTouchJoystick(
-  state: TouchJoystickState,
-  pointerId: number,
-): TouchJoystickState {
+export function endTouchJoystick(state: TouchJoystickState, pointerId: number): TouchJoystickState {
   if (!state.active || state.pointerId !== pointerId) return state;
   return createTouchJoystickState();
 }
