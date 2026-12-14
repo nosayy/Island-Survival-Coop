@@ -11,7 +11,7 @@ describe("starter crafting", () => {
     expect(inventory.slots).toEqual([{ itemId: "driftwood", amount: 1 }]);
   });
 
-  it("crafts a shelter kit from two driftwood and two wooden pegs", () => {
+  it("crafts a shelter kit from one driftwood and two wooden pegs", () => {
     let inventory = addInventoryItem(createInventory(), "driftwood", 1).inventory;
     inventory = addInventoryItem(inventory, "wooden_peg", 2).inventory;
     const result = craftRecipe(inventory, "starter-shelter-kit", STARTER_WORKBENCH.position);
