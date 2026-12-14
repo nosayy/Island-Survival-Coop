@@ -72,6 +72,8 @@ export class PlayerRenderer {
     dataset.playerY = player.position.y.toFixed(3);
     dataset.playerDirection = player.direction;
     dataset.playerMotion = player.motionState;
+    dataset.playerVelocityX = player.velocity.x.toFixed(3);
+    dataset.playerVelocityY = player.velocity.y.toFixed(3);
   }
 
   destroy() {
@@ -80,6 +82,8 @@ export class PlayerRenderer {
     delete this.scene.game.canvas.dataset.playerY;
     delete this.scene.game.canvas.dataset.playerDirection;
     delete this.scene.game.canvas.dataset.playerMotion;
+    delete this.scene.game.canvas.dataset.playerVelocityX;
+    delete this.scene.game.canvas.dataset.playerVelocityY;
     this.island = null;
     this.query = null;
     this.layout = null;

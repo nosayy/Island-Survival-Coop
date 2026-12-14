@@ -26,9 +26,21 @@ test("responds to joystick pointer movement and resets on release", async ({ pag
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-x")))
     .toBeGreaterThan(initialPlayerX);
+  const speedBeforeRelease = Math.hypot(
+    Number(await canvas.getAttribute("data-player-velocity-x")),
+    Number(await canvas.getAttribute("data-player-velocity-y")),
+  );
   await page.mouse.up();
   await expect(canvas).toHaveAttribute("data-joystick-active", "false");
   await expect(canvas).toHaveAttribute("data-joystick-x", "0.000");
+  await expect
+    .poll(async () =>
+      Math.hypot(
+        Number(await canvas.getAttribute("data-player-velocity-x")),
+        Number(await canvas.getAttribute("data-player-velocity-y")),
+      ),
+    )
+    .toBeLessThan(speedBeforeRelease);
   await expect(canvas).toHaveAttribute("data-player-motion", "idle");
 });
 
@@ -65,7 +77,19 @@ test("moves the player with keyboard input and returns to idle on release", asyn
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-x")))
     .toBeGreaterThan(initialX);
+  const speedBeforeRelease = Math.hypot(
+    Number(await canvas.getAttribute("data-player-velocity-x")),
+    Number(await canvas.getAttribute("data-player-velocity-y")),
+  );
   await page.keyboard.up("d");
+  await expect
+    .poll(async () =>
+      Math.hypot(
+        Number(await canvas.getAttribute("data-player-velocity-x")),
+        Number(await canvas.getAttribute("data-player-velocity-y")),
+      ),
+    )
+    .toBeLessThan(speedBeforeRelease);
   await expect(canvas).toHaveAttribute("data-player-motion", "idle");
 });
 
