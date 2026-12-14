@@ -34,7 +34,8 @@ export class BootScene extends Phaser.Scene {
     this.collectables = createStarterCollectables(this.island);
     this.inventory = createInventory();
     this.player = createPlayerEntity("local-player", this.island);
-    const savedGame = loadGameState(this.island);
+    const startFresh = new URLSearchParams(window.location.search).get("fresh") === "1";
+    const savedGame = startFresh ? null : loadGameState(this.island);
     if (savedGame) {
       this.inventory = savedGame.inventory;
       this.collectables = savedGame.collectables;

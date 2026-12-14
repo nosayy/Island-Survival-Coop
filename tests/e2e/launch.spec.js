@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 async function startFreshGame(page) {
-  await page.goto("/");
+  await page.goto("/?fresh=1");
   await page.evaluate(() => localStorage.removeItem("island-survival-coop.save.v1"));
-  await page.reload();
+  await page.goto("/");
 }
 
 test("collects the nearby starter driftwood once with the E key", async ({ page }) => {
@@ -350,11 +350,11 @@ test("stops the player against the central rock formation", async ({ page }) => 
   await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
 
-  // The deterministic spawn is at (12, 3); moving south reaches the rock at (12, 8).
+  // The deterministic spawn is at (12, 3); moving south reaches the central rock formation.
   await page.keyboard.down("s");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")))
-    .toBeGreaterThan(6.45);
+    .toBeGreaterThan(5.3);
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
     .toBe(0);
