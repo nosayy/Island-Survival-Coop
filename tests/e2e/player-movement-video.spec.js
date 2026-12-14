@@ -4,9 +4,14 @@ test.use({ video: "on" });
 
 test("records an eight-direction player movement review", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "networkidle" });
   const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-world-tiles", "384");
   await expect(canvas).toHaveAttribute("data-player-motion", "idle");
+  await page.addStyleTag({
+    content: "#game-root canvas { transform: scale(1.8); transform-origin: center center; }",
+  });
+  await page.waitForTimeout(500);
 
   const movements = [
     { keys: ["d"], direction: "east" },
