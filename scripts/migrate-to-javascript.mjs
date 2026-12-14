@@ -102,13 +102,5 @@ const eslintConfig = [
 ].join("\n");
 await writeFile(path.join(root, "eslint.config.js"), eslintConfig);
 
-const workflowPath = path.join(root, ".github/workflows/quality.yml");
-let workflow = await readFile(workflowPath, "utf8");
-workflow = workflow.replace("          npx tsc --version\n", "");
-workflow = workflow.replace("      - name: Type-check\n        run: npm run typecheck\n\n", "");
-workflow = workflow.replace("    if: " + "$" + "{{ hashFiles('scripts/migrate-to-javascript.mjs') == '' }}\n", "");
-await writeFile(workflowPath, workflow);
-
-await unlink(path.join(root, ".github/workflows/migrate-to-javascript.yml"));
 await unlink(path.join(root, "scripts/migrate-to-javascript.mjs"));
 console.log("Converted " + files.length + " TypeScript files to JavaScript and removed TypeScript configuration.");
