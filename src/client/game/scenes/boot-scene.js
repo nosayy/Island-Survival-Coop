@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
 import { createPlayerEntity } from "../../../shared/player/player-entity";
+import { resolvePlayerCollisions } from "../../../shared/player/player-collision";
 import { getPlayerCameraOffset } from "../../../shared/player/player-camera";
 import { createRenderLayout } from "../../../shared/world/island-decoration-layout";
 import {
@@ -46,7 +47,9 @@ export class BootScene extends Phaser.Scene {
       this.keyboardMouseInput?.state ?? { pressedKeys: [], mousePointerId: null },
     );
     const inputVector = combineMovementVectors(joystickVector, keyboardVector);
+    const previousPosition = { ...this.player.position };
     this.player = updatePlayerMovement(this.player, inputVector, delta);
+    this.player = resolvePlayerCollisions({ ...this.player, previousPosition }, this.island);
     const layout = createRenderLayout(this.island, this.scale.width, this.scale.height);
     const cameraOffset = getPlayerCameraOffset(
       this.player,
