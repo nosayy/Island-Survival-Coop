@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test.use({ video: "on" });
 
 test("records an eight-direction player movement review", async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/", { waitUntil: "networkidle" });
   const canvas = page.locator("#game-root canvas");
