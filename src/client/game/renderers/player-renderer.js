@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 import { createIslandQuery } from "../../../shared/world/island-query";
 import { worldToIsometric } from "../../../shared/math";
 import { createRenderLayout } from "../../../shared/world/island-decoration-layout";
