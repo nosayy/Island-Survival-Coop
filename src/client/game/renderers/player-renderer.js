@@ -1,10 +1,7 @@
 import { createIslandQuery } from "../../../shared/world/island-query";
 import { worldToIsometric } from "../../../shared/math";
 import { createRenderLayout } from "../../../shared/world/island-decoration-layout";
-import {
-  getPlayerAnimationFrame,
-  getPlayerFacingRotation,
-} from "../../../shared/player/player-animation";
+import { getPlayerAnimationFrame } from "../../../shared/player/player-animation";
 
 export class PlayerRenderer {
   constructor(scene) {
