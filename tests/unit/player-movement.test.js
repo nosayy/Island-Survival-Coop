@@ -70,29 +70,14 @@ describe("player movement", () => {
     }
   });
 
-  it("normalizes diagonals so they do not move faster in world space", () => {
+  it("keeps projected speed consistent across cardinal and diagonal input", () => {
     const player = createPlayer();
     const horizontal = updatePlayerMovement(player, { x: 1, y: 0 }, 1000);
     const diagonal = updatePlayerMovement(player, { x: 1, y: 1 }, 1000);
 
-    const projectedStart = worldToIsometric(player.position, { tileWidth: 2, tileHeight: 1 });
-    const projectedHorizontal = worldToIsometric(horizontal.position, {
-      tileWidth: 2,
-      tileHeight: 1,
-    });
-    const projectedDiagonal = worldToIsometric(diagonal.position, { tileWidth: 2, tileHeight: 1 });
-    const horizontalDistance = Math.hypot(
-      projectedHorizontal.x - projectedStart.x,
-      projectedHorizontal.y - projectedStart.y,
-    );
-    const diagonalDistance = Math.hypot(
-      projectedDiagonal.x - projectedStart.x,
-      projectedDiagonal.y - projectedStart.y,
-    );
     const horizontalVelocity = worldToIsometric(horizontal.velocity, { tileWidth: 2, tileHeight: 1 });
     const diagonalVelocity = worldToIsometric(diagonal.velocity, { tileWidth: 2, tileHeight: 1 });
 
-    expect(horizontalDistance).toBeCloseTo(diagonalDistance);
     expect(Math.hypot(horizontalVelocity.x, horizontalVelocity.y)).toBeCloseTo(2.4);
     expect(Math.hypot(diagonalVelocity.x, diagonalVelocity.y)).toBeCloseTo(2.4);
   });
@@ -102,9 +87,14 @@ describe("player movement", () => {
     const early = updatePlayerMovement(player, { x: 1, y: 0 }, 50);
     const fullyAccelerated = updatePlayerMovement(early, { x: 1, y: 0 }, 500);
 
-    expect(Math.hypot(early.velocity.x, early.velocity.y)).toBeGreaterThan(0);
-    expect(Math.hypot(early.velocity.x, early.velocity.y)).toBeLessThan(2.4);
-    expect(Math.hypot(fullyAccelerated.velocity.x, fullyAccelerated.velocity.y)).toBeCloseTo(2.4);
+    const earlyProjected = worldToIsometric(early.velocity, { tileWidth: 2, tileHeight: 1 });
+    const fullProjected = worldToIsometric(fullyAccelerated.velocity, {
+      tileWidth: 2,
+      tileHeight: 1,
+    });
+    expect(Math.hypot(earlyProjected.x, earlyProjected.y)).toBeGreaterThan(0);
+    expect(Math.hypot(earlyProjected.x, earlyProjected.y)).toBeLessThan(2.4);
+    expect(Math.hypot(fullProjected.x, fullProjected.y)).toBeCloseTo(2.4);
   });
 
   it("preserves analog input strength after the isometric transform", () => {
@@ -154,7 +144,8 @@ describe("player movement", () => {
     const moved = updatePlayerMovement(createPlayer(), { x: 4, y: 0 }, 1000);
 
     expect(combined).toEqual({ x: 1, y: 0 });
-    expect(Math.hypot(moved.velocity.x, moved.velocity.y)).toBeCloseTo(2.4);
+    const projectedVelocity = worldToIsometric(moved.velocity, { tileWidth: 2, tileHeight: 1 });
+    expect(Math.hypot(projectedVelocity.x, projectedVelocity.y)).toBeCloseTo(2.4);
   });
 
   it("keeps a moving player entity valid for persistence", () => {

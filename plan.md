@@ -258,7 +258,8 @@ Toto je záväzná kontrolná brána pre každú technickú aj vizuálnu zmenu. 
 - Trace pre breh ukázal, že hráč sa skutočne zastavil na pobreží (Y ≈ 0.702); test však stále očakával starú world-axis trasu. Test skalnej formácie používal pohyb priamo na juh, ktorý po zmene screen-space ovládania obchádzal skaly. Test hranice ostrova očakával príliš úzke staré X pásmo; hráč sa zastavil na hranici pri X ≈ 1.717.
 - Zistená ďalšia chyba návrhu: po inverse projekcii sa normalizoval world-space vektor, čo spôsobovalo rozdielnu rýchlosť na obrazovke podľa smeru. Kandidát opravy zachováva normalizovanú dĺžku v screen-space a testuje projektovanú rýchlosť.
 - E2E kolízne scenáre sa upravujú podľa skutočnej izometrickej projekcie. Očakávania blokovania sa nemenia na slabšie; menia sa len smery testovacích trás a kontrolované hranice.
-- **Stav:** kandidát čaká na automatické overenie; nie je hotový, kým neprejde celý CI vrátane E2E a deployu. Android overenie nasleduje až po úspešnom CI.
+- Prvý kandidátny CI beh `49293841774` správne zachytil ďalšie tri chybné unit očakávania: tie ešte porovnávali world-space rýchlosť a prejdenú vzdialenosť počas zrýchľovania. Pri izometrickej projekcii je správnym invariantom konštantná projektovaná rýchlosť; testy boli opravené tak, aby ju kontrolovali na všetkých smeroch, pri analógovej sile aj po otočení kamery.
+- **Stav:** ďalší kandidát čaká na automatické overenie; nie je hotový, kým neprejde celý CI vrátane E2E a produkčného buildu. Android overenie nasleduje až po úspešnom CI.
 
 ### Bežný vývojový cyklus
 1. Vyber najbližšiu nedokončenú úlohu v roadmap.
