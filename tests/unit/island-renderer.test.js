@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createStarterIsland } from "../../src/shared/world/island";
 import { getIslandDrawOrder } from "../../src/client/game/renderers/island-render-order";
+import { IslandRenderer } from "../../src/client/game/renderers/island-renderer";
 describe("island render order", () => {
   it("keeps every world cell in the draw list", () => {
     const island = createStarterIsland();
@@ -27,5 +28,43 @@ describe("island render order", () => {
     const originalFirstCell = island.cells[0];
     getIslandDrawOrder(island);
     expect(island.cells[0]).toBe(originalFirstCell);
+  });
+});
+
+
+describe("island renderer camera offset", () => {
+  it("moves collectables with the world instead of leaving them fixed on screen", () => {
+    const positions = [];
+    const renderer = Object.create(IslandRenderer.prototype);
+    renderer.graphics = {
+      setPosition: (x, y) => positions.push(["world", x, y]),
+    };
+    renderer.collectableGraphics = {
+      setPosition: (x, y) => positions.push(["collectable", x, y]),
+    };
+    renderer.collectableAnchor = { x: 240, y: 180 };
+
+    renderer.setCameraOffset({ x: -35, y: 22 });
+
+    expect(positions).toEqual([
+      ["world", -35, 22],
+      ["collectable", 205, 202],
+    ]);
+  });
+
+  it("does not reposition a collectable layer when no collectable exists", () => {
+    const positions = [];
+    const renderer = Object.create(IslandRenderer.prototype);
+    renderer.graphics = {
+      setPosition: (x, y) => positions.push(["world", x, y]),
+    };
+    renderer.collectableGraphics = {
+      setPosition: (x, y) => positions.push(["collectable", x, y]),
+    };
+    renderer.collectableAnchor = null;
+
+    renderer.setCameraOffset({ x: 10, y: -8 });
+
+    expect(positions).toEqual([["world", 10, -8]]);
   });
 });
