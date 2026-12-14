@@ -189,6 +189,7 @@ export class BootScene extends Phaser.Scene {
     this.craftingButton?.setPosition(this.scale.width - 116, this.scale.height - 132);
     this.game.canvas.dataset.craftingStationNearby = String(nearWorkbench);
     this.game.canvas.dataset.craftingReady = String(available);
+    this.game.canvas.dataset.craftingButtonVisible = String(available);
   }
 
   craftAtWorkbench() {
