@@ -6,7 +6,8 @@ import { getPlayerAnimationFrame, getPlayerFacingRotation } from "../../../share
 export class PlayerRenderer {
   constructor(scene) {
     this.scene = scene;
-    this.shadow = scene.add.graphics().setDepth(9);\n    this.graphics = scene.add.graphics().setDepth(10);
+    this.shadow = scene.add.graphics().setDepth(9);
+    this.graphics = scene.add.graphics().setDepth(10);
     this.island = null;
     this.query = null;
     this.layoutKey = null;
@@ -80,7 +81,8 @@ export class PlayerRenderer {
   }
 
   destroy() {
-    this.shadow.destroy();\n    this.graphics.destroy();
+    this.shadow.destroy();
+    this.graphics.destroy();
     delete this.scene.game.canvas.dataset.playerX;
     delete this.scene.game.canvas.dataset.playerY;
     delete this.scene.game.canvas.dataset.playerDirection;
