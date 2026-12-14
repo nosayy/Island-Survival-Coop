@@ -140,40 +140,56 @@ export class IslandRenderer {
       y: projected.y + layout.offsetY - layout.elevationStep,
     };
     const s = layout.dimensions.tileHeight / 16;
-    const g=this.graphics;
-    g.fillStyle(0x10251c,0.34); g.fillEllipse(anchor.x,anchor.y-1*s,39*s,12*s);
+    const g = this.graphics;
+    g.fillStyle(0x10251c, 0.34);
+    g.fillEllipse(anchor.x, anchor.y - 1 * s, 39 * s, 12 * s);
     // Four sturdy legs, with visible front and side faces.
-    for(const dx of [-12,9]){
-      g.fillStyle(0x49311f,1);
-      g.fillPoints([
-        new Phaser.Math.Vector2(anchor.x+dx*s,anchor.y-14*s),
-        new Phaser.Math.Vector2(anchor.x+(dx+3)*s,anchor.y-14*s),
-        new Phaser.Math.Vector2(anchor.x+(dx+3)*s,anchor.y+1*s),
-        new Phaser.Math.Vector2(anchor.x+dx*s,anchor.y-1*s)
-      ],true,true);
-      g.fillStyle(0x9b7044,0.9);
-      g.fillRect(anchor.x+(dx+0.5)*s,anchor.y-12*s,1*s,10*s);
+    for (const dx of [-12, 9]) {
+      g.fillStyle(0x49311f, 1);
+      g.fillPoints(
+        [
+          new Phaser.Math.Vector2(anchor.x + dx * s, anchor.y - 14 * s),
+          new Phaser.Math.Vector2(anchor.x + (dx + 3) * s, anchor.y - 14 * s),
+          new Phaser.Math.Vector2(anchor.x + (dx + 3) * s, anchor.y + 1 * s),
+          new Phaser.Math.Vector2(anchor.x + dx * s, anchor.y - 1 * s),
+        ],
+        true,
+        true,
+      );
+      g.fillStyle(0x9b7044, 0.9);
+      g.fillRect(anchor.x + (dx + 0.5) * s, anchor.y - 12 * s, 1 * s, 10 * s);
     }
-    g.fillStyle(0x4d3322,1);
-    g.fillPoints([
-      new Phaser.Math.Vector2(anchor.x-19*s,anchor.y-19*s),
-      new Phaser.Math.Vector2(anchor.x+12*s,anchor.y-19*s),
-      new Phaser.Math.Vector2(anchor.x+19*s,anchor.y-14*s),
-      new Phaser.Math.Vector2(anchor.x-12*s,anchor.y-14*s)
-    ],true,true);
-    g.fillStyle(0xb27b49,1);
-    g.fillPoints([
-      new Phaser.Math.Vector2(anchor.x-19*s,anchor.y-19*s),
-      new Phaser.Math.Vector2(anchor.x+12*s,anchor.y-19*s),
-      new Phaser.Math.Vector2(anchor.x+19*s,anchor.y-23*s),
-      new Phaser.Math.Vector2(anchor.x-12*s,anchor.y-23*s)
-    ],true,true);
-    g.fillStyle(0xd2a36a,1);
-    g.fillRect(anchor.x-13*s,anchor.y-22*s,23*s,1.2*s);
+    g.fillStyle(0x4d3322, 1);
+    g.fillPoints(
+      [
+        new Phaser.Math.Vector2(anchor.x - 19 * s, anchor.y - 19 * s),
+        new Phaser.Math.Vector2(anchor.x + 12 * s, anchor.y - 19 * s),
+        new Phaser.Math.Vector2(anchor.x + 19 * s, anchor.y - 14 * s),
+        new Phaser.Math.Vector2(anchor.x - 12 * s, anchor.y - 14 * s),
+      ],
+      true,
+      true,
+    );
+    g.fillStyle(0xb27b49, 1);
+    g.fillPoints(
+      [
+        new Phaser.Math.Vector2(anchor.x - 19 * s, anchor.y - 19 * s),
+        new Phaser.Math.Vector2(anchor.x + 12 * s, anchor.y - 19 * s),
+        new Phaser.Math.Vector2(anchor.x + 19 * s, anchor.y - 23 * s),
+        new Phaser.Math.Vector2(anchor.x - 12 * s, anchor.y - 23 * s),
+      ],
+      true,
+      true,
+    );
+    g.fillStyle(0xd2a36a, 1);
+    g.fillRect(anchor.x - 13 * s, anchor.y - 22 * s, 23 * s, 1.2 * s);
     // A small mallet and a couple of timber pieces make the station readable.
-    g.fillStyle(0x6a472b,1); g.fillRoundedRect(anchor.x-5*s,anchor.y-30*s,2*s,8*s,1*s);
-    g.fillStyle(0x9a7046,1); g.fillRoundedRect(anchor.x-8*s,anchor.y-31*s,8*s,3*s,1*s);
-    g.fillStyle(0xd1ad76,1); g.fillRoundedRect(anchor.x+5*s,anchor.y-29*s,7*s,2*s,1*s);
+    g.fillStyle(0x6a472b, 1);
+    g.fillRoundedRect(anchor.x - 5 * s, anchor.y - 30 * s, 2 * s, 8 * s, 1 * s);
+    g.fillStyle(0x9a7046, 1);
+    g.fillRoundedRect(anchor.x - 8 * s, anchor.y - 31 * s, 8 * s, 3 * s, 1 * s);
+    g.fillStyle(0xd1ad76, 1);
+    g.fillRoundedRect(anchor.x + 5 * s, anchor.y - 29 * s, 7 * s, 2 * s, 1 * s);
     this.scene.game.canvas.dataset.craftingStation = STARTER_WORKBENCH.id;
   }
   drawCollectable(graphics, collectable, anchor, layout, cameraOffset) {
@@ -208,69 +224,114 @@ export class IslandRenderer {
     if (decoration.kind === "palm") {
       // Angular trunk with alternating light and shadow facets.
       g.fillStyle(0x493923, 1);
-      g.fillPoints([
-        new Phaser.Math.Vector2(anchor.x - 2.5 * scale, anchor.y),
-        new Phaser.Math.Vector2(anchor.x - 1.2 * scale, anchor.y - 29 * scale),
-        new Phaser.Math.Vector2(anchor.x + 2.5 * scale, anchor.y - 34 * scale),
-        new Phaser.Math.Vector2(anchor.x + 3.5 * scale, anchor.y)
-      ], true, true);
+      g.fillPoints(
+        [
+          new Phaser.Math.Vector2(anchor.x - 2.5 * scale, anchor.y),
+          new Phaser.Math.Vector2(anchor.x - 1.2 * scale, anchor.y - 29 * scale),
+          new Phaser.Math.Vector2(anchor.x + 2.5 * scale, anchor.y - 34 * scale),
+          new Phaser.Math.Vector2(anchor.x + 3.5 * scale, anchor.y),
+        ],
+        true,
+        true,
+      );
       g.fillStyle(0x987044, 1);
-      g.fillPoints([
-        new Phaser.Math.Vector2(anchor.x - 1.1 * scale, anchor.y - 3 * scale),
-        new Phaser.Math.Vector2(anchor.x + 0.2 * scale, anchor.y - 28 * scale),
-        new Phaser.Math.Vector2(anchor.x + 2.4 * scale, anchor.y - 32 * scale),
-        new Phaser.Math.Vector2(anchor.x + 1.6 * scale, anchor.y - 4 * scale)
-      ], true, true);
+      g.fillPoints(
+        [
+          new Phaser.Math.Vector2(anchor.x - 1.1 * scale, anchor.y - 3 * scale),
+          new Phaser.Math.Vector2(anchor.x + 0.2 * scale, anchor.y - 28 * scale),
+          new Phaser.Math.Vector2(anchor.x + 2.4 * scale, anchor.y - 32 * scale),
+          new Phaser.Math.Vector2(anchor.x + 1.6 * scale, anchor.y - 4 * scale),
+        ],
+        true,
+        true,
+      );
       const crownY = anchor.y - 33 * scale;
       const fronds = [
-        [-24,-8,-10,-2],[-20,8,-8,1],[-12,-17,-4,-4],
-        [4,-20,2,-5],[15,-14,7,-3],[23,-3,9,0],[17,11,7,2]
+        [-24, -8, -10, -2],
+        [-20, 8, -8, 1],
+        [-12, -17, -4, -4],
+        [4, -20, 2, -5],
+        [15, -14, 7, -3],
+        [23, -3, 9, 0],
+        [17, 11, 7, 2],
       ];
-      for (let i=0;i<fronds.length;i+=1) {
-        const [dx,dy,ex,ey]=fronds[i];
-        g.fillStyle(i%2===0?0x2d6845:0x438553,1);
-        g.fillPoints([
-          new Phaser.Math.Vector2(anchor.x, crownY),
-          new Phaser.Math.Vector2(anchor.x + dx*scale, crownY + dy*scale),
-          new Phaser.Math.Vector2(anchor.x + ex*scale, crownY + ey*scale)
-        ],true,true);
-        g.lineStyle(0.8*scale,0x78a96b,0.65);
-        g.lineBetween(anchor.x,crownY,anchor.x + dx*scale,crownY + dy*scale);
+      for (let i = 0; i < fronds.length; i += 1) {
+        const [dx, dy, ex, ey] = fronds[i];
+        g.fillStyle(i % 2 === 0 ? 0x2d6845 : 0x438553, 1);
+        g.fillPoints(
+          [
+            new Phaser.Math.Vector2(anchor.x, crownY),
+            new Phaser.Math.Vector2(anchor.x + dx * scale, crownY + dy * scale),
+            new Phaser.Math.Vector2(anchor.x + ex * scale, crownY + ey * scale),
+          ],
+          true,
+          true,
+        );
+        g.lineStyle(0.8 * scale, 0x78a96b, 0.65);
+        g.lineBetween(anchor.x, crownY, anchor.x + dx * scale, crownY + dy * scale);
       }
-      g.fillStyle(0xd7a64e,1);
-      g.fillCircle(anchor.x,crownY + 2*scale,2.2*scale);
+      g.fillStyle(0xd7a64e, 1);
+      g.fillCircle(anchor.x, crownY + 2 * scale, 2.2 * scale);
     } else if (decoration.kind === "boulder") {
-      const points=[
-        new Phaser.Math.Vector2(anchor.x-13*scale,anchor.y-3*scale),
-        new Phaser.Math.Vector2(anchor.x-11*scale,anchor.y-12*scale),
-        new Phaser.Math.Vector2(anchor.x-3*scale,anchor.y-19*scale),
-        new Phaser.Math.Vector2(anchor.x+8*scale,anchor.y-16*scale),
-        new Phaser.Math.Vector2(anchor.x+14*scale,anchor.y-7*scale),
-        new Phaser.Math.Vector2(anchor.x+11*scale,anchor.y),
-        new Phaser.Math.Vector2(anchor.x-8*scale,anchor.y+1*scale)
+      const points = [
+        new Phaser.Math.Vector2(anchor.x - 13 * scale, anchor.y - 3 * scale),
+        new Phaser.Math.Vector2(anchor.x - 11 * scale, anchor.y - 12 * scale),
+        new Phaser.Math.Vector2(anchor.x - 3 * scale, anchor.y - 19 * scale),
+        new Phaser.Math.Vector2(anchor.x + 8 * scale, anchor.y - 16 * scale),
+        new Phaser.Math.Vector2(anchor.x + 14 * scale, anchor.y - 7 * scale),
+        new Phaser.Math.Vector2(anchor.x + 11 * scale, anchor.y),
+        new Phaser.Math.Vector2(anchor.x - 8 * scale, anchor.y + 1 * scale),
       ];
-      g.fillStyle(0x46534d,1); g.fillPoints(points,true,true);
-      g.fillStyle(0x87938a,1);
-      g.fillPoints([points[1],points[2],points[3],new Phaser.Math.Vector2(anchor.x+1*scale,anchor.y-8*scale)],true,true);
-      g.fillStyle(0x66766d,1);
-      g.fillPoints([new Phaser.Math.Vector2(anchor.x+1*scale,anchor.y-8*scale),points[3],points[4],points[5]],true,true);
-      g.lineStyle(0.7*scale,0xb0b9a9,0.45);
-      g.lineBetween(anchor.x-3*scale,anchor.y-17*scale,anchor.x+1*scale,anchor.y-9*scale);
+      g.fillStyle(0x46534d, 1);
+      g.fillPoints(points, true, true);
+      g.fillStyle(0x87938a, 1);
+      g.fillPoints(
+        [
+          points[1],
+          points[2],
+          points[3],
+          new Phaser.Math.Vector2(anchor.x + 1 * scale, anchor.y - 8 * scale),
+        ],
+        true,
+        true,
+      );
+      g.fillStyle(0x66766d, 1);
+      g.fillPoints(
+        [
+          new Phaser.Math.Vector2(anchor.x + 1 * scale, anchor.y - 8 * scale),
+          points[3],
+          points[4],
+          points[5],
+        ],
+        true,
+        true,
+      );
+      g.lineStyle(0.7 * scale, 0xb0b9a9, 0.45);
+      g.lineBetween(
+        anchor.x - 3 * scale,
+        anchor.y - 17 * scale,
+        anchor.x + 1 * scale,
+        anchor.y - 9 * scale,
+      );
     } else {
-      for(let i=0;i<5;i+=1){
-        const angle=(-Math.PI/2)+(i-2)*0.55;
-        const tipX=anchor.x+Math.cos(angle)*13*scale;
-        const tipY=anchor.y-5*scale+Math.sin(angle)*10*scale;
-        g.fillStyle(i%2?0x34754a:0x4b965b,1);
-        g.fillPoints([
-          new Phaser.Math.Vector2(anchor.x,anchor.y),
-          new Phaser.Math.Vector2(tipX-2*scale,tipY+2*scale),
-          new Phaser.Math.Vector2(tipX,tipY-2*scale),
-          new Phaser.Math.Vector2(tipX+2*scale,tipY+2*scale)
-        ],true,true);
+      for (let i = 0; i < 5; i += 1) {
+        const angle = -Math.PI / 2 + (i - 2) * 0.55;
+        const tipX = anchor.x + Math.cos(angle) * 13 * scale;
+        const tipY = anchor.y - 5 * scale + Math.sin(angle) * 10 * scale;
+        g.fillStyle(i % 2 ? 0x34754a : 0x4b965b, 1);
+        g.fillPoints(
+          [
+            new Phaser.Math.Vector2(anchor.x, anchor.y),
+            new Phaser.Math.Vector2(tipX - 2 * scale, tipY + 2 * scale),
+            new Phaser.Math.Vector2(tipX, tipY - 2 * scale),
+            new Phaser.Math.Vector2(tipX + 2 * scale, tipY + 2 * scale),
+          ],
+          true,
+          true,
+        );
       }
-      g.fillStyle(0x9aaf68,0.8);
-      g.fillCircle(anchor.x,anchor.y-5*scale,1.5*scale);
+      g.fillStyle(0x9aaf68, 0.8);
+      g.fillCircle(anchor.x, anchor.y - 5 * scale, 1.5 * scale);
     }
   }
   drawCell(cell, cellsByPosition, layout) {
@@ -288,41 +349,59 @@ export class IslandRenderer {
     this.graphics.fillPoints(points, true, true);
     // Subtle faceted planes give the island a hand-cut low-poly surface.
     if (cell.terrain !== "water") {
-      const shade = cell.terrain === "sand" ? 0xb9a777 : cell.terrain === "rock" ? 0x53675e : 0x285d40;
-      const light = cell.terrain === "sand" ? 0xe0d0a0 : cell.terrain === "rock" ? 0x8c9a8d : 0x4a8b59;
+      const shade =
+        cell.terrain === "sand" ? 0xb9a777 : cell.terrain === "rock" ? 0x53675e : 0x285d40;
+      const light =
+        cell.terrain === "sand" ? 0xe0d0a0 : cell.terrain === "rock" ? 0x8c9a8d : 0x4a8b59;
       this.graphics.fillStyle(light, 0.14);
-      this.graphics.fillPoints([
-        points[0], points[1],
-        new Phaser.Math.Vector2(centerX,centerY+halfHeight*0.12)
-      ],true,true);
+      this.graphics.fillPoints(
+        [points[0], points[1], new Phaser.Math.Vector2(centerX, centerY + halfHeight * 0.12)],
+        true,
+        true,
+      );
       this.graphics.fillStyle(shade, 0.12);
-      this.graphics.fillPoints([
-        points[2],points[3],
-        new Phaser.Math.Vector2(centerX,centerY-halfHeight*0.08)
-      ],true,true);
-      const seed=(cell.x*37+cell.y*71)%11;
-      if(cell.terrain==="sand" && seed<3){
-        this.graphics.fillStyle(0xf1dfb3,0.22);
-        this.graphics.fillEllipse(centerX+(seed-1)*3,centerY+((seed%2)*2-1),2.4,1.1);
-      } else if(cell.terrain==="jungle" && seed<4){
-        this.graphics.lineStyle(0.8,0x9bb66c,0.18);
-        this.graphics.lineBetween(centerX-3,centerY+1,centerX+2,centerY-1);
+      this.graphics.fillPoints(
+        [points[2], points[3], new Phaser.Math.Vector2(centerX, centerY - halfHeight * 0.08)],
+        true,
+        true,
+      );
+      const seed = (cell.x * 37 + cell.y * 71) % 11;
+      if (cell.terrain === "sand" && seed < 3) {
+        this.graphics.fillStyle(0xf1dfb3, 0.22);
+        this.graphics.fillEllipse(
+          centerX + (seed - 1) * 3,
+          centerY + ((seed % 2) * 2 - 1),
+          2.4,
+          1.1,
+        );
+      } else if (cell.terrain === "jungle" && seed < 4) {
+        this.graphics.lineStyle(0.8, 0x9bb66c, 0.18);
+        this.graphics.lineBetween(centerX - 3, centerY + 1, centerX + 2, centerY - 1);
       }
     } else {
       // Broken, translucent surface glints keep the sea from reading as a flat checkerboard.
-      const ripple=(cell.x*13+cell.y*7)%5;
-      if(ripple===0){
-        this.graphics.lineStyle(0.7,0x8bc4bd,0.16);
-        this.graphics.lineBetween(centerX-4,centerY,centerX+3,centerY-1);
+      const ripple = (cell.x * 13 + cell.y * 7) % 5;
+      if (ripple === 0) {
+        this.graphics.lineStyle(0.7, 0x8bc4bd, 0.16);
+        this.graphics.lineBetween(centerX - 4, centerY, centerX + 3, centerY - 1);
       }
     }
-    this.graphics.lineStyle(0.65,cell.terrain==="water"?0x77a9a0:0x173f32,cell.terrain==="water"?0.12:0.18);
-    this.graphics.strokePoints(points,true,true);
-    if(cell.terrain==="sand"){
-      const neighbors=[[cell.x+1,cell.y],[cell.x-1,cell.y],[cell.x,cell.y+1],[cell.x,cell.y-1]];
-      if(neighbors.some(([x,y])=>cellsByPosition.get(`${x},${y}`)?.terrain==="water")){
-        this.graphics.lineStyle(1.1,0xf1e3bd,0.48);
-        this.graphics.lineBetween(points[0].x,points[0].y,points[1].x,points[1].y);
+    this.graphics.lineStyle(
+      0.65,
+      cell.terrain === "water" ? 0x77a9a0 : 0x173f32,
+      cell.terrain === "water" ? 0.12 : 0.18,
+    );
+    this.graphics.strokePoints(points, true, true);
+    if (cell.terrain === "sand") {
+      const neighbors = [
+        [cell.x + 1, cell.y],
+        [cell.x - 1, cell.y],
+        [cell.x, cell.y + 1],
+        [cell.x, cell.y - 1],
+      ];
+      if (neighbors.some(([x, y]) => cellsByPosition.get(`${x},${y}`)?.terrain === "water")) {
+        this.graphics.lineStyle(1.1, 0xf1e3bd, 0.48);
+        this.graphics.lineBetween(points[0].x, points[0].y, points[1].x, points[1].y);
       }
     }
   }
