@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
@@ -10,6 +11,7 @@ test("loads the game shell and renders the data-driven starter island", async ({
   await expect(page.getByText("Development build")).toBeVisible();
   await page.screenshot({ path: "test-results/starter-island-desktop.png" });
 });
+
 test("responds to joystick pointer movement and resets on release", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
@@ -24,6 +26,30 @@ test("responds to joystick pointer movement and resets on release", async ({ pag
   await expect(canvas).toHaveAttribute("data-joystick-active", "false");
   await expect(canvas).toHaveAttribute("data-joystick-x", "0.000");
 });
+
+test("maps keyboard and mouse drag to normalized movement input", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+
+  await expect(canvas).toHaveAttribute("data-keyboard-mouse-ready", "true");
+  await page.keyboard.down("w");
+  await page.keyboard.down("d");
+  await expect(canvas).toHaveAttribute("data-keyboard-mouse-x", "0.707");
+  await expect(canvas).toHaveAttribute("data-keyboard-mouse-y", "-0.707");
+  await page.keyboard.up("w");
+  await expect(canvas).toHaveAttribute("data-keyboard-mouse-x", "1.000");
+  await page.keyboard.up("d");
+  await expect(canvas).toHaveAttribute("data-keyboard-mouse-active", "false");
+
+  await page.mouse.move(220, 300);
+  await page.mouse.down();
+  await page.mouse.move(320, 300);
+  await expect(canvas).toHaveAttribute("data-keyboard-mouse-x", "1.000");
+  await page.mouse.up();
+  await expect(canvas).toHaveAttribute("data-keyboard-mouse-x", "0.000");
+});
+
 test("keeps the data-driven island rendered after a mobile resize", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
