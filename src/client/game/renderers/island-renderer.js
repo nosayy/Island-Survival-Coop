@@ -108,9 +108,16 @@ export class IslandRenderer {
   }
   setCameraOffset(cameraOffset) {
     this.graphics.setPosition(cameraOffset.x, cameraOffset.y);
+    if (this.collectableAnchor) {
+      this.collectableGraphics.setPosition(
+        this.collectableAnchor.x + cameraOffset.x,
+        this.collectableAnchor.y + cameraOffset.y,
+      );
+    }
   }
   destroy() {
     this.graphics.destroy();
+    this.collectableGraphics.destroy();
   }
   drawCollectable(collectable, anchor, layout, cameraOffset) {
     const scale = layout.dimensions.tileHeight / 16;
