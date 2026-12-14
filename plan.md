@@ -270,7 +270,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ### Oprava smerovania ovládania (2026-12-14)
 - Používateľ nahlásil, že pohyb je invertovaný. Príčina: joystick/klávesnica posielali screen-space vektor, ale movement ho interpretoval ako izometrické world-space osi.
-- Oprava prevádza screen-space vektor inverznou projekciou 2:1 na izometrické osi ešte pred otočením kamery. Testy ôsmich smerov a E2E movement review teraz očakávajú hore/hore, doprava/doprava atď. CI a Android overenie čakajú.
+- Oprava prevádza screen-space vektor inverznou projekciou 2:1 na izometrické osi ešte pred otočením kamery. Prvý CI beh `49292104692` odhalil, že normalizačná pomocná funkcia iba orezáva vektory nad jednotkovú dĺžku; inverzný prevod preto vyžadoval explicitné delenie jeho veľkosťou. Opravené aj čakanie E2E testu na registráciu klávesnice. Nová CI kontrola a Android overenie čakajú.
 
 ## 6. Aktuálna ďalšia úloha
 

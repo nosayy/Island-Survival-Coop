@@ -44,8 +44,7 @@ test("records an eight-direction player movement review", async ({ page }) => {
     const startY = Number(await canvas.getAttribute("data-player-y"));
 
     for (const key of movement.keys) await page.keyboard.down(key);
-    const expectedInputY = movement.keys.includes("w") ? -1 : movement.keys.includes("s") ? 1 : 0;
-    await expect(canvas).toHaveAttribute("data-keyboard-mouse-y", expectedInputY.toFixed(3));
+    await expect(canvas).toHaveAttribute("data-keyboard-mouse-active", "true");
     await expect(canvas).toHaveAttribute("data-player-motion", "walking");
     await expect(canvas).toHaveAttribute("data-player-direction", movement.direction);
     await page.waitForTimeout(450);
