@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getPlayerAnimationFrame, getPlayerFacingRotation } from "../../src/shared/player/player-animation";
+import {
+  getPlayerAnimationFrame,
+  getPlayerFacingRotation,
+} from "../../src/shared/player/player-animation";
 
 function createPlayer(overrides = {}) {
   return {
