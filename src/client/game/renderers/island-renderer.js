@@ -124,18 +124,23 @@ export class IslandRenderer {
     this.collectableGraphics.clear();
   }
   drawCollectable(graphics, collectable, anchor, layout, cameraOffset) {
-    const scale = layout.dimensions.tileHeight / 16;
+    // Keep resources readable on portrait phones, where the island tiles are small.
+    const scale = Math.max(1, layout.dimensions.tileHeight / 16);
     graphics.clear();
     graphics.setPosition(anchor.x + cameraOffset.x, anchor.y + cameraOffset.y);
-    graphics.setDepth(anchor.y + 1);
-    graphics.fillStyle(0x102b20, 0.25);
-    graphics.fillEllipse(0, -1 * scale, 16 * scale, 5 * scale);
-    graphics.fillStyle(0x65452e, 1);
-    graphics.fillRoundedRect(-7 * scale, -5 * scale, 13 * scale, 3 * scale, 1.5 * scale);
+    graphics.setDepth(anchor.y + 2);
+    graphics.fillStyle(0x102b20, 0.3);
+    graphics.fillEllipse(0, -2 * scale, 30 * scale, 10 * scale);
+    graphics.fillStyle(0xd8ad68, 0.18);
+    graphics.fillCircle(0, -8 * scale, 13 * scale);
+    graphics.fillStyle(0x513521, 1);
+    graphics.fillRoundedRect(-13 * scale, -10 * scale, 25 * scale, 7 * scale, 2 * scale);
     graphics.fillStyle(0x9a7046, 1);
-    graphics.fillRoundedRect(-5 * scale, -7 * scale, 12 * scale, 3 * scale, 1.5 * scale);
-    graphics.fillStyle(0xc39a65, 1);
-    graphics.fillCircle(6 * scale, -5.5 * scale, 1.2 * scale);
+    graphics.fillRoundedRect(-10 * scale, -14 * scale, 21 * scale, 6 * scale, 2 * scale);
+    graphics.fillStyle(0xc99b62, 1);
+    graphics.fillRoundedRect(-9 * scale, -14 * scale, 17 * scale, 2 * scale, 1 * scale);
+    graphics.fillStyle(0xe0b978, 1);
+    graphics.fillCircle(9 * scale, -11 * scale, 2 * scale);
   }
   drawDecoration(decoration, layout) {
     const anchor = projectDecorationAnchor(decoration, layout);
