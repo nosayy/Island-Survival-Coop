@@ -116,12 +116,18 @@ test("crafts two wooden pegs at the nearby workbench and persists the result", a
   await page.keyboard.press("c");
   await expect(canvas).toHaveAttribute("data-crafting-result", "crafted");
   await expect(canvas).toHaveAttribute("data-last-crafted-item", "wooden_peg");
-  await expect(canvas).toHaveAttribute("data-inventory-items", '[{"itemId":"wooden_peg","amount":2}]');
+  await expect(canvas).toHaveAttribute(
+    "data-inventory-items",
+    '[{"itemId":"wooden_peg","amount":2}]',
+  );
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\\nDrevený kolík ×2");
   await page.screenshot({ path: "test-results/workbench-crafting-mobile.png" });
   await page.reload();
   const restoredCanvas = page.locator("#game-root canvas");
-  await expect(restoredCanvas).toHaveAttribute("data-inventory-items", '[{"itemId":"wooden_peg","amount":2}]');
+  await expect(restoredCanvas).toHaveAttribute(
+    "data-inventory-items",
+    '[{"itemId":"wooden_peg","amount":2}]',
+  );
 });
 
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {

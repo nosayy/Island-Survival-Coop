@@ -1,4 +1,7 @@
-export const STARTER_WORKBENCH = Object.freeze({ id: "starter-workbench", position: { x: 11, y: 3 } });
+export const STARTER_WORKBENCH = Object.freeze({
+  id: "starter-workbench",
+  position: { x: 11, y: 3 },
+});
 
 export const CRAFTING_RECIPES = Object.freeze({
   woodenPeg: Object.freeze({
@@ -20,10 +23,8 @@ export function craftRecipe(inventory, recipeId, playerPosition, station = START
     !Number.isFinite(playerPosition.x) ||
     !Number.isFinite(playerPosition.y) ||
     !station?.position ||
-    Math.hypot(
-      playerPosition.x - station.position.x,
-      playerPosition.y - station.position.y,
-    ) > MAX_STATION_DISTANCE
+    Math.hypot(playerPosition.x - station.position.x, playerPosition.y - station.position.y) >
+      MAX_STATION_DISTANCE
   ) {
     return { crafted: false, reason: "out-of-range", inventory };
   }

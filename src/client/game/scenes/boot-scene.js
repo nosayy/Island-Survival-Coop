@@ -176,10 +176,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   updateCraftingAvailability() {
-    const nearWorkbench = Math.hypot(
-      this.player.position.x - STARTER_WORKBENCH.position.x,
-      this.player.position.y - STARTER_WORKBENCH.position.y,
-    ) <= 1.5;
+    const nearWorkbench =
+      Math.hypot(
+        this.player.position.x - STARTER_WORKBENCH.position.x,
+        this.player.position.y - STARTER_WORKBENCH.position.y,
+      ) <= 1.5;
     const hasDriftwood = this.inventory.slots.some(
       (slot) => slot.itemId === "driftwood" && slot.amount >= 1,
     );
