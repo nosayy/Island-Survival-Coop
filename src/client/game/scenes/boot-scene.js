@@ -203,6 +203,18 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.craftingStationNearby = String(nearWorkbench);
     this.game.canvas.dataset.craftingReady = String(available);
     this.game.canvas.dataset.craftingButtonVisible = String(available);
+    const hasShelterMaterials =
+      this.inventory.slots.some((slot) => slot.itemId === "driftwood" && slot.amount >= 4) &&
+      this.inventory.slots.some((slot) => slot.itemId === "wooden_peg" && slot.amount >= 4);
+    const hasShelterKit = this.inventory.slots.some(
+      (slot) => slot.itemId === "shelter_kit" && slot.amount >= 1,
+    );
+    this.shelterCraftingButton?.setVisible(nearWorkbench && hasShelterMaterials);
+    this.shelterCraftingButton?.setPosition(this.scale.width - 126, this.scale.height - 178);
+    this.placeShelterButton?.setVisible(hasShelterKit);
+    this.placeShelterButton?.setPosition(this.scale.width - 126, this.scale.height - 178);
+    this.game.canvas.dataset.shelterCraftingReady = String(nearWorkbench && hasShelterMaterials);
+    this.game.canvas.dataset.shelterPlacementReady = String(hasShelterKit);
   }
 
   craftAtWorkbench() {
@@ -214,6 +226,30 @@ export class BootScene extends Phaser.Scene {
     this.persistGameState();
     this.game.canvas.dataset.lastCraftedItem = result.recipe.outputs[0].itemId;
     this.drawIsland();
+  }
+
+  craftShelterKit() {
+    const result = craftRecipe(this.inventory, "starter-shelter-kit", this.player.position);
+    this.game.canvas.dataset.shelterCraftingResult = result.reason ?? "crafted";
+    if (!result.crafted) return;
+    this.inventory = result.inventory;
+    this.updateInventoryDebugData();
+    this.persistGameState();
+    this.updateCraftingAvailability();
+  }
+
+  placeShelter() {
+    const result = placeBuildableObject(this.placedObjects, this.island, this.player.position);
+    this.game.canvas.dataset.shelterPlacementResult = result.reason ?? "placed";
+    if (!result.placed) return;
+    const inventoryResult = removeInventoryItem(this.inventory, "shelter_kit", 1);
+    if (inventoryResult.removed !== 1) return;
+    this.placedObjects = result.placedObjects;
+    this.inventory = inventoryResult.inventory;
+    this.updateInventoryDebugData();
+    this.persistGameState();
+    this.drawIsland();
+    this.updateCraftingAvailability();
   }
 
   collectCurrentTarget() {
@@ -245,6 +281,7 @@ export class BootScene extends Phaser.Scene {
         playerPosition: this.player.position,
         inventory: this.inventory,
         collectables: this.collectables,
+        placedObjects: this.placedObjects,
       },
       this.island,
     );
@@ -256,7 +293,7 @@ export class BootScene extends Phaser.Scene {
     this.game.canvas.dataset.inventoryItems = JSON.stringify(this.inventory.slots);
     this.game.canvas.dataset.inventoryUsedSlots = String(this.inventory.slots.length);
     this.game.canvas.dataset.inventoryCapacity = String(this.inventory.slotCapacity);
-    const itemNames = { driftwood: "Konár", wooden_peg: "Drevený kolík" };
+    const itemNames = { driftwood: "Konár", wooden_peg: "Drevený kolík", shelter_kit: "Prístrešok" };
     const totals = new Map();
     for (const slot of this.inventory.slots) {
       totals.set(slot.itemId, (totals.get(slot.itemId) ?? 0) + slot.amount);
@@ -333,7 +370,7 @@ export class BootScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const layout = createRenderLayout(this.island, width, height);
     const cameraOffset = getPlayerCameraOffset(this.player, layout, width, height);
-    this.islandRenderer?.render(this.island, width, height, cameraOffset, this.collectables);
+    this.islandRenderer?.render(this.island, width, height, cameraOffset, this.collectables, this.placedObjects);
     this.virtualJoystick?.resize(width, height);
     this.playerRenderer?.render(
       this.island,
@@ -345,6 +382,8 @@ export class BootScene extends Phaser.Scene {
     );
     this.interactButton?.setPosition(width - 86, height - 76);
     this.craftingButton?.setPosition(width - 116, height - 132);
+    this.shelterCraftingButton?.setPosition(width - 126, height - 178);
+    this.placeShelterButton?.setPosition(width - 126, height - 178);
     this.inventoryLabel?.setPosition(16, 16);
     this.inventoryToggle?.setPosition(16, 62);
     this.inventoryPanel?.setPosition(16, 98);
@@ -362,6 +401,10 @@ export class BootScene extends Phaser.Scene {
     this.events.off("craft", this.craftAtWorkbench, this);
     this.inventoryToggle?.off("pointerdown", this.toggleInventory, this);
     this.craftingButton?.off("pointerdown", this.craftAtWorkbench, this);
+    this.shelterCraftingButton?.off("pointerdown", this.craftShelterKit, this);
+    this.placeShelterButton?.off("pointerdown", this.placeShelter, this);
+    this.shelterCraftingButton?.destroy();
+    this.placeShelterButton?.destroy();
     this.craftingButton?.destroy();
     this.inventoryToggle?.destroy();
     this.inventoryPanel?.destroy();
