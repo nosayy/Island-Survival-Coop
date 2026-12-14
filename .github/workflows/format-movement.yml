@@ -32,10 +32,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/client/game/renderers/player-renderer.js src/client/game/scenes/boot-scene.js src/shared/player/player-movement.js tests/unit/player-movement.test.js
-          git commit -m "Format isometric player movement modules"
-          git push origin HEAD:main
-          gh workflow run quality.yml --ref main
-          sleep 5
-          run_id="$(gh run list --workflow quality.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')"
+          if ! git diff --cached --quiet; then
+            git commit -m "Format isometric player movement modules"
+            git push origin HEAD:main
+          fi
+          dispatch_url="$(gh workflow run quality.yml --ref main)"
+          run_id="${dispatch_url##*/}"
           echo "Final quality run: $run_id"
           gh run watch "$run_id" --exit-status

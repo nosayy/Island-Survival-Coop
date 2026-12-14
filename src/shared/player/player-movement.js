@@ -74,10 +74,11 @@ export function updatePlayerMovement(
     x: input.x * cosine - input.y * sine,
     y: input.x * sine + input.y * cosine,
   };
-  const worldDirection = normalizeVector(isometricToWorld(screenDirection, dimensions));
+  const worldDirection = normalizeUnitVector(isometricToWorld(screenDirection, dimensions));
+  const effectiveSpeed = speed * inputStrength;
   const velocity = {
-    x: worldDirection.x * speed,
-    y: worldDirection.y * speed,
+    x: worldDirection.x * effectiveSpeed,
+    y: worldDirection.y * effectiveSpeed,
   };
   const elapsedSeconds = deltaMs / 1000;
 
