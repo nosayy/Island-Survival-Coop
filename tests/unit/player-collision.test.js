@@ -62,6 +62,24 @@ describe("player collision resolution", () => {
     expect(resolved.position.y).toBeGreaterThan(7.5);
   });
 
+  it("blocks movement through a placed shelter", () => {
+    const island = createStarterIsland();
+    const player = createPlayerEntity("local-player", island);
+    const resolved = resolvePlayerCollisions(
+      {
+        ...player,
+        previousPosition: { x: 10, y: 7 },
+        position: { x: 13, y: 7 },
+        velocity: { x: 2, y: 0 },
+        motionState: "walking",
+      },
+      island,
+      { obstacles: [{ id: "shelter-1", typeId: "starter-shelter", position: { x: 11, y: 7 } }] },
+    );
+    expect(resolved.position.x).toBeLessThan(11);
+    expect(resolved.velocity.x).toBe(0);
+  });
+
   it("rejects invalid collision radii and invalid starting positions", () => {
     const island = createStarterIsland();
     const player = createPlayerEntity("local-player", island);
