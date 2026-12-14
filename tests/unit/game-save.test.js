@@ -37,9 +37,7 @@ describe("local game save", () => {
   it("returns null when the save is missing, malformed or incompatible with the island", () => {
     const island = createStarterIsland();
     expect(loadGameState(island, createMemoryStorage())).toBeNull();
-    expect(
-      loadGameState(island, createMemoryStorage({ [GAME_SAVE_KEY]: "{broken" })),
-    ).toBeNull();
+    expect(loadGameState(island, createMemoryStorage({ [GAME_SAVE_KEY]: "{broken" }))).toBeNull();
     const invalid = JSON.stringify({
       version: 1,
       playerPosition: { x: 999, y: 999 },
@@ -57,8 +55,22 @@ describe("local game save", () => {
         {
           playerPosition: { x: 12, y: 4 },
           inventory: createInventory(),
-          collectables: [{ id: "duplicate", itemId: "wood", amount: 1, position: { x: 12, y: 4 }, collected: false },
-            { id: "duplicate", itemId: "wood", amount: 1, position: { x: 13, y: 4 }, collected: false }],
+          collectables: [
+            {
+              id: "duplicate",
+              itemId: "wood",
+              amount: 1,
+              position: { x: 12, y: 4 },
+              collected: false,
+            },
+            {
+              id: "duplicate",
+              itemId: "wood",
+              amount: 1,
+              position: { x: 13, y: 4 },
+              collected: false,
+            },
+          ],
         },
         island,
         storage,

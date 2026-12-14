@@ -87,7 +87,6 @@ test("drops one item into the world and allows picking it up again", async ({ pa
   await expect(canvas).toHaveAttribute("data-world-collectables", "0");
 });
 
-
 test("restores collected resources and inventory after reloading the game", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");

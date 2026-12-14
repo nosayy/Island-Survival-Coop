@@ -20,7 +20,8 @@ function normalizeSave(data, island) {
     !Number.isFinite(position.x) ||
     !Number.isFinite(position.y) ||
     !query.isPassableAt(Math.round(position.x), Math.round(position.y))
-  ) return null;
+  )
+    return null;
 
   const rawInventory = data.inventory;
   if (
@@ -33,7 +34,8 @@ function normalizeSave(data, island) {
     rawInventory.stackLimit > 999 ||
     !Array.isArray(rawInventory.slots) ||
     rawInventory.slots.length > rawInventory.slotCapacity
-  ) return null;
+  )
+    return null;
 
   let inventory = createInventory({
     slotCapacity: rawInventory.slotCapacity,
@@ -47,7 +49,8 @@ function normalizeSave(data, island) {
       !Number.isInteger(slot.amount) ||
       slot.amount < 1 ||
       slot.amount > rawInventory.stackLimit
-    ) return null;
+    )
+      return null;
     const result = addInventoryItem(inventory, slot.itemId, slot.amount);
     if (result.remainder !== 0) return null;
     inventory = result.inventory;
@@ -71,7 +74,8 @@ function normalizeSave(data, island) {
       !Number.isInteger(entry.position.y) ||
       typeof entry.collected !== "boolean" ||
       !query.isPassableAt(entry.position.x, entry.position.y)
-    ) return null;
+    )
+      return null;
     ids.add(entry.id);
     collectables.push({
       id: entry.id,
