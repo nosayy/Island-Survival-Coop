@@ -95,7 +95,7 @@ function normalizeSave(data, island) {
     }
   }
 
-  const rawPlacedObjects = data.version === 1 ? [] : data.placedObjects;
+  const rawPlacedObjects = data.version === 1 ? [] : (data.placedObjects ?? []);
   if (!Array.isArray(rawPlacedObjects) || rawPlacedObjects.length > 200) return null;
   const placedIds = new Set();
   const placedObjects = [];
