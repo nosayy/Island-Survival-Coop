@@ -58,27 +58,46 @@ export class PlayerRenderer {
     this.graphics.setScale?.(zoom);
     this.graphics.setPosition(anchorX, anchorY);
     this.graphics.setDepth(anchorY);
-    this.graphics.fillStyle(0x273b3b, 1);
-    this.graphics.fillRoundedRect(
-      -4 * scale - stride,
-      -8 * scale + bodyBob,
-      3 * scale,
-      8 * scale,
-      1,
-    );
-    this.graphics.fillRoundedRect(
-      1 * scale + stride,
-      -8 * scale + bodyBob,
-      3 * scale,
-      8 * scale,
-      1,
-    );
-    this.graphics.fillStyle(0x426b78, 1);
-    this.graphics.fillRoundedRect(-5 * scale, -17 * scale + bodyBob, 10 * scale, 10 * scale, 3);
-    this.graphics.fillStyle(0xc58c67, 1);
-    this.graphics.fillCircle(0, -20 * scale + bodyBob, 4 * scale);
-    this.graphics.fillStyle(0x302a27, 1);
-    this.graphics.fillEllipse(0, -22 * scale + bodyBob, 8 * scale, 3 * scale);
+    const g=this.graphics;
+    const bob=bodyBob;
+    // Stylized survivor silhouette with layered cloth, boots and a practical pack.
+    g.fillStyle(0x172b28,1);
+    g.fillRoundedRect(-5.4*scale-stride,-5*scale+bob,4.2*scale,6*scale,1.2*scale);
+    g.fillRoundedRect(1.2*scale+stride,-5*scale+bob,4.2*scale,6*scale,1.2*scale);
+    g.fillStyle(0x4b3b2b,1);
+    g.fillRoundedRect(-5.8*scale-stride,-1.2*scale+bob,5*scale,2.4*scale,0.8*scale);
+    g.fillRoundedRect(0.8*scale+stride,-1.2*scale+bob,5*scale,2.4*scale,0.8*scale);
+    // Backpack sits behind the shoulders.
+    g.fillStyle(0x8a633e,1);
+    g.fillRoundedRect(-6.5*scale,-17*scale+bob,4.5*scale,8*scale,1.5*scale);
+    g.fillStyle(0xb58a55,1);
+    g.fillRect(-5.7*scale,-16*scale+bob,2.2*scale,5.5*scale);
+    g.fillStyle(0x314d4a,1);
+    g.fillRoundedRect(-4.5*scale,-18*scale+bob,9*scale,11*scale,2*scale);
+    g.fillStyle(0x668b79,1);
+    g.fillPoints([
+      new Phaser.Math.Vector2(-4.5*scale,-17*scale+bob),
+      new Phaser.Math.Vector2(0,-19*scale+bob),
+      new Phaser.Math.Vector2(4.5*scale,-17*scale+bob),
+      new Phaser.Math.Vector2(3.2*scale,-10*scale+bob),
+      new Phaser.Math.Vector2(-3.2*scale,-10*scale+bob)
+    ],true,true);
+    g.fillStyle(0x9b7650,1);
+    g.fillRoundedRect(-5.8*scale,-16*scale+bob,2*scale,7*scale,0.8*scale);
+    g.fillStyle(0xc58c67,1);
+    g.fillCircle(0,-21*scale+bob,4.1*scale);
+    g.fillStyle(0x3b3028,1);
+    g.fillPoints([
+      new Phaser.Math.Vector2(-4.3*scale,-22*scale+bob),
+      new Phaser.Math.Vector2(-2.2*scale,-25*scale+bob),
+      new Phaser.Math.Vector2(2.6*scale,-25*scale+bob),
+      new Phaser.Math.Vector2(4.2*scale,-21.5*scale+bob),
+      new Phaser.Math.Vector2(0,-22.8*scale+bob)
+    ],true,true);
+    g.fillStyle(0xe4c49a,0.9);
+    g.fillCircle(1.4*scale,-20.4*scale+bob,0.55*scale);
+    g.lineStyle(0.7*scale,0x243b35,0.9);
+    g.lineBetween(-3.5*scale,-16*scale+bob,3.5*scale,-16*scale+bob);
 
     const { dataset } = this.scene.game.canvas;
     dataset.playerX = player.position.x.toFixed(3);
