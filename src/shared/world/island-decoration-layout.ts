@@ -2,6 +2,8 @@ import { MAX_ISLAND_ELEVATION, type IslandDefinition } from "./island";
 import { worldToIsometric, type IsometricDimensions } from "../math";
 import type { IslandDecoration } from "./island-decoration";
 
+const ELEVATION_STEP_RATIO = 0.75;
+
 export type RenderLayout = Readonly<{
   dimensions: IsometricDimensions;
   elevationStep: number;
@@ -63,13 +65,3 @@ export function getDecorationDrawOrder(
     return depth || first.x - second.x || first.id.localeCompare(second.id);
   });
 }
-
-export function getDecorationDrawOrder(
-  decorations: readonly IslandDecoration[],
-): IslandDecoration[] {
-  return [...decorations].sort((first, second) => {
-    const depth = first.x + first.y - (second.x + second.y);
-    return depth || first.x - second.x || first.id.localeCompare(second.id);
-  });
-}
-
