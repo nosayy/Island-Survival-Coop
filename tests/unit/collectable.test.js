@@ -14,9 +14,7 @@ describe("starter collectables", () => {
       collected: false,
     });
     const cell = island.cells.find(
-      (entry) =>
-        entry.x === collectables[0].position.x &&
-        entry.y === collectables[0].position.y,
+      (entry) => entry.x === collectables[0].position.x && entry.y === collectables[0].position.y,
     );
     expect(cell?.passable).toBe(true);
   });
