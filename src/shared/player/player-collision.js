@@ -18,17 +18,17 @@ export function resolvePlayerCollisions(
   }
 
   const query = createIslandQuery(island);
-  const start = player.position;
-  if (!isPositionPassable(start.x, start.y, query, radius)) {
+  const target = player.position;
+  let x = player.previousPosition?.x ?? target.x;
+  let y = player.previousPosition?.y ?? target.y;
+  if (!isPositionPassable(x, y, query, radius)) {
     throw new RangeError("Player must start on passable island terrain.");
   }
 
-  const distance = Math.hypot(player.position.x - player.previousPosition?.x ?? 0, player.position.y - player.previousPosition?.y ?? 0);
+  const distance = Math.hypot(target.x - x, target.y - y);
   const steps = Math.max(1, Math.ceil(distance / MAX_COLLISION_STEP));
-  const stepX = (player.position.x - (player.previousPosition?.x ?? player.position.x)) / steps;
-  const stepY = (player.position.y - (player.previousPosition?.y ?? player.position.y)) / steps;
-  let x = player.previousPosition?.x ?? player.position.x;
-  let y = player.previousPosition?.y ?? player.position.y;
+  const stepX = (target.x - x) / steps;
+  const stepY = (target.y - y) / steps;
   let blockedX = false;
   let blockedY = false;
 
