@@ -18,7 +18,7 @@ test("shows a touch collect button and collects the nearby driftwood", async ({ 
   await page.goto("/");
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-interaction-button-visible", "true");
-  await page.getByText("ZOBRAŤ").click();
+  await page.mouse.click(289, 646);
   await expect(canvas).toHaveAttribute("data-world-collectables", "0");
   await expect(canvas).toHaveAttribute("data-last-collected-item", "driftwood");
 });
