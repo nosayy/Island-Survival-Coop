@@ -12,11 +12,14 @@ describe("player entity", () => {
     const island = createStarterIsland();
     const first = createPlayerEntity("player-one", island);
     const second = createPlayerEntity("player-one", island);
+    const spawnCell = island.cells.find(
+      (cell) => cell.x === first.position.x && cell.y === first.position.y,
+    );
 
     expect(first).toEqual(second);
     expect(first.id).toBe("player-one");
     expect(first.islandId).toBe(island.id);
-    expect(island.cells.find((cell) => cell.x === first.position.x && cell.y === first.position.y)?.passable).toBe(true);
+    expect(spawnCell?.passable).toBe(true);
     expect(first.direction).toBe("south");
     expect(first.velocity).toEqual({ x: 0, y: 0 });
     expect(first.motionState).toBe("idle");
