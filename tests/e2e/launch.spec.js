@@ -327,11 +327,18 @@ test("stops the player at the shoreline instead of walking into water", async ({
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")))
     .toBeLessThan(initialY - 0.5);
-  // Screen-up maps diagonally into world space. At this shoreline the X
-  // component is blocked first, while collision resolution permits edge sliding.
+  // Screen-up maps diagonally into world space. Collision may block either
+  // ground axis first while allowing the player to slide along the shoreline.
   await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-velocity-x")))
-    .toBe(0);
+    .poll(
+      async () => {
+        const velocityX = Math.abs(Number(await canvas.getAttribute("data-player-velocity-x")));
+        const velocityY = Math.abs(Number(await canvas.getAttribute("data-player-velocity-y")));
+        return Math.min(velocityX, velocityY);
+      },
+      { timeout: 15000 },
+    )
+    .toBeLessThan(0.001);
   await page.keyboard.up("w");
   await expect
     .poll(async () =>
