@@ -116,7 +116,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 #### A3. Prvá skutočná herná slučka
 - [x] A3.1 Pridať jeden zberateľný objekt (konár). Implementované: dátový model a jednorazové vyzdvihnutie, vykreslenie, výber cieľa cez A2.9, kláves E aj dotykové tlačidlo. Automatické testy dosahu/prekážky/jednorazového zberu a E2E zberu prešli v CI `49246261965`. **Android manuálne overenie:** používateľ potvrdil, že tlačidlo ZOBRAŤ sa zobrazí, konár po vyzdvihnutí zmizne a HUD ukáže „Konár ×1“ (2026-12-14).
-- [~] A3.2 Pridať jednoduchý inventár a zobrazenie získaného predmetu. Implementované: kapacita 12 slotov, pridanie/odobranie v dátovom modeli, HUD, panel klávesom I a dotykom, tlačidlo ODHODIŤ 1×. Odhodený predmet vzniká na najbližšom voľnom priechodnom políčku pri hráčovi; pri nedostatku bezpečného miesta sa inventár nezmení. Renderer podporuje viac predmetov naraz. **Automatické testy:** bezpečné miesto, obsadené políčko, jedinečné ID, odhodenie, opätovný zber a žiadne duplikáty. CI `49254436154` (attempt 2): formátovanie, ESLint, unit testy, Playwright browser smoke testy, produkčný build aj GitHub Pages deploy prešli. Video testu: `quality-evidence.zip → test-results/launch-drops-one-item-into-9c630--allows-picking-it-up-again-chromium/video.webm`; video a vybraný frame boli vizuálne skontrolované. **Android manuálne overenie:** otvorenie/zatvorenie a zachovanie predmetu potvrdené (2026-12-14); odhodenie a opätovný zber čakajú na používateľa. Inventár je zatiaľ iba v pamäti aktuálnej relácie. **Zostáva:** Android test odhodenia/opätovného zberu a potom ukladanie inventára.
+- [~] A3.2 Inventár, odhadzovanie a lokálne ukladanie. Implementované: kapacita 12 slotov, HUD/panel, odhodenie a opätovný zber; nový `game-save.js` ukladá a obnovuje inventár, pozíciu hráča a stav zdrojov cez validovaný `localStorage` snapshot. Uloženie sa vykoná po zbere/odhodení; poškodené alebo nekompatibilné dáta sa ignorujú. **Čaká na CI:** unit testy validácie/round-trip a Playwright reload test. **Android:** používateľ už potvrdil batoh, odhodenie aj opätovný zber; po nasadení treba potvrdiť iba pretrvanie po obnovení stránky. Multiplayer bude neskôr používať autoritatívne serverové ukladanie, nie tento lokálny snapshot.
 - [ ] A3.3 Pridať jeden jednoduchý recept a pracovný bod. **Test:** správne suroviny sa spotrebujú iba raz a vznikne správny predmet.
 - [ ] A3.4 Pridať jednu použiteľnú staviteľnú vec (napr. jednoduchý prístrešok alebo ohnisko). **Test:** umiestnenie, kolízie a zobrazenie po opätovnom načítaní.
 - [ ] A3.5 Pridať základnú spätnú väzbu: interakčné ikony, zvuky/efekty podľa možností, potvrdenie získania a chybové stavy. **Test:** hráč rozumie výsledku každej akcie.
@@ -246,9 +246,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A2.7 — Overiť bližší zoom kamery na Androide; súbežne A3.2 odhadzovanie a opätovný zber.**
+**A3.2 — Dokončiť lokálne ukladanie inventára a sveta.**
 
-**Kamera:** predchádzajúci pokus bol chybný — menil iba mierku sveta. Nová oprava aplikuje skutočné 1.55× priblíženie okolo hráča; čaká na CI, vizuálnu kontrolu a Android test. **A3.2:** CI a Pages deploy pre odhadzovanie prešli vo workflow `49254436154` (attempt 2). Kamera konára je potvrdená používateľom na Androide. Po úspešnom Android teste odhodenia/opätovného zberu doplniť ukladanie inventára.
+**A2.7:** skutočný zoom 1.55× potvrdil používateľ na Androide; posledná úprava mierky konára je 72 % a čaká iba na subjektívne potvrdenie veľkosti. **A3.2:** odhadzovanie a opätovný zber už používateľ potvrdil. Teraz sa pridáva lokálne ukladanie inventára, pozície a stavu zdrojov; multiplayer neskôr prejde na serverové ukladanie.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
@@ -266,7 +266,8 @@ Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. A
 - [x] Overiť, že konár zostáva na pôvodnom mieste vo svete po odchode hráča. **Používateľ: OK (2026-12-14).**
 - [x] Overiť skutočné priblíženie celej scény kamerou vrátane hráča, terénu a predmetov. **Používateľ: obraz je teraz bližší a lepšie viditeľný (2026-12-14); CI + Pages deploy `49257613147` prešli.**
 - [~] Doladiť veľkosť konára po skutočnom zoomovaní. Používateľ potvrdil funkčný zber aj odhadzovanie, ale konár je priveľký; upravená mierka kresby na 0.72× pôvodnej veľkosti. CI odhalila race condition v E2E teste (stláčal E pred pripravením interakčného cieľa); test teraz explicitne čaká na cieľ pred zberom. Čaká na opakovanú CI a Android potvrdenie.
-- [ ] Overiť, že sa v otvorenom batohu zobrazuje tlačidlo ODHODIŤ a že sa dá použiť. **Ešte netestované.**
-- [ ] Overiť, že odhodený predmet spadne do sveta a dá sa znovu zdvihnúť. **Funkcia ešte nie je dokončená.**
+- [x] Overiť, že sa v otvorenom batohu zobrazuje tlačidlo ODHODIŤ a že sa dá použiť. **Používateľ potvrdil funkčnosť (2026-12-14).**
+- [x] Overiť, že odhodený predmet spadne do sveta a dá sa znovu zdvihnúť. **Používateľ potvrdil funkčnosť (2026-12-14).**
+- [ ] Overiť, že po obnovení stránky zostane inventár aj stav zdrojov zachovaný. **Čaká na nasadenie lokálneho ukladania.**
 
-**Výsledok manuálneho testu:** používateľ potvrdil základný ostrov, pohyb, kolízie, zber, batoh a ukotvenie konára. Používateľ potvrdil skutočné priblíženie, zber aj odhadzovanie. Konár je však priveľký; jeho zmenšenie čaká na CI a Android potvrdenie.
+**Výsledok manuálneho testu:** používateľ potvrdil základný ostrov, pohyb, kolízie, zber, batoh a ukotvenie konára. Používateľ potvrdil skutočné priblíženie, zber aj odhadzovanie. Konár bol zmenšený na 72 %; nové nasadenie čaká na subjektívne potvrdenie jeho veľkosti. Lokálne ukladanie sa pripravuje.

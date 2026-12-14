@@ -8,6 +8,7 @@ import {
   removeInventoryItem,
 } from "../../../shared/player/inventory";
 import { selectInteractionTarget } from "../../../shared/player/interaction-targeting";
+import { loadGameState, saveGameState } from "../../../shared/player/game-save";
 import { collectResource } from "../../../shared/world/collectable";
 import { resolvePlayerCollisions } from "../../../shared/player/player-collision";
 import { getPlayerCameraOffset } from "../../../shared/player/player-camera";
@@ -32,6 +33,13 @@ export class BootScene extends Phaser.Scene {
     this.collectables = createStarterCollectables(this.island);
     this.inventory = createInventory();
     this.player = createPlayerEntity("local-player", this.island);
+    const savedGame = loadGameState(this.island);
+    if (savedGame) {
+      this.inventory = savedGame.inventory;
+      this.collectables = savedGame.collectables;
+      this.player.position = savedGame.playerPosition;
+    }
+    this.gameSaveLoaded = Boolean(savedGame);
     this.playerRenderer = new PlayerRenderer(this);
     this.islandRenderer = new IslandRenderer(this);
     this.virtualJoystick = new VirtualJoystick(this);
@@ -92,6 +100,7 @@ export class BootScene extends Phaser.Scene {
       .setDepth(1000)
       .setVisible(false);
     this.updateInventoryDebugData();
+    this.game.canvas.dataset.gameSaveLoaded = String(this.gameSaveLoaded);
     this.title = this.add
       .text(0, 0, "A NEW WORLD AWAITS", {
         color: "#e8e4d7",
@@ -166,9 +175,22 @@ export class BootScene extends Phaser.Scene {
     this.updateInventoryDebugData();
     this.game.canvas.dataset.inventoryFull = "false";
     this.collectables = result.collectables;
+    this.persistGameState();
     this.game.canvas.dataset.lastCollectedItem = result.item.itemId;
     this.interactionTarget = null;
     this.drawIsland();
+  }
+
+  persistGameState() {
+    const saved = saveGameState(
+      {
+        playerPosition: this.player.position,
+        inventory: this.inventory,
+        collectables: this.collectables,
+      },
+      this.island,
+    );
+    this.game.canvas.dataset.gameSaveStatus = saved ? "saved" : "unavailable";
   }
 
   updateInventoryDebugData() {
@@ -233,6 +255,7 @@ export class BootScene extends Phaser.Scene {
     if (result.removed !== 1) return;
     this.collectables = worldResult.collectables;
     this.inventory = result.inventory;
+    this.persistGameState();
     this.game.canvas.dataset.lastDroppedItem = itemId;
     this.game.canvas.dataset.dropFailed = "";
     this.updateInventoryDebugData();

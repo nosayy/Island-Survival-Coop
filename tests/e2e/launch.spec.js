@@ -87,6 +87,23 @@ test("drops one item into the world and allows picking it up again", async ({ pa
   await expect(canvas).toHaveAttribute("data-world-collectables", "0");
 });
 
+
+test("restores collected resources and inventory after reloading the game", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 722 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-game-save-loaded", "false");
+  await expect(canvas).toHaveAttribute("data-interaction-target", "driftwood-01");
+  await page.keyboard.press("e");
+  await expect(canvas).toHaveAttribute("data-game-save-status", "saved");
+  await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\\nKonár ×1");
+  await page.reload();
+  const restoredCanvas = page.locator("#game-root canvas");
+  await expect(restoredCanvas).toHaveAttribute("data-game-save-loaded", "true");
+  await expect(restoredCanvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\\nKonár ×1");
+  await expect(restoredCanvas).toHaveAttribute("data-world-collectables", "0");
+});
+
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
