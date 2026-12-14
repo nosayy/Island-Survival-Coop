@@ -1,4 +1,5 @@
 import { createIslandQuery } from "../world/island-query";
+import { overlapsBuildableObject } from "./buildables";
 
 export const DEFAULT_PLAYER_COLLISION_RADIUS = 0.2;
 const MAX_COLLISION_STEP = 0.08;
@@ -18,7 +19,7 @@ function getIslandQuery(island) {
 export function resolvePlayerCollisions(
   player,
   island,
-  { radius = DEFAULT_PLAYER_COLLISION_RADIUS } = {},
+  { radius = DEFAULT_PLAYER_COLLISION_RADIUS, obstacles = [] } = {},
 ) {
   if (
     !player?.position ||
@@ -35,7 +36,7 @@ export function resolvePlayerCollisions(
   const target = player.position;
   let x = player.previousPosition?.x ?? target.x;
   let y = player.previousPosition?.y ?? target.y;
-  if (!isPositionPassable(x, y, query, radius)) {
+  if (!isPositionPassable(x, y, query, radius, obstacles)) {
     throw new RangeError("Player must start on passable island terrain.");
   }
 
@@ -48,14 +49,14 @@ export function resolvePlayerCollisions(
 
   for (let index = 0; index < steps; index += 1) {
     const nextX = x + stepX;
-    if (isPositionPassable(nextX, y, query, radius)) {
+    if (isPositionPassable(nextX, y, query, radius, obstacles)) {
       x = nextX;
     } else {
       blockedX = true;
     }
 
     const nextY = y + stepY;
-    if (isPositionPassable(x, nextY, query, radius)) {
+    if (isPositionPassable(x, nextY, query, radius, obstacles)) {
       y = nextY;
     } else {
       blockedY = true;
@@ -76,8 +77,9 @@ export function resolvePlayerCollisions(
   };
 }
 
-function isPositionPassable(x, y, query, radius) {
+function isPositionPassable(x, y, query, radius, obstacles) {
   if (!query.isPassableAt(Math.round(x), Math.round(y))) return false;
+  if (overlapsBuildableObject({ x, y }, obstacles, radius)) return false;
   for (const angle of COLLISION_SAMPLE_ANGLES) {
     const sampleX = x + Math.cos(angle) * radius;
     const sampleY = y + Math.sin(angle) * radius;
