@@ -79,11 +79,11 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - Runtime: Node.js 24.24.0 LTS, npm 11.21.3.
 - Hlavné technológie v repozitári: Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.66.0.
 - CI už vie spustiť webové kontroly a nasadiť Pages. Existuje modulárna štruktúra `src/client`, `src/shared`, `src/server`, `tests`, `assets`.
-- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Phaser scéna už vykresľuje všetkých 384 buniek cez samostatný izometrický renderer; Playwright zachytáva desktopový aj mobilný screenshot. Postava sa zatiaľ nedá ovládať a v scéne ešte nie je hráčska entita. Nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
+- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Phaser scéna vykresľuje všetkých 384 buniek a šesť dátovo definovaných dekorácií (palmy, paprade, balvan) cez spoločné izometrické ukotvenie a hĺbkové radenie. Playwright overuje počet buniek aj dekorácií na desktope, mobile a po zmene veľkosti viewportu. Postava sa zatiaľ nedá ovládať a v scéne ešte nie je hráčska entita. Nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
 - Posledné overené Pages nasadenie: run `49153443613`; používateľ potvrdil, že stránka sa na Androide otvorí.
 - Modulárna štruktúra: commit `adf6ddb9f0581cd298e94178998408243411df98` a následné čistenie `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; CI run `49155817655` prešiel.
 - Node 24 a základný toolchain boli overené v run `49151958132` a následných kontrolách verzií.
-- Aktuálny technický míľnik: commit `14c81ae8e8862da49f92c6d67c7cf1b19d882fd6`. CI run `49160306044` úspešne dokončil formátovanie, ESLint, TypeScript a unit testy; browser/build/deploy kontroly pre tento čisto zdieľaný dátový modul nie sú potrebné na jeho prijatie. Posledné úspešné Pages nasadenie: run `49159979671`, pokus 2.
+- Aktuálny technický míľnik: A1.6 commit `436cbdbf7acc17c5584d1e3df0739c7687bfa503`; browser test assertion commit `508e542ce25558e041458311377058575a547922`. CI run `49209560198` úspešne dokončil formátovanie, ESLint, TypeScript, unit testy, Playwright browser smoke testy a produkčný Pages build; následne úspešne nasadil GitHub Pages. Screenshoty z browser testov: `test-results/starter-island-desktop.png` a `test-results/starter-island-mobile.png`.
 
 ## 4. Hlavná roadmapa — v tomto poradí
 
@@ -96,7 +96,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - [x] A1.3 Vytvoriť dáta jedného ručne navrhnutého ostrova: pobrežie, piesok, džungľa, vyvýšeniny a priechodné zóny. **Dôkaz:** commit `d8015cf`; CI `49159086695` — validácia hraníc, výšok, priechodnosti a súvislej pešej oblasti, plus celý webový testovací balík.
 - [x] A1.4 Vykresliť ostrov z dát sveta, nie z jednej natvrdo nakreslenej ilustrácie. **Dôkaz:** commit `357b37e`; CI `49159979671` (pokus 2) — unit testy, Playwright, produkčný build aj Pages deploy prešli. Screenshoty: `test-results/starter-island-desktop.png` a `test-results/starter-island-mobile.png`.
 - [x] A1.5 Oddeliť vizuálnu vrstvu od logiky terénu. **Dôkaz:** commit `14c81ae`; CI `49160306044` — formátovanie, ESLint, TypeScript a unit testy prešli. Dotazy neimportujú Phaser ani renderer.
-- [ ] A1.6 Pridať základné dekorácie a objekty s konzistentným izometrickým ukotvením. **Test:** objekty sa správne zoradia a neplávajú nad terénom.
+- [x] A1.6 Pridať základné dekorácie a objekty s konzistentným izometrickým ukotvením. **Dôkaz:** commit `436cbdb`; Playwright testy rozšírené commitom `508e542`; CI `49209560198` — formátovanie, ESLint, TypeScript, unit testy, desktop/mobile browser testy, kontrola šiestich dekorácií po zmene viewportu, produkčný build aj Pages deploy prešli. Screenshoty: `test-results/starter-island-desktop.png` a `test-results/starter-island-mobile.png`.
 
 #### A2. Hráč a ovládanie
 - [ ] A2.1 Vytvoriť hráčsku entitu s pozíciou, smerom, rýchlosťou a stavom idle. **Test:** stabilný spawn a uloženie/načítanie dát entity.
@@ -237,9 +237,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A1.6 — Pridať základné dekorácie a objekty s konzistentným izometrickým ukotvením.**
+**A2.1 — Vytvoriť hráčsku entitu s pozíciou, smerom, rýchlosťou a stavom idle.**
 
-Pridaj prvé dekorácie ako samostatné dáta a vizuálne objekty s ukotvením na konkrétnej bunke a výške terénu. **Test:** objekty sa zoraďujú podľa hĺbky, zostávajú na správnom mieste pri zmene veľkosti obrazovky a nemenia priechodnosť terénu, pokiaľ to ich herné dáta výslovne neurčujú.
+Najprv navrhni dátový model hráča nezávislý od Phaser renderovania. Definuj stabilné ID, platnú počiatočnú pozíciu na priechodnej bunke, smer, nulovú počiatočnú rýchlosť a stav. **Test:** validácia entity, spawn na priechodnom teréne a round-trip serializácie dát bez závislosti od renderera.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
