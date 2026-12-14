@@ -5,18 +5,16 @@ import {
   createTouchJoystickState,
   endTouchJoystick,
   updateTouchJoystick,
-  type TouchJoystickState,
 } from "../../../shared/input/touch-joystick";
-
 const DEAD_ZONE = 0.16;
-
 export class VirtualJoystick {
-  private readonly graphics: Phaser.GameObjects.Graphics;
-  private state: TouchJoystickState = createTouchJoystickState();
-  private radius = 48;
-  private center = { x: 72, y: 72 };
-
-  constructor(private readonly scene: Phaser.Scene) {
+  scene;
+  graphics;
+  state = createTouchJoystickState();
+  radius = 48;
+  center = { x: 72, y: 72 };
+  constructor(scene) {
+    this.scene = scene;
     this.graphics = scene.add.graphics().setScrollFactor(0).setDepth(1000);
     scene.input.on("pointerdown", this.handlePointerDown);
     scene.input.on("pointermove", this.handlePointerMove);
@@ -26,12 +24,10 @@ export class VirtualJoystick {
     scene.scale.on(Phaser.Scale.Events.RESIZE, this.handleResize);
     scene.events.on(Phaser.Scenes.Events.PAUSE, this.handleCancel);
     scene.game.events.on("blur", this.handleCancel);
-
     this.scene.game.canvas.dataset.virtualJoystick = "ready";
     this.resize(scene.scale.width, scene.scale.height);
   }
-
-  resize(width: number, height: number): void {
+  resize(width, height) {
     this.state = cancelTouchJoystick();
     this.radius = Math.max(34, Math.min(50, width * 0.13));
     this.center = {
@@ -41,8 +37,7 @@ export class VirtualJoystick {
     this.draw();
     this.updateCanvasState();
   }
-
-  destroy = (): void => {
+  destroy = () => {
     this.scene.input.off("pointerdown", this.handlePointerDown);
     this.scene.input.off("pointermove", this.handlePointerMove);
     this.scene.input.off("pointerup", this.handlePointerUp);
@@ -57,21 +52,16 @@ export class VirtualJoystick {
     delete this.scene.game.canvas.dataset.joystickX;
     delete this.scene.game.canvas.dataset.joystickY;
   };
-
-  private readonly handlePointerDown = (pointer: Phaser.Input.Pointer): void => {
+  handlePointerDown = (pointer) => {
     if (this.state.active) return;
-
     const distance = Math.hypot(pointer.x - this.center.x, pointer.y - this.center.y);
     if (distance > this.radius * 1.35) return;
-
     this.state = beginTouchJoystick(this.state, pointer.id, this.center);
     this.updateCanvasState();
     this.draw();
   };
-
-  private readonly handlePointerMove = (pointer: Phaser.Input.Pointer): void => {
+  handlePointerMove = (pointer) => {
     if (!this.state.active) return;
-
     this.state = updateTouchJoystick(
       this.state,
       pointer.id,
@@ -82,31 +72,26 @@ export class VirtualJoystick {
     this.updateCanvasState();
     this.draw();
   };
-
-  private readonly handlePointerUp = (pointer: Phaser.Input.Pointer): void => {
+  handlePointerUp = (pointer) => {
     this.state = endTouchJoystick(this.state, pointer.id);
     this.updateCanvasState();
     this.draw();
   };
-
-  private readonly handleCancel = (): void => {
+  handleCancel = () => {
     this.state = cancelTouchJoystick();
     this.updateCanvasState();
     this.draw();
   };
-
-  private readonly handleResize = (): void => {
+  handleResize = () => {
     this.resize(this.scene.scale.width, this.scene.scale.height);
   };
-
-  private updateCanvasState(): void {
+  updateCanvasState() {
     const { dataset } = this.scene.game.canvas;
     dataset.joystickActive = String(this.state.active);
     dataset.joystickX = this.state.vector.x.toFixed(3);
     dataset.joystickY = this.state.vector.y.toFixed(3);
   }
-
-  private draw(): void {
+  draw() {
     this.graphics.clear();
     this.graphics.fillStyle(0x0b1720, 0.48);
     this.graphics.fillEllipse(

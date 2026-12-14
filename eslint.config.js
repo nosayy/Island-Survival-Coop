@@ -1,6 +1,4 @@
-import tseslint from "typescript-eslint";
-
-export default tseslint.config(
+export default [
   {
     ignores: [
       "dist/**",
@@ -10,5 +8,21 @@ export default tseslint.config(
       "test-results/**",
     ],
   },
-  ...tseslint.configs.recommended,
-);
+  {
+    files: ["**/*.js"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+    },
+    rules: {
+      "no-unused-vars": [
+        "error",
+        {
+          args: "none",
+          caughtErrors: "none",
+          varsIgnorePattern: "^_",
+        },
+      ],
+    },
+  },
+];

@@ -1,10 +1,8 @@
 import { expect, test } from "@playwright/test";
-
 test("loads the game shell and renders the data-driven starter island", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Island Survival Co-op");
   const canvas = page.locator("#game-root canvas");
-
   await expect(canvas).toBeVisible();
   await expect(canvas).toHaveAttribute("data-island-id", "starter-island");
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
@@ -12,13 +10,10 @@ test("loads the game shell and renders the data-driven starter island", async ({
   await expect(page.getByText("Development build")).toBeVisible();
   await page.screenshot({ path: "test-results/starter-island-desktop.png" });
 });
-
 test("responds to joystick pointer movement and resets on release", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
-
   const canvas = page.locator("#game-root canvas");
-
   await expect(canvas).toHaveAttribute("data-virtual-joystick", "ready");
   await page.mouse.move(77, 645);
   await page.mouse.down();
@@ -29,17 +24,13 @@ test("responds to joystick pointer movement and resets on release", async ({ pag
   await expect(canvas).toHaveAttribute("data-joystick-active", "false");
   await expect(canvas).toHaveAttribute("data-joystick-x", "0.000");
 });
-
 test("keeps the data-driven island rendered after a mobile resize", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
-
   const canvas = page.locator("#game-root canvas");
-
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
   await expect(canvas).toHaveAttribute("data-world-decorations", "6");
   await page.screenshot({ path: "test-results/starter-island-mobile.png" });
-
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(canvas).toHaveAttribute("data-world-tiles", "384");
   await expect(canvas).toHaveAttribute("data-world-decorations", "6");

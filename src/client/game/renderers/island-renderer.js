@@ -1,53 +1,31 @@
 import Phaser from "phaser";
-import {
-  type IslandCell,
-  type IslandDefinition,
-  type TerrainKind,
-} from "../../../shared/world/island";
-import {
-  createStarterIslandDecorations,
-  type IslandDecoration,
-} from "../../../shared/world/island-decoration";
+import {} from "../../../shared/world/island";
+import { createStarterIslandDecorations } from "../../../shared/world/island-decoration";
 import { worldToIsometric } from "../../../shared/math";
 import {
   createRenderLayout,
   getDecorationDrawOrder,
   projectDecorationAnchor,
-  type RenderLayout,
 } from "../../../shared/world/island-decoration-layout";
 import { getIslandDrawOrder } from "./island-render-order";
-
-const TERRAIN_COLORS: Readonly<Record<TerrainKind, readonly number[]>> = {
+const TERRAIN_COLORS = {
   water: [0x123d49, 0x164653, 0x194b57],
   sand: [0xcab985, 0xd4c394, 0xc3b17d],
   jungle: [0x36734e, 0x3e8056, 0x326b49],
   rock: [0x697b73, 0x75877e, 0x61736b],
 };
-
-const TERRAIN_SIDE_COLORS: Readonly<Record<TerrainKind, number>> = {
+const TERRAIN_SIDE_COLORS = {
   water: 0x0d303a,
   sand: 0x98865d,
   jungle: 0x28583e,
   rock: 0x43554d,
 };
-
-type DrawItem =
-  | Readonly<{ kind: "cell"; x: number; y: number; cell: IslandCell }>
-  | Readonly<{ kind: "decoration"; x: number; y: number; decoration: IslandDecoration }>;
-
-function getTerrainColor(cell: IslandCell): number {
+function getTerrainColor(cell) {
   const colors = TERRAIN_COLORS[cell.terrain];
   const variant = (cell.x * 17 + cell.y * 31) % colors.length;
-
   return colors[variant] ?? colors[0] ?? 0xffffff;
 }
-
-function createDiamondPoints(
-  centerX: number,
-  centerY: number,
-  halfWidth: number,
-  halfHeight: number,
-): Phaser.Math.Vector2[] {
+function createDiamondPoints(centerX, centerY, halfWidth, halfHeight) {
   return [
     new Phaser.Math.Vector2(centerX, centerY - halfHeight),
     new Phaser.Math.Vector2(centerX + halfWidth, centerY),
@@ -55,62 +33,48 @@ function createDiamondPoints(
     new Phaser.Math.Vector2(centerX - halfWidth, centerY),
   ];
 }
-
-function getWorldDrawOrder(
-  cells: readonly IslandCell[],
-  decorations: readonly IslandDecoration[],
-): DrawItem[] {
-  const items: DrawItem[] = [
-    ...cells.map((cell): DrawItem => ({
+function getWorldDrawOrder(cells, decorations) {
+  const items = [
+    ...cells.map((cell) => ({
       kind: "cell",
       x: cell.x,
       y: cell.y,
       cell,
     })),
-    ...decorations.map((decoration): DrawItem => ({
+    ...decorations.map((decoration) => ({
       kind: "decoration",
       x: decoration.x,
       y: decoration.y,
       decoration,
     })),
   ];
-
   return items.sort((first, second) => {
     const depth = first.x + first.y - (second.x + second.y);
     if (depth !== 0) return depth;
-
     const horizontal = first.x - second.x;
     if (horizontal !== 0) return horizontal;
-
     if (first.kind !== second.kind) {
       return first.kind === "cell" ? -1 : 1;
     }
-
     if (first.kind === "decoration" && second.kind === "decoration") {
       return first.decoration.id.localeCompare(second.decoration.id);
     }
-
     return 0;
   });
 }
-
 export class IslandRenderer {
-  private readonly graphics: Phaser.GameObjects.Graphics;
-
-  constructor(private readonly scene: Phaser.Scene) {
+  scene;
+  graphics;
+  constructor(scene) {
+    this.scene = scene;
     this.graphics = scene.add.graphics().setDepth(0);
   }
-
-  render(island: IslandDefinition, viewportWidth: number, viewportHeight: number): void {
+  render(island, viewportWidth, viewportHeight) {
     this.graphics.clear();
-
     const layout = createRenderLayout(island, viewportWidth, viewportHeight);
     const orderedCells = getIslandDrawOrder(island);
     const decorations = getDecorationDrawOrder(createStarterIslandDecorations(island));
-    const cellsByPosition = new Map(
-      island.cells.map((cell) => [`${cell.x},${cell.y}`, cell] as const),
-    );
-
+    const cellsByPosition = new Map(island.cells.map((cell) => [`${cell.x},${cell.y}`, cell]));
     for (const item of getWorldDrawOrder(orderedCells, decorations)) {
       if (item.kind === "cell") {
         this.drawCell(item.cell, cellsByPosition, layout);
@@ -118,23 +82,18 @@ export class IslandRenderer {
         this.drawDecoration(item.decoration, layout);
       }
     }
-
     this.scene.game.canvas.dataset.islandId = island.id;
     this.scene.game.canvas.dataset.worldTiles = String(orderedCells.length);
     this.scene.game.canvas.dataset.worldDecorations = String(decorations.length);
   }
-
-  destroy(): void {
+  destroy() {
     this.graphics.destroy();
   }
-
-  private drawDecoration(decoration: IslandDecoration, layout: RenderLayout): void {
+  drawDecoration(decoration, layout) {
     const anchor = projectDecorationAnchor(decoration, layout);
     const scale = layout.dimensions.tileHeight / 16;
-
     this.graphics.fillStyle(0x102b20, 0.22);
     this.graphics.fillEllipse(anchor.x, anchor.y - 2 * scale, 18 * scale, 7 * scale);
-
     if (decoration.kind === "palm") {
       this.graphics.fillStyle(0x795438, 1);
       this.graphics.fillRoundedRect(
@@ -163,12 +122,7 @@ export class IslandRenderer {
       this.graphics.fillEllipse(anchor.x + 5 * scale, anchor.y - 11 * scale, 9 * scale, 6 * scale);
     }
   }
-
-  private drawCell(
-    cell: IslandCell,
-    cellsByPosition: ReadonlyMap<string, IslandCell>,
-    layout: RenderLayout,
-  ): void {
+  drawCell(cell, cellsByPosition, layout) {
     const projected = worldToIsometric({ x: cell.x, y: cell.y }, layout.dimensions);
     const centerX = projected.x + layout.offsetX;
     const baseCenterY = projected.y + layout.offsetY;
@@ -177,31 +131,20 @@ export class IslandRenderer {
     const halfWidth = layout.dimensions.tileWidth / 2;
     const halfHeight = layout.dimensions.tileHeight / 2;
     const points = createDiamondPoints(centerX, centerY, halfWidth, halfHeight);
-
     if (cell.elevation > 0) {
       this.drawVisibleSides(cell, cellsByPosition, points, elevationOffset);
     }
-
     this.graphics.fillStyle(getTerrainColor(cell), 1);
     this.graphics.fillPoints(points, true, true);
   }
-
-  private drawVisibleSides(
-    cell: IslandCell,
-    cellsByPosition: ReadonlyMap<string, IslandCell>,
-    points: Phaser.Math.Vector2[],
-    drop: number,
-  ): void {
+  drawVisibleSides(cell, cellsByPosition, points, drop) {
     const right = points[1];
     const bottom = points[2];
     const left = points[3];
-
     if (!right || !bottom || !left) {
       return;
     }
-
     const positiveXNeighbor = cellsByPosition.get(`${cell.x + 1},${cell.y}`);
-
     if (!positiveXNeighbor || positiveXNeighbor.elevation < cell.elevation) {
       this.graphics.fillStyle(TERRAIN_SIDE_COLORS[cell.terrain], 1);
       this.graphics.fillPoints(
@@ -215,9 +158,7 @@ export class IslandRenderer {
         true,
       );
     }
-
     const positiveYNeighbor = cellsByPosition.get(`${cell.x},${cell.y + 1}`);
-
     if (!positiveYNeighbor || positiveYNeighbor.elevation < cell.elevation) {
       this.graphics.fillStyle(TERRAIN_SIDE_COLORS[cell.terrain], 1);
       this.graphics.fillPoints(

@@ -1,6 +1,4 @@
-import type { CapacitorConfig } from "@capacitor/cli";
-
-const config: CapacitorConfig = {
+const config = {
   appId: "com.nosayy.islandsurvivalcoop",
   appName: "Island Survival Co-op",
   webDir: "dist",
@@ -8,5 +6,4 @@ const config: CapacitorConfig = {
     androidScheme: "https",
   },
 };
-
 export default config;

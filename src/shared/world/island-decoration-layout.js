@@ -1,21 +1,7 @@
-import { MAX_ISLAND_ELEVATION, type IslandDefinition } from "./island";
-import { worldToIsometric, type IsometricDimensions } from "../math";
-import type { IslandDecoration } from "./island-decoration";
-
+import { MAX_ISLAND_ELEVATION } from "./island";
+import { worldToIsometric } from "../math";
 const ELEVATION_STEP_RATIO = 0.75;
-
-export type RenderLayout = Readonly<{
-  dimensions: IsometricDimensions;
-  elevationStep: number;
-  offsetX: number;
-  offsetY: number;
-}>;
-
-export function createRenderLayout(
-  island: IslandDefinition,
-  viewportWidth: number,
-  viewportHeight: number,
-): RenderLayout {
+export function createRenderLayout(island, viewportWidth, viewportHeight) {
   const diagonal = island.width + island.height;
   const tileHeight = Math.max(
     4,
@@ -36,7 +22,6 @@ export function createRenderLayout(
     dimensions.tileHeight / 2 -
     MAX_ISLAND_ELEVATION * elevationStep;
   const maxY = Math.max(...corners.map((point) => point.y)) + dimensions.tileHeight / 2;
-
   return {
     dimensions,
     elevationStep,
@@ -44,22 +29,14 @@ export function createRenderLayout(
     offsetY: viewportHeight / 2 - (minY + maxY) / 2,
   };
 }
-
-export function projectDecorationAnchor(
-  decoration: IslandDecoration,
-  layout: RenderLayout,
-): Readonly<{ x: number; y: number }> {
+export function projectDecorationAnchor(decoration, layout) {
   const projected = worldToIsometric({ x: decoration.x, y: decoration.y }, layout.dimensions);
-
   return {
     x: projected.x + layout.offsetX,
     y: projected.y + layout.offsetY - decoration.elevation * layout.elevationStep,
   };
 }
-
-export function getDecorationDrawOrder(
-  decorations: readonly IslandDecoration[],
-): IslandDecoration[] {
+export function getDecorationDrawOrder(decorations) {
   return [...decorations].sort((first, second) => {
     const depth = first.x + first.y - (second.x + second.y);
     return depth || first.x - second.x || first.id.localeCompare(second.id);

@@ -2,17 +2,14 @@ import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
 import { IslandRenderer } from "../renderers/island-renderer";
 import { VirtualJoystick } from "../controls/virtual-joystick";
-
 export class BootScene extends Phaser.Scene {
-  private islandRenderer: IslandRenderer | undefined;
-  private title: Phaser.GameObjects.Text | undefined;
-  private virtualJoystick: VirtualJoystick | undefined;
-
+  islandRenderer;
+  title;
+  virtualJoystick;
   constructor() {
     super("BootScene");
   }
-
-  create(): void {
+  create() {
     this.islandRenderer = new IslandRenderer(this);
     this.virtualJoystick = new VirtualJoystick(this);
     this.title = this.add
@@ -24,23 +21,19 @@ export class BootScene extends Phaser.Scene {
         letterSpacing: 4,
       })
       .setOrigin(0.5);
-
     this.drawIsland();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
   }
-
-  private drawIsland(): void {
+  drawIsland() {
     const { width, height } = this.scale;
-
     this.islandRenderer?.render(createStarterIsland(), width, height);
     this.virtualJoystick?.resize(width, height);
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));
   }
-
-  private shutdown(): void {
+  shutdown() {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
     this.virtualJoystick?.destroy();
     this.virtualJoystick = undefined;
