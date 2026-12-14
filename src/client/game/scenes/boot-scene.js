@@ -1,8 +1,15 @@
 import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
+import { createPlayerEntity } from "../../../shared/player/player-entity";
+import {
+  combineMovementVectors,
+  updatePlayerMovement,
+} from "../../../shared/player/player-movement";
+import { getKeyboardMouseVector } from "../../../shared/input/keyboard-mouse-input";
 import { IslandRenderer } from "../renderers/island-renderer";
 import { KeyboardMouseInput } from "../controls/keyboard-mouse-input";
 import { VirtualJoystick } from "../controls/virtual-joystick";
+import { PlayerRenderer } from "../renderers/player-renderer";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -10,7 +17,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   create() {
+    this.island = createStarterIsland();
+    this.player = createPlayerEntity("local-player", this.island);
     this.islandRenderer = new IslandRenderer(this);
+    this.playerRenderer = new PlayerRenderer(this);
     this.virtualJoystick = new VirtualJoystick(this);
     this.keyboardMouseInput = new KeyboardMouseInput(this);
     this.title = this.add
@@ -28,10 +38,26 @@ export class BootScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
   }
 
+  update(time, delta) {
+    const joystickVector = this.virtualJoystick?.state.vector ?? { x: 0, y: 0 };
+    const keyboardVector = getKeyboardMouseVector(
+      this.keyboardMouseInput?.state ?? { pressedKeys: [], mousePointerId: null },
+    );
+    const inputVector = combineMovementVectors(joystickVector, keyboardVector);
+    this.player = updatePlayerMovement(this.player, inputVector, delta);
+    this.playerRenderer?.render(
+      this.island,
+      this.player,
+      this.scale.width,
+      this.scale.height,
+    );
+  }
+
   drawIsland() {
     const { width, height } = this.scale;
-    this.islandRenderer?.render(createStarterIsland(), width, height);
+    this.islandRenderer?.render(this.island, width, height);
     this.virtualJoystick?.resize(width, height);
+    this.playerRenderer?.render(this.island, this.player, width, height);
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));
@@ -43,8 +69,12 @@ export class BootScene extends Phaser.Scene {
     this.keyboardMouseInput = undefined;
     this.virtualJoystick?.destroy();
     this.virtualJoystick = undefined;
+    this.playerRenderer?.destroy();
+    this.playerRenderer = undefined;
     this.islandRenderer?.destroy();
     this.islandRenderer = undefined;
     this.title = undefined;
+    this.player = undefined;
+    this.island = undefined;
   }
 }

@@ -89,8 +89,16 @@ export function validatePlayerEntity(entity, island) {
   ) {
     errors.push("An idle player must have zero velocity.");
   }
-  if (entity.motionState !== "idle") {
+  if (entity.motionState !== "idle" && entity.motionState !== "walking") {
     errors.push("Player motion state is invalid.");
+  }
+  if (
+    entity.motionState === "walking" &&
+    isFinitePoint(entity.velocity) &&
+    entity.velocity.x === 0 &&
+    entity.velocity.y === 0
+  ) {
+    errors.push("A walking player must have non-zero velocity.");
   }
   return errors;
 }

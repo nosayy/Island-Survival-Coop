@@ -50,6 +50,20 @@ test("maps keyboard and mouse drag to normalized movement input", async ({ page 
   await expect(canvas).toHaveAttribute("data-keyboard-mouse-x", "0.000");
 });
 
+test("moves the player with keyboard input and returns to idle on release", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  const initialX = Number(await canvas.getAttribute("data-player-x"));
+
+  await page.keyboard.down("d");
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-player-x")))
+    .toBeGreaterThan(initialX);
+  await page.keyboard.up("d");
+  await expect(canvas).toHaveAttribute("data-player-motion", "idle");
+});
+
 test("keeps the data-driven island rendered after a mobile resize", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
