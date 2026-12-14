@@ -132,8 +132,8 @@ export class IslandRenderer {
     this.collectableGraphics.clear();
   }
   drawCollectable(graphics, collectable, anchor, layout, cameraOffset) {
-    // Keep resources readable on portrait phones, where the island tiles are small.
-    const scale = Math.max(1, layout.dimensions.tileHeight / 16);
+    // Keep dropped resources readable, but slightly smaller than the previous mobile pass.
+    const scale = Math.max(0.72, (layout.dimensions.tileHeight / 16) * 0.72);
     graphics.clear();
     graphics.setScale?.(layout.zoom);
     graphics.setPosition(
