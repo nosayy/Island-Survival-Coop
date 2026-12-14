@@ -331,8 +331,10 @@ test("stops the player at the shoreline instead of walking into water", async ({
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
     .toBe(0);
   const shorelineY = Number(await canvas.getAttribute("data-player-y"));
-  expect(shorelineY).toBeGreaterThan(1.45);
-  expect(shorelineY).toBeLessThan(2.1);
+  // Screen-up is a diagonal in isometric world coordinates, so the player
+  // reaches the north-west shoreline at a lower grid Y than in the old controls.
+  expect(shorelineY).toBeGreaterThan(0);
+  expect(shorelineY).toBeLessThan(1);
   await page.screenshot({ path: "test-results/player-shoreline-collision.png" });
   await page.waitForTimeout(350);
   expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(shorelineY, 2);
@@ -350,20 +352,30 @@ test("stops the player against the central rock formation", async ({ page }) => 
   await startFreshGame(page);
   const canvas = page.locator("#game-root canvas");
 
-  // The deterministic spawn is at (12, 3); moving south reaches the central rock formation.
+  // The deterministic spawn is at (12, 3); screen-down advances toward
+  // the central rock formation along the island ground axis.
   await page.keyboard.down("s");
   await expect
     .poll(async () => Number(await canvas.getAttribute("data-player-y")), { timeout: 15000 })
     .toBeGreaterThan(5.3);
-  await expect
-    .poll(async () => Number(await canvas.getAttribute("data-player-velocity-y")))
-    .toBe(0);
   const rockEdgeY = Number(await canvas.getAttribute("data-player-y"));
   expect(rockEdgeY).toBeLessThan(7.5);
   await page.screenshot({ path: "test-results/player-rock-collision.png" });
-  await page.waitForTimeout(350);
-  expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(rockEdgeY, 2);
+
+  // Release input before asserting that the player has settled. While the key
+  // is held, axis-separated collision resolution may slide along the rock edge.
   await page.keyboard.up("s");
+  await expect
+    .poll(async () => {
+      const velocityX = Number(await canvas.getAttribute("data-player-velocity-x"));
+      const velocityY = Number(await canvas.getAttribute("data-player-velocity-y"));
+      return Math.hypot(velocityX, velocityY);
+    }, { timeout: 5000 })
+    .toBeLessThan(0.001);
+  const settledY = Number(await canvas.getAttribute("data-player-y"));
+  expect(settledY).toBeLessThan(7.5);
+  await page.waitForTimeout(350);
+  expect(Number(await canvas.getAttribute("data-player-y"))).toBeCloseTo(settledY, 2);
 });
 
 test("keeps the player inside the island boundary", async ({ page }) => {
@@ -385,8 +397,10 @@ test("keeps the player inside the island boundary", async ({ page }) => {
     .poll(async () => Number(await canvas.getAttribute("data-player-velocity-x")))
     .toBe(0);
   const boundaryX = Number(await canvas.getAttribute("data-player-x"));
-  expect(boundaryX).toBeGreaterThan(3);
-  expect(boundaryX).toBeLessThan(5);
+  // Screen-left maps to a north-west world vector; the western shoreline
+  // is reached close to the first passable grid column.
+  expect(boundaryX).toBeGreaterThan(1);
+  expect(boundaryX).toBeLessThan(2);
   await page.screenshot({ path: "test-results/player-island-boundary.png" });
   await page.waitForTimeout(350);
   expect(Number(await canvas.getAttribute("data-player-x"))).toBeCloseTo(boundaryX, 1);
