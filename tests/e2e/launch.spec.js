@@ -71,6 +71,7 @@ test("drops one item into the world and allows picking it up again", async ({ pa
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  0/12");
   await expect(canvas).toHaveAttribute("data-world-collectables", "1");
   await expect(canvas).toHaveAttribute("data-interaction-target", /^dropped-driftwood-/);
+  await page.screenshot({ path: "test-results/dropped-driftwood-mobile.png" });
   await page.keyboard.press("e");
   await expect(canvas).toHaveAttribute("data-world-collectables", "0");
   await expect(canvas).toHaveAttribute(
