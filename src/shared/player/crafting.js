@@ -12,6 +12,15 @@ export const CRAFTING_RECIPES = Object.freeze({
     inputs: Object.freeze([{ itemId: "driftwood", amount: 1 }]),
     outputs: Object.freeze([{ itemId: "wooden_peg", amount: 2 }]),
   }),
+  starterShelterKit: Object.freeze({
+    id: "starter-shelter-kit",
+    stationId: STARTER_WORKBENCH.id,
+    inputs: Object.freeze([
+      { itemId: "driftwood", amount: 4 },
+      { itemId: "wooden_peg", amount: 4 },
+    ]),
+    outputs: Object.freeze([{ itemId: "shelter_kit", amount: 1 }]),
+  }),
 });
 
 const MAX_STATION_DISTANCE = 1.5;
