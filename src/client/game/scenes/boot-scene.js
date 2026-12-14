@@ -10,6 +10,7 @@ import {
 import { selectInteractionTarget } from "../../../shared/player/interaction-targeting";
 import { loadGameState, saveGameState } from "../../../shared/player/game-save";
 import { craftRecipe, STARTER_WORKBENCH } from "../../../shared/player/crafting";
+import { placeBuildableObject } from "../../../shared/player/buildables";
 import { collectResource } from "../../../shared/world/collectable";
 import { resolvePlayerCollisions } from "../../../shared/player/player-collision";
 import { getPlayerCameraOffset } from "../../../shared/player/player-camera";
@@ -39,8 +40,10 @@ export class BootScene extends Phaser.Scene {
     if (savedGame) {
       this.inventory = savedGame.inventory;
       this.collectables = savedGame.collectables;
+      this.placedObjects = savedGame.placedObjects ?? [];
       this.player.position = savedGame.playerPosition;
     }
+    if (!savedGame) this.placedObjects = [];
     this.gameSaveLoaded = Boolean(savedGame);
     this.playerRenderer = new PlayerRenderer(this);
     this.islandRenderer = new IslandRenderer(this);
@@ -76,6 +79,14 @@ export class BootScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .setVisible(false);
     this.craftingButton.on("pointerdown", this.craftAtWorkbench, this);
+    this.shelterCraftingButton = this.add
+      .text(0, 0, "VYROBIŤ PRÍSTREŠOK", { color: "#fff4df", backgroundColor: "#76502f", fontFamily: "system-ui, sans-serif", fontSize: "10px", fontStyle: "bold", padding: { x: 9, y: 7 } })
+      .setOrigin(0.5).setDepth(1000).setInteractive({ useHandCursor: true }).setVisible(false);
+    this.shelterCraftingButton.on("pointerdown", this.craftShelterKit, this);
+    this.placeShelterButton = this.add
+      .text(0, 0, "POSTAVIŤ PRÍSTREŠOK", { color: "#fff4df", backgroundColor: "#315f49", fontFamily: "system-ui, sans-serif", fontSize: "10px", fontStyle: "bold", padding: { x: 9, y: 7 } })
+      .setOrigin(0.5).setDepth(1000).setInteractive({ useHandCursor: true }).setVisible(false);
+    this.placeShelterButton.on("pointerdown", this.placeShelter, this);
     this.inventoryLabel = this.add
       .text(16, 16, "BATOH\n0/12", {
         color: "#f4ead7",
@@ -144,6 +155,7 @@ export class BootScene extends Phaser.Scene {
     const resolvedPlayer = resolvePlayerCollisions(
       { ...movedPlayer, previousPosition },
       this.island,
+      { obstacles: this.placedObjects },
     );
     const playerState = { ...resolvedPlayer };
     delete playerState.previousPosition;
