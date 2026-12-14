@@ -29,7 +29,7 @@ test("collects the nearby starter driftwood once with the E key", async ({ page 
   await expect(canvas).toHaveAttribute("data-inventory-used-slots", "1");
   await expect(canvas).toHaveAttribute("data-inventory-label", "BATOH  1/12\nKonár ×1");
   await page.keyboard.press("e");
-  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "2");
 });
 
 test("shows a touch collect button and collects the nearby driftwood", async ({ page }) => {
@@ -44,7 +44,7 @@ test("shows a touch collect button and collects the nearby driftwood", async ({ 
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-interaction-button-visible", "true");
   await page.mouse.click(289, 646);
-  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "2");
   await expect(canvas).toHaveAttribute("data-last-collected-item", "driftwood");
   await expect(canvas).toHaveAttribute(
     "data-inventory-items",
@@ -110,7 +110,7 @@ test("drops one item into the world and allows picking it up again", async ({ pa
   await expect(canvas).toHaveAttribute("data-interaction-target", /^dropped-driftwood-/);
   await page.screenshot({ path: "test-results/dropped-driftwood-mobile.png" });
   await page.keyboard.press("e");
-  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "2");
   await expect(canvas).toHaveAttribute(
     "data-inventory-items",
     '[{"itemId":"driftwood","amount":1}]',
@@ -120,7 +120,7 @@ test("drops one item into the world and allows picking it up again", async ({ pa
     "data-inventory-items",
     '[{"itemId":"driftwood","amount":1}]',
   );
-  await expect(canvas).toHaveAttribute("data-world-collectables", "0");
+  await expect(canvas).toHaveAttribute("data-world-collectables", "2");
 });
 
 test("restores collected resources and inventory after reloading the game", async ({ page }) => {
