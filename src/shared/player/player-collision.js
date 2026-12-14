@@ -10,7 +10,11 @@ export function resolvePlayerCollisions(
   island,
   { radius = DEFAULT_PLAYER_COLLISION_RADIUS } = {},
 ) {
-  if (!player?.position || !Number.isFinite(player.position.x) || !Number.isFinite(player.position.y)) {
+  if (
+    !player?.position ||
+    !Number.isFinite(player.position.x) ||
+    !Number.isFinite(player.position.y)
+  ) {
     throw new TypeError("Player position must contain finite coordinates.");
   }
   if (!Number.isFinite(radius) || radius < 0 || radius >= 0.5) {
