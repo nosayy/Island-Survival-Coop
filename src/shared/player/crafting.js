@@ -16,7 +16,7 @@ export const CRAFTING_RECIPES = Object.freeze({
     id: "starter-shelter-kit",
     stationId: STARTER_WORKBENCH.id,
     inputs: Object.freeze([
-      { itemId: "driftwood", amount: 2 },
+      { itemId: "driftwood", amount: 1 },
       { itemId: "wooden_peg", amount: 2 },
     ]),
     outputs: Object.freeze([{ itemId: "shelter_kit", amount: 1 }]),
