@@ -31,6 +31,19 @@ export class BootScene extends Phaser.Scene {
     this.virtualJoystick = new VirtualJoystick(this);
     this.keyboardMouseInput = new KeyboardMouseInput(this);
     this.events.on("interact", this.collectCurrentTarget, this);
+    this.interactButton = this.add
+      .text(0, 0, "ZOBRAŤ", {
+        color: "#f7f3e8",
+        backgroundColor: "#245b49",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "13px",
+        fontStyle: "bold",
+        padding: { x: 16, y: 11 },
+      })
+      .setOrigin(0.5)
+      .setDepth(1000)
+      .setInteractive({ useHandCursor: true });
+    this.interactButton.on("pointerdown", this.collectCurrentTarget);
     this.title = this.add
       .text(0, 0, "A NEW WORLD AWAITS", {
         color: "#e8e4d7",
@@ -67,6 +80,9 @@ export class BootScene extends Phaser.Scene {
       this.island,
     );
     this.game.canvas.dataset.interactionTarget = this.interactionTarget?.id ?? "";
+    this.interactButton?.setVisible(Boolean(this.interactionTarget));
+    this.game.canvas.dataset.interactionButtonVisible = String(Boolean(this.interactionTarget));
+    this.interactButton?.setPosition(this.scale.width - 86, this.scale.height - 76);
     const layout = createRenderLayout(this.island, this.scale.width, this.scale.height);
     const cameraOffset = getPlayerCameraOffset(
       this.player,
@@ -109,6 +125,7 @@ export class BootScene extends Phaser.Scene {
       this.time?.now ?? 0,
       cameraOffset,
     );
+    this.interactButton?.setPosition(width - 86, height - 76);
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));
@@ -117,6 +134,9 @@ export class BootScene extends Phaser.Scene {
   shutdown() {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
     this.events.off("interact", this.collectCurrentTarget, this);
+    this.interactButton?.off("pointerdown", this.collectCurrentTarget);
+    this.interactButton?.destroy();
+    this.interactButton = undefined;
     this.keyboardMouseInput?.destroy();
     this.keyboardMouseInput = undefined;
     this.virtualJoystick?.destroy();
