@@ -6,12 +6,7 @@ const LINE_OF_SIGHT_STEP = 0.1;
  * Selects the closest enabled interaction candidate within reach and line of sight.
  * Candidates are plain data objects: { id, position: { x, y }, enabled? }.
  */
-export function selectInteractionTarget(
-  player,
-  candidates,
-  island,
-  { maxDistance = 1.5 } = {},
-) {
+export function selectInteractionTarget(player, candidates, island, { maxDistance = 1.5 } = {}) {
   if (
     !player?.position ||
     !Number.isFinite(player.position.x) ||
@@ -44,24 +39,17 @@ export function selectInteractionTarget(
     )
     .map((candidate) => ({
       candidate,
-      distance: Math.hypot(
-        candidate.position.x - origin.x,
-        candidate.position.y - origin.y,
-      ),
+      distance: Math.hypot(candidate.position.x - origin.x, candidate.position.y - origin.y),
     }))
     .filter(
       ({ candidate, distance }) =>
         distance <= maxDistance &&
-        query.isPassableAt(
-          Math.round(candidate.position.x),
-          Math.round(candidate.position.y),
-        ) &&
+        query.isPassableAt(Math.round(candidate.position.x), Math.round(candidate.position.y)) &&
         hasLineOfSight(origin, candidate.position, query, distance),
     )
     .sort(
       (first, second) =>
-        first.distance - second.distance ||
-        first.candidate.id.localeCompare(second.candidate.id),
+        first.distance - second.distance || first.candidate.id.localeCompare(second.candidate.id),
     );
 
   return eligible[0]?.candidate ?? null;

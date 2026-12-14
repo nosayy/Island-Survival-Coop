@@ -29,12 +29,9 @@ describe("interaction target selection", () => {
     const farther = { id: "far", position: { x: 2, y: 5 } };
 
     expect(
-      selectInteractionTarget(
-        { position: { x: 2, y: 3 } },
-        [farther, nearest],
-        island,
-        { maxDistance: 3 },
-      ),
+      selectInteractionTarget({ position: { x: 2, y: 3 } }, [farther, nearest], island, {
+        maxDistance: 3,
+      }),
     ).toBe(nearest);
   });
 
@@ -43,12 +40,9 @@ describe("interaction target selection", () => {
     const distant = { id: "distant", position: { x: 3, y: 3 } };
 
     expect(
-      selectInteractionTarget(
-        { position: { x: 2, y: 3 } },
-        [distant],
-        island,
-        { maxDistance: 0.5 },
-      ),
+      selectInteractionTarget({ position: { x: 2, y: 3 } }, [distant], island, {
+        maxDistance: 0.5,
+      }),
     ).toBeNull();
   });
 
@@ -57,12 +51,7 @@ describe("interaction target selection", () => {
     const hidden = { id: "behind-wall", position: { x: 6, y: 3 } };
 
     expect(
-      selectInteractionTarget(
-        { position: { x: 2, y: 3 } },
-        [hidden],
-        island,
-        { maxDistance: 6 },
-      ),
+      selectInteractionTarget({ position: { x: 2, y: 3 } }, [hidden], island, { maxDistance: 6 }),
     ).toBeNull();
   });
 
@@ -73,26 +62,21 @@ describe("interaction target selection", () => {
     const disabled = { id: "disabled", position: { x: 2, y: 3 }, enabled: false };
 
     expect(
-      selectInteractionTarget(
-        { position: { x: 2, y: 3 } },
-        [second, disabled, first],
-        island,
-        { maxDistance: 2 },
-      ),
+      selectInteractionTarget({ position: { x: 2, y: 3 } }, [second, disabled, first], island, {
+        maxDistance: 2,
+      }),
     ).toBe(first);
   });
 
   it("rejects invalid input and an impassable player origin", () => {
     const island = createTestIsland();
 
-    expect(() =>
-      selectInteractionTarget({ position: { x: 2, y: 3 } }, {}, island),
-    ).toThrow("array");
+    expect(() => selectInteractionTarget({ position: { x: 2, y: 3 } }, {}, island)).toThrow(
+      "array",
+    );
     expect(() =>
       selectInteractionTarget({ position: { x: 2, y: 3 } }, [], island, { maxDistance: -1 }),
     ).toThrow("Maximum interaction distance");
-    expect(
-      selectInteractionTarget({ position: { x: 4, y: 3 } }, [], island),
-    ).toBeNull();
+    expect(selectInteractionTarget({ position: { x: 4, y: 3 } }, [], island)).toBeNull();
   });
 });
