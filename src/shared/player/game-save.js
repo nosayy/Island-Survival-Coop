@@ -1,6 +1,7 @@
 import { createIslandQuery } from "../world/island-query";
 import { addInventoryItem, createInventory } from "./inventory";
 import { BUILDABLE_OBJECTS } from "./buildables";
+import { createStarterCollectables } from "../world/collectable";
 
 export const GAME_SAVE_KEY = "island-survival-coop.save.v1";
 
@@ -85,6 +86,13 @@ function normalizeSave(data, island) {
       position: { x: entry.position.x, y: entry.position.y },
       collected: entry.collected,
     });
+  }
+
+  for (const starterResource of createStarterCollectables(island)) {
+    if (!ids.has(starterResource.id)) {
+      ids.add(starterResource.id);
+      collectables.push(starterResource);
+    }
   }
 
   const rawPlacedObjects = data.version === 1 ? [] : data.placedObjects;
