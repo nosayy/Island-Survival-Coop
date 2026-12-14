@@ -1,14 +1,5 @@
 // Shared, renderer-independent movement input for tablet keyboard and mouse.
-const KEY_NAMES = new Set([
-  "w",
-  "a",
-  "s",
-  "d",
-  "arrowup",
-  "arrowleft",
-  "arrowdown",
-  "arrowright",
-]);
+const KEY_NAMES = new Set(["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright"]);
 
 export const MOUSE_INPUT_RADIUS = 64;
 export const MOUSE_INPUT_DEAD_ZONE = 0.14;
@@ -79,8 +70,7 @@ export function getKeyboardMouseVector(state) {
     Number(keys.has("d") || keys.has("arrowright")) -
     Number(keys.has("a") || keys.has("arrowleft"));
   const keyboardY =
-    Number(keys.has("s") || keys.has("arrowdown")) -
-    Number(keys.has("w") || keys.has("arrowup"));
+    Number(keys.has("s") || keys.has("arrowdown")) - Number(keys.has("w") || keys.has("arrowup"));
 
   const keyboard = normalizeVector(keyboardX, keyboardY);
   const mouse = getMouseVector(state);
@@ -100,8 +90,7 @@ function getMouseVector(state) {
     return { x: 0, y: 0 };
   }
 
-  const strength =
-    (normalizedDistance - MOUSE_INPUT_DEAD_ZONE) / (1 - MOUSE_INPUT_DEAD_ZONE);
+  const strength = (normalizedDistance - MOUSE_INPUT_DEAD_ZONE) / (1 - MOUSE_INPUT_DEAD_ZONE);
 
   return {
     x: (deltaX / distance) * strength,
