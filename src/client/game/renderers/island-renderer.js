@@ -120,7 +120,10 @@ export class IslandRenderer {
     for (const entry of this.collectableGraphics.values()) {
       const zoom = this.layout?.zoom ?? 1;
       entry.graphics.setScale(zoom);
-      entry.graphics.setPosition(entry.anchor.x * zoom + cameraOffset.x, entry.anchor.y * zoom + cameraOffset.y);
+      entry.graphics.setPosition(
+        entry.anchor.x * zoom + cameraOffset.x,
+        entry.anchor.y * zoom + cameraOffset.y,
+      );
     }
   }
   destroy() {
@@ -133,7 +136,10 @@ export class IslandRenderer {
     const scale = Math.max(1, layout.dimensions.tileHeight / 16);
     graphics.clear();
     graphics.setScale(layout.zoom);
-    graphics.setPosition(anchor.x * layout.zoom + cameraOffset.x, anchor.y * layout.zoom + cameraOffset.y);
+    graphics.setPosition(
+      anchor.x * layout.zoom + cameraOffset.x,
+      anchor.y * layout.zoom + cameraOffset.y,
+    );
     graphics.setDepth(anchor.y * layout.zoom + cameraOffset.y + 2);
     graphics.fillStyle(0x102b20, 0.3);
     graphics.fillEllipse(0, -2 * scale, 30 * scale, 10 * scale);
