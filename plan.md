@@ -79,11 +79,12 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - Runtime: Node.js 24.24.0 LTS, npm 11.21.3.
 - Hlavné technológie v repozitári: Phaser 4.3.0, Capacitor 9.2.0, Vite 8.4.2, TypeScript 6.0.3, Vitest 5.1.2, Playwright 1.66.0.
 - CI už vie spustiť webové kontroly a nasadiť Pages. Existuje modulárna štruktúra `src/client`, `src/shared`, `src/server`, `tests`, `assets`.
-- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Phaser scéna vykresľuje všetkých 384 buniek a šesť dátovo definovaných dekorácií (palmy, paprade, balvan) cez spoločné izometrické ukotvenie a hĺbkové radenie. Playwright overuje počet buniek aj dekorácií na desktope, mobile a po zmene veľkosti viewportu. Postava sa zatiaľ nedá ovládať a v scéne ešte nie je hráčska entita. Nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
+- **Skutočný stav hry:** existuje matematika izometrických súradníc, deterministické pomenované random prúdy a validované dáta ručne navrhnutého ostrova (24×16 buniek). Phaser scéna vykresľuje všetkých 384 buniek a šesť dátovo definovaných dekorácií (palmy, paprade, balvan) cez spoločné izometrické ukotvenie a hĺbkové radenie. Playwright overuje počet buniek aj dekorácií na desktope, mobile a po zmene veľkosti viewportu. Existuje renderer-independent hráčska entita so stabilným ID, deterministickým spawnom na priechodnom piesku, smerom, nulovou rýchlosťou, stavom idle a validáciou/JSON serializáciou. Postava sa zatiaľ nedá ovládať a nie je vykreslená v scéne. Nie je hotový pohyb, kamera sledujúca hráča, kolízie, interakcie, ukladanie ani multiplayer. Stále nejde o hrateľný prototyp.
 - Posledné overené Pages nasadenie: run `49153443613`; používateľ potvrdil, že stránka sa na Androide otvorí.
 - Modulárna štruktúra: commit `adf6ddb9f0581cd298e94178998408243411df98` a následné čistenie `0eab1db34ad5d9af148a20e8852e320a5d8862fc`; CI run `49155817655` prešiel.
 - Node 24 a základný toolchain boli overené v run `49151958132` a následných kontrolách verzií.
-- Aktuálny technický míľnik: A1.6 commit `436cbdbf7acc17c5584d1e3df0739c7687bfa503`; browser test assertion commit `508e542ce25558e041458311377058575a547922`. CI run `49209560198` úspešne dokončil formátovanie, ESLint, TypeScript, unit testy, Playwright browser smoke testy a produkčný Pages build; následne úspešne nasadil GitHub Pages. Screenshoty z browser testov: `test-results/starter-island-desktop.png` a `test-results/starter-island-mobile.png`.
+- A1.6: commit `436cbdbf7acc17c5584d1e3df0739c7687bfa503`; browser test assertion commit `508e542ce25558e041458311377058575a547922`. CI run `49209560198` úspešne dokončil formátovanie, ESLint, TypeScript, unit testy, Playwright browser smoke testy a produkčný Pages build; následne úspešne nasadil GitHub Pages. Screenshoty: `test-results/starter-island-desktop.png` a `test-results/starter-island-mobile.png`.
+- A2.1: hráčska dátová entita v `src/shared/player/player-entity.ts`; implementačné commity `d8965f8cf74304de4bf19d522e89414fe197034d` a finálna formátovaná verzia `f76bdbecf5cf43c2b1361f286399be00d5f6fecf`; testy `tests/unit/player-entity.test.ts`. CI run `49210110229` — formátovanie, ESLint, TypeScript, unit testy, Playwright a produkčný Pages build úspešne prešli.
 
 ## 4. Hlavná roadmapa — v tomto poradí
 
@@ -99,7 +100,7 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - [x] A1.6 Pridať základné dekorácie a objekty s konzistentným izometrickým ukotvením. **Dôkaz:** commit `436cbdb`; Playwright testy rozšírené commitom `508e542`; CI `49209560198` — formátovanie, ESLint, TypeScript, unit testy, desktop/mobile browser testy, kontrola šiestich dekorácií po zmene viewportu, produkčný build aj Pages deploy prešli. Screenshoty: `test-results/starter-island-desktop.png` a `test-results/starter-island-mobile.png`.
 
 #### A2. Hráč a ovládanie
-- [ ] A2.1 Vytvoriť hráčsku entitu s pozíciou, smerom, rýchlosťou a stavom idle. **Test:** stabilný spawn a uloženie/načítanie dát entity.
+- [x] A2.1 Vytvoriť hráčsku entitu s pozíciou, smerom, rýchlosťou a stavom idle. **Dôkaz:** commit `f76bdbec`; testy `player-entity.test.ts` pokrývajú stabilný spawn na priechodnom teréne, smer, nulovú rýchlosť, validáciu a JSON round-trip; CI `49210110229` — formátovanie, ESLint, TypeScript, unit testy, Playwright a produkčný build prešli.
 - [ ] A2.2 Pridať virtuálny joystick pre dotykové zariadenia. **Test:** všetky smery, plynulé pustenie, multitouch a bezpečné správanie pri prerušení dotyku.
 - [ ] A2.3 Pridať klávesnicu a myš pre tablet. **Test:** rovnaké herné príkazy ako pri dotykovom ovládaní.
 - [ ] A2.4 Implementovať osem smerov pohybu relatívne ku kamere. **Test:** všetky smery a diagonály; diagonála neposkytuje vyššiu rýchlosť.
@@ -237,9 +238,9 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 
 ## 6. Aktuálna ďalšia úloha
 
-**A2.1 — Vytvoriť hráčsku entitu s pozíciou, smerom, rýchlosťou a stavom idle.**
+**A2.2 — Pridať virtuálny joystick pre dotykové zariadenia.**
 
-Najprv navrhni dátový model hráča nezávislý od Phaser renderovania. Definuj stabilné ID, platnú počiatočnú pozíciu na priechodnej bunke, smer, nulovú počiatočnú rýchlosť a stav. **Test:** validácia entity, spawn na priechodnom teréne a round-trip serializácie dát bez závislosti od renderera.
+Vytvor samostatný dotykový ovládací modul s dead-zone, normalizovaným vektorom smeru a bezpečným resetom pri pustení dotyku, prerušení pointeru alebo strate focusu. Zatiaľ ho nepripájaj k pohybu postavy; najprv musí byť ovládací vstup testovateľný samostatne. **Test:** všetky smery, diagonály s normalizovanou veľkosťou, dead-zone, pointer cancel, multitouch a bezpečné správanie pri prerušení dotyku.
 
 ## 7. Zmena rozhodnutí
 Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo opraví, uprav túto jednu kanonickú sekciu a všetky priamo dotknuté úlohy. Staré rozporné poznámky sa nepridávajú na koniec dokumentu. História commitov slúži ako audit; tento plán má zostať aktuálny, stručný a čitateľný.
