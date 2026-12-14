@@ -8,7 +8,7 @@ import {
   createRenderLayout,
   getDecorationDrawOrder,
   projectDecorationAnchor,
-} from "../../src/client/game/renderers/island-renderer";
+} from "../../src/shared/world/island-decoration-layout";
 
 describe("starter island decorations", () => {
   it("creates valid, terrain-anchored palms, ferns, and a boulder", () => {

@@ -9,7 +9,13 @@ import {
   createStarterIslandDecorations,
   type IslandDecoration,
 } from "../../../shared/world/island-decoration";
-import { worldToIsometric, type IsometricDimensions } from "../../../shared/math";
+import { worldToIsometric } from "../../../shared/math";
+import {
+  createRenderLayout,
+  getDecorationDrawOrder,
+  projectDecorationAnchor,
+  type RenderLayout,
+} from "../../../shared/world/island-decoration-layout";
 import { getIslandDrawOrder } from "./island-render-order";
 
 const TERRAIN_COLORS: Readonly<Record<TerrainKind, readonly number[]>> = {
@@ -28,71 +34,9 @@ const TERRAIN_SIDE_COLORS: Readonly<Record<TerrainKind, number>> = {
 
 const ELEVATION_STEP_RATIO = 0.75;
 
-export type RenderLayout = Readonly<{
-  dimensions: IsometricDimensions;
-  elevationStep: number;
-  offsetX: number;
-  offsetY: number;
-}>;
-
 type DrawItem =
   | Readonly<{ kind: "cell"; x: number; y: number; cell: IslandCell }>
   | Readonly<{ kind: "decoration"; x: number; y: number; decoration: IslandDecoration }>;
-
-export function createRenderLayout(
-  island: IslandDefinition,
-  viewportWidth: number,
-  viewportHeight: number,
-): RenderLayout {
-  const diagonal = island.width + island.height;
-  const tileHeight = Math.max(
-    4,
-    Math.min(32, (viewportWidth - 48) / diagonal, (viewportHeight - 96) / (diagonal / 2 + 1)),
-  );
-  const dimensions = { tileWidth: tileHeight * 2, tileHeight };
-  const elevationStep = tileHeight * ELEVATION_STEP_RATIO;
-  const corners = [
-    { x: 0, y: 0 },
-    { x: island.width - 1, y: 0 },
-    { x: 0, y: island.height - 1 },
-    { x: island.width - 1, y: island.height - 1 },
-  ].map((point) => worldToIsometric(point, dimensions));
-  const minX = Math.min(...corners.map((point) => point.x)) - dimensions.tileWidth / 2;
-  const maxX = Math.max(...corners.map((point) => point.x)) + dimensions.tileWidth / 2;
-  const minY =
-    Math.min(...corners.map((point) => point.y)) -
-    dimensions.tileHeight / 2 -
-    MAX_ISLAND_ELEVATION * elevationStep;
-  const maxY = Math.max(...corners.map((point) => point.y)) + dimensions.tileHeight / 2;
-
-  return {
-    dimensions,
-    elevationStep,
-    offsetX: viewportWidth / 2 - (minX + maxX) / 2,
-    offsetY: viewportHeight / 2 - (minY + maxY) / 2,
-  };
-}
-
-export function projectDecorationAnchor(
-  decoration: IslandDecoration,
-  layout: RenderLayout,
-): Readonly<{ x: number; y: number }> {
-  const projected = worldToIsometric({ x: decoration.x, y: decoration.y }, layout.dimensions);
-
-  return {
-    x: projected.x + layout.offsetX,
-    y: projected.y + layout.offsetY - decoration.elevation * layout.elevationStep,
-  };
-}
-
-export function getDecorationDrawOrder(
-  decorations: readonly IslandDecoration[],
-): IslandDecoration[] {
-  return [...decorations].sort((first, second) => {
-    const depth = first.x + first.y - (second.x + second.y);
-    return depth || first.x - second.x || first.id.localeCompare(second.id);
-  });
-}
 
 function getTerrainColor(cell: IslandCell): number {
   const colors = TERRAIN_COLORS[cell.terrain];
