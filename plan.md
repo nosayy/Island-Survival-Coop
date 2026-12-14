@@ -115,8 +115,8 @@ Online kooperatívnu survival adventúru pre dvoch hráčov na samostatných And
 - [x] A2.9 Pridať základné interakčné cielenie. Modul `src/shared/player/interaction-targeting.js` vyberá najbližší povolený cieľ, kontroluje dosah a priechodnú priamu viditeľnosť; pri rovnakej vzdialenosti používa stabilné ID. Testy pokrývajú dosah, prekážku, vypnuté ciele, nerozhodný výber aj neplatné vstupy. CI `49244187491` — lint, unit testy, browser smoke testy, produkčný build a Pages deploy prešli. Cielenie zatiaľ nie je napojené na hernú akciu; to patrí do A3.1.
 
 #### A3. Prvá skutočná herná slučka
-- [x] A3.1 Pridať jeden zberateľný objekt (konár). Implementované: dátový model a jednorazové vyzdvihnutie, vykreslenie, výber cieľa cez A2.9, kláves E aj dotykové tlačidlo. Automatické testy dosahu/prekážky/jednorazového zberu a E2E zberu prešli v CI `49246261965`. **Zostáva:** používateľské overenie na Androide (pozri sekciu 8).
-- [~] A3.2 Pridať jednoduchý inventár a zobrazenie získaného predmetu. Implementované: kapacita 12 slotov, pridanie/odobranie v dátovom modeli, HUD, otvárateľný panel klávesom I a dotykom, tlačidlo na odobratie jedného kusu z inventára. Inventár je zatiaľ iba v pamäti aktuálnej relácie; odobratý predmet sa zatiaľ nevracia do sveta. Základ inventára a panel prešli CI `49249240480`; posledná zmena odoberania čaká na opravu E2E testu. **Zostáva:** úspešná CI pre aktuálnu verziu, návrat odhodeného predmetu do sveta a používateľské overenie na Androide.
+- [x] A3.1 Pridať jeden zberateľný objekt (konár). Implementované: dátový model a jednorazové vyzdvihnutie, vykreslenie, výber cieľa cez A2.9, kláves E aj dotykové tlačidlo. Automatické testy dosahu/prekážky/jednorazového zberu a E2E zberu prešli v CI `49246261965`. **Android manuálne overenie:** používateľ potvrdil, že tlačidlo ZOBRAŤ sa zobrazí, konár po vyzdvihnutí zmizne a HUD ukáže „Konár ×1“ (2026-12-14).
+- [~] A3.2 Pridať jednoduchý inventár a zobrazenie získaného predmetu. Implementované: kapacita 12 slotov, pridanie/odobranie v dátovom modeli, HUD, otvárateľný panel klávesom I a dotykom, tlačidlo na odobratie jedného kusu z inventára. **Android manuálne overenie:** používateľ potvrdil otvorenie/zatvorenie batohu dotykom a zachovanie predmetu po opätovnom otvorení (2026-12-14). Inventár je zatiaľ iba v pamäti aktuálnej relácie; odobratý predmet sa zatiaľ nevracia do sveta. Základ inventára a panel prešli CI `49249240480`; posledná zmena odoberania stále čaká na opravu E2E testu. **Zostáva:** úspešná CI pre aktuálnu verziu, overenie tlačidla ODHODIŤ a návrat odhodeného predmetu do sveta.
 - [ ] A3.3 Pridať jeden jednoduchý recept a pracovný bod. **Test:** správne suroviny sa spotrebujú iba raz a vznikne správny predmet.
 - [ ] A3.4 Pridať jednu použiteľnú staviteľnú vec (napr. jednoduchý prístrešok alebo ohnisko). **Test:** umiestnenie, kolízie a zobrazenie po opätovnom načítaní.
 - [ ] A3.5 Pridať základnú spätnú väzbu: interakčné ikony, zvuky/efekty podľa možností, potvrdenie získania a chybové stavy. **Test:** hráč rozumie výsledku každej akcie.
@@ -258,11 +258,12 @@ Potvrdené herné rozhodnutia sa nemenia potichu. Ak používateľ niečo oprav�
 
 Tieto kontroly sú manuálne a označujú sa až po potvrdení používateľa. Automatické CI ich nenahrádza.
 
-- [ ] Otvoriť https://nosayy.github.io/Island-Survival-Coop/ na telefóne a potvrdiť, že sa ostrov načíta bez čiernej obrazovky alebo chybového hlásenia.
-- [ ] Pohybovať postavou joystickom vo všetkých smeroch; potvrdiť, že sa zastaví pri vode, skalách a hranici ostrova.
-- [ ] Prísť ku konáru a stlačiť ZOBRAŤ; potvrdiť, že konár zmizne zo sveta a v HUD pribudne „Konár ×1“.
-- [ ] Otvoriť batoh dotykovým tlačidlom; potvrdiť, že sa zobrazí obsah a tlačidlo ODHODIŤ.
-- [ ] Zavrieť a znovu otvoriť batoh; potvrdiť, že sa obsah nestratí počas otvorenia/zatvorenia panelu.
-- [ ] Zatiaľ NEPOVAŽOVAŤ odhodenie za hotové: aktuálna implementácia predmet z inventára odstráni, ale ešte ho neuloží späť do sveta.
+- [x] Otvoriť hru na telefóne a potvrdiť, že sa ostrov načíta bez čiernej obrazovky alebo chybového hlásenia. **Používateľ: OK (2026-12-14).**
+- [x] Pohybovať postavou joystickom vo všetkých smeroch; potvrdiť zastavenie pri vode, skalách a hranici ostrova. **Používateľ: OK (2026-12-14).**
+- [x] Prísť ku konáru a stlačiť ZOBRAŤ; potvrdiť zobrazenie tlačidla, zmiznutie konára a „Konár ×1“ v HUD. **Používateľ: OK (2026-12-14).**
+- [x] Otvoriť a zavrieť batoh dotykovým tlačidlom. **Používateľ: OK (2026-12-14).**
+- [x] Zavrieť a znovu otvoriť batoh; potvrdiť, že predmet zostane v inventári. **Používateľ: OK (2026-12-14).**
+- [ ] Overiť, že sa v otvorenom batohu zobrazuje tlačidlo ODHODIŤ a že sa dá použiť. **Ešte netestované.**
+- [ ] Overiť, že odhodený predmet spadne do sveta a dá sa znovu zdvihnúť. **Funkcia ešte nie je dokončená.**
 
-Používateľské výsledky doplniť po jednotlivých bodoch; nič neoznačovať automaticky.
+**Výsledok manuálneho testu:** všetkých 7 používateľom nahlásených kontrol je OK. Manuálne overenie základného ostrova, pohybu, kolízií, zberu a základného batohu je tým potvrdené; odhadzovanie predmetov ostáva otvorené.
