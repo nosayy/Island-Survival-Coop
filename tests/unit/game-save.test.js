@@ -30,8 +30,27 @@ describe("local game save", () => {
 
     expect(saveGameState(state, island, storage)).toBe(true);
     const restored = loadGameState(island, storage);
-    expect(restored).toEqual({ version: 1, ...state });
+    expect(restored).toEqual({ version: 2, ...state, placedObjects: [] });
     expect(storage.values.has(GAME_SAVE_KEY)).toBe(true);
+  });
+
+  it("migrates version-one saves without placed objects", () => {
+    const island = createStarterIsland();
+    const storage = createMemoryStorage();
+    storage.setItem(
+      GAME_SAVE_KEY,
+      JSON.stringify({
+        version: 1,
+        playerPosition: { x: 12, y: 3 },
+        inventory: createInventory(),
+        collectables: createStarterCollectables(island),
+      }),
+    );
+    expect(loadGameState(island, storage)).toMatchObject({
+      version: 2,
+      placedObjects: [],
+      playerPosition: { x: 12, y: 3 },
+    });
   });
 
   it("returns null when the save is missing, malformed or incompatible with the island", () => {
