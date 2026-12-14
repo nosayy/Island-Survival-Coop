@@ -10,7 +10,7 @@ describe("starter collectables", () => {
   it("places the starter driftwood on passable terrain", () => {
     const island = createStarterIsland();
     const collectables = createStarterCollectables(island);
-    expect(collectables).toHaveLength(1);
+    expect(collectables).toHaveLength(3);
     expect(collectables[0]).toMatchObject({
       id: "driftwood-01",
       itemId: "driftwood",
@@ -58,7 +58,10 @@ describe("starter collectables", () => {
         cell.x === 12 && cell.y === 4 ? { ...cell, passable: false } : cell,
       ),
     };
-    expect(createStarterCollectables(blockedIsland)).toEqual([]);
+    expect(createStarterCollectables(blockedIsland).map((entry) => entry.id)).toEqual([
+      "driftwood-02",
+      "driftwood-03",
+    ]);
   });
 });
 
@@ -82,8 +85,8 @@ describe("dropped world resources", () => {
         entry.x === result.collectable.position.x && entry.y === result.collectable.position.y,
     );
     expect(cell?.passable).toBe(true);
-    expect(collected.collectables).toHaveLength(1);
-    expect(result.collectables).toHaveLength(2);
+    expect(collected.collectables).toHaveLength(3);
+    expect(result.collectables).toHaveLength(4);
   });
 
   it("uses a different free tile and unique id for each active dropped resource", () => {
