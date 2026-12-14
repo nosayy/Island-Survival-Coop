@@ -9,6 +9,18 @@ const STARTER_COLLECTABLES = [
     amount: 1,
     position: { x: 12, y: 4 },
   },
+  {
+    id: "driftwood-02",
+    itemId: "driftwood",
+    amount: 1,
+    position: { x: 6, y: 4 },
+  },
+  {
+    id: "driftwood-03",
+    itemId: "driftwood",
+    amount: 1,
+    position: { x: 16, y: 4 },
+  },
 ];
 
 /** Creates the hand-authored starter resources on valid passable terrain. */
