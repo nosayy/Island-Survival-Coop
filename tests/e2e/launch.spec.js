@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 async function startFreshGame(page) {
-  await startFreshGame(page);
+  await page.goto("/");
   await page.evaluate(() => localStorage.removeItem("island-survival-coop.save.v1"));
   await page.reload();
 }
