@@ -68,15 +68,15 @@ describe("player collision resolution", () => {
     const resolved = resolvePlayerCollisions(
       {
         ...player,
-        previousPosition: { x: 10, y: 7 },
-        position: { x: 13, y: 7 },
+        previousPosition: { x: 12, y: 3 },
+        position: { x: 15, y: 3 },
         velocity: { x: 2, y: 0 },
         motionState: "walking",
       },
       island,
-      { obstacles: [{ id: "shelter-1", typeId: "starter-shelter", position: { x: 11, y: 7 } }] },
+      { obstacles: [{ id: "shelter-1", typeId: "starter-shelter", position: { x: 13, y: 3 } }] },
     );
-    expect(resolved.position.x).toBeLessThan(11);
+    expect(resolved.position.x).toBeLessThan(13);
     expect(resolved.velocity.x).toBe(0);
   });
 
