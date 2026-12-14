@@ -40,43 +40,31 @@ function isFinitePoint(value: unknown): value is Point2D {
   );
 }
 
-/** Selects a deterministic passable spawn near the island centre. */
+/** Picks a reproducible passable spawn, preferring sand near the island centre. */
 function findDefaultSpawn(island: IslandDefinition): Point2D {
   const centerX = (island.width - 1) / 2;
   const centerY = (island.height - 1) / 2;
   const candidates = island.cells
     .filter((cell) => cell.passable)
     .sort((first, second) => {
-      const terrainPriority =
-        Number(first.terrain !== "sand") - Number(second.terrain !== "sand");
+      const terrainPriority = Number(first.terrain !== "sand") - Number(second.terrain !== "sand");
       if (terrainPriority !== 0) return terrainPriority;
 
-      const firstDistance =
-        Math.abs(first.x - centerX) + Math.abs(first.y - centerY);
-      const secondDistance =
-        Math.abs(second.x - centerX) + Math.abs(second.y - centerY);
-      return (
-        firstDistance - secondDistance ||
-        first.y - second.y ||
-        first.x - second.x
-      );
+      const firstDistance = Math.abs(first.x - centerX) + Math.abs(first.y - centerY);
+      const secondDistance = Math.abs(second.x - centerX) + Math.abs(second.y - centerY);
+      return firstDistance - secondDistance || first.y - second.y || first.x - second.x;
     });
   const spawn = candidates[0];
 
   if (!spawn) {
-    throw new Error(
-      `Island "${island.id}" has no passable cell for a player spawn.`,
-    );
+    throw new Error(`Island "${island.id}" has no passable cell for a player spawn.`);
   }
 
   return { x: spawn.x, y: spawn.y };
 }
 
-/** Creates renderer-independent data at a safe island spawn. */
-export function createPlayerEntity(
-  id: string,
-  island: IslandDefinition,
-): PlayerEntity {
+/** Creates renderer-independent player data at a deterministic safe island spawn. */
+export function createPlayerEntity(id: string, island: IslandDefinition): PlayerEntity {
   if (!id.trim()) {
     throw new Error("Player id must not be empty.");
   }
@@ -91,11 +79,8 @@ export function createPlayerEntity(
   };
 }
 
-/** Validates the player entity against island data. */
-export function validatePlayerEntity(
-  entity: unknown,
-  island: IslandDefinition,
-): string[] {
+/** Returns all structural and world-position problems found in a player entity. */
+export function validatePlayerEntity(entity: unknown, island: IslandDefinition): string[] {
   const errors: string[] = [];
 
   if (!isRecord(entity)) {
@@ -114,10 +99,7 @@ export function validatePlayerEntity(
     errors.push("Player position must contain finite x and y coordinates.");
   } else {
     const query = createIslandQuery(island);
-    const cell = query.getCellAt(
-      Math.round(entity.position.x),
-      Math.round(entity.position.y),
-    );
+    const cell = query.getCellAt(Math.round(entity.position.x), Math.round(entity.position.y));
 
     if (!cell?.passable) {
       errors.push("Player position must be on passable island terrain.");
@@ -151,7 +133,7 @@ export function serializePlayerEntity(entity: PlayerEntity): string {
   return JSON.stringify(entity);
 }
 
-/** Parses saved data and rejects invalid or incompatible values. */
+/** Parses saved player data and rejects malformed or world-incompatible values. */
 export function deserializePlayerEntity(
   serialized: string,
   island: IslandDefinition,
