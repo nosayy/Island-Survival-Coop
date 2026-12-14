@@ -139,6 +139,36 @@ test("restores collected resources and inventory after reloading the game", asyn
   await expect(restoredCanvas).toHaveAttribute("data-world-collectables", "2");
 });
 
+test("renders and restores a placed starter shelter", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "island-survival-coop.save.v1",
+      JSON.stringify({
+        version: 2,
+        playerPosition: { x: 12, y: 3 },
+        inventory: { slotCapacity: 12, stackLimit: 99, slots: [] },
+        collectables: [
+          { id: "driftwood-01", itemId: "driftwood", amount: 1, position: { x: 12, y: 4 }, collected: false },
+          { id: "driftwood-02", itemId: "driftwood", amount: 1, position: { x: 6, y: 4 }, collected: false },
+          { id: "driftwood-03", itemId: "driftwood", amount: 1, position: { x: 16, y: 4 }, collected: false },
+        ],
+        placedObjects: [
+          { id: "starter-shelter-1", typeId: "starter-shelter", position: { x: 13, y: 3 } },
+        ],
+      }),
+    );
+  });
+  await page.goto("/");
+  const canvas = page.locator("#game-root canvas");
+  await expect(canvas).toHaveAttribute("data-game-save-loaded", "true");
+  await expect(canvas).toHaveAttribute("data-world-buildables", "1");
+  await page.screenshot({ path: "test-results/starter-shelter-desktop.png" });
+  await page.reload();
+  await expect(canvas).toHaveAttribute("data-world-buildables", "1");
+  await page.screenshot({ path: "test-results/starter-shelter-restored.png" });
+});
+
 test("crafts two wooden pegs at the nearby workbench and persists the result", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 722 });
   await page.addInitScript(() => {
