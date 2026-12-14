@@ -43,7 +43,7 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(1000)
       .setInteractive({ useHandCursor: true });
-    this.interactButton.on("pointerdown", this.collectCurrentTarget);
+    this.interactButton.on("pointerdown", this.collectCurrentTarget, this);
     this.title = this.add
       .text(0, 0, "A NEW WORLD AWAITS", {
         color: "#e8e4d7",
@@ -134,7 +134,7 @@ export class BootScene extends Phaser.Scene {
   shutdown() {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
     this.events.off("interact", this.collectCurrentTarget, this);
-    this.interactButton?.off("pointerdown", this.collectCurrentTarget);
+    this.interactButton?.off("pointerdown", this.collectCurrentTarget, this);
     this.interactButton?.destroy();
     this.interactButton = undefined;
     this.keyboardMouseInput?.destroy();
