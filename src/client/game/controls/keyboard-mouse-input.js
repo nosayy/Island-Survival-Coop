@@ -60,6 +60,11 @@ export class KeyboardMouseInput {
 
   handleKeyDown = (event) => {
     const key = event.key.toLowerCase();
+    if (key === "e") {
+      event.preventDefault();
+      this.scene.events.emit("interact");
+      return;
+    }
     if (!MOVEMENT_KEYS.has(key)) return;
     event.preventDefault();
     this.state = setKeyboardKey(this.state, key, true);
