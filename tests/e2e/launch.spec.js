@@ -112,6 +112,7 @@ test("crafts two wooden pegs at the nearby workbench and persists the result", a
   await page.setViewportSize({ width: 375, height: 722 });
   await page.addInitScript(() => localStorage.removeItem("island-survival-coop.save.v1"));
   await page.goto("/");
+  await page.removeAllInitScripts();
   const canvas = page.locator("#game-root canvas");
   await expect(canvas).toHaveAttribute("data-crafting-station", "starter-workbench");
   await expect(canvas).toHaveAttribute("data-crafting-station-nearby", "true");
