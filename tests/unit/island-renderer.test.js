@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("phaser", () => ({ default: {} }));
 import { createStarterIsland } from "../../src/shared/world/island";
 import { getIslandDrawOrder } from "../../src/client/game/renderers/island-render-order";
 import { IslandRenderer } from "../../src/client/game/renderers/island-renderer";
