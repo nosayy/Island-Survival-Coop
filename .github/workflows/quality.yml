@@ -72,7 +72,7 @@ jobs:
 
       - name: Format JavaScript sources and tests
         run: |
-          npx prettier --write "src/**/*.js" "tests/**/*.js" "*.js" package.json package-lock.json index.html
+          npx prettier --write "src/**/*.js" "src/**/*.css" "tests/**/*.js" "*.js" package.json package-lock.json index.html
 
       - name: Commit formatting fixes directly to main
         run: |
