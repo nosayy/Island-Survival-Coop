@@ -1,10 +1,12 @@
 import Phaser from "phaser";
 import { createStarterIsland } from "../../../shared/world/island";
 import { IslandRenderer } from "../renderers/island-renderer";
+import { VirtualJoystick } from "../controls/virtual-joystick";
 
 export class BootScene extends Phaser.Scene {
   private islandRenderer: IslandRenderer | undefined;
   private title: Phaser.GameObjects.Text | undefined;
+  private virtualJoystick: VirtualJoystick | undefined;
 
   constructor() {
     super("BootScene");
@@ -12,6 +14,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     this.islandRenderer = new IslandRenderer(this);
+    this.virtualJoystick = new VirtualJoystick(this);
     this.title = this.add
       .text(0, 0, "A NEW WORLD AWAITS", {
         color: "#e8e4d7",
@@ -31,6 +34,7 @@ export class BootScene extends Phaser.Scene {
     const { width, height } = this.scale;
 
     this.islandRenderer?.render(createStarterIsland(), width, height);
+    this.virtualJoystick?.resize(width, height);
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));
@@ -38,6 +42,8 @@ export class BootScene extends Phaser.Scene {
 
   private shutdown(): void {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
+    this.virtualJoystick?.destroy();
+    this.virtualJoystick = undefined;
     this.islandRenderer?.destroy();
     this.islandRenderer = undefined;
     this.title = undefined;

@@ -13,7 +13,24 @@ test("loads the game shell and renders the data-driven starter island", async ({
   await page.screenshot({ path: "test-results/starter-island-desktop.png" });
 });
 
-test("keeps the data-driven island rendered after a mobile resize", async ({ page }) => {
+test("responds to joystick pointer movement and resets on release", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 722 });
+  await page.goto("/");
+
+  const canvas = page.locator("#game-root canvas");
+
+  await expect(canvas).toHaveAttribute("data-virtual-joystick", "ready");
+  await page.mouse.move(77, 645);
+  await page.mouse.down();
+  await page.mouse.move(126, 645);
+  await expect(canvas).toHaveAttribute("data-joystick-active", "true");
+  await expect(canvas).toHaveAttribute("data-joystick-x", "1.000");
+  await page.mouse.up();
+  await expect(canvas).toHaveAttribute("data-joystick-active", "false");
+  await expect(canvas).toHaveAttribute("data-joystick-x", "0.000");
+});
+
+test("keeps the data-driven island rendered after a mobile resize", async ({ page }) =>
   await page.setViewportSize({ width: 375, height: 722 });
   await page.goto("/");
 
