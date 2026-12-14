@@ -33,6 +33,7 @@ export class BootScene extends Phaser.Scene {
     this.virtualJoystick = new VirtualJoystick(this);
     this.keyboardMouseInput = new KeyboardMouseInput(this);
     this.events.on("interact", this.collectCurrentTarget, this);
+    this.events.on("toggle-inventory", this.toggleInventory, this);
     this.interactButton = this.add
       .text(0, 0, "ZOBRAŤ", {
         color: "#f7f3e8",
@@ -57,6 +58,34 @@ export class BootScene extends Phaser.Scene {
         padding: { x: 10, y: 8 },
       })
       .setDepth(1000);
+    this.inventoryToggle = this.add
+      .text(16, 62, "OTVORIŤ BATOH", {
+        color: "#f4ead7",
+        backgroundColor: "#245b49",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "11px",
+        fontStyle: "bold",
+        padding: { x: 9, y: 7 },
+      })
+      .setDepth(1000)
+      .setInteractive({ useHandCursor: true });
+    this.inventoryToggle.on("pointerdown", this.toggleInventory, this);
+    this.inventoryPanel = this.add
+      .rectangle(16, 98, 220, 112, 0x17251f, 0.96)
+      .setOrigin(0)
+      .setDepth(999)
+      .setStrokeStyle(1, 0x789080, 0.9)
+      .setVisible(false);
+    this.inventoryContents = this.add
+      .text(28, 110, "Batoh je prázdny.", {
+        color: "#f4ead7",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "12px",
+        lineSpacing: 5,
+        wordWrap: { width: 194 },
+      })
+      .setDepth(1000)
+      .setVisible(false);
     this.updateInventoryDebugData();
     this.title = this.add
       .text(0, 0, "A NEW WORLD AWAITS", {
@@ -156,6 +185,17 @@ export class BootScene extends Phaser.Scene {
     ].join("\n");
     this.inventoryLabel?.setText(label);
     this.game.canvas.dataset.inventoryLabel = label;
+    const details = contents.length ? contents.join("\\n") : "Batoh je prázdny.";
+    this.inventoryContents?.setText(details);
+    this.game.canvas.dataset.inventoryOpen = String(Boolean(this.inventoryOpen));
+  }
+
+  toggleInventory() {
+    this.inventoryOpen = !this.inventoryOpen;
+    this.inventoryPanel?.setVisible(this.inventoryOpen);
+    this.inventoryContents?.setVisible(this.inventoryOpen);
+    this.inventoryToggle?.setText(this.inventoryOpen ? "ZAVRIEŤ BATOH" : "OTVORIŤ BATOH");
+    if (this.game?.canvas) this.game.canvas.dataset.inventoryOpen = String(this.inventoryOpen);
   }
 
   drawIsland() {
@@ -174,6 +214,9 @@ export class BootScene extends Phaser.Scene {
     );
     this.interactButton?.setPosition(width - 86, height - 76);
     this.inventoryLabel?.setPosition(16, 16);
+    this.inventoryToggle?.setPosition(16, 62);
+    this.inventoryPanel?.setPosition(16, 98);
+    this.inventoryContents?.setPosition(28, 110);
     this.title
       ?.setPosition(width * 0.5, height * 0.15)
       .setFontSize(Math.max(12, Math.min(20, width * 0.028)));
@@ -182,6 +225,11 @@ export class BootScene extends Phaser.Scene {
   shutdown() {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.drawIsland, this);
     this.events.off("interact", this.collectCurrentTarget, this);
+    this.events.off("toggle-inventory", this.toggleInventory, this);
+    this.inventoryToggle?.off("pointerdown", this.toggleInventory, this);
+    this.inventoryToggle?.destroy();
+    this.inventoryPanel?.destroy();
+    this.inventoryContents?.destroy();
     this.interactButton?.off("pointerdown", this.collectCurrentTarget, this);
     this.interactButton?.destroy();
     this.inventoryLabel?.destroy();
