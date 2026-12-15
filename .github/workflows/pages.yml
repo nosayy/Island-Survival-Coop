@@ -32,3 +32,5 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Use a fresh workflow run for deployment retries; rerunning a failed job can leave duplicate Pages artifacts.
