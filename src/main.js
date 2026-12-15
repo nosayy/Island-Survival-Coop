@@ -18,18 +18,20 @@ function interact(){
   const r=nearResource();
   if(!r){toast("V blízkosti nie je nič na zber.");return;}
   if(!addItem(state.inventory,r.type)){toast("Inventár je plný.");return;}
-  state.collected.add(r.id);toast(`Získal si: ${ITEM_DATA[r.type].name}`);updateUI();
+  state.collected.add(r.id);toast(`Získal si: ${ITEM_DATA[r.type].name}`);updateInventoryUI();
 }
-function updateUI(){
+function updateInventoryUI(){
   const inv=state.inventory;
   document.querySelector("#inventory").innerHTML=Object.entries(ITEM_DATA).filter(([id])=>inv[id]>0).map(([id,item])=>`<div class="inventory-item"><span>${item.name}</span><b>${inv[id]}</b></div>`).join("") || "<small>Zatiaľ prázdny inventár</small>";
   document.querySelector("#weight").textContent=`${weightOf(inv).toFixed(1)} / ${inv.capacity} kg`;
+}
+function updateNeedsUI(){
   for(const key of ["health","hunger","thirst","temperature"])document.getElementById(key).value=state.player[key];
 }
 document.querySelectorAll("[data-recipe]").forEach(button=>button.addEventListener("click",()=>{
   const result=craft(state.inventory,button.dataset.recipe);
   if(result.ok)toast(`Vyrobené: ${ITEM_DATA[result.item].name}`);else toast(result.reason);
-  updateUI();
+  updateInventoryUI();
 }));
 document.querySelector("#save-button").addEventListener("click",()=>{saveGame(state);toast("Hra uložená v tomto zariadení.");});
 document.addEventListener("toggle-stealth",()=>{state.player.stealth=!state.player.stealth;document.querySelector("#stealth").classList.toggle("selected",state.player.stealth);toast(state.player.stealth?"Plíženie zapnuté":"Plíženie vypnuté");});
@@ -49,8 +51,8 @@ function frame(now){
   render(ctx,canvas,state);
   const mins=Math.floor((state.worldTime%1200)/60),hour=8+Math.floor(state.worldTime/60)%24;
   document.querySelector("#daytime").textContent=`DEŇ 1 · ${String(hour%24).padStart(2,"0")}:${String(mins).padStart(2,"0")}`;
-  updateUI();
+  updateInventoryUI();
   requestAnimationFrame(frame);
 }
 if(saved)toast("Pokračuješ v uloženej hre.");else toast("Vitaj na ostrove. Zbieraj suroviny.");
-updateUI();requestAnimationFrame(frame);
+updateInventoryUI();updateNeedsUI();requestAnimationFrame(frame);
