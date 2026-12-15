@@ -1,0 +1,160 @@
+# 🏝️ ARCHIPELAGO SURVIVAL (Pracovný názov)
+**Žáner:** 2.5D Izometrický Hardcore Survival / Base-Building / Co-op (inšpirované *Project Zomboid*, *Raft* a *Subnautica*)  
+**Cieľová platforma:** Mobilné zariadenia (prehliadač / PWA, dotykové tlačidlá a joystick) + podpora PC  
+**Technológia:** HTML5 Canvas / WebGL, Vanilla JS (ES Moduly), PeerJS (WebRTC Co-op)
+
+---
+
+## 1. Základný koncept a Herná slučka (Game Loop)
+
+Hráč sa zobudí ako stroskotanec na malom opustenom ostrove bez výbavy. Cieľom je prežiť, pochopiť ekosystém súostrovia, postaviť si plť, preskúmať vzdialené ostrovy obývané prírodnými aj technologickými monštrami, zostrojiť **ponorku** pre prieskum podmorského sveta a nakoniec opraviť centrálny komunikačný maják (alebo ovládnuť súostrovie v nekonečnom sandboxe).
+
+### Fázy progresie:
+1. **Fáza 1: Stroskotanec (Štartovací ostrov – Tutoriál 2–3 min)**
+   * Zber naplaveného dreva, kameňov, chalúh a kokosov na pláži.
+   * Výroba základných nástrojov (kamenná sekera, oštep), zapálenie ohňa a stavba prvej **provizórnej plte (2×2)**.
+   * *Po ukončení tutoriálu končí ochrana a nastupuje ostré prežívanie.*
+2. **Fáza 2: Lovec a Staviteľ (Vnútorné ostrovy – Tier 1 & 2)**
+   * Plavba plťou na lesné a skalnaté ostrovy.
+   * Tichý lov plachej zveri (srny, kraby) a obrana pred predátormi (diviaky, vlci).
+   * Spracovanie kože na sušiaku -> **výroba batohu** (väčšia nosnosť) a brnenia.
+   * Stavba pevného prístrešku / domu na ostrove, rybolov a plytké potápanie pri vrakoch.
+3. **Fáza 3: Prieskumník ruín (Vzdialené Tech-ostrovy – Tier 3)**
+   * Ostrovy so zvyškami bio-mechanických laboratórií.
+   * Súboje s **technologickými zvieratami** (využívanie slabín, EMP, pasce).
+   * Zisk *servomotorov, batérií, optických senzorov a titánových plátov* -> pokročilý crafting (elektrina na základni, solárne panely, motorová plť, potápačská výstroj).
+4. **Fáza 4: Hlbočina a Ponorka (Nová kapitola – Abyssal Zone)**
+   * Stavba **mini-ponorky** v lodenici na základni.
+   * Zostup do podmorských kaňonov a zatopených komplexov (sonar, reflektory, mechanické rameno).
+   * Zisk hlbokomorských kryštálov a dátových diskov -> súboj s hlbinným Leviatanom -> oprava finálneho vysielača.
+
+---
+
+## 2. Tempo hry, Počasie a Zomboid Survival Mechaniky
+
+* **Časový cyklus:** **10 minút deň / 10 minút noc** (1 celý herný deň = 20 reálnych minút).
+* **Príliv a odliv:** Každých 12 herných hodín sa hladina mora zdvihne/klesne o 1 dlaždicu. Pri odlive sa odhalia mušle, kraby a uviaznuté debny; stavba príliš nízko na pláži bude zaplavená.
+
+### Stav postavy (Health & Moodles):
+* **Hlad a Smäd:** Klesajú rýchlejšie pri behu, rúbaní a horúčave.
+* **Teplota tela:**
+  * *Úpal (cez deň na slnku bez strechy/klobúka):* Rýchla strata vody a energie.
+  * *Podchladenie (v noci alebo v daždi):* Pomalší pohyb, trasenie rúk (horšia presnosť).
+* **Konkrétne zranenia (vyžadujú cielenú liečbu):**
+  * *Krvácanie:* Postupne uberá HP a priťahuje predátory na dvojnásobnú vzdialenosť. Liečba: **Obväz** + dezinfekcia (bylinná tinktúra / alkohol).
+  * *Zlomenina / Podvrtnutie:* Zákaz šprintu, -50 % rýchlosť. Liečba: **Dlaha** (palice + povraz).
+  * *Otrava jedlom/vodou:* Zvracanie, dehydratácia. Liečba: **Živočíšne uhlie** z ohniska + čistá voda.
+* **Váha a Nosnosť:**
+  * Bez batohu (len vrecká): **8 kg**.
+  * Kožený batoh (Tier 1): **18 kg** | Zosilnený batoh (Tier 2): **28 kg** | Exo-rám (Tier 3): **45 kg**.
+  * Preťaženie spomaľuje chôdzu a bráni v úskoku.
+* **Kazenie jedla a Konzervovanie:**
+  * Surové mäso sa pokazí za 1 deň -> **Udiareň** (vydrží 7 dní) alebo **Solenie** (trvanlivé).
+
+---
+
+## 3. RPG Skill Systém a Vlastnosti (Traits)
+
+Na začiatku hry si hráč zvolí **2 pozitívne a 2 negatívne vlastnosti** (napr. *Stopár, Stolár, Silný chrbát* vs. *Krátkozraký, Ťažkopádny, Zimomravý*).
+
+### Zručnosti (Level 0 – 10, rastú používaním):
+1. **Zber a Prežitie (Foraging):** Odhaľovanie liečivých bylín, hniezd a vzácnejšieho šrotu na pláži.
+2. **Lov a Stealth (Hunting):** Menší zvukový kruh pri zakrádaní, vyššia presnosť luku/kuše, lepšia výťažnosť kože bez jej poškodenia.
+3. **Stolárstvo (Carpentry):** Odomyká pokročilé steny, dvere, sušiaky, poschodia a väčšie trupy pltí.
+4. **Kováčstvo a Mechanika (Engineering):** Tavenie rudy, oprava tech-dielov, solárne siete, motor a stavba ponorky.
+5. **Medicína (First Aid):** Rýchlejšie obväzovanie a výroba silných liečiv.
+
+> **Penalizácia za smrť:** Ak hráč zomrie a parťák ho do 60 s neoživí, telo s batohom ostáva na ostrove. Nová postava začína na základni s 0 XP v skilloch a musí si doplávať po svoje veci.
+
+---
+
+## 4. Ekosystém Zvierat a Tech-Monštier
+
+Zvieratá majú **zorný uhol (kužeľ dohľadu), sluchový kruh a čuch (reaguje na smer vetra a krvácanie)**.
+
+### Prírodná fauna (Ostrovy Tier 1 & 2):
+* **Plachá zver (Kraby, Zajace, Srny):** Pri behu alebo prístupe po vetre utečú. Vyžadujú **Stealth (prikrčenie)**, luk alebo pasce.
+* **Teritoriálna zver (Diviak, Medveď):** Najprv varujú zavrčaním. Útočia len pri narušení priestoru.
+* **Predátory (Vlci, Pumy):** Lovia v noci a v svorkách, cítia krv na diaľku, boja sa ohňa.
+
+### Technologické zvieratá (Tech-ostrovy Tier 3):
+* **Scan-Hound (Mechanický pes):** Hliadkuje s laserovým kužeľom. *Slabina:* Dážď/voda skratujú senzory; úder zozadu do batérie. *Drop:* Batérie, optické senzory, káble.
+* **Iron-Boar (Obrnený diviak):** Spredu nepriestrelný, útočí priamym nájazdom. *Slabina:* Po úskoku do strany narazí do prekážky a odhalí chladič na chrbte. *Drop:* Servomotory, hydraulika, kovový šrot.
+* **Stalker-Raptor (Kyber-lovec):** Skáče z úkrytu, pred skokom vydá kovové cvaknutie. *Slabina:* EMP šípy / granáty. *Drop:* Titánové pláty, procesory.
+
+---
+
+## 5. Rybolov, Potápanie a Podmorský svet (Ponorka)
+
+* **Rybolov:** Udica z brehu/plte alebo rybárske pasce (vrše). Lov rýb a elektrických úhorov (bio-články).
+* **Potápanie:**
+  * *Plytčina (30 s kyslíka):* Zber perál, mušlí, rias a prehľadávanie plytkých vrakov.
+  * *Hlbšia voda (Potápačská maska + kyslíková fľaša):* Zatopené laboratóriá s mikročipmi a titánom. Nebezpečenstvo: žraloky, medúzy, podvodné sondy.
+* **Mini-Ponorka (Endgame vozidlo):**
+  * Stavia sa v lodenici z tech-komponentov.
+  * Vybavenie: vlastný kyslík, batéria, predné reflektory do tmy hlbočiny, **sonarový pulz** (odhalí obrysy terénu a monštier), mechanické rameno na ťažbu kryštálov a harpúnové/EMP delo.
+  * V hlbočine hliadkujú obrovskí mechanickí Leviatani (napr. *Mecha-Manta*, *Hlbinný Kraken*).
+
+---
+
+## 6. Mobilné Ovládanie a UI (Ergonómia pre palce)
+
+* **Ľavý palec:** Virtuálny joystick (jemný pohyb = tichá chôdza, plný = beh).
+* **Pravý palec:**
+  * **Hlavné kontextové akčné tlačidlo:** Automaticky mení ikonu podľa blízkeho objektu (Zobrať, Rúbať, Útok, Kormidlovať, Potopiť sa).
+  * **Tlačidlo Stealth:** Prepínač prikrčenia (zobrazí kužele dohľadu zvierat a zvukový kruh).
+  * **Tlačidlo Úskok (Dodge):** Rýchly úskok do strany proti útokom.
+  * **Spodný Hotbar (5 slotov):** Rýchly výber nástroja, zbrane, obväzu, jedla alebo baterky.
+* **Inventár & Crafting:** Prehľadná mriežka s ukazovateľom hmotnosti (`kg`) a automatickým filtrom receptov, ktoré je možné okamžite vyrobiť.
+
+---
+
+## 7. Co-op pre 2 Hráčov (PeerJS / WebRTC)
+
+* **Architektúra Host-Client:** Host simuluje svet (`60 FPS`) a synchronizuje stav klientovi (`20 tickov/s`) s interpoláciou. Svet sa generuje z jedného `seed` čísla.
+* **Co-op synergie:**
+  * Prenášanie ťažkých klád a debien vo dvojici plnou rýchlosťou.
+  * **Plť:** Jeden kormidluje, druhý ovláda plachtu, strieľa z luku alebo opravuje poškodené brvná v búrke.
+  * **Ponorka:** Jeden pilotuje a ovláda sonar, druhý obsluhuje reflektor, zberné rameno a harpúnu.
+  * **Oživovanie:** 60-sekundové okno na stabilizáciu padnutého parťáka obväzom.
+
+---
+
+## 8. Technická Architektúra a Vykresľovanie (60 FPS na mobile)
+
+### Štruktúra projektu:
+```text
+/
+├── index.html              # Hlavná obrazovka, mobilné HUD a kontextové tlačidlá
+├── style.css               # Responzívne dotykové UI, inventár a crafting
+└── src/
+    ├── main.js             # Herná slučka (60 FPS), správa stavov a ukladanie (localStorage/JSON)
+    ├── engine/
+    │   ├── iso.js          # 2.5D izometria (64x32 px), Z-sorting, priehľadnosť striech
+    │   ├── lighting.js     # Kužeľ dohľadu (FOV), nočná tma, svetlo ohňa a reflektorov ponorky
+    │   └── renderer.js     # Viewport culling, predkreslené chunky terénu, vodný filter
+    ├── world/
+    │   ├── islandGen.js    # Deterministický generátor súostrovia (Ring 0 až Ring 3)
+    │   ├── underwater.js   # Podmorská mapa, vraky, hlbinné jaskyne a sonar
+    │   └── weather.js      # Cyklus 10m deň / 10m noc, vietor, búrky, príliv a odliv
+    ├── entities/
+    │   ├── player.js       # Pohyb, stealth, inventár, váha, zranenia, RPG skilly
+    │   ├── animals.js      # AI stavový automat (FSM), zmysly, stopy, tech-zvieratá
+    │   └── vehicles.js     # Modulárna plť (2D grid na vode) a mini-ponorka
+    ├── systems/
+    │   ├── crafting.js     # Databáza predmetov, recepty, sušiak na kožu, udiareň
+    │   └── building.js     # Stavba prístreškov, stien, elektrickej siete a lodenice
+    └── net/
+        └── coop.js         # PeerJS synchronizácia pre 2 hráčov
+```
+
+---
+
+## 9. Plán Vývoja po Míľnikoch (Roadmap)
+
+* **Míľnik 1 (MVP Ostrov & Ovládanie):** Izometrický štartovací ostrov, mobilný joystick + akčné tlačidlá, kužeľ dohľadu, zber naplaveného dreva/kameňov/kokosov, hlad/smäd/teplota, inventár s váhou a crafting sekery, ohniska a prvej plte 2×2.
+* **Míľnik 2 (Stavanie & Plavba):** Stavba stien, dverí a truhlíc na ostrove (s priehľadnosťou striech), ovládanie plte na mori, príliv/odliv a generovanie susedných ostrovov.
+* **Míľnik 3 (Živé zvieratá, Lov & Skilly):** Implementácia AI zvierat (kraby, srny, diviaky, vlci), vietor a stealth, sťahovanie zvierat, sušiak na kožu -> výroba batohu, zranenia (krvácanie, zlomeniny) a RPG skilly.
+* **Míľnik 4 (Rybolov, Plytké potápanie & Tech-ostrovy):** Udica, potápanie pri vrakoch, Tech-ostrovy s mecha-zvieratami (*Scan-Hound, Iron-Boar, Stalker-Raptor*) a pokročilý crafting (elektrina, EMP zbrane).
+* **Míľnik 5 (Ponorka & Podmorský svet):** Stavba ponorky, hlbinná mapa so sonarom a reflektormi, podmorské kryštály, Leviatani a finálny komunikačný maják.
+* **Míľnik 6 (Online Co-op & Optimalizácia):** Prepojenie 2 hráčov cez PeerJS, synchronizácia plte a ponorky, finálne ladenie výkonu na mobile.
