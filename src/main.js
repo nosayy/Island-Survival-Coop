@@ -51,7 +51,7 @@ function frame(now){
   render(ctx,canvas,state);
   const mins=Math.floor((state.worldTime%1200)/60),hour=8+Math.floor(state.worldTime/60)%24;
   document.querySelector("#daytime").textContent=`DEŇ 1 · ${String(hour%24).padStart(2,"0")}:${String(mins).padStart(2,"0")}`;
-  updateInventoryUI();
+  updateNeedsUI();
   requestAnimationFrame(frame);
 }
 if(saved)toast("Pokračuješ v uloženej hre.");else toast("Vitaj na ostrove. Zbieraj suroviny.");
