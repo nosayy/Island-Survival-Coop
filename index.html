@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#10232b">
+  <meta name="description" content="Archipelago Survival – mobilná izometrická survival hra.">
+  <title>Archipelago Survival</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game">
+    <canvas id="world" aria-label="Herný svet"></canvas>
+    <header class="topbar">
+      <div class="brand">ARCHIPELAGO <span>SURVIVAL</span></div>
+      <div class="status">
+        <span id="daytime">DEŇ 1 · 08:00</span>
+        <span id="weather">JASNO</span>
+        <button id="save-button" class="small-button">Uložiť</button>
+      </div>
+    </header>
+    <section class="needs" aria-label="Stav postavy">
+      <div><label>HP</label><progress id="health" max="100" value="100"></progress></div>
+      <div><label>HLAD</label><progress id="hunger" max="100" value="100"></progress></div>
+      <div><label>SMÄD</label><progress id="thirst" max="100" value="100"></progress></div>
+      <div><label>TEPLOTA</label><progress id="temperature" max="100" value="75"></progress></div>
+    </section>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <section class="inventory-panel">
+      <div class="panel-heading"><span>INVENTÁR</span><span id="weight">0 / 8 kg</span></div>
+      <div id="inventory" class="inventory"></div>
+      <div class="craft-row">
+        <button data-recipe="stone_axe">Kamenná sekera</button>
+        <button data-recipe="campfire">Ohnisko</button>
+        <button data-recipe="raft">Plť 2×2</button>
+      </div>
+    </section>
+    <nav class="hotbar" aria-label="Rýchly panel">
+      <button class="slot active" data-slot="0">1<span>Ruky</span></button>
+      <button class="slot" data-slot="1">2<span>Sekera</span></button>
+      <button class="slot" data-slot="2">3>><span>Oštep</span></button>
+      <button class="slot" data-slot="3">4<span>Jedlo</span></button>
+      <button class="slot" data-slot="4">5<span>Nástroj</span></button>
+    </nav>
+    <div class="mobile-controls">
+      <div id="joystick" class="joystick"><div id="stick" class="stick"></div></div>
+      <div class="right-controls">
+        <button id="stealth" class="control-button">PLÍŽENIE</button>
+        <button id="action" class="action-button">ZOBRAŤ</button>
+      </div>
+    </div>
+    <div id="message" class="message">Preskúmaj pláž a pozbieraj naplavené suroviny.</div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
