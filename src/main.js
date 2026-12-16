@@ -14,7 +14,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { getBuildingPreview, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
+import { getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { getPinchZoom, clampCameraZoom } from "./engine/camera.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
@@ -85,6 +85,8 @@ let selectedBuildingType = "foundation";
 let buildingRotation = 0;
 let buildPreview = null;
 let buildLineMode = false;
+let buildUpgradeMode = false;
+let selectedUpgradeId = null;
 let buildLineAnchor = null;
 let buildLineEnd = null;
 let buildLinePreviews = [];
@@ -758,6 +760,9 @@ function updateBuildingPreview(x, y) {
 function setBuildMode(enabled) {
   buildMode = Boolean(enabled);
   document.querySelector("#build-panel").hidden = !buildMode;
+  buildUpgradeMode = false;
+  selectedUpgradeId = null;
+  state.buildUpgradePreview = null;
   document.querySelector("#build-toggle").classList.toggle("selected", buildMode);
   document.querySelector("#build-toggle").textContent = buildMode ? "Zavrieť stavbu" : "Stavať";
   if (buildMode) {
@@ -835,6 +840,38 @@ document.querySelectorAll("[data-building-type]").forEach((button) => {
     else updateBuildingPreview(state.player.x, state.player.y);
   });
 });
+
+function selectUpgradeTarget(tile) {
+  const candidates = state.buildings.filter((piece) => piece.x === tile.x && piece.y === tile.y && ["foundation", "wall"].includes(piece.type));
+  const piece = candidates.find((item) => item.type === "wall") || candidates.find((item) => item.type === "foundation");
+  selectedUpgradeId = piece?.id ?? null;
+  const preview = piece ? getBuildingUpgradePreview(state, piece.id) : { valid: false, reason: "not_found" };
+  state.buildUpgradePreview = piece ? { x: piece.x, y: piece.y, valid: preview.valid } : null;
+  const message = !piece ? "Tu nie je drevená podlaha ani stena."
+    : preview.valid ? "Spevnenie: " + Object.entries(preview.cost).map(([id, amount]) => amount + "× " + ITEM_DATA[id].name.toLowerCase()).join(", ")
+    : preview.reason === "max_level" ? "Tento diel je už spevnený."
+    : preview.reason === "out_of_reach" ? "Diel je mimo dosahu."
+    : preview.reason === "missing_materials" ? "Chýbajú suroviny na spevnenie." : "Tento diel nemožno spevniť.";
+  document.querySelector("#build-info").textContent = message;
+  document.querySelector("#build-place").disabled = !preview.valid;
+}
+document.querySelector("#build-upgrade").addEventListener("click", (event) => {
+  buildUpgradeMode = !buildUpgradeMode;
+  buildLineMode = false;
+  buildLineAnchor = null;
+  buildLinePreviews = [];
+  state.buildLinePreview = null;
+  selectedUpgradeId = null;
+  state.buildUpgradePreview = null;
+  event.currentTarget.setAttribute("aria-pressed", String(buildUpgradeMode));
+  event.currentTarget.textContent = buildUpgradeMode ? "Spevnenie: ZAP" : "Spevniť";
+  document.querySelector("#build-place").textContent = buildUpgradeMode ? "VYLEPŠIŤ" : "POSTAVIŤ";
+  document.querySelector("#build-place").disabled = true;
+  document.querySelector("#build-info").textContent = buildUpgradeMode ? "Ťukni na drevenú podlahu alebo stenu." : "Vyber miesto na stavbu.";
+  buildPreview = null;
+  state.buildPreview = null;
+});
+
 document.querySelector("#build-rotate").addEventListener("click", () => {
   buildingRotation = (buildingRotation + 1) % 4;
   if (buildPreview) updateBuildingPreview(buildPreview.x, buildPreview.y);
@@ -888,13 +925,15 @@ document.querySelector("#build-line").addEventListener("click", (event) => {
 canvas.addEventListener("pointermove", (event) => {
   if (!buildMode) return;
   const tile = canvasTileFromPointer(event);
-  if (buildLineMode && buildLineAnchor) updateBuildLinePreview(tile);
+  if (buildUpgradeMode) selectUpgradeTarget(tile);
+  else if (buildLineMode && buildLineAnchor) updateBuildLinePreview(tile);
   else if (!buildLineMode) updateBuildingPreview(tile.x, tile.y);
 });
 canvas.addEventListener("pointerdown", (event) => {
   if (!buildMode) return;
   event.preventDefault();
   const tile = canvasTileFromPointer(event);
+  if (buildUpgradeMode) { selectUpgradeTarget(tile); return; }
   if (buildLineMode) {
     buildLineAnchor = tile;
     updateBuildLinePreview(tile);
@@ -910,6 +949,13 @@ canvas.addEventListener("pointercancel", () => {
 
 document.querySelector("#build-place").addEventListener("click", () => {
   if (!buildMode) return;
+  if (buildUpgradeMode) {
+    if (!selectedUpgradeId) return;
+    const result = upgradeBuildingPiece(state, selectedUpgradeId);
+    toast(result.ok ? "Konštrukcia spevnená bez zmeny polohy." : result.reason === "missing_materials" ? "Chýbajú suroviny." : result.reason === "max_level" ? "Tento diel je už spevnený." : "Spevnenie sa nepodarilo.");
+    if (result.ok) { saveSafely(); selectUpgradeTarget({ x: result.piece.x, y: result.piece.y }); updateInventoryUI(); }
+    return;
+  }
   if (buildLineMode) {
     if (!buildLinePreviews.length || !buildLinePreviews.every((preview) => preview.valid)) return;
     const unitCost = buildLinePreviews[0].cost?.wood ?? 0;
