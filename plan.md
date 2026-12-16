@@ -314,3 +314,12 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [x] Pridané automatické testy kotvenia, zákazu pádlovania, vystúpenia, dosahu a Save/Load migrácie.
 - [~] Android overenie dotykového ovládača, vizuálu kotvy a plavby po odkotvení čaká na používateľa.
 - Ďalší presný krok po CI: M2.6 — doplniť kotvu do systémov interakcie/UX a rozpracovať Tier 2 plavidlo podľa roadmapy; predtým vyhodnotiť Android testy M2.3–M2.5.
+
+
+### M2.5 — výsledok automatického overenia
+- [x] Finálny CI run 49777759706: **115/115 testov úspešných**, 0 zlyhaní.
+- [x] GitHub Pages deployment run 49777759646: úspešný.
+- [x] Opravený testovací fixture pre bezpečné vystúpenie z ukotvenej plte; finálny beh je zelený.
+- [~] Reálne Android overenie stále čaká na používateľa.
+- Aktuálny implementačný commit: 4449d891e556fb4efab51bf078681fc6b594e489.
+- Ďalší presný krok: pokračovať M2.6 až po Android overení M2.3–M2.5; najbližšie pripraviť návrh a systém Tier 2 plavidla bez zásahu do stabilnej plte Tier 1.
