@@ -1,4 +1,4 @@
-import { createIsland, isLand, resolveLandMovement } from "./world/islandGen.js";
+import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
@@ -551,12 +551,10 @@ function frame(now) {
     movement = resolveBuildingMovement(state.island, state.buildings, state.player.x, state.player.y, dash.x, dash.y);
     dodgeRemaining = Math.max(0, dodgeRemaining - dt);
   } else {
-    movement = resolveLandMovement(
-      state.island,
-      state.player.x,
-      state.player.y,
-      x * speed * dt,
-      y * speed * dt
+    movement = resolveBuildingMovement(
+      state.island, state.buildings,
+      state.player.x, state.player.y,
+      x * speed * dt, y * speed * dt
     );
   }
 
