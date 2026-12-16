@@ -580,34 +580,73 @@ export function render(ctx, canvas, state) {
     ctx.restore();
   }
 
-  for (const piece of state.buildings || []) {
+  const buildingLayer = (piece) => ({
+    foundation: 0, wall: 1, door: 1, chest: 2, roof: 3
+  }[piece.type] ?? 1);
+  const orderedBuildings = [...(state.buildings || [])].sort((a, b) =>
+    a.y - b.y || a.x - b.x || buildingLayer(a) - buildingLayer(b)
+  );
+
+  for (const piece of orderedBuildings) {
     const point = toScreen(piece.x, piece.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
-    if (x < viewLeft - 55 || y < viewTop - 55 || x > viewRight + 55 || y > viewBottom + 55) continue;
+    if (x < viewLeft - 65 || y < viewTop - 65 || x > viewRight + 65 || y > viewBottom + 65) continue;
     const corners = [
       [x, y - TILE_H / 2], [x + TILE_W / 2, y],
       [x, y + TILE_H / 2], [x - TILE_W / 2, y]
     ];
     ctx.save();
+
     if (piece.type === "foundation") {
-      ctx.fillStyle = "#72563d";
-      ctx.strokeStyle = "#c29a68";
-      ctx.lineWidth = 2;
+      const depth = 7;
+      const bottom = corners.map(([cx, cy]) => [cx, cy + depth]);
+      // Dark, visible side faces give the floor a solid timber thickness.
+      ctx.fillStyle = "#493729";
+      ctx.beginPath();
+      ctx.moveTo(...corners[1]); ctx.lineTo(...corners[2]);
+      ctx.lineTo(...bottom[2]); ctx.lineTo(...bottom[1]); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#5b402c";
+      ctx.beginPath();
+      ctx.moveTo(...corners[2]); ctx.lineTo(...corners[3]);
+      ctx.lineTo(...bottom[3]); ctx.lineTo(...bottom[2]); ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#896344";
+      ctx.strokeStyle = "#d1a477";
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(...corners[0]);
       for (let i = 1; i < corners.length; i += 1) ctx.lineTo(...corners[i]);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "#4d3b2d";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(x - TILE_W / 4, y);
-      ctx.lineTo(x + TILE_W / 4, y);
-      ctx.moveTo(x, y - TILE_H / 4);
-      ctx.lineTo(x, y + TILE_H / 4);
-      ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Four fitted deck boards with dark seams and warm grain highlights.
+      const boards = [
+        [[x - 18, y - 2], [x - 9, y - 7], [x - 9, y + 8], [x - 18, y + 3]],
+        [[x - 8, y - 8], [x + 1, y - 13], [x + 1, y + 2], [x - 8, y + 7]],
+        [[x + 2, y - 13], [x + 11, y - 8], [x + 11, y + 7], [x + 2, y + 2]],
+        [[x + 12, y - 7], [x + 21, y - 2], [x + 21, y + 13], [x + 12, y + 8]]
+      ];
+      for (let i = 0; i < boards.length; i += 1) {
+        ctx.fillStyle = i % 2 ? "#a77a4e" : "#986b43";
+        ctx.strokeStyle = "#62452f";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        boards[i].forEach(([bx, by], index) => {
+          if (index === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+        });
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "rgba(231, 190, 133, 0.48)";
+        ctx.beginPath();
+        ctx.moveTo(boards[i][0][0] + 2, boards[i][0][1] + 2);
+        ctx.lineTo(boards[i][3][0] + 2, boards[i][3][1] + 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#e1bd87";
+      for (const [nx, ny] of [[-17, 1], [-7, -4], [3, -9], [13, -4]]) {
+        ctx.beginPath(); ctx.arc(x + nx, y + ny, 1.25, 0, Math.PI * 2); ctx.fill();
+      }
     } else if (piece.type === "chest") {
       const topY = y - 10;
       ctx.fillStyle = "#70472c";
@@ -639,73 +678,108 @@ export function render(ctx, canvas, state) {
       ctx.strokeStyle = "#e0bd8e";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(x, topY - 7);
-      ctx.lineTo(x, y + 7);
-      ctx.moveTo(x - 4, topY + 6);
-      ctx.lineTo(x - 4, y + 5);
-      ctx.moveTo(x + 4, topY + 6);
-      ctx.lineTo(x + 4, y + 5);
+      ctx.moveTo(x, topY - 7); ctx.lineTo(x, y + 7);
+      ctx.moveTo(x - 4, topY + 6); ctx.lineTo(x - 4, y + 5);
+      ctx.moveTo(x + 4, topY + 6); ctx.lineTo(x + 4, y + 5);
       ctx.stroke();
       ctx.fillStyle = "#e4c17e";
       ctx.fillRect(x - 2, y - 1, 4, 5);
     } else if (piece.type === "roof") {
       const playerInside = Math.round(state.player.x) === piece.x && Math.round(state.player.y) === piece.y;
-      ctx.globalAlpha = playerInside ? 0.2 : 0.82;
-      ctx.fillStyle = "rgba(91, 67, 45, 0.78)";
-      ctx.strokeStyle = "#d1a878";
+      ctx.globalAlpha = playerInside ? 0.18 : 0.86;
+      ctx.fillStyle = "#60452f";
+      ctx.strokeStyle = "#d5b17c";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(...corners[0]);
       for (let i = 1; i < corners.length; i += 1) ctx.lineTo(...corners[i]);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Individual thatch/wood courses make the roof read as a built surface.
+      ctx.strokeStyle = "#9c744b";
+      ctx.lineWidth = 3;
+      for (let row = -1; row <= 1; row += 1) {
+        ctx.beginPath();
+        ctx.moveTo(x - 20 + row * 5, y - 8 + row * 5);
+        ctx.lineTo(x + 20 + row * 5, y + 8 + row * 5);
+        ctx.stroke();
+      }
       ctx.strokeStyle = "#e0bd8e";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(...corners[0]);
-      ctx.lineTo(...corners[2]);
+      ctx.moveTo(...corners[0]); ctx.lineTo(...corners[2]);
+      ctx.moveTo(...corners[1]); ctx.lineTo(...corners[3]);
       ctx.stroke();
     } else {
       const edge = piece.rotation;
       const start = corners[edge];
       const end = corners[(edge + 1) % 4];
-      const height = piece.type === "door" ? 16 : 22;
-      ctx.strokeStyle = "#3e2d20";
-      ctx.lineWidth = 8;
+      const isDoor = piece.type === "door";
+      const height = isDoor ? 19 : 25;
+      const midX = (start[0] + end[0]) / 2;
+      const midY = (start[1] + end[1]) / 2;
+
+      // Heavy lower sill and upright posts.
       ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(start[0], start[1]);
-      ctx.lineTo(end[0], end[1]);
-      ctx.stroke();
-      ctx.strokeStyle = piece.type === "door" ? "#b88a55" : "#9c7048";
+      ctx.strokeStyle = "#493326";
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(start[0], start[1]); ctx.lineTo(end[0], end[1]); ctx.stroke();
+      ctx.strokeStyle = "#b17d4d";
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(start[0], start[1] - height); ctx.lineTo(end[0], end[1] - height); ctx.stroke();
+      ctx.strokeStyle = "#d1a477";
       ctx.lineWidth = 5;
       ctx.beginPath();
-      if (piece.type === "door" && piece.open === true) {
-        ctx.moveTo(start[0], start[1] - height);
-        ctx.lineTo(x, y - height);
+      ctx.moveTo(start[0], start[1]); ctx.lineTo(start[0], start[1] - height);
+      if (!isDoor || piece.open !== true) {
+        ctx.moveTo(end[0], end[1]); ctx.lineTo(end[0], end[1] - height);
+      }
+      ctx.stroke();
+
+      if (isDoor) {
+        if (piece.open === true) {
+          ctx.strokeStyle = "#855a37";
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(start[0], start[1] - height); ctx.lineTo(midX - 5, midY - height); ctx.stroke();
+        } else {
+          ctx.fillStyle = "#95683f";
+          ctx.strokeStyle = "#e0bd8e";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(start[0] + 3, start[1] - height + 2);
+          ctx.lineTo(end[0] - 3, end[1] - height + 2);
+          ctx.lineTo(end[0] - 3, end[1] - 3);
+          ctx.lineTo(start[0] + 3, start[1] - 3);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#6d492e";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(midX, midY - height + 3); ctx.lineTo(midX, midY - 3); ctx.stroke();
+          ctx.fillStyle = "#f0d092";
+          ctx.beginPath(); ctx.arc(midX + (edge === 0 || edge === 2 ? 3 : -3), midY - height / 2, 2, 0, Math.PI * 2); ctx.fill();
+        }
       } else {
-        ctx.moveTo(start[0], start[1] - height);
-        ctx.lineTo(end[0], end[1] - height);
+        // Three timber courses with small end-grain highlights.
+        for (let row = 1; row <= 3; row += 1) {
+          const offset = (height / 4) * row;
+          ctx.strokeStyle = row % 2 ? "#9a6d43" : "#aa7b4e";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(start[0] + 2, start[1] - offset);
+          ctx.lineTo(end[0] - 2, end[1] - offset);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(232, 194, 143, 0.62)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(start[0] + 4, start[1] - offset - 1);
+          ctx.lineTo(end[0] - 4, end[1] - offset - 1);
+          ctx.stroke();
+        }
       }
-      ctx.stroke();
-      ctx.strokeStyle = "#d4ad78";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#e6c594";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(start[0], start[1]);
-      ctx.lineTo(start[0], start[1] - height);
-      if (piece.type !== "door" || piece.open !== true) {
-        ctx.moveTo(end[0], end[1]);
-        ctx.lineTo(end[0], end[1] - height);
-      }
+      ctx.moveTo(start[0] + 2, start[1] - height + 2);
+      ctx.lineTo(end[0] - 2, end[1] - height + 2);
       ctx.stroke();
-      if (piece.type === "door") {
-        ctx.fillStyle = "#e0c18c";
-        ctx.beginPath();
-        ctx.arc(piece.open === true ? x : (start[0] + end[0]) / 2,
-          piece.open === true ? y - height / 2 : (start[1] + end[1]) / 2 - height / 2,
-          2, 0, Math.PI * 2);
-        ctx.fill();
-      }
     }
     ctx.restore();
   }
