@@ -691,3 +691,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 ### M1-D — výkon stavových upozornení (Android)
 - [ ] Pri bežnom hraní bez aktívnych upozornení HUD nebliká a nereaguje oneskorene.
 - [ ] Keď sa stav postavy zmení cez prah upozornenia, Moodles sa zobrazí/zmizne bez blikania.
+
+
+### M1-D — kruhové survival ukazovatele (Android)
+- [ ] Kruhové ukazovatele HP, hladu, smädu a teploty sú čitateľné v portrait aj landscape.
+- [ ] Hodnota kruhu sa mení plynulo podľa potrieb; pri plnej hodnote je kruh plný a pri poklese sa primerane zmenšuje.
+- [ ] Farby jednotlivých potrieb sú od seba rozlíšiteľné aj pri nočnom osvetlení.
+- [ ] Panel potrieb neprekrýva Moodles, joystick, debug tlačidlo ani kontextové ovládanie.
+- [ ] Overiť pri šírkach 320, 360, 375 px a landscape výškach 380–500 px.
