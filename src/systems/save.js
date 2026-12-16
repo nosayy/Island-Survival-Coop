@@ -125,7 +125,7 @@ export function saveGame(state) {
       collected: Array.from(state.collected || []).filter(Number.isSafeInteger),
       groundItems: normalizeGroundItems(state.groundItems),
       placedObjects: normalizePlacedObjects(state.placedObjects),
-      activeRaftId: typeof state.activeRaftId === "string" && /^placed-\\d+$/.test(state.activeRaftId) &&
+      activeRaftId: typeof state.activeRaftId === "string" && /^placed-\d+$/.test(state.activeRaftId) &&
         state.placedObjects?.some((object) => object.type === "raft" && object.id === state.activeRaftId)
         ? state.activeRaftId : null,
       buildings: normalizeBuildings(state.buildings),
@@ -158,7 +158,7 @@ export function loadGame() {
       collected: Array.isArray(data.collected) ? data.collected.filter(Number.isSafeInteger) : [],
       groundItems: normalizeGroundItems(data.groundItems),
       placedObjects: normalizePlacedObjects(data.placedObjects),
-      activeRaftId: typeof data.activeRaftId === "string" && /^placed-\\d+$/.test(data.activeRaftId) &&
+      activeRaftId: typeof data.activeRaftId === "string" && /^placed-\d+$/.test(data.activeRaftId) &&
         data.placedObjects?.some((object) => object?.type === "raft" && object.id === data.activeRaftId)
         ? data.activeRaftId : null,
       buildings: normalizeBuildings(data.buildings),
