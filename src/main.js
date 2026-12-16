@@ -4,7 +4,7 @@ import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
 import { findNearbyItem, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
-import { getMovementSpeed, getDodgeStep } from "./systems/movement.js";
+import { getMovementIntent, getMovementSpeed, getDodgeStep } from "./systems/movement.js";
 import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
@@ -424,32 +424,25 @@ function frame(now) {
   const inventoryOpen = !document.querySelector("#inventory-screen").hidden;
   const debugOpen = debugEnabled && !debugPanel.hidden;
   const uiOpen = inventoryOpen || debugOpen;
-  let x = uiOpen ? 0 : input.x
-    + (keys.has("a") || keys.has("arrowleft") ? -1 : 0)
-    + (keys.has("d") || keys.has("arrowright") ? 1 : 0);
-  let y = uiOpen ? 0 : input.y
-    + (keys.has("w") || keys.has("arrowup") ? -1 : 0)
-    + (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
-  const length = Math.hypot(x, y);
-  const movementAmount = Math.min(1, length);
-  if (length > 0) {
-    x /= length;
-    y /= length;
-  }
-
-  const sprinting = input.sprint || keys.has("shift");
+  const intent = getMovementIntent(input, keys, uiOpen);
+  const { x, y, movementAmount, sprinting } = intent;
   const speed = getMovementSpeed(state.player.speed, {
     stealth: state.player.stealth,
     sprinting
   }) * movementAmount;
 
   dodgeCooldown = Math.max(0, dodgeCooldown - dt);
-  if (input.dodge && !dodgeLatch && dodgeCooldown === 0) {
-    dodgeRemaining = 0.18;
-    dodgeCooldown = 1.1;
-    dodgeDirection = movementAmount > 0.05 ? { x, y } : state.player.facing;
+  if (uiOpen) {
+    dodgeRemaining = 0;
+    dodgeLatch = input.dodge;
+  } else {
+    if (intent.dodge && !dodgeLatch && dodgeCooldown === 0) {
+      dodgeRemaining = 0.18;
+      dodgeCooldown = 1.1;
+      dodgeDirection = movementAmount > 0.05 ? { x, y } : state.player.facing;
+    }
+    dodgeLatch = intent.dodge;
   }
-  dodgeLatch = input.dodge;
 
   let movement;
   if (dodgeRemaining > 0) {
