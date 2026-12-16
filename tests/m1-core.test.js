@@ -66,6 +66,14 @@ test("survival HUD labels occupy a separate grid column from circular meters", a
   assert.match(css, /@media\s*\(orientation:\s*landscape\)\s*\{\s*\.moodles\s*\{[^}]*top:\s*calc\(94px/s);
 });
 
+test("building panel stays compact at the edge of the screen and keeps placement controls visible", async () => {
+  const css = await readFile(new URL("../style.css", import.meta.url), "utf8");
+  assert.match(css, /\.build-panel\s*\{[^}]*right:\s*calc\(8px/s);
+  assert.match(css, /\.build-panel\s*\{[^}]*width:\s*min\(250px/s);
+  assert.match(css, /\.build-footer\s*\{[^}]*display:\s*grid/s);
+  assert.match(css, /\.build-panel #build-place\s*\{[^}]*min-height:\s*48px/s);
+});
+
 test("thermal comfort index is presented as a bounded Celsius value", () => {
   assert.equal(temperatureIndexToCelsius(75), 25);
   assert.equal(temperatureIndexToCelsius(0), -5);
