@@ -1123,3 +1123,13 @@ Pri každom vykonanom teste uviesť commit/verziu hry, zariadenie, orientáciu a
 - [x] Landscape karta potrieb 2×2 je v screenshotoch bez prekrytia horného menu a Dynamic Pill.
 - [x] Zistený tesný kontakt panelu potrieb s Dynamic Pill v portrait pri 375 px.
 - [ ] Po oprave portrait panelu (posun na `110px + safe-area`) skontrolovať nový screenshot; emulácia nenahrádza fyzický Android test.
+
+
+## Vizuálna kontrola HUD a oceánu (2026-12-16)
+
+- [x] Screenshoty z behu `49886563675` otvorené: portrait panel potrieb oddelený od Dynamic Pill; landscape karta 2×2 čitateľná.
+- [x] Všetky štyri scenáre bez browser/JavaScript errors.
+- [x] Zistené a opravené nepoužitie funkcie `drawOceanBackground()`; render teraz používa vrstvený oceánsky gradient.
+- [x] Odstránená screen-space textúra vody, ktorá by sa nehýbala s kamerou.
+- [ ] Nový screenshot po commite `aa2f413`; pobrežie treba zachytiť osobitným záberom pred vizuálnym schválením.
+- [ ] Fyzické Android overenie stále čaká.
