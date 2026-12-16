@@ -30,7 +30,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Inventár s hmotnostným limitom 8 kg; validácia ID, množstva, kapacity a atomické odoberanie surovín.
 - [~] Základné recepty: kamenná sekera, kamenný oštep, ohnisko, plť 2×2 a krabia pasca; po výrobe sa predmet automaticky vyberie, pascu možno umiestniť na pobrežnú dlaždicu a obslúžiť kontextovou akciou. Umiestnenie má regresné testy; Android runtime ešte čaká.
 - [x] Základné survival hodnoty HP, hlad, smäd a teplota; zatiaľ iba jednoduché pasívne znižovanie potrieb.
-- [~] Orientačné body štartovacieho ostrova: pobrežný vrak s jednorazovou korisťou, vyhliadka na útesoch a opustený tábor so zásobnou debnou; čakajú na Android runtime overenie.
+- [~] Orientačné body štartovacieho ostrova: pobrežný vrak, vyhliadka, opustený tábor a skrýša odhalená až po objavení vyhliadky; odmeny sú jednorazové a čakajú na Android runtime overenie.
 - [x] Herný čas 10/10 minút a základný prechod deň/noc.
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
 - [x] Mobilné vstupy: pointer capture, sprint pri dvojitom ťuknutí a podržaní, stealth prepínač a úskok s cooldownom.
@@ -64,7 +64,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 1. **M1 — Štartovací ostrov a základné prežitie**
    - M1.1 Stabilizácia jadra: pohyb, kolízie, hranice ostrova, zber, inventár a Save/Load.
    - M1.2 Dokončenie mobilného HUD a One-Tap inventára: ikony, kontextová akčná lišta a použitie predmetov z hotbaru.
-   - M1.3 Dokončenie úvodnej slučky: tutoriál a funkčná krabia pasca (výroba, pobrežné umiestnenie, kokosová návnada, úlovok a Save); tri orientačné body (vrak, vyhliadka, opustený tábor so zásobnou debnou) sú implementované a čakajú na Android runtime overenie. Oštep dostane použiteľnú funkciu až spolu s bojovým systémom.
+   - M1.3 Dokončenie úvodnej slučky: tutoriál a funkčná krabia pasca (výroba, pobrežné umiestnenie, kokosová návnada, úlovok a Save); štyri orientačné body vrátane skrytej skrýše odomknutej objavením vyhliadky sú implementované a čakajú na Android runtime overenie. Oštep dostane použiteľnú funkciu až spolu s bojovým systémom.
    - M1.4 Mobilné a vizuálne overenie: portrait/landscape, noc, lifecycle pauza, uloženie po návrate.
    - **Výstup:** hráč vie začať, prežiť, vyrobiť základnú výbavu a plť; celý štartovací ostrov funguje na Androide.
 2. **M2 — Základňa, plť a súostrovie**
@@ -168,7 +168,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Android runtime overenie priameho priradenia slotov a umiestňovania ešte čaká; plť zatiaľ nie je pohyblivým plavidlom, to je M2.3.
 
 ## Najbližší konkrétny krok
-**M1.3 – aktuálny stav:** štartovací ostrov má tri deterministické orientačné body: pobrežný vrak, vyhliadku a opustený tábor so zásobnou debnou. Vrak a tábor dávajú jednorazovú korisť; pri plnom inventári zostane odmena dostupná. Nový tábor čaká na CI, Pages deploy a Android runtime overenie. Krabia pasca je potvrdená používateľom vrátane zachovania úlovku pri plnom inventári.
+**M1.3 – aktuálny stav:** štartovací ostrov má štyri deterministické orientačné body: pobrežný vrak, vyhliadku, opustený tábor a skrytú skrýšu odomknutú až objavením vyhliadky. Vrak, tábor a skrýša dávajú jednorazovú korisť; pri plnom inventári zostane odmena dostupná. Skrýša čaká na CI, Pages deploy a Android runtime overenie. Krabia pasca je potvrdená používateľom vrátane zachovania úlovku pri plnom inventári.
 
 **M1.4 – oprava a Android akceptačné overenie:** debug crafting ignoruje limit nosnosti iba pri `?debug=1`; normálny crafting ostáva obmedzený. Portrétne UI prešlo na kompaktný HUD a zvisle rolovateľný inventár. Zostáva potvrdiť na Androide portrait/landscape, dotykové ciele a reálne vyrábanie všetkých receptov. Potom pokračovať v M1.3 obsahu štartovacieho ostrova.
 
