@@ -1326,3 +1326,9 @@ Táto stránka je izolovaný technický prototyp, nie súčasť bežného herné
 - [ ] Pri ťahaní kamery sledovať FPS počas pohybu a čas renderu (ms); metriky už neukazujú iba obnovovaciu frekvenciu nečinného RAF.
 - [ ] Po zastavení kamery sa scéna nesmie zbytočne prekresľovať.
 - [ ] Overiť landscape aj portrait orientáciu na fyzickom Androide; automatické CI screenshoty nenahrádzajú GPU/performance test zariadenia.
+
+
+## Archipelago Engine Lab — automatický browser smoke test
+- [ ] GitHub screenshot workflow musí otvoriť Engine Lab, overiť canvas, zoom, drag kamery a neprítomnosť JS/console chýb.
+- [ ] Artifact musí obsahovať engine-lab-landscape.png a report bez chýb.
+- [ ] Automatický Chromium test nenahrádza fyzické Android FPS/GPU overenie.

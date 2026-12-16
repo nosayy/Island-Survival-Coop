@@ -838,3 +838,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Metriky rozlišujú FPS počas pohybu kamery a čas posledného renderu; predchádzajúce FPS meralo obnovovaciu frekvenciu RAF, nie skutočné vykresľovanie.
 - [x] Doplnené regresné testy spoločných vrcholov na hraniciach chunkov a predpočítaných render dát.
 - [ ] CI musí potvrdiť testy a screenshot workflow; Android FPS a vizuálna kontinuita zostávajú fyzickým testom používateľa.
+
+
+### Archipelago Engine Lab — automatický browser smoke test (2026-12-16)
+- [x] Screenshot workflow navyše otvára izolovaný engine-lab.html na mobilnom viewport-e.
+- [x] Automaticky kontroluje inicializáciu Canvas, runtime/console chyby, reakciu zoom tlačidla, potiahnutie kamery a dostupnosť render/FPS metrík.
+- [x] Ukladá samostatný engine-lab-landscape.png; test nepredstiera fyzické Android GPU meranie.
+- [ ] Po úspešnom CI a deployi zostáva fyzické Android overenie plynulosti a kontinuity terénu.

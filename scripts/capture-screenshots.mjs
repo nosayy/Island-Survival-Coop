@@ -177,6 +177,56 @@ try {
 
     await context.close();
   }
+  // Isolated engine-lab browser smoke test, separate from the production game.
+  const labContext = await browser.newContext({
+    viewport: { width: 834, height: 375 },
+    screen: { width: 834, height: 375 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const labPage = await labContext.newPage();
+  const labErrors = [];
+  labPage.on("pageerror", (error) => labErrors.push(error.message));
+  labPage.on("console", (message) => {
+    if (message.type() === "error") labErrors.push(message.text());
+  });
+  const labUrl = new URL("engine-lab.html", baseUrl);
+  await labPage.goto(labUrl.toString(), { waitUntil: "networkidle", timeout: 45000 });
+  await labPage.locator("#lab").waitFor({ state: "visible", timeout: 15000 });
+  await labPage.waitForFunction(() => {
+    const canvas = document.querySelector("#lab");
+    const stats = document.querySelector("#stats")?.textContent ?? "";
+    return canvas instanceof HTMLCanvasElement && canvas.width > 0 && canvas.height > 0 &&
+      stats.includes("Draw ops:");
+  }, { timeout: 15000 });
+  const initialFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
+  await labPage.locator("#zoom-in").click();
+  await labPage.waitForTimeout(100);
+  const zoomedFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
+  if (initialFrame === zoomedFrame) labErrors.push("Engine Lab zoom button did not change the rendered frame.");
+  await labPage.mouse.move(400, 200);
+  await labPage.mouse.down();
+  await labPage.mouse.move(445, 225, { steps: 4 });
+  await labPage.mouse.up();
+  await labPage.waitForTimeout(100);
+  const statsText = await labPage.locator("#stats").textContent();
+  if (!statsText.includes("Render:") || !statsText.includes("FPS pri pohybe:")) {
+    labErrors.push("Engine Lab performance metrics are missing.");
+  }
+  await labPage.screenshot({ path: `${outputDir}/engine-lab-landscape.png`, animations: "disabled" });
+  results.push({
+    name: "engine-lab-landscape",
+    width: 834,
+    height: 375,
+    screenshot: `${outputDir}/engine-lab-landscape.png`,
+    pageTitle: await labPage.title(),
+    canvas: await labPage.locator("#lab").evaluate((canvas) => ({ width: canvas.width, height: canvas.height })),
+    errors: labErrors,
+  });
+  await labContext.close();
+
 } finally {
   await browser.close();
 }
