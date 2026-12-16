@@ -8,7 +8,7 @@ import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNear
 import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
-import { getNightOpacity, getTerrainPalette } from "../src/engine/renderer.js";
+import { render, getNightOpacity, getTerrainPalette } from "../src/engine/renderer.js";
 import { clampCameraZoom, getPinchZoom, getCameraViewBounds, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
@@ -1470,6 +1470,10 @@ test("camera zoom clamps to a safe mobile range", () => {
   assert.equal(clampCameraZoom(0.1), MIN_CAMERA_ZOOM);
   assert.equal(clampCameraZoom(4), MAX_CAMERA_ZOOM);
   assert.equal(clampCameraZoom(Number.NaN), 1);
+});
+
+test("renderer exports the zoom-aware world renderer", () => {
+  assert.equal(typeof render, "function");
 });
 
 test("camera viewport bounds expand when zooming out and contract when zooming in", () => {
