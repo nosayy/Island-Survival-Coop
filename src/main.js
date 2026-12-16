@@ -423,9 +423,9 @@ function updateClockUI() {
 function updateIslandMap() {
   const mapCanvas = document.querySelector("#island-map");
   const mapContext = mapCanvas.getContext("2d");
-  drawIslandMap(mapContext, state.island, state.player, state.discoveredLandmarks);
+  drawIslandMap(mapContext, state.island, state.player, state.discoveredLandmarks, state.mapClue);
   document.querySelector("#map-clue-status").textContent = state.mapClue
-    ? "Vo fľaši si našiel orientačnú mapovú stopu."
+    ? "Stopa z fľaše označuje polohu skrytej zásobnej skrýše."
     : "Preskúmaj ostrov a objav jeho zákutia.";
 }
 
