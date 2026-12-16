@@ -18,7 +18,7 @@ import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
-import { getBuildingPreview, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
+import { getBuildingPreview, getBuildingEdgeKey, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -1079,6 +1079,27 @@ test("building pieces require a foundation and prevent duplicate edges or roofs"
   assert.deepEqual(state.buildings.map((piece) => piece.id), [
     "building-1", "building-2", "building-3", "building-4"
   ]);
+});
+
+test("building edge keys connect neighboring cells and reject duplicate shared walls", () => {
+  assert.equal(getBuildingEdgeKey(18, 18, 1), getBuildingEdgeKey(19, 18, 3));
+  assert.notEqual(getBuildingEdgeKey(18, 18, 0), getBuildingEdgeKey(19, 18, 3));
+  assert.equal(getBuildingEdgeKey(18, 18, 4), null);
+
+  const island = createIsland(1847);
+  const inventory = createInventory();
+  inventory.wood = 30;
+  const state = {
+    island, player: { x: 18, y: 18 }, inventory,
+    buildings: [], nextBuildingId: 1
+  };
+  assert.equal(placeBuildingPiece(state, "foundation", 18, 18).ok, true);
+  assert.equal(placeBuildingPiece(state, "foundation", 19, 18).ok, true);
+  assert.equal(placeBuildingPiece(state, "wall", 18, 18, 1).ok, true);
+  const duplicate = getBuildingPreview(state, "door", 19, 18, 3);
+  assert.equal(duplicate.valid, false);
+  assert.equal(duplicate.reason, "edge_occupied");
+  assert.equal(inventory.wood, 20);
 });
 
 test("building placement spends no materials when validation fails", () => {
