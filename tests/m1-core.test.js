@@ -6,6 +6,7 @@ import { craft } from "../src/systems/crafting.js";
 import { getMovementSpeed, getDodgeStep } from "../src/systems/movement.js";
 import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "../src/systems/foraging.js";
 import { removeItem } from "../src/systems/inventory.js";
+import { findNearbyItem } from "../src/systems/foraging.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 
@@ -401,4 +402,30 @@ test("debug teleport chooses a real land tile nearest the island center", () => 
   };
   assert.equal(teleportDebugPlayerToSpawn(state), true);
   assert.deepEqual(state.player, { x: 2, y: 2, facing: { x: 0, y: 1 } });
+});
+
+
+test("context action targets the nearest pickup inside interaction reach", () => {
+  const state = {
+    island: { resources: [
+      { id: 1, x: 11.4, y: 10, type: "wood", amount: 1 },
+      { id: 2, x: 10.4, y: 10, type: "stone", amount: 1 }
+    ] },
+    collected: new Set(), groundItems: [], player: { x: 10, y: 10 },
+    inventory: createInventory()
+  };
+  assert.equal(findNearbyItem(state).key, "resource:2");
+  state.collected.add(2);
+  assert.equal(findNearbyItem(state), null);
+});
+
+test("context action can target a dropped item and rejects items outside reach", () => {
+  const state = {
+    island: { resources: [] }, collected: new Set(),
+    groundItems: [{ id: "drop-2", type: "fiber", amount: 1, x: 11, y: 10 }],
+    player: { x: 10, y: 10 }, inventory: createInventory()
+  };
+  assert.equal(findNearbyItem(state).key, "ground:drop-2");
+  state.groundItems[0].x = 12;
+  assert.equal(findNearbyItem(state), null);
 });
