@@ -124,12 +124,28 @@ function drawDebugOverlay(width, height, bounds) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const pivot = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
-    const radiusX = (entity.collisionRadius ?? 0.2) * renderer.tileWidth * zoom;
-    const radiusY = (entity.collisionRadius ?? 0.2) * renderer.tileHeight * zoom;
     ctx.strokeStyle = "rgba(80,240,130,.95)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(pivot.x, pivot.y, radiusX, radiusY, 0, 0, Math.PI * 2);
+    if (entity.collisionShape === "box") {
+      const halfWidth = (entity.collisionWidth ?? 0.8) / 2;
+      const halfHeight = (entity.collisionHeight ?? 0.2) / 2;
+      const corners = [
+        camera.worldToScreen(entity.pivotWorldX - halfWidth, entity.pivotWorldY - halfHeight),
+        camera.worldToScreen(entity.pivotWorldX + halfWidth, entity.pivotWorldY - halfHeight),
+        camera.worldToScreen(entity.pivotWorldX + halfWidth, entity.pivotWorldY + halfHeight),
+        camera.worldToScreen(entity.pivotWorldX - halfWidth, entity.pivotWorldY + halfHeight)
+      ];
+      corners.forEach((point, index) => {
+        if (index) ctx.lineTo(point.x, point.y);
+        else ctx.moveTo(point.x, point.y);
+      });
+      ctx.closePath();
+    } else {
+      const radiusX = (entity.collisionRadius ?? 0.2) * renderer.tileWidth * zoom;
+      const radiusY = (entity.collisionRadius ?? 0.2) * renderer.tileHeight * zoom;
+      ctx.ellipse(pivot.x, pivot.y, radiusX, radiusY, 0, 0, Math.PI * 2);
+    }
     ctx.stroke();
     ctx.strokeStyle = "rgba(255,65,75,.98)";
     ctx.lineWidth = 1.6;
@@ -204,6 +220,7 @@ function draw(timestamp) {
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const screen = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
     if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
+    else if (entity.type === "wall") renderer.drawWall(screen.x, screen.y);
     else if (entity.type === "player") renderer.drawPlayer(screen.x, screen.y);
     visibleEntityCount += 1;
   }
@@ -226,8 +243,8 @@ function draw(timestamp) {
   }
   lastDrawMs = performance.now() - drawStarted;
   stats.textContent =
-    "FPS: " + (fps ? fps.toFixed(0) : "—") + " · Render: " + lastDrawMs.toFixed(1) + " ms\n" +
-    "Draw calls: " + renderer.lastDrawCount + " · Entity: " + visibleEntityCount + "/" + scene.renderables.length +
+    "FPS pri pohybe: " + (fps ? fps.toFixed(0) : "—") + " · Render: " + lastDrawMs.toFixed(1) + " ms\n" +
+    "Draw ops: " + renderer.lastDrawCount + " (Canvas draw calls)" + " · Entity: " + visibleEntityCount + "/" + scene.renderables.length +
     " · Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + "\n" +
     "Zoom: " + camera.zoom.toFixed(2) + "× · Camera: [" + center.x.toFixed(1) + ", " + center.y.toFixed(1) +
     "] · Tile: " + pointerTile;

@@ -857,3 +857,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridaný prepínateľný debug overlay: izometrická mriežka a súradnice pri dotyku, aktívna bunka, viewport a hranice chunkov, pivot krížiky a zelené hitboxy.
 - [x] Diagnostika zobrazuje FPS, render operácie, viditeľné entity/celok, zoom, kameru a dlaždicu pod dotykom.
 - [ ] CI, automatické screenshoty a deploy musia potvrdiť tento commit; Android FPS a vizuálna presnosť zostávajú fyzickým testom.
+
+
+### Camera & Renderer CI oprava / debug wall fixture (2026-12-16)
+- [x] Opravené testy spoločných vrcholov: zdieľané hrany sú južný roh aktuálnej bunky ↔ západný roh suseda na osi X a západný roh ↔ severný roh suseda na osi Y.
+- [x] Mikro-prekrytie sa po rozšírení znovu snapuje na fyzickú pixelovú mriežku.
+- [x] Engine Lab obsahuje aj demonštračný wall segment s box kolíziou, aby debug overlay zobrazoval kruhové aj obdĺžnikové hitboxy a jeho pivot.
+- [x] Browser smoke test rozšírený o zapnutie/vypnutie debug overlayu a landscape/portrait zábery Engine Lab.
+- [ ] Po oprave musí M1 CI a screenshot workflow znovu prejsť; Android výkon sa overí až na zariadení.

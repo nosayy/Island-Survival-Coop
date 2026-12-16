@@ -212,10 +212,26 @@ try {
   await labPage.mouse.up();
   await labPage.waitForTimeout(100);
   const statsText = await labPage.locator("#stats").textContent();
-  if (!statsText.includes("Render:") || !statsText.includes("FPS pri pohybe:")) {
-    labErrors.push("Engine Lab performance metrics are missing.");
+  if (!statsText.includes("Render:") || !statsText.includes("FPS pri pohybe:") ||
+      !statsText.includes("Draw ops:") || !statsText.includes("Zoom:") ||
+      !statsText.includes("Camera:") || !statsText.includes("Tile:")) {
+    labErrors.push("Engine Lab performance and camera metrics are missing.");
   }
   await labPage.screenshot({ path: `${outputDir}/engine-lab-landscape.png`, animations: "disabled" });
+  await labPage.locator("#debug-toggle").click();
+  if (await labPage.locator("#debug-toggle").getAttribute("aria-pressed") !== "true") {
+    labErrors.push("Engine Lab debug overlay did not turn on.");
+  }
+  const debugFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
+  if (debugFrame === zoomedFrame) labErrors.push("Engine Lab debug overlay did not change the canvas.");
+  await labPage.screenshot({ path: `${outputDir}/engine-lab-debug-landscape.png`, animations: "disabled" });
+  await labPage.locator("#debug-toggle").click();
+  if (await labPage.locator("#debug-toggle").getAttribute("aria-pressed") !== "false") {
+    labErrors.push("Engine Lab debug overlay did not turn off.");
+  }
+  await labPage.setViewportSize({ width: 375, height: 812 });
+  await labPage.waitForTimeout(100);
+  await labPage.screenshot({ path: `${outputDir}/engine-lab-portrait.png`, animations: "disabled" });
   results.push({
     name: "engine-lab-landscape",
     width: 834,

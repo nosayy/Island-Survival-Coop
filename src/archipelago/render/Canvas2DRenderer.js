@@ -161,6 +161,32 @@ export class Canvas2DRenderer {
     this.lastDrawCount += 1;
   }
 
+  drawWall(x, y) {
+    const ctx = this.context;
+    const size = this.zoom;
+    const left = [x - 12 * size, y - 6 * size];
+    const right = [x + 12 * size, y + 6 * size];
+    const rightTop = [right[0], right[1] - 12 * size];
+    const leftTop = [left[0], left[1] - 12 * size];
+    ctx.beginPath();
+    ctx.moveTo(left[0], left[1]);
+    ctx.lineTo(right[0], right[1]);
+    ctx.lineTo(rightTop[0], rightTop[1]);
+    ctx.lineTo(leftTop[0], leftTop[1]);
+    ctx.closePath();
+    ctx.fillStyle = "#79583b";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(25,28,24,.65)";
+    ctx.lineWidth = Math.max(0.7, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(leftTop[0], leftTop[1]);
+    ctx.lineTo(rightTop[0], rightTop[1]);
+    ctx.strokeStyle = "#c29a65";
+    ctx.stroke();
+    this.lastDrawCount += 1;
+  }
+
   drawPlayer(x, y) {
     const ctx = this.context;
     const size = this.zoom;

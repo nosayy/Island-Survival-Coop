@@ -58,6 +58,17 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   renderTiles.sort(depthSort);
   for (const chunkTiles of renderChunks.values()) chunkTiles.sort(depthSort);
 
+  let wall = null;
+  for (let y = 8; y < height - 8 && !wall; y += 1) {
+    for (let x = 8; x < width - 8; x += 1) {
+      const tile = island.getTile(x, y);
+      if (tile?.material === "grass" && ((x * 13 + y * 7 + seed) % 29 === 0)) {
+        wall = { x: x + 0.5, y: y + 0.5, elevation: tile.elevation };
+        break;
+      }
+    }
+  }
+
   const player = {
     x: width / 2, y: height / 2,
     elevation: island.getTile(width / 2, height / 2)?.elevation ?? 0,
@@ -73,6 +84,18 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     collisionRadius: 0.28 * object.scale,
     scale: object.scale
   }));
+  if (wall) {
+    renderables.push({
+      type: "wall",
+      pivotWorldX: wall.x,
+      pivotWorldY: wall.y,
+      elevation: wall.elevation,
+      sortDepth: wall.x + wall.y,
+      collisionShape: "box",
+      collisionWidth: 0.9,
+      collisionHeight: 0.22
+    });
+  }
   renderables.push({
     type: "player",
     pivotWorldX: player.x,

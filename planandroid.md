@@ -1344,3 +1344,5 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] Diagnostický panel ukazuje FPS, render operácie/entity, zoom, kameru a tile pod dotykom.
 - [ ] Overiť portrait aj landscape a porovnať FPS pri vypnutom/zapnutom overlayi; zaznamenať zariadenie a orientáciu.
 - Poznámka: CI/Chromium potvrdzuje matematiku a beh kódu, nie reálny GPU výkon ani stabilných 60 FPS na fyzickom Androide.
+
+- [ ] Debug overlay musí zobraziť aj demonštračnú stenu: zelený box hitbox a červený pivot na zemi.
