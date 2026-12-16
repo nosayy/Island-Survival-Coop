@@ -655,3 +655,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Odhalený tesný kontakt portrait karty potrieb s Dynamic Pill pri šírke 375 px. Oprava posúva kartu potrieb nižšie na `110px + safe-area` bez zásahu do hry alebo hernej logiky.
 - [ ] Nový screenshot po portrait oprave vizuálne skontrolovať; neoznačiť za schválené, kým nový artifact nebude otvorený.
 - Screenshot emulácie Chromium nie je fyzické Android potvrdenie.
+
+
+### HUD a oceán — overenie screenshotov a oprava renderovania (2026-12-16)
+
+- [x] Screenshotový beh `49886563675` úspešne vytvoril štyri obrázky; report uvádza 0 browser/JavaScript errors.
+- [x] Portrait HUD vizuálne skontrolovaný: panel potrieb má odstup od Dynamic Pill.
+- [x] Landscape HUD vizuálne skontrolovaný: potreby 2×2 v karte, horné ovládanie bez prekrytia.
+- [x] Pri kontrole rendereru zistené, že `drawOceanBackground()` bolo definované, ale hlavný render stále kreslil plochú farbu. Opravené volanie gradientu.
+- [x] Odstránená neukotvená screen-space vodná textúra; detaily vody sa vrátia až ako world-space prvky.
+- [ ] Po commite `aa2f413` overiť M1 testy, deploy a nový screenshot. Vizuál pobrežia zostáva neoverený, pretože aktuálny screenshotový záber je z vnútrozemia.
