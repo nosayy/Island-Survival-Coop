@@ -14,3 +14,11 @@ export function drawDiamond(ctx, x, y, fill, stroke = null) {
   ctx.fill();
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
 }
+
+
+/** Sorts isometric objects by their projected ground depth (southward screen Y). */
+export function compareIsoDepth(a, b) {
+  if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(a.y) ||
+      !Number.isFinite(b.x) || !Number.isFinite(b.y)) return 0;
+  return (a.x + a.y) - (b.x + b.y) || a.y - b.y || a.x - b.x;
+}
