@@ -1563,7 +1563,7 @@ test("survival moodles appear only when existing needs reach warning thresholds"
 
 
 test("island overview map draws terrain, discovered landmarks and player position", () => {
-  const calls = { clear: 0, rect: 0, arc: 0, arcPositions: [] };
+  const calls = { clear: 0, rect: 0, arc: 0, arcPositions: [], strokes: 0, dash: [] };
   const ctx = {
     canvas: { width: 100, height: 100 },
     clearRect() { calls.clear += 1; },
@@ -1571,7 +1571,8 @@ test("island overview map draws terrain, discovered landmarks and player positio
     beginPath() {},
     arc(x, y) { calls.arc += 1; calls.arcPositions.push({ x, y }); },
     fill() {},
-    stroke() {}
+    stroke() { calls.strokes += 1; },
+    setLineDash(value) { calls.dash.push(value); }
   };
   const island = {
     size: 2,
@@ -1582,18 +1583,26 @@ test("island overview map draws terrain, discovered landmarks and player positio
       { x: 1, y: 1, type: "water" }
     ],
     landmarks: [
-      { id: "wreck-1", x: 1, y: 0 },
-      { id: "camp-1", x: 0, y: 1 }
+      { id: "wreck-1", x: 1, y: 0, type: "wreck" },
+      { id: "camp-1", x: 0, y: 1, type: "camp" },
+      { id: "cache-1", x: 1, y: 1, type: "cache" }
     ]
   };
   assert.equal(drawIslandMap(ctx, island, { x: .5, y: .5 }, new Set(["wreck-1"])), true);
   assert.equal(calls.clear, 1);
   assert.equal(calls.rect, 5);
   assert.equal(calls.arc, 2);
+  assert.equal(calls.strokes, 0);
   const firstPlayerPosition = calls.arcPositions.at(-1);
   assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1"])), true);
   const movedPlayerPosition = calls.arcPositions.at(-1);
   assert.notDeepEqual(movedPlayerPosition, firstPlayerPosition);
-  assert.equal(calls.clear, 2);
+  assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1"]), true), true);
+  assert.equal(calls.strokes, 1);
+  assert.deepEqual(calls.arcPositions.at(-2), { x: 75, y: 75 });
+  assert.deepEqual(calls.dash.at(-1), []);
+  assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1", "cache-1"]), true), true);
+  assert.equal(calls.strokes, 1);
+  assert.equal(calls.clear, 4);
   assert.equal(drawIslandMap(ctx, null, null), false);
 });
