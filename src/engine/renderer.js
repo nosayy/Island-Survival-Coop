@@ -276,41 +276,36 @@ export function render(ctx, canvas, state) {
       ctx.arc(x, y - 2, 3, 0, Math.PI * 2);
       ctx.fill();
     } else if (object.type === "raft") {
-      const bob = Math.sin(state.worldTime * 2.4 + object.x) * 1.2;
+      const bob = Math.sin(state.worldTime * 2.4 + object.x + object.y) * 1.5;
       const heading = object.heading || { x: 1, y: 0 };
       const screenX = heading.x - heading.y;
       const screenY = heading.x + heading.y;
       const angle = Math.atan2(screenY, screenX);
-      ctx.translate(x, y + bob);
+      ctx.translate(x + TILE_W / 2, y + TILE_H / 2 + bob);
       ctx.rotate(angle);
-      ctx.fillStyle = "#102a30";
+      ctx.fillStyle = "rgba(10, 34, 39, 0.38)";
       ctx.beginPath();
-      ctx.ellipse(0, 5, 25, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 8, 67, 25, 0, 0, Math.PI * 2);
       ctx.fill();
-      for (let i = -2; i <= 2; i += 1) {
-        ctx.strokeStyle = i % 2 === 0 ? "#9a7045" : "#b88a55";
-        ctx.lineWidth = 6;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-20, i * 4 - 2);
-        ctx.lineTo(20, i * 4 - 2);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = "#dfc18a";
-      ctx.lineWidth = 2;
+      ctx.fillStyle = "#684a31";
       ctx.beginPath();
-      ctx.moveTo(-22, -10);
-      ctx.lineTo(22, 8);
-      ctx.moveTo(-22, 8);
-      ctx.lineTo(22, -10);
+      ctx.moveTo(0, -34); ctx.lineTo(67, 0); ctx.lineTo(0, 34); ctx.lineTo(-67, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#d0a16a"; ctx.lineWidth = 4;
       ctx.stroke();
+      for (let i = -2; i <= 2; i += 1) {
+        ctx.strokeStyle = i % 2 === 0 ? "#b98751" : "#93683f";
+        ctx.lineWidth = 7; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-52, i * 10); ctx.lineTo(52, i * 10); ctx.stroke();
+      }
+      ctx.strokeStyle = "#d9bd8e"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-58, -19); ctx.lineTo(58, 19); ctx.moveTo(-58, 19); ctx.lineTo(58, -19); ctx.stroke();
+      const paddle = Math.sin(state.worldTime * 9) * (state.activeRaftId === object.id ? 13 : 3);
+      ctx.strokeStyle = "#e0c18c"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(30 + paddle, -30 - paddle * 0.25); ctx.stroke();
+      ctx.fillStyle = "#e0c18c"; ctx.beginPath(); ctx.ellipse(30 + paddle, -30 - paddle * 0.25, 5, 12, angle, 0, Math.PI * 2); ctx.fill();
       if (state.activeRaftId === object.id) {
-        ctx.strokeStyle = "#d9e7d8";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(15, -12);
-        ctx.lineTo(30, -20);
-        ctx.stroke();
+        ctx.fillStyle = "#d9e7d8"; ctx.beginPath(); ctx.arc(0, -3, 5, 0, Math.PI * 2); ctx.fill();
       }
     }
     ctx.restore();
