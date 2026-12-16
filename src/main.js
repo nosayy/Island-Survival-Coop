@@ -11,7 +11,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, resolveBuildingMovement } from "./systems/building.js";
+import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
@@ -82,15 +82,51 @@ const ITEM_ICONS = {
   stone_axe: "🪓", spear: "🔱", campfire: "🔥", raft: "🛶", crab_trap: "🦀", crab_meat: "🍖"
 };
 
+
+let activeStorage = null;
+
+function updateStorageUI() {
+  if (!activeStorage) return;
+  const storage = activeStorage.storage || {};
+  const rows = Object.entries(ITEM_DATA).filter(([id]) =>
+    state.inventory[id] > 0 || (storage[id] || 0) > 0
+  );
+  document.querySelector("#storage-items").innerHTML = rows.map(([id, item]) =>
+    '<div class="storage-row"><span>' + ITEM_ICONS[id] + ' ' + item.name + '</span>' +
+    '<span>Batoh: ' + state.inventory[id] + ' · Truhlica: ' + (storage[id] || 0) + '</span>' +
+    '<button type="button" data-storage-deposit="' + id + '" ' +
+      (state.inventory[id] < 1 ? "disabled" : "") + '>Uložiť 1</button>' +
+    '<button type="button" data-storage-withdraw="' + id + '" ' +
+      ((storage[id] || 0) < 1 ? "disabled" : "") + '>Vybrať 1</button></div>'
+  ).join("") || '<p class="empty-state">Batoh aj truhlica sú prázdne.</p>';
+  const total = Object.values(storage).reduce((sum, count) =>
+    sum + (Number.isSafeInteger(count) ? count : 0), 0
+  );
+  document.querySelector("#storage-capacity").textContent = total + " / 30 miest";
+}
+
+function openStorage(chest) {
+  activeStorage = chest;
+  updateStorageUI();
+  document.querySelector("#storage-screen").hidden = false;
+}
+
+function closeStorage() {
+  document.querySelector("#storage-screen").hidden = true;
+  activeStorage = null;
+}
+
 function updateContextActionUI() {
   const trap = findNearbyCrabTrap(state);
   const door = trap ? null : findNearbyDoor(state);
-  const landmark = trap || door ? null : findNearbyLandmark(state);
-  const target = trap || door || landmark ? null : findNearbyItem(state);
+  const chest = trap || door ? null : findNearbyStorage(state);
+  const landmark = trap || door || chest ? null : findNearbyLandmark(state);
+  const target = trap || door || chest || landmark ? null : findNearbyItem(state);
   const landmarkLooted = landmark && state.lootedLandmarks.has(landmark.id);
   const key = trap
     ? "trap:" + trap.id + ":" + (Number.isFinite(trap.readyAt) ? "baited" : "empty")
     : door ? "door:" + door.id + ":" + (door.open === true ? "open" : "closed")
+    : chest ? "chest:" + chest.id
     : landmark ? "landmark:" + landmark.id + ":" + (landmarkLooted ? "looted" : "ready")
     : target?.key ?? "";
   if (key === lastContextTargetKey) return;
@@ -99,12 +135,14 @@ function updateContextActionUI() {
   button.textContent = trap
     ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
     : door ? (door.open === true ? "ZATVORIŤ DVERE" : "OTVORIŤ DVERE")
+    : chest ? "OTVORIŤ TRUHLICU"
     : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : landmark.type === "cache" ? "VYKOPAŤ SKRÝŠU" : "PREHĽADAŤ VRAK")
     : target ? "ZOBRAŤ" : "HĽADAŤ";
-  button.classList.toggle("has-target", Boolean(target || trap || door || (landmark && !landmarkLooted)));
+  button.classList.toggle("has-target", Boolean(target || trap || door || chest || (landmark && !landmarkLooted)));
   button.setAttribute("aria-label", trap
     ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
     : door ? (door.open === true ? "Zatvoriť dvere" : "Otvoriť dvere")
+    : chest ? "Otvoriť truhlicu"
     : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : landmark.type === "cache" ? "Vykopať skrytú zásobnú skrýšu" : "Prehľadať vrak")
     : target ? "Zobrať: " + ITEM_DATA[target.type].name : "Hľadať predmety v okolí");
 }
@@ -140,6 +178,11 @@ function interact() {
     }
     lastContextTargetKey = null;
     updateContextActionUI();
+    return;
+  }
+  const chest = findNearbyStorage(state);
+  if (chest) {
+    openStorage(chest);
     return;
   }
   const landmark = findNearbyLandmark(state);
@@ -286,6 +329,28 @@ document.querySelectorAll("[data-recipe]").forEach((button) => {
     handleCraftResult(result);
     updateInventoryUI();
   });
+});
+
+document.querySelector("#storage-close").addEventListener("click", closeStorage);
+document.querySelector("#storage-screen").addEventListener("click", (event) => {
+  const deposit = event.target.closest("[data-storage-deposit]")?.dataset.storageDeposit;
+  const withdraw = event.target.closest("[data-storage-withdraw]")?.dataset.storageWithdraw;
+  if (!activeStorage || (!deposit && !withdraw)) return;
+  const itemId = deposit || withdraw;
+  const result = deposit
+    ? transferToStorage(state, activeStorage, deposit)
+    : transferFromStorage(state, activeStorage, withdraw);
+  const messages = {
+    storage_full: "Truhlica je plná.",
+    inventory_full: "Batoh nemá dostatok voľného miesta.",
+    missing_item: "Tento predmet už nie je dostupný."
+  };
+  toast(result.ok
+    ? (deposit ? "Uložené: " : "Vybraté: ") + ITEM_DATA[itemId].name
+    : messages[result.reason] || "Presun predmetu sa nepodaril.");
+  updateStorageUI();
+  updateInventoryUI();
+  saveSafely();
 });
 
 document.querySelector("#inventory-open").addEventListener("click", () => {
@@ -449,6 +514,7 @@ const BUILDING_ERRORS = {
   needs_foundation: "Najprv postav podlahu.",
   edge_occupied: "Na tejto hrane už je stena alebo dvere.",
   roof_exists: "Na tejto podlahe už je strecha.",
+  chest_exists: "Na tejto podlahe už je truhlica.",
   missing_materials: "Nemáš dosť dreva."
 };
 
@@ -540,7 +606,8 @@ function frame(now) {
   const { input, keys } = controls;
   const inventoryOpen = !document.querySelector("#inventory-screen").hidden;
   const debugOpen = debugEnabled && !debugPanel.hidden;
-  const uiOpen = inventoryOpen || debugOpen || buildMode;
+  const storageOpen = !document.querySelector("#storage-screen").hidden;
+  const uiOpen = inventoryOpen || storageOpen || debugOpen || buildMode;
   const intent = getMovementIntent(input, keys, uiOpen);
   const { x, y, movementAmount, sprinting } = intent;
   const speed = getMovementSpeed(state.player.speed, {
