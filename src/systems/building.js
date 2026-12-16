@@ -379,7 +379,6 @@ export const BUILD_CATALOG = Object.freeze({
     { id: "rudder", label: "Kormidlo", disabled: true, reason: "Plť zatiaľ používa existujúce riadenie; samostatný diel nie je implementovaný." },
     { id: "sail", label: "Plachta", disabled: true, reason: "Recept a funkcia ešte nie sú implementované." },
     { id: "anchor", label: "Kotva", disabled: true, reason: "Kotvenie zatiaľ funguje ako ovládanie plte, nie samostatný stavebný diel." },
-    { id: "anchor", label: "Kotva", disabled: true, reason: "Kotvenie je funkcia plte, samostatný stavebný diel nie je implementovaný." }
   ]),
   templates: Object.freeze([
     { id: "hut_2x2", label: "Chatrč 2×2", template: "hut_2x2", cost: { wood: 45 } },
