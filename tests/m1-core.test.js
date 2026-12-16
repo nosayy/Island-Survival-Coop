@@ -583,10 +583,11 @@ test("assigning an inventory item moves it to the active slot and normalizes dup
   assert.equal(assignHotbarItem(hotbar, 2, "coconut", inventory), true);
   assert.deepEqual(hotbar, ["wood", null, "coconut", null, null]);
   assert.equal(assignHotbarItem(hotbar, 4, "wood", inventory), true);
+  assert.deepEqual(hotbar, [null, null, "coconut", null, "wood"]);
   assert.equal(assignHotbarItem(hotbar, 1, "stone", inventory), true);
-  assert.deepEqual(hotbar, ["wood", "stone", "coconut", null, "wood"]);
+  assert.deepEqual(hotbar, [null, "stone", "coconut", null, "wood"]);
   assert.equal(assignHotbarItem(hotbar, 0, "stone", inventory), true);
-  assert.deepEqual(hotbar, ["stone", null, "coconut", null, null]);
+  assert.deepEqual(hotbar, ["stone", null, "coconut", null, "wood"]);
   assert.equal(assignHotbarItem(hotbar, 1, "wood", inventory), true);
   assert.deepEqual(hotbar, ["stone", "wood", "coconut", null, null]);
   assert.equal(assignHotbarItem(hotbar, 3, "fiber", inventory), true);
