@@ -1027,10 +1027,10 @@ function refreshBuildPreview(x = null, y = null) {
       const height = raft.height || raft.size || 2;
       const dx = targetX - (raft.x + width / 2);
       const dy = targetY - (raft.y + height / 2);
-      if (Math.abs(dx) >= Math.abs(dy)) {
+      if (Math.hypot(dx, dy) <= Math.max(width, height) + 4 && Math.abs(dx) >= Math.abs(dy)) {
         targetX = dx >= 0 ? raft.x + width : raft.x - 2;
         targetY = raft.y;
-      } else {
+      } else if (Math.hypot(dx, dy) <= Math.max(width, height) + 4) {
         targetX = raft.x;
         targetY = dy >= 0 ? raft.y + height : raft.y - 2;
       }
