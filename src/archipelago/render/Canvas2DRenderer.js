@@ -118,8 +118,12 @@ export class Canvas2DRenderer {
     c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.lineTo(dx2,dy2);c.closePath();c.fillStyle=MATERIALS[material]??MATERIALS.grass;c.fill();this.lastDrawCount++
   }
 
-  drawTree(x,y,scale=1){const sprite=this.sprites?.get("tree");if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-24*n,y-58*n,48*n,64*n)}this.lastDrawCount++}
-  drawRock(x,y,scale=1){const sprite=this.sprites?.get("rock");if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-20*n,y-24*n,40*n,28*n)}this.lastDrawCount++}
+  drawSprite(name,x,y,scale,width,height){const sprite=this.sprites?.get(name);if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-width*n/2,y-height*n,width*n,height*n)}this.lastDrawCount++}
+  drawTree(x,y,scale=1){this.drawSprite("tree",x,y,scale,64,78)}
+  drawPalm(x,y,scale=1){this.drawSprite("palm",x,y,scale,68,82)}
+  drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,52,36)}
+  drawFern(x,y,scale=1){this.drawSprite("fern",x,y,scale,42,44)}
+  drawRock(x,y,scale=1){this.drawSprite("rock",x,y,scale,48,38)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
 
   drawWall(x,y){
