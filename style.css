@@ -273,3 +273,49 @@
   .control-button { width: 50px; height: 50px; }
   .action-button { width: 76px; height: 76px; min-width: 76px; min-height: 76px; }
 }
+
+
+/* M1-D follow-up: stable single-row portrait status bar and non-overlapping needs panel. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .status {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 4px 5px;
+  }
+  .status > span:first-child { grid-column: span 2; }
+  .status > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 8px;
+    text-align: center;
+  }
+  .status .small-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 3px 1px;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+  .needs {
+    top: calc(70px + env(safe-area-inset-top, 0px));
+  }
+  .debug-toggle {
+    top: calc(72px + env(safe-area-inset-top, 0px));
+  }
+  .debug-panel {
+    top: calc(112px + env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (max-width: 360px) and (orientation: portrait) {
+  .status { gap: 2px; padding: 4px; }
+  .status > span { font-size: 7px; }
+  .status .small-button { font-size: 7px; }
+  .needs { width: 132px; }
+}
