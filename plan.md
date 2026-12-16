@@ -25,8 +25,8 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 
 **M1-B — úvodná slučka a nástroje**
 
-Posledný implementačný blok: kamenná sekera rúbe samostatne vykreslené stromy a získava 2 drevá. Následne bola doplnená garantovaná trojica zberateľného dreva v okruhu 4,5 dlaždice od spawn bodu, aby prvá sekera nevyžadovala hľadanie dreva až na vzdialenom pobreží. Test pre 6 seedov je doplnený, ale nový CI beh po tejto zmene ešte nie je potvrdený. Predchádzajúci overený beh: **126/126** (run `49810267281`). Android runtime potvrdenie čaká.
-- [~] Generátor garantuje 3 samostatné zberateľné drevá v dosahu 4,5 dlaždice od spawn bodu; test pokrýva 6 seedov, nový CI beh čaká.
+Posledný implementačný blok: kamenná sekera rúbe stromy a získava 2 drevá. Štartovací generátor teraz garantuje 3 kusy dreva do 4,5 dlaždice a 2 kamene do 6 dlaždíc od spawn bodu, aby výroba prvej sekery nezávisela od náhodného rozloženia. Regresné testy kontrolujú drevo na 6 seedoch a kamene na 100 seedoch. Nový CI beh po rozšírení štartovacích surovín čaká; posledný overený beh pred touto zmenou: **131/131** (run `49830302809`). Android runtime potvrdenie čaká.
+- [~] Generátor garantuje 3 drevá do 4,5 dlaždice a 2 kamene do 6 dlaždíc od spawn bodu; testy pokrývajú 6 a 100 seedov. CI po poslednom rozšírení čaká.
 - [ ] Zmerať a vyvážiť tutoriál na cieľ 2–3 minúty.
 - [ ] Zmerať a vyvážiť prvú plť na cieľ 5–8 minút.
 - [~] Kamenná sekera má prvú reálnu funkciu: rúbanie generovaných stromov; bez sekery sa strom nedá vyťažiť, po vyrúbaní dá 2 drevá a zdroj sa označí ako vyťažený. Renderer a kontextová akcia sú doplnené; CI 126/126. Android vizuál/ovládanie čaká. Trvanlivosť nástroja je odložená do samostatného systému durability, aby sme teraz nezavádzali čiastočné ukladanie opotrebenia.
