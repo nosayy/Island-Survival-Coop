@@ -194,7 +194,7 @@ button { font: inherit; }
   width: 18px; height: 18px; fill: none; stroke: currentColor;
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
-.hud-icon-button span { font-size: 6.5px; line-height: 8px; font-weight: 900; letter-spacing: .35px; }
+.hud-icon-button span { font-size: 7.5px; line-height: 9px; font-weight: 900; letter-spacing: .35px; }
 .hud-icon-button:active, .hud-icon-button.selected { background: #315d4b; border-color: var(--hud-accent); }
 .hud-toggle[aria-pressed="true"] { background: #315d4b; border-color: var(--hud-accent); }
 .dynamic-pill {
@@ -274,7 +274,7 @@ button { font: inherit; }
 }
 .slot .slot-number { position: absolute; left: 4px; top: 2px; font-size: 7px; color: #a8c1b8; }
 .slot strong { font-size: 14px; line-height: 16px; }
-.slot span, .slot small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 7px; font-weight: 600; color: #c3d4ce; }
+.slot span, .slot small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 7.5px; font-weight: 600; color: #c3d4ce; }
 .slot.active { border: 2px solid var(--hud-accent); background: #34564c; box-shadow: 0 0 0 1px #8bd5b044; }
 .mobile-controls {
   position: absolute; z-index: 7; left: 12px; right: 12px;
@@ -302,7 +302,7 @@ button { font: inherit; }
   font-size: 16px; font-weight: 900; line-height: 1; touch-action: none;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
-.control-button small, .action-button small { font-size: 6px; line-height: 8px; letter-spacing: .15px; }
+.control-button small, .action-button small { font-size: 7px; line-height: 8px; letter-spacing: .15px; }
 .control-button.selected { background: #356e50; border-color: #a6e2bf; }
 .action-button {
   flex-basis: 68px; width: 68px; min-width: 68px; height: 68px; min-height: 68px;
@@ -386,6 +386,8 @@ body.hud-hidden .dynamic-pill { display: none !important; }
   .hud-icon-button { width: 44px; min-width: 44px; height: 46px; min-height: 46px; }
   .dynamic-pill { top: calc(54px + var(--hud-safe-top)); }
   .hud-icon-button svg { width: 19px; height: 19px; }
+  .hud-icon-button span { font-size: 8px; line-height: 9px; }
+  .control-button small, .action-button small { font-size: 8px; }
   #dynamic-pill-toggle { min-height: 42px; padding: 0 10px; font-size: 9px; }
   .needs { top: calc(64px + var(--hud-safe-top)); gap: 8px; }
   .needs div { grid-template-columns: 38px auto; min-height: 38px; gap: 6px; }
@@ -433,6 +435,8 @@ body.hud-hidden .dynamic-pill { display: none !important; }
 @media (orientation: landscape) {
   .topbar { top: calc(5px + var(--hud-safe-top)); }
   .hud-icon-button { width: 40px; min-width: 40px; height: 42px; min-height: 42px; }
+  .hud-icon-button span { font-size: 7px; }
+  .control-button small, .action-button small { font-size: 7px; }
   #dynamic-pill-toggle { min-height: 38px; }
   .needs { top: calc(54px + var(--hud-safe-top)); left: 10px; flex-direction: row; gap: 7px; }
   .needs div { grid-template-columns: 32px auto; min-height: 32px; gap: 4px; }
