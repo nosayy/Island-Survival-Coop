@@ -66,6 +66,49 @@ export function createIsland(seed = 1847, size = 38) {
   for (const tile of starterWoodSites.slice(0, 3)) {
     occupiedResourceTiles.add(tileKey(tile.x, tile.y));
   }
+
+  // Guarantee the distinct materials needed for the first 2x2 raft.
+  // Driftwood is placed on the beach; lianas and fiber remain on nearby land.
+  const starterDriftwoodSites = tiles
+    .filter((tile) => tile.type === "sand")
+    .filter((tile) => !occupiedResourceTiles.has(tileKey(tile.x, tile.y)))
+    .sort((a, b) =>
+      hash(a.x + 307, a.y - 131, seed) - hash(b.x + 307, b.y - 131, seed) ||
+      a.y - b.y || a.x - b.x
+    );
+  for (const tile of starterDriftwoodSites.slice(0, 5)) {
+    resources.push({
+      id: resources.length, x: tile.x, y: tile.y,
+      type: "driftwood", amount: 1, starterSupply: true
+    });
+    occupiedResourceTiles.add(tileKey(tile.x, tile.y));
+  }
+
+  const starterPlantSites = tiles
+    .filter((tile) => tile.type === "grass")
+    .filter((tile) => {
+      const distance = Math.hypot(tile.x - spawnX, tile.y - spawnY);
+      return distance >= 4.5 && distance <= 9 &&
+        !occupiedResourceTiles.has(tileKey(tile.x, tile.y));
+    })
+    .sort((a, b) =>
+      hash(a.x - 263, a.y + 197, seed) - hash(b.x - 263, b.y + 197, seed) ||
+      a.y - b.y || a.x - b.x
+    );
+  for (const tile of starterPlantSites.slice(0, 3)) {
+    resources.push({
+      id: resources.length, x: tile.x, y: tile.y,
+      type: "liana", amount: 1, starterSupply: true
+    });
+    occupiedResourceTiles.add(tileKey(tile.x, tile.y));
+  }
+  for (const tile of starterPlantSites.slice(3, 7)) {
+    resources.push({
+      id: resources.length, x: tile.x, y: tile.y,
+      type: "fiber", amount: 1, starterSupply: true
+    });
+    occupiedResourceTiles.add(tileKey(tile.x, tile.y));
+  }
   const starterStoneSites = tiles
     .filter((tile) => tile.type === "rock")
     .filter((tile) => {
