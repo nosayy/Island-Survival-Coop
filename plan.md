@@ -764,3 +764,8 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Automatizácia najprv doplní materiály mimo Build Mode, vyberie voľnú plochu v blízkosti hráča a umiestni kompletnú šablónu 2×2.
 - [x] Po umiestnení zavrie Build Mode a screenshot zachytí normálnu hernú scénu bez stavebného ghostu a katalógu; kamera sa vráti k hráčovi.
 - [ ] Vizuálne skontrolovať novú gameplay snímku po dokončení workflow; predchádzajúci artifact 105 zobrazoval stav ešte v Build Mode a nebol vhodný na finálne posúdenie strechy ani X-ray.
+
+
+### X-ray — exteriérová stena (2026-12-16)
+- [x] Doplnená kontrola susednej svetovej bunky pre prednú stenu: avatar na dlaždici bezprostredne pred stenou spustí lokálne zosvetlenie/priehľadnosť aj vtedy, keď sa jeho projekčný stred netrafí do úzkeho pixelového prahu segmentu.
+- [ ] Overiť screenshotom pri postavenej chatrči z exteriéru; interiér musí zostať skrytý.
