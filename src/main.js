@@ -22,7 +22,7 @@ const state = {
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0
 };
 state.nextGroundItemId = state.groundItems.reduce((max, item) => {
-  const match = /^drop-(\\d+)$/.exec(item.id);
+  const match = /^drop-(\d+)$/.exec(item.id);
   return match ? Math.max(max, Number(match[1]) + 1) : max;
 }, 1);
 const controls = setupControls();
