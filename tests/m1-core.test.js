@@ -2038,3 +2038,24 @@ test("demolishing a placed campfire returns half its crafting materials", () => 
   assert.equal(inventory.wood, 2);
   assert.equal(inventory.stone, 1);
 });
+
+
+test("dismantling a chest preserves its stored items and blocks removing an occupied foundation", () => {
+  const inventory = createInventory();
+  const storage = Object.fromEntries(Object.keys(inventory).filter((key) => key !== "capacity").map((key) => [key, 0]));
+  storage.stone = 1;
+  const state = {
+    inventory, buildings: [
+      { id: "foundation-1", type: "foundation", x: 18, y: 18, rotation: 0 },
+      { id: "wall-1", type: "wall", x: 18, y: 18, rotation: 0 },
+      { id: "chest-1", type: "chest", x: 19, y: 18, rotation: 0, storage }
+    ],
+    groundItems: [], nextGroundItemId: 1
+  };
+  assert.equal(demolishBuildingPiece(state, "foundation-1").reason, "has_attached_parts");
+  const result = demolishBuildingPiece(state, "chest-1");
+  assert.equal(result.ok, true);
+  assert.equal(inventory.stone, 1);
+  assert.equal(inventory.wood, 2);
+  assert.equal(state.buildings.some((piece) => piece.id === "chest-1"), false);
+});
