@@ -356,3 +356,12 @@ Poznámka: táto etapa zatiaľ pridáva testované logické základy. Kým sa ne
 - [ ] Overiť, že modálne okná blokujú vstup do sveta a správne vracajú fokus.
 - [ ] Zmerať FPS a frame-time na fyzickom zariadení po zmenách renderera; automatické testy nenahrádzajú Android test.
 - [ ] Overiť pozastavenie a obnovenie hry po skrytí/vrátení aplikácie bez skoku herného času.
+
+
+### Register služieb/API — Android dopad
+- Výskumný inventár a stavy služieb sú v `WEB_TECHNICAL_STANDARDS.md`, sekcia 13.
+- [ ] Overiť GitHub Pages štart a načítanie hry v Android Chrome aj pri obnovení stránky.
+- [ ] Otestovať offline štart a cache až po prípadnom zavedení Service Worker.
+- [ ] Otestovať IndexedDB migráciu až po jej prípadnom zavedení; dovtedy sa nemení existujúci save systém.
+- [ ] Otestovať PeerJS/WebRTC medzi dvoma fyzickými Android zariadeniami cez rozdielne siete vrátane reconnectu; tento test patrí do M7.
+- Poznámka: Žiadna z vyššie uvedených budúcich integrácií sa nepovažuje za hotovú ani Androidom overenú.
