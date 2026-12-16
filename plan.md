@@ -771,3 +771,14 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Overiť screenshotom pri postavenej chatrči z exteriéru; interiér musí zostať skrytý.
 
 - [x] Vizuálna kontrola artifactu 108: hut-landscape obsahuje reálne postavenú chatrč a bez chýb JS; screenshot však ešte prekrývala hláška o úspešnom umiestnení. Portrétna chatrč bola mimo záberu, preto sa odstránil zavádzajúci portrait hut scenár a krajinný záber čaká na 2,6 s po zatvorení Build Mode.
+
+
+## Archipelago Engine — začatie vlastného jadra (2026-12-16)
+
+- [x] Skontrolovaný aktuálny repozitár a závislosti: projekt používa natívne ES moduly bez externého runtime; existujúca hra má Canvas renderer a samostatné moduly izometrie/kamery/osvetlenia, ale `src/main.js` stále obsahuje veľkú časť orchestrace.
+- [x] Pridaný záväzný návrh `ARCHIPELAGO_ENGINE_ARCHITECTURE.md`: modulové hranice, pravidlá závislostí, výkonové zásady, testovanie a migračná stratégia.
+- [x] Prvé izolované jadro: `FixedStepClock` (pevný krok 1/60 s, limit catch-up), `GameLoop` (oddelený update/render a injektované plánovanie snímok), `EventBus` a projekcia 2:1 s výškovým offsetom.
+- [x] Pridané samostatné Node testy `tests/archipelago-engine.test.js`; existujúca hra a jej Save/Load neboli zmenené.
+- [ ] Overiť GitHub Actions po tomto commite; úspech CI sa zapíše až po výsledku.
+- [ ] Nasleduje E2: kamera a minimálna testovacia scéna/chunky; renderer backend sa vyberie až po porovnávacom benchmarku na fyzickom Androide.
+- [ ] Fyzický Android výkon ani dotykové správanie zatiaľ neboli testované.

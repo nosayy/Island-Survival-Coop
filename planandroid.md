@@ -1267,3 +1267,12 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Vo vnútri chatrče overiť samostatný interiérový X-ray režim (strecha zmizne, predné steny ~25 %, zadné steny nepriehľadné).
 
 - [ ] Nový hut-landscape screenshot bez toast hlášky vizuálne skontrolovať; portrétna automatická chatrč bola mimo záberu a odstránila sa, aby sa neuvádzal zavádzajúci test.
+
+
+## Archipelago Engine — prvý blok (2026-12-16)
+
+Tento blok pridáva iba izolované jadro enginu a nemení aktuálnu hru.
+
+- [ ] Po CI overiť, že sa existujúca hra stále spúšťa bez regresie.
+- [ ] Overiť na Androide, že existujúca hra funguje rovnako ako pred začatím enginu; nejde o test nového rendereru.
+- [ ] Nový engine core nemá zatiaľ vizuálnu scénu ani Android výkonový test.
