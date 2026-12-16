@@ -628,6 +628,30 @@ document.addEventListener("toggle-stealth", () => {
 });
 
 document.querySelectorAll(".slot").forEach((element) => {
+  let touchStartY = null;
+  element.addEventListener("pointerdown", (event) => {
+    touchStartY = event.clientY;
+  });
+  element.addEventListener("pointerup", (event) => {
+    if (touchStartY === null) return;
+    const swipeDistance = touchStartY - event.clientY;
+    touchStartY = null;
+    if (swipeDistance < 34) return;
+    activeHotbarSlot = Number(element.dataset.slot);
+    const result = useHotbarItem(state, state.hotbar, activeHotbarSlot);
+    if (!result.ok) {
+      toast(result.reason === "not_usable"
+        ? "Tento predmet zatiaľ nemá použiteľnú funkciu."
+        : "V tomto slote nie je použiteľný predmet.");
+      updateHotbarUI();
+      return;
+    }
+    toast(result.item === "coconut" ? "Zjedol si kokos." : "Zjedol si krabie mäso.");
+    updateHotbarUI();
+    updateInventoryUI();
+    saveSafely();
+  });
+  element.addEventListener("pointercancel", () => { touchStartY = null; });
   element.addEventListener("click", () => {
     activeHotbarSlot = Number(element.dataset.slot);
     updateHotbarUI();
