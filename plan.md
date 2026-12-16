@@ -22,6 +22,14 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Žiadny Android test sa nesmie žiadať pre neimplementovanú funkciu. Pred testovacou požiadavkou overiť aktuálny kód a uviesť presný rozsah implementácie.
 - Vizuálne zmeny musia prejsť cyklom TEST → SCREENSHOT → OPRAVA → SCREENSHOT; screenshot samostatného assetu nestačí, kontroluje sa aj v hernej scéne a pri bežnom zoome.
 
+### Vizuálny blok 1 — oceán a pobrežná pena (2026-12-16)
+
+- [~] Renderer dostal viacvrstvový radiálny farebný prechod oceánu namiesto jednej plochej farby.
+- [~] Doplnená jemná statická textúra vodnej hladiny a tenké prerušované penové odlesky na hranách piesočných dlaždíc susediacich s vodou.
+- [x] Zmena je výhradne vykresľovacia: nemení `islandGen.js`, `landKeys`, kolízie, pohyb, zdroje, landmarky ani stavebnú logiku.
+- [ ] Vizuálne porovnať pred/po screenshot v skutočnej hernej scéne pri bežnom zoome; skontrolovať všetky štyri orientácie pobrežnej hrany a výkon na Androide. Screenshot zatiaľ nebol vytvorený, preto sa vzhľad nepovažuje za schválený.
+- Zdroj: `src/engine/renderer.js`; commit kódu `079223e650a72b211e28ab6e2604410a51017dfa`.
+
 ### Audit vizuálneho základu — prvý prechod (2026-12-16)
 
 Toto je kontrola existujúcej implementácie podľa kódu na `main`, nie tvrdenie o Android vizuálnom teste. Stavebný systém nebol menený.
