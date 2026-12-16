@@ -1165,3 +1165,18 @@ test("raft expansion is atomic when materials or 3x3 water footprint are missing
   assert.equal(raft.size, 2);
   assert.equal(inventory.driftwood, 4);
 });
+
+
+test("expanding an occupied raft keeps the player centered on the larger deck", () => {
+  const raft = { id: "placed-22", type: "raft", size: 2, x: 3, y: 3 };
+  const inventory = createInventory();
+  Object.assign(inventory, { driftwood: 4, liana: 3, fiber: 2 });
+  const state = {
+    player: { x: 4, y: 4 }, inventory,
+    island: { size: 12, landKeys: new Set() },
+    placedObjects: [raft], activeRaftId: raft.id
+  };
+  assert.equal(expandRaft(state, raft).ok, true);
+  assert.equal(state.player.x, 4.5);
+  assert.equal(state.player.y, 4.5);
+});
