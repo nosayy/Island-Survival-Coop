@@ -932,3 +932,13 @@ Testované na reálnom Android zariadení používateľom. Zaškrtnuté sú iba 
 **Priorita opráv:** 1. HUD prekrytie a čitateľnosť, 2. stavebné menu a viditeľnosť miesta stavby, 3. správne zarovnanie stavebných dielov, 4. posúvanie mapy, 5. oprava debug pridávania surovín a nekonečný inventár.
 
 **Pravidlo:** vyššie uvedené chyby sú používateľom hlásené z fyzického Android testu. Po oprave sa príslušné body znovu otestujú na Androide; automatické CI ich samo neodškrtne.
+
+
+### M1-D — opakovaný Android test survival HUD po oprave (2026-12-16)
+- [ ] Portrait: názvy HP, HLAD, SMÄD a TEPLOTA sú celé čitateľné vedľa kruhových ukazovateľov; ikonky ich neprekrývajú.
+- [ ] Landscape: názvy všetkých štyroch potrieb sú čitateľné a Moodles/varovania neprekrývajú ukazovatele.
+- [ ] Hodnoty kruhov sa menia podľa skutočného stavu HP, hladu, smädu a teploty.
+- [ ] Overiť pri portrait šírkach 320/360/375 px a landscape výškach 380/500 px.
+- [ ] Po otvorení/zatvorení inventára, craftingu, mapy a debug panelu zostáva HUD správne rozložený.
+
+**Implementačný stav:** CSS oprava a regresný test sú commitnuté; fyzické Android potvrdenie čaká a vyššie body zostávajú nezaškrtnuté.
