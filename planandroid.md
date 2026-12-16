@@ -519,3 +519,15 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Pri plnom batohu zostane obsah kufra zachovaný.
 - [ ] Nové landmarky sa na štartovacom ostrove neprekrývajú s existujúcimi bodmi.
 - [ ] Všetky tri objavy fungujú v portrait aj landscape režime.
+
+
+### M1-D — päťslotový hotbar a swipe-up (Android test)
+- [ ] Zobrazuje sa päť slotov a všetkých päť sa zmestí bez prekrytia ovládania.
+- [ ] Predmet sa dá priradiť do piateho slotu z inventára.
+- [ ] Priradenie predmetu do iného slotu odstráni jeho starú duplicitu.
+- [ ] Krátke ťuknutie vyberie slot bez použitia predmetu.
+- [ ] Potiahnutie prstom nahor na slote použije kokos a obnoví hlad/smäd.
+- [ ] Potiahnutie prstom nahor na slote použije krabie mäso a obnoví hlad.
+- [ ] Potiahnutie na prázdnom alebo nepoužiteľnom slote nič nespotrebuje a zobrazí spätnú väzbu.
+- [ ] Päť slotov a ich priradenia zostanú zachované po reload-e a Save/Load.
+- [ ] Hotbar sa pohodlne ovláda v portrait aj landscape režime a neprekrýva joystick ani akčné tlačidlá.
