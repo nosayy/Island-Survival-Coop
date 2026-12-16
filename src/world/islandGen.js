@@ -68,6 +68,21 @@ export function createIsland(seed = 1847, size = 38) {
     });
   }
 
+  const campSite = tiles
+    .filter((tile) => tile.type === "grass" && Math.hypot(tile.x - center, tile.y - center) >= 5)
+    .filter((tile) => landmarks.every((point) => Math.hypot(tile.x - point.x, tile.y - point.y) >= 5))
+    .sort((a, b) =>
+      Math.abs(Math.hypot(a.x - center, a.y - center) - 6) -
+      Math.abs(Math.hypot(b.x - center, b.y - center) - 6) ||
+      a.y - b.y || a.x - b.x
+    )[0];
+  if (campSite) {
+    landmarks.push({
+      id: "camp-1", type: "camp", x: campSite.x, y: campSite.y,
+      name: "Opustený tábor"
+    });
+  }
+
   return { seed, size, tiles, resources, landKeys, landmarks };
 }
 
