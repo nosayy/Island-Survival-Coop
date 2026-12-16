@@ -48,6 +48,7 @@ Posledný implementačný blok: kamenná sekera rúbe stromy a získava 2 drevá
 - [~] Crafting oddelený od inventára do samostatnej dotykovej obrazovky s kategóriami Nástroje/Zbrane/Prežitie/Plavidlá, dostupnými receptami navrchu a farebným stavom surovín; Android rozloženie čaká na fyzické overenie.
 - [~] Mapa prepracovaná do námorného atlasového štýlu s farebne odlíšeným terénom, pobrežnou linkou, hĺbkovými kružnicami a jasnejšími značkami; Android čitateľnosť čaká na overenie.
 - [x] Teplota sa v Dynamic Pill zobrazuje v °C. Ide o zobrazenie existujúcej normalizovanej tepelnej hodnoty cez mapovanie do rozsahu −5 až 35 °C; plnohodnotný systém okolitej teploty a počasia zatiaľ nie je implementovaný.
+- [x] Opravené blokovanie herného vstupu pri otvorenom craftingu a mape; predtým tieto panely neboli súčasťou `uiOpen`, takže joystick mohol hráča posúvať pod prekrytým panelom. Escape zatvára aj crafting.
 
 - [~] Hotbar rozšírený zo 4 na 5 slotov; staršie štvorslotové uloženia sa doplnia prázdnym piatym slotom.
 - [~] Swipe-up na slote používa podporované jedlo (kokos/krabie mäso), aktualizuje inventár a ukladá stav; CI 128/128; Android overenie čaká.
