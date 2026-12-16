@@ -39,8 +39,8 @@ Posledný implementačný blok: kamenná sekera teraz rúbe samostatne vykreslen
 - [~] Automatické testy pokrývajú rozmiestnenie, odmeny, plný batoh a mapovú stopu; fyzická Android kontrola ešte čaká.
 
 **M1-D — mobilný HUD**
-- [ ] Zmeniť 4-slotový hotbar na cieľových 5 slotov.
-- [ ] Doplniť swipe-up použitie predmetu; zachovať priradenie slotov a Save/Load migráciu.
+- [~] Hotbar rozšírený zo 4 na 5 slotov; staršie štvorslotové uloženia sa doplnia prázdnym piatym slotom.
+- [~] Swipe-up na slote používa podporované jedlo (kokos/krabie mäso), aktualizuje inventár a ukladá stav; automatické testy a Android overenie ešte prebiehajú/čakajú.
 - [ ] Overiť minimálne dotykové plochy, landscape/portrait, bezpečné okraje a prekrytie joystickom.
 - [ ] Overiť, že kontextové tlačidlo a inventár nepokrývajú hotbar ani ovládanie.
 - [ ] Sound radar sa zatiaľ neimplementuje ako izolovaná dekorácia: jeho podkladové zvukové udalosti a Web Audio patria do M4.4. V M1 sa overí iba existujúci FOV a stealth UI; sound radar zostáva plánovanou funkciou M4.4.
