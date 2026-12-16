@@ -960,3 +960,43 @@ body.build-mode #debug-panel { display: none !important; }
   }
   body.build-mode .mobile-controls { bottom: calc(190px + var(--hud-safe-bottom)); }
 }
+
+
+/* Final compact workspace sizing: the action strip floats just above the catalog. */
+.build-panel {
+  height: calc(150px + var(--hud-safe-bottom)) !important;
+  grid-template-rows: 28px minmax(0,1fr) !important;
+  padding: 7px 9px calc(7px + var(--hud-safe-bottom));
+}
+.build-action-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(158px + var(--hud-safe-bottom));
+  z-index: 20;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+#build-info {
+  max-width: 190px;
+  padding: 7px 9px;
+  border: 1px solid rgba(164,196,177,.38);
+  border-radius: 9px;
+  background: rgba(11,28,33,.88);
+  box-shadow: 0 3px 12px #0005;
+}
+.build-actions button { min-height: 40px; }
+body.build-mode .mobile-controls { bottom: calc(160px + var(--hud-safe-bottom)); }
+@media (max-width: 600px) and (orientation: portrait) {
+  .build-panel { grid-template-rows: 28px minmax(0,1fr) !important; }
+  .build-action-bar { bottom: calc(158px + var(--hud-safe-bottom)); gap: 4px; }
+  #build-info { max-width: 82px; font-size: 8px; padding: 5px 6px; }
+  .build-actions { gap: 3px; }
+  .build-actions button { min-height: 40px; padding: 0 7px; font-size: 8px; }
+  body.build-mode .mobile-controls { bottom: calc(160px + var(--hud-safe-bottom)); }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .build-action-bar { bottom: calc(158px + var(--hud-safe-bottom)); }
+  #build-info { max-width: 220px; }
+  body.build-mode .mobile-controls { bottom: calc(160px + var(--hud-safe-bottom)); }
+}
