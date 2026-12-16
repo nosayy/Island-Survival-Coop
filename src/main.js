@@ -389,14 +389,18 @@ function updateNeedsUI() {
   }
   const moodles = document.querySelector("#moodles");
   const active = getActiveMoodles(state.player);
-  moodles.replaceChildren(...active.map((moodle) => {
-    const indicator = document.createElement("span");
-    indicator.className = "moodle " + moodle.severity;
-    indicator.textContent = moodle.icon + " " + moodle.label;
-    indicator.setAttribute("role", "img");
-    indicator.setAttribute("aria-label", moodle.label);
-    return indicator;
-  }));
+  const signature = active.map(({ key, severity }) => key + ":" + severity).join("|");
+  if (moodles.dataset.signature !== signature) {
+    moodles.replaceChildren(...active.map((moodle) => {
+      const indicator = document.createElement("span");
+      indicator.className = "moodle " + moodle.severity;
+      indicator.textContent = moodle.icon + " " + moodle.label;
+      indicator.setAttribute("role", "img");
+      indicator.setAttribute("aria-label", moodle.label);
+      return indicator;
+    }));
+    moodles.dataset.signature = signature;
+  }
   moodles.hidden = active.length === 0;
 }
 
