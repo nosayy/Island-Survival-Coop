@@ -361,20 +361,24 @@ export const BUILD_CATALOG = Object.freeze({
     { id: "foundation", label: "Drevená podlaha", type: "foundation", cost: { wood: 4 } },
     { id: "wall", label: "Drevená stena", type: "wall", cost: { wood: 2 } },
     { id: "door", label: "Dvere", type: "door", cost: { wood: 3 } },
+    { id: "window", label: "Okno", disabled: true, reason: "Okenný diel a kolízia ešte nie sú implementované." },
     { id: "roof", label: "Strecha", type: "roof", cost: { wood: 3 } },
     { id: "chest", label: "Truhlica", type: "chest", cost: { wood: 5 } }
   ]),
   survival: Object.freeze([
     { id: "campfire", label: "Ohnisko", type: "campfire", cost: { campfire: 1 }, inventoryItem: true },
+    { id: "chest", label: "Truhlica", type: "chest", cost: { wood: 5 } },
     { id: "crab_trap", label: "Krabia pasca", type: "crab_trap", cost: { crab_trap: 1 }, inventoryItem: true },
     { id: "drying_rack", label: "Sušiak na kožu", disabled: true, reason: "Recept a funkcia ešte nie sú implementované." },
     { id: "water_collector", label: "Zberač vody", disabled: true, reason: "Recept a funkcia ešte nie sú implementované." },
     { id: "bed", label: "Posteľ", disabled: true, reason: "Recept a funkcia ešte nie sú implementované." }
   ]),
   vessel: Object.freeze([
+    { id: "raft_log", label: "Brvno plte", disabled: true, reason: "Samostatný stavebný diel plte ešte nemá dátový model." },
     { id: "raft", label: "Plť 2×2", type: "raft", cost: { raft: 1 }, inventoryItem: true },
     { id: "rudder", label: "Kormidlo", disabled: true, reason: "Plť zatiaľ používa existujúce riadenie; samostatný diel nie je implementovaný." },
     { id: "sail", label: "Plachta", disabled: true, reason: "Recept a funkcia ešte nie sú implementované." },
+    { id: "anchor", label: "Kotva", disabled: true, reason: "Kotvenie zatiaľ funguje ako ovládanie plte, nie samostatný stavebný diel." },
     { id: "anchor", label: "Kotva", disabled: true, reason: "Kotvenie je funkcia plte, samostatný stavebný diel nie je implementovaný." }
   ]),
   templates: Object.freeze([
