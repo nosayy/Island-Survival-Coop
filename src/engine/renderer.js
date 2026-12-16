@@ -69,6 +69,29 @@ export function render(ctx, canvas, state) {
       ctx.restore();
       continue;
     }
+    if (landmark.type === "cave") {
+      ctx.fillStyle = "#263b32"; ctx.beginPath(); ctx.ellipse(x, y + 8, 24, 8, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#59645e"; ctx.beginPath(); ctx.moveTo(x - 23, y + 5); ctx.lineTo(x - 17, y - 15); ctx.lineTo(x - 5, y - 25); ctx.lineTo(x + 12, y - 22); ctx.lineTo(x + 24, y + 5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#101c20"; ctx.beginPath(); ctx.moveTo(x - 11, y + 5); ctx.lineTo(x - 8, y - 10); ctx.lineTo(x, y - 16); ctx.lineTo(x + 9, y - 9); ctx.lineTo(x + 12, y + 5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#9ca59a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 17, y - 14); ctx.lineTo(x - 5, y - 25); ctx.lineTo(x + 12, y - 22); ctx.stroke();
+      ctx.restore(); continue;
+    }
+    if (landmark.type === "map_bottle") {
+      ctx.fillStyle = "#263b32"; ctx.beginPath(); ctx.ellipse(x, y + 6, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(x, y - 2); ctx.rotate(-0.65);
+      ctx.fillStyle = "#a9c5a1"; ctx.strokeStyle = "#e0e5c4"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.rect(-8, -4, 17, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#d7c58d"; ctx.fillRect(-2, -3, 7, 6); ctx.fillStyle = "#765238"; ctx.fillRect(7, -2, 3, 4);
+      ctx.restore(); ctx.restore(); continue;
+    }
+    if (landmark.type === "suitcase") {
+      ctx.fillStyle = "#263b32"; ctx.beginPath(); ctx.ellipse(x, y + 7, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = state.lootedLandmarks?.has(landmark.id) ? "#64665d" : "#79583b"; ctx.fillRect(x - 13, y - 8, 26, 15);
+      ctx.strokeStyle = "#c29a61"; ctx.lineWidth = 2; ctx.strokeRect(x - 13, y - 8, 26, 15);
+      ctx.beginPath(); ctx.moveTo(x - 5, y - 8); ctx.lineTo(x - 5, y - 12); ctx.quadraticCurveTo(x, y - 16, x + 5, y - 12); ctx.lineTo(x + 5, y - 8); ctx.stroke();
+      ctx.fillStyle = "#d5b875"; ctx.fillRect(x - 2, y - 2, 4, 5);
+      ctx.restore(); continue;
+    }
     if (landmark.type === "camp") {
       ctx.fillStyle = "#263b32";
       ctx.beginPath();
