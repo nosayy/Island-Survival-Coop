@@ -444,3 +444,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Legenda stopy sa zobrazuje iba po získaní mapovej indície a zmizne po objavení skrýše; text mapy zodpovedá aktuálnemu stavu.
 - [x] Zavrieť mapu možno dotykovým cieľom 44×44 px; automatický test kontroluje vykreslenie a zánik prerušovanej stopy po objavení skrýše.
 - [ ] Android overenie čitateľnosti legendy a dotykového cieľa zostáva otvorené.
+
+
+### M2.1 — Offset Ghost stavebného režimu
+- [x] Pri otvorení režimu stavby sa náhľad dielu umiestni dve dlaždice pred hráča podľa jeho posledného smeru pohľadu; nulový smer má bezpečný predvolený smer.
+- [x] Náhľad naďalej používa existujúcu validáciu terénu, dosahu, podkladu a materiálov; dotykom/ťuknutím na plátno ho možno presunúť na iné miesto.
+- [x] Zachovaný je projektový zámer: hráč sa v režime stavby nepohybuje, pohyb kamery a plánovanie stavby ostávajú oddelené.
+- [x] Pridané automatické testy smerov, predvoleného smeru a neplatného vstupu.
+- [ ] Android akceptácia polohy ghostu, dosahu a dotykového presúvania zostáva otvorená.
