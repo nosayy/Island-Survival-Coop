@@ -189,21 +189,19 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 7);
+  assert.equal(loaded.version, 8);
   assert.deepEqual(loaded.placedObjects, state.placedObjects);
 
-  const version4 = JSON.stringify({
+  installStorage(JSON.stringify({
     version: 4, savedAt: 1, player: createPlayer(), inventory: createInventory(),
     seed: 1847, collected: [], groundItems: [], tutorial: { crafted: [] }, worldTime: 0
-  });
-  installStorage(version4);
+  }));
   const migrated = loadGame();
   assert.equal(migrated.version, 8);
   assert.deepEqual(migrated.placedObjects, []);
   assert.deepEqual(migrated.discoveredLandmarks, []);
   assert.deepEqual(migrated.lootedLandmarks, []);
 });
-
 
 test("save/load preserves building pieces and filters malformed structure records", () => {
   const state = {
@@ -212,18 +210,19 @@ test("save/load preserves building pieces and filters malformed structure record
       { id: "building-1", type: "foundation", x: 18, y: 18, rotation: 0 },
       { id: "building-2", type: "wall", x: 18, y: 18, rotation: 2 },
       { id: "building-3", type: "door", x: 18, y: 18, rotation: 1, open: true },
-    { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: { wood: 3, stone: 2, coconut: 0, fiber: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 } },
       { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: { wood: 3, stone: 2 } },
       { id: "bad", type: "wall", x: -1, y: 18, rotation: 9 }
     ]
   };
   assert.equal(saveGame(state), true);
   assert.deepEqual(loadGame().buildings, [
-    ...state.buildings.slice(0, 2),
-    { id: "building-3", type: "door", x: 18, y: 18, rotation: 1, open: true }
+    ...state.buildings.slice(0, 3),
+    { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: {
+      wood: 3, stone: 2, coconut: 0, fiber: 0, stone_axe: 0,
+      spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
+    } }
   ]);
 });
-
 
 test("legacy saved doors without an open flag migrate to closed doors", () => {
   installStorage(JSON.stringify({
