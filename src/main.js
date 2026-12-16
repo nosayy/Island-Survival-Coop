@@ -157,7 +157,8 @@ function updateContextActionUI() {
     : target?.key ?? "";
   if (key === lastContextTargetKey) return;
   lastContextTargetKey = key;
-  updateRaftUpgradeUI(activeRaft || nearbyRaft);\n  const button = document.querySelector("#action");
+  updateRaftUpgradeUI(activeRaft || nearbyRaft);
+  const button = document.querySelector("#action");
   button.textContent = activeRaft ? "VYSTÚPIŤ"
     : nearbyRaft ? "NASTÚPIŤ NA PLŤ"
     : trap ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
