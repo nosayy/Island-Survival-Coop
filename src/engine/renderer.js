@@ -182,6 +182,16 @@ export function render(ctx, canvas, state) {
       ctx.fillRect(-10, -3, 20, 6);
       ctx.fillStyle = "#b18a58";
       ctx.fillRect(-7, -3, 4, 6);
+    } else if (resource.type === "driftwood") {
+      ctx.rotate(-0.2);
+      ctx.strokeStyle = "#795332"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-12, 1); ctx.lineTo(12, -3); ctx.stroke();
+      ctx.strokeStyle = "#c29a61"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-6, -1); ctx.lineTo(8, -3); ctx.stroke();
+    } else if (resource.type === "liana") {
+      ctx.strokeStyle = "#6d9b4c"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-5, 5); ctx.quadraticCurveTo(8, -2, -2, -9); ctx.stroke();
+      ctx.fillStyle = "#8ebd65"; ctx.beginPath(); ctx.ellipse(4, -4, 4, 2, -0.5, 0, Math.PI * 2); ctx.fill();
     } else if (resource.type === "stone") {
       ctx.fillStyle = "#aeb6b1";
       ctx.beginPath();
