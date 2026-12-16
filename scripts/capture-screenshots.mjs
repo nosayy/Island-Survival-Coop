@@ -63,6 +63,23 @@ try {
       if (hiddenHud.hotbar !== "none" || hiddenHud.actions !== "none" || hiddenHud.done === "none") {
         errors.push("Build mode did not hide gameplay HUD or show the exit action.");
       }
+      const layout = await page.evaluate(() => {
+        const panel = document.querySelector("#build-panel").getBoundingClientRect();
+        const actions = document.querySelector(".build-actions").getBoundingClientRect();
+        const joystick = document.querySelector(".joystick").getBoundingClientRect();
+        return {
+          panelHeight: panel.height,
+          panelBottom: panel.bottom,
+          viewportHeight: innerHeight,
+          actionsBottom: actions.bottom,
+          panelTop: panel.top,
+          joystickBottom: joystick.bottom,
+        };
+      });
+      if (layout.panelHeight > 205 || Math.abs(layout.panelBottom - layout.viewportHeight) > 2 ||
+          layout.actionsBottom > layout.panelTop || layout.joystickBottom > layout.panelTop) {
+        errors.push("Build catalog, action strip, and camera joystick overlap or exceed the compact panel layout.");
+      }
       await page.locator("#build-categories [data-build-category='survival']").click();
       await page.waitForTimeout(80);
       if (await page.locator("#build-cards [data-build-select='chest']").count() !== 1 ||
