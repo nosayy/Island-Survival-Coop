@@ -86,14 +86,15 @@ test("save/load preserves dropped ground items and accepts legacy version 1 save
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
   assert.deepEqual(loaded.groundItems, state.groundItems);
-  assert.equal(JSON.parse(read()).version, 2);
+  assert.equal(JSON.parse(read()).version, 3);
 
   installStorage(JSON.stringify({
-    version: 1, player: createPlayer(), inventory: createInventory(),
-    seed: 1847, collected: [], worldTime: 0
+    version: 2, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], worldTime: 0, groundItems: []
   }));
   const legacy = loadGame();
   assert.deepEqual(legacy.groundItems, []);
+  assert.deepEqual(legacy.tutorial, { crafted: [] });
 });
 
 test("save/load rejects malformed dropped ground item records", () => {
@@ -109,4 +110,17 @@ test("save/load rejects malformed dropped ground item records", () => {
   assert.deepEqual(loaded.groundItems, [
     { id: "ok", type: "wood", amount: 1, x: 1, y: 1 }
   ]);
+});
+
+
+test("save/load preserves tutorial progress and filters invalid milestones", () => {
+  const read = installStorage();
+  const state = {
+    player: createPlayer(), inventory: createInventory(),
+    island: { seed: 1847 }, collected: new Set(), worldTime: 15,
+    groundItems: [], tutorial: { crafted: ["stone_axe", "spear", "unknown", "spear"] }
+  };
+  assert.equal(saveGame(state), true);
+  assert.deepEqual(loadGame().tutorial, { crafted: ["stone_axe", "spear"] });
+  assert.deepEqual(JSON.parse(read()).tutorial, { crafted: ["stone_axe", "spear"] });
 });
