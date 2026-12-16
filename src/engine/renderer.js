@@ -191,8 +191,12 @@ export function render(ctx, canvas, state) {
 
   const cameraTarget = state.cameraTarget && Number.isFinite(state.cameraTarget.x) && Number.isFinite(state.cameraTarget.y) ? state.cameraTarget : state.player;
   const camera = toScreen(cameraTarget.x, cameraTarget.y);
-  const offsetX = width / 2 - camera.x;
-  const offsetY = height / 2 - camera.y;
+  const shakeActive = Number(state.visualEffects?.cameraShakeUntil) > state.worldTime;
+  const shakePhase = state.worldTime * 92;
+  const shakeX = shakeActive ? Math.sin(shakePhase) * 2.5 : 0;
+  const shakeY = shakeActive ? Math.cos(shakePhase * 1.17) * 2 : 0;
+  const offsetX = width / 2 - camera.x + shakeX;
+  const offsetY = height / 2 - camera.y + shakeY;
   drawOceanBackground(ctx, width, height);
 
   const zoom = Number.isFinite(state.cameraZoom) ? Math.min(1.6, Math.max(0.75, state.cameraZoom)) : 1;
@@ -974,6 +978,83 @@ export function render(ctx, canvas, state) {
     }
   }
 
+  const effects = state.visualEffects || {};
+  for (const footprint of effects.footprints || []) {
+    const age = state.worldTime - footprint.time;
+    if (age < 0 || age > 5) continue;
+    const point = toScreen(footprint.x, footprint.y);
+    ctx.save();
+    ctx.globalAlpha = (1 - age / 5) * 0.34;
+    ctx.translate(point.x + offsetX, point.y + offsetY + 4);
+    ctx.rotate(Math.atan2(footprint.facing?.y || 0, footprint.facing?.x || 1));
+    ctx.fillStyle = "#b49d7a";
+    ctx.beginPath();
+    ctx.ellipse(-4, 0, 3.2, 1.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(4, 0, 3.2, 1.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  effects.footprints = (effects.footprints || []).filter((item) => state.worldTime - item.time <= 5);
+
+  for (const wake of effects.wakes || []) {
+    const age = state.worldTime - wake.time;
+    if (age < 0 || age > 2.1) continue;
+    const point = toScreen(wake.x, wake.y);
+    const dx = (wake.dx - wake.dy) * TILE_W / 2;
+    const dy = (wake.dx + wake.dy) * TILE_H / 2;
+    const length = 8 + age * 18;
+    const spread = 4 + age * 11;
+    const magnitude = Math.hypot(dx, dy) || 1;
+    const ux = dx / magnitude, uy = dy / magnitude;
+    const px = -uy, py = ux;
+    ctx.save();
+    ctx.globalAlpha = (1 - age / 2.1) * 0.62;
+    ctx.strokeStyle = "rgba(235,250,245,.9)";
+    ctx.lineWidth = 1.3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(point.x + offsetX, point.y + offsetY);
+    ctx.lineTo(point.x + offsetX - ux * length + px * spread, point.y + offsetY - uy * length + py * spread);
+    ctx.moveTo(point.x + offsetX, point.y + offsetY);
+    ctx.lineTo(point.x + offsetX - ux * length - px * spread, point.y + offsetY - uy * length - py * spread);
+    ctx.stroke();
+    ctx.restore();
+  }
+  effects.wakes = (effects.wakes || []).filter((item) => state.worldTime - item.time <= 2.1);
+
+  for (const impact of effects.impacts || []) {
+    const age = state.worldTime - impact.time;
+    if (age < 0 || age > impact.duration) continue;
+    const point = toScreen(impact.x, impact.y);
+    const shake = age < impact.shakeDuration ? Math.sin(age * 130) * 2.2 * (1 - age / impact.shakeDuration) : 0;
+    ctx.save();
+    ctx.translate(point.x + offsetX + shake, point.y + offsetY);
+    ctx.globalAlpha = Math.max(0, 1 - age / impact.duration);
+    ctx.strokeStyle = impact.type === "stone" ? "#d9e2df" : "#f1d09a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -17, 7 + age * 12, 0, Math.PI * 2);
+    ctx.stroke();
+    const colors = impact.type === "stone"
+      ? ["#d9e2df", "#a9b5b2", "#71817d"]
+      : ["#e6c18a", "#b9814e", "#8e5d38"];
+    for (let i = 0; i < 7; i += 1) {
+      const angle = (Math.PI * 2 * i) / 7 + 0.4;
+      const travel = 8 + age * 15;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * travel, -17 + Math.sin(angle) * travel - age * 5, Math.max(0.7, 2 - age), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const barWidth = 26;
+    ctx.fillStyle = "rgba(12,20,18,.8)";
+    ctx.fillRect(-barWidth / 2, -37, barWidth, 4);
+    ctx.fillStyle = "#d9a36d";
+    ctx.fillRect(-barWidth / 2, -37, barWidth * (impact.hp / impact.maxHp), 4);
+    ctx.restore();
+  }
+  effects.impacts = (effects.impacts || []).filter((item) => state.worldTime - item.time <= item.duration);
+
   const playerPoint = toScreen(state.player.x, state.player.y);
   const playerScreenX = playerPoint.x + offsetX;
   const playerScreenY = playerPoint.y + offsetY;
@@ -1005,6 +1086,18 @@ export function render(ctx, canvas, state) {
   ctx.restore();
 
   drawLightingOverlay(ctx, width, height, playerScreenX, playerScreenY, state.worldTime);
+  const damageFlash = Number(effects.damageUntil) > state.worldTime
+    ? Math.max(0, (effects.damageUntil - state.worldTime) / 0.22) : 0;
+  const coldAmount = Math.max(0, Math.min(1, (38 - (state.player.temperature ?? 75)) / 38));
+  if (damageFlash > 0 || coldAmount > 0.01) {
+    const vignette = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.24, width / 2, height / 2, Math.max(width, height) * 0.72);
+    vignette.addColorStop(0, "rgba(0,0,0,0)");
+    vignette.addColorStop(1, damageFlash > 0
+      ? `rgba(190,35,38,${0.38 * damageFlash})`
+      : `rgba(105,190,235,${0.28 * coldAmount})`);
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, width, height);
+  }
   const nightOpacity = getNightOpacity(state.worldTime);
   if (nightOpacity > 0.08) {
     // A restrained post-lighting edge keeps discovered landmarks readable at night

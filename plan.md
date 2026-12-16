@@ -734,3 +734,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Presné overenie viacerých miestností, otvorených/zatvorených dverí, rohov a strešných skupín v Chromium screenshotoch.
 - [ ] Android kontrola plynulosti, viditeľnosti truhlíc/ohniska a správneho návratu strechy po odchode.
 - Poznámka: X-ray je zatiaľ renderovacia vrstva; nezasahuje do kolízií, stavebných dát ani Debug panelu.
+
+
+## Game feel — prvá vizuálna vrstva (2026-12-16)
+- [x] Pri úspešnom zbere stromu/kameňa sa vykreslí krátky zásahový impulz, 7 častíc a kompaktný HP pás (aktuálne jednorazové zdroje majú po zásahu 0 HP).
+- [x] Pri strate zdravia v existujúcom systéme potrieb sa aktivuje jemná červená okrajová odozva a kamera sa zatrasie približne 2–3 px.
+- [x] Pri nízkej teplotnej hodnote sa zobrazí jemná modrá námrazová vigneta.
+- [x] Mokré piesočné stopy pri brehu postupne miznú; plť pri pohybe vytvára rozširujúcu sa V-penovú brázdu.
+- [ ] Zásahový systém zatiaľ nepodporuje viacúderové HP zdrojov ani nepriateľov; skutočné poškodenie objektov/nepriateľov vyžaduje samostatný combat/durability model.
+- [ ] Overiť vizuál častíc, stopy, brázdy a okrajových efektov v portrait/landscape screenshotoch a na Androide.

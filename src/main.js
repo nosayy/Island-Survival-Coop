@@ -46,7 +46,8 @@ const state = {
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
   cameraZoom: 1,
   cameraTarget: null,
-  tutorial: saved?.tutorial ?? createTutorial()
+  tutorial: saved?.tutorial ?? createTutorial(),
+  visualEffects: { impacts: [], footprints: [], wakes: [], footprintElapsed: 0, wakeElapsed: 0 }
 };
 state.nextBuildingId = state.buildings.reduce((max, piece) => {
   const match = /^building-(\d+)$/.exec(piece.id);
@@ -330,6 +331,13 @@ function interact() {
     return;
   }
   audioSynth.play(result.item.requiresTool === "stone_axe" || result.item.type === "wood" ? "wood" : result.item.type === "stone" ? "stone" : "brush");
+  if (target.source === "resource") {
+    const resource = state.island.resources.find((entry) => entry.id === target.sourceId);
+    if (resource) state.visualEffects.impacts.push({
+      x: resource.x, y: resource.y, type: resource.type, time: state.worldTime,
+      duration: 1.2, shakeDuration: 0.15, hp: 0, maxHp: 1
+    });
+  }
   toast(result.item.requiresTool === "stone_axe"
     ? "Vyrúbal si strom: získal si " + result.item.amount + "× drevo."
     : "Získal si: " + ITEM_DATA[result.item.type].name);
@@ -1383,6 +1391,34 @@ function frame(now) {
   state.player.x = movement.x;
   state.player.y = movement.y;
   if (!buildMode && movementAmount > 0.05 && !activeRaft) state.player.facing = { x, y };
+  if (!buildMode && movementAmount > 0.12 && !activeRaft) {
+    state.visualEffects.footprintElapsed += dt;
+    if (state.visualEffects.footprintElapsed >= 0.32) {
+      const px = Math.round(state.player.x);
+      const py = Math.round(state.player.y);
+      const tile = state.island.tiles.find((entry) => entry.x === px && entry.y === py);
+      const wetSand = tile?.type === "sand" && [[1,0],[-1,0],[0,1],[0,-1]]
+        .some(([dx,dy]) => !state.island.landKeys.has((px + dx) + "," + (py + dy)));
+      if (wetSand) {
+        state.visualEffects.footprints.push({
+          x: state.player.x, y: state.player.y, facing: { ...state.player.facing }, time: state.worldTime
+        });
+      }
+      state.visualEffects.footprintElapsed = 0;
+    }
+  }
+  if (activeRaft && movementAmount > 0.12) {
+    state.visualEffects.wakeElapsed += dt;
+    if (state.visualEffects.wakeElapsed >= 0.16) {
+      const dimensions = getRaftDimensions(activeRaft);
+      state.visualEffects.wakes.push({
+        x: activeRaft.x + dimensions.width / 2 - x * 0.55,
+        y: activeRaft.y + dimensions.height / 2 - y * 0.55,
+        dx: x, dy: y, time: state.worldTime
+      });
+      state.visualEffects.wakeElapsed = 0;
+    }
+  }
   const discoveries = discoverNearbyLandmarks(state);
   if (discoveries.length) {
     for (const landmark of discoveries) toast("Objavil si orientačný bod: " + landmark.name + ".");
@@ -1397,7 +1433,12 @@ function frame(now) {
     }
   }
 
+  const healthBeforeNeeds = state.player.health;
   updateNeeds(state.player, dt);
+  if (state.player.health < healthBeforeNeeds) {
+    state.visualEffects.damageUntil = state.worldTime + 0.22;
+    state.visualEffects.cameraShakeUntil = state.worldTime + 0.18;
+  }
   audioAmbientElapsed += dt;
   if (audioAmbientElapsed >= 0.18) {
     const px = Math.round(state.player.x);
