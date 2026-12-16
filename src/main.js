@@ -1017,8 +1017,24 @@ function tileFromPointer(event) {
 
 function refreshBuildPreview(x = null, y = null) {
   const entry = getSelectedBuildEntry();
-  const targetX = Number.isFinite(x) ? Math.round(x) : Math.round(state.cameraTarget?.x ?? state.player.x);
-  const targetY = Number.isFinite(y) ? Math.round(y) : Math.round(state.cameraTarget?.y ?? state.player.y);
+  let targetX = Number.isFinite(x) ? Math.round(x) : Math.round(state.cameraTarget?.x ?? state.player.x);
+  let targetY = Number.isFinite(y) ? Math.round(y) : Math.round(state.cameraTarget?.y ?? state.player.y);
+  if (entry.type === "raft") {
+    const raft = state.placedObjects.find((object) => object.type === "raft");
+    if (raft) {
+      const width = raft.width || raft.size || 2;
+      const height = raft.height || raft.size || 2;
+      const dx = targetX - (raft.x + width / 2);
+      const dy = targetY - (raft.y + height / 2);
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        targetX = dx >= 0 ? raft.x + width : raft.x - 2;
+        targetY = raft.y;
+      } else {
+        targetX = raft.x;
+        targetY = dy >= 0 ? raft.y + height : raft.y - 2;
+      }
+    }
+  }
   const plan = getBuildSelectionPlan(entry, targetX, targetY, buildingRotation);
   const result = getBuildPlanPreview(state, plan);
   buildPreview = { ...result, x: targetX, y: targetY, type: entry.type || entry.template || entry.id, rotation: buildingRotation, plan };
@@ -1037,7 +1053,9 @@ function refreshBuildPreview(x = null, y = null) {
 
 function selectBuildTarget(tile) {
   if (!tile) return;
-  const existing = state.buildings.find((piece) => piece.x === tile.x && piece.y === tile.y);
+  const existing = state.buildings.filter((piece) => piece.x === tile.x && piece.y === tile.y)
+    .sort((a, b) => ({ roof: 0, chest: 1, door: 2, wall: 3, foundation: 4 }[a.type] ?? 9) -
+      ({ roof: 0, chest: 1, door: 2, wall: 3, foundation: 4 }[b.type] ?? 9))[0];
   if (existing) {
     selectedBuildPiece = existing;
     buildPreview = null;
@@ -1088,6 +1106,12 @@ function setBuildMode(enabled) {
 
 document.querySelector("#build-toggle").addEventListener("click", () => setBuildMode(!buildMode));
 document.querySelector("#build-done").addEventListener("click", () => setBuildMode(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && buildMode) {
+    setBuildMode(false);
+    document.querySelector("#build-toggle").focus();
+  }
+});
 document.querySelector("#build-zoom-in").addEventListener("click", () => {
   state.cameraZoom = clampCameraZoom(state.cameraZoom + 0.12);
 });
