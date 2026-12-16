@@ -100,3 +100,11 @@ test("chunk grid supports padding, deletion and clear", () => {
   grid.clear();
   assert.equal(grid.size, 0);
 });
+
+test("camera Into methods reuse caller-owned output objects",()=>{
+ const c=new Camera2D({x:30,y:410,zoom:1.35});c.resize(800,600);
+ const out={x:0,y:0};const returned=c.worldToScreenInto(out,12.25,8.75,1.2);
+ assert.equal(returned,out);const back={x:0,y:0};c.screenToWorldInto(back,out.x,out.y,1.2);
+ assert.ok(Math.abs(back.x-12.25)<1e-10);assert.ok(Math.abs(back.y-8.75)<1e-10);
+ const bounds={};assert.equal(c.getVisibleWorldBoundsInto(bounds,1),bounds);assert.ok(bounds.minX<bounds.maxX&&bounds.minY<bounds.maxY)
+});

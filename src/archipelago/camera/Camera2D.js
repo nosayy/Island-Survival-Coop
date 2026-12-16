@@ -49,6 +49,36 @@ export class Camera2D {
     };
   }
 
+  worldToScreenInto(out,worldX,worldY,elevation=0) {
+    const projectedX=(worldX-worldY)*this.tileWidth/2;
+    const projectedY=(worldX+worldY)*this.tileHeight/2-elevation*this.elevationStep;
+    out.x=(projectedX-this.x)*this.zoom+this.viewportWidth/2;
+    out.y=(projectedY-this.y)*this.zoom+this.viewportHeight/2;
+    return out;
+  }
+
+  screenToWorldInto(out,screenX,screenY,elevation=0) {
+    const px=(screenX-this.viewportWidth/2)/this.zoom+this.x;
+    const py=(screenY-this.viewportHeight/2)/this.zoom+this.y+elevation*this.elevationStep;
+    const lx=px/(this.tileWidth/2),ly=py/(this.tileHeight/2);
+    out.x=(lx+ly)/2;out.y=(ly-lx)/2;return out;
+  }
+
+  getVisibleWorldBoundsInto(out,padding=0) {
+    const sx0=-this.viewportWidth/2/this.zoom+this.x;
+    const sx1=this.viewportWidth/2/this.zoom+this.x;
+    const sy0=-this.viewportHeight/2/this.zoom+this.y;
+    const sy1=this.viewportHeight/2/this.zoom+this.y;
+    const ax=sx0/(this.tileWidth/2),ay=sy0/(this.tileHeight/2);
+    const bx=sx1/(this.tileWidth/2),by=sy0/(this.tileHeight/2);
+    const cx=sx1/(this.tileWidth/2),cy=sy1/(this.tileHeight/2);
+    const dx=sx0/(this.tileWidth/2),dy=sy1/(this.tileHeight/2);
+    const x0=(ax+ay)/2,x1=(bx+by)/2,x2=(cx+cy)/2,x3=(dx+dy)/2;
+    const y0=(ay-ax)/2,y1=(by-bx)/2,y2=(cy-cx)/2,y3=(dy-dx)/2;
+    out.minX=Math.min(x0,x1,x2,x3)-padding;out.maxX=Math.max(x0,x1,x2,x3)+padding;
+    out.minY=Math.min(y0,y1,y2,y3)-padding;out.maxY=Math.max(y0,y1,y2,y3)+padding;return out;
+  }
+
   worldToScreen(worldX, worldY, { elevation = 0 } = {}) {
     const projected = projectIso(worldX, worldY, {
       tileWidth: this.tileWidth, tileHeight: this.tileHeight,

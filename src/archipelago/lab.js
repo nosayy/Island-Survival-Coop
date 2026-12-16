@@ -1,5 +1,5 @@
 import { Camera2D } from "./camera/Camera2D.js";
-import { Canvas2DRenderer, getTerrainCullVerticalBounds, intersectsViewportRect } from "./render/Canvas2DRenderer.js";
+import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect } from "./render/Canvas2DRenderer.js";
 import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngineLabScene.js";
 import { SpriteCache } from "./engine/spriteCache.js";
 import { moveWithSliding } from "./engine/physics.js";
@@ -31,6 +31,7 @@ let lastUpdateMs = 0;
 let renderScale = 1.5;
 let inputX = 0, inputY = 0;
 const collisionCandidates = [];
+const visibleBounds = {}, cullBounds = {}, screenPoint = {}, centerWorld = {}, pointerWorld = {};
 let visibleTileCount = 0;
 let visibleEntityCount = 0;
 let visibleChunkCount = 0;
@@ -66,7 +67,7 @@ function drawFrame(timestamp) {
       const steer=Math.sin(entity.phase*.7);
       const dx=(entity.directionX*entity.speed+steer*.18)*dt;
       const dy=(entity.directionY*entity.speed-steer*.18)*dt;
-      const moved=moveWithSliding(entity,dx,dy,scene.island,scene.spatialGrid,collisionCandidates,{radius:entity.collisionRadius});
+      const moved=moveWithSliding(entity,dx,dy,scene.island,scene.spatialGrid,collisionCandidates,entity.collisionRadius);
       if(!moved){entity.directionX=-entity.directionX;entity.directionY=-entity.directionY}
       scene.spatialGrid.update(entity);
       entity.pivotWorldX=entity.x;entity.pivotWorldY=entity.y;entity.sortDepth=entity.x+entity.y;
@@ -259,7 +260,7 @@ function draw(timestamp) {
   const height = window.innerHeight;
   renderer.setZoom(camera.zoom);
   renderer.clear(width, height);
-  const bounds = camera.getVisibleWorldBounds(2);
+  const bounds = camera.getVisibleWorldBoundsInto(visibleBounds,2);
   visibleTileCount = 0;
   visibleEntityCount = 0;
   visibleChunkCount = scene.island.chunks.getVisible(bounds, 0).length;
@@ -277,11 +278,10 @@ function draw(timestamp) {
       const y = depth - x;
       const item = scene.renderTileGrid[y]?.[x];
       if (!item) continue;
-      const screen = camera.worldToScreen(item.tileX, item.tileY);
+      const screen = camera.worldToScreenInto(screenPoint,item.tileX,item.tileY);
       const halfWidth = renderer.tileWidth * camera.zoom / 2 + 2;
-      const verticalBounds = getTerrainCullVerticalBounds(
-        screen.y, renderer.tileHeight, renderer.elevationStep, camera.zoom, item.corners,
-        Math.max(item.eastDrop, item.southDrop)
+      const verticalBounds = getTerrainCullVerticalBoundsInto(
+        cullBounds,screen.y,renderer.tileHeight,renderer.elevationStep,camera.zoom,item.corners,Math.max(item.eastDrop,item.southDrop)
       );
       if (!intersectsViewportRect(
         screen.x, verticalBounds.centerY, halfWidth, verticalBounds.halfHeight, width, height
@@ -295,7 +295,7 @@ function draw(timestamp) {
   for (const entity of scene.renderables) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
-    const screen = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
+    const screen = camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
     const visualPad = entity.type === "tree" || entity.type === "rock" ? 42 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
     if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
@@ -307,12 +307,12 @@ function draw(timestamp) {
   }
 
   if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
-  const center = camera.getCenterWorld();
+  const center = camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
   let pointerTile = "—";
   if (lastPointer) {
-    let point = camera.screenToWorld(lastPointer.x, lastPointer.y);
+    let point = camera.screenToWorldInto(pointerWorld,lastPointer.x,lastPointer.y);
     let tile = scene.island.getTile(Math.round(point.x), Math.round(point.y));
-    point = camera.screenToWorld(lastPointer.x, lastPointer.y, { elevation: tile?.elevation ?? 0 });
+    point = camera.screenToWorldInto(pointerWorld,lastPointer.x,lastPointer.y,tile?.elevation??0);
     pointerTile = "[" + Math.round(point.x) + ", " + Math.round(point.y) + "]";
   }
   const isAnimating = followEnabled || pointers.size > 0 || scene.stressEnabled || inputX !== 0 || inputY !== 0;
