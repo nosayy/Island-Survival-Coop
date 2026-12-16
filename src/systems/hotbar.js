@@ -47,12 +47,22 @@ export function consumeCoconut(state) {
   return { ok: true, item: "coconut" };
 }
 
+export function consumeCrabMeat(state) {
+  if (!state?.inventory || !state?.player ||
+      !Number.isSafeInteger(state.inventory.crab_meat) || state.inventory.crab_meat < 1 ||
+      !removeItem(state.inventory, "crab_meat", 1)) {
+    return { ok: false, reason: "missing_item" };
+  }
+  state.player.hunger = Math.min(100, Math.max(0, state.player.hunger) + 18);
+  return { ok: true, item: "crab_meat" };
+}
+
 export function useHotbarItem(state, hotbar, slot) {
   if (!Array.isArray(hotbar) || !Number.isInteger(slot) || slot < 0 || slot >= HOTBAR_SIZE) {
     return { ok: false, reason: "invalid_slot" };
   }
   const itemId = hotbar[slot];
   if (!itemId || !Object.hasOwn(ITEM_DATA, itemId)) return { ok: false, reason: "empty_slot" };
-  if (itemId === "coconut") return consumeCoconut(state);
+  if (itemId === "coconut") return consumeCoconut(state);\n  if (itemId === "crab_meat") return consumeCrabMeat(state);
   return { ok: false, reason: "not_usable" };
 }
