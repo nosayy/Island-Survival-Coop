@@ -437,3 +437,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Automatický test overuje zobrazenie stopy, jej súradnice a odstránenie po objavení skrýše.
 - Automatické CI overenie: čaká na aktuálny workflow Node.js 24.
 - Android kontrola čitateľnosti a pochopenia mapovej stopy: čaká na fyzický test.
+
+
+### M1-D — mapa: legenda mapovej indície
+- [x] Legenda mapy rozlišuje hráča, objavené miesta a prerušovanú stopu skrytej skrýše.
+- [x] Legenda stopy sa zobrazuje iba po získaní mapovej indície a zmizne po objavení skrýše; text mapy zodpovedá aktuálnemu stavu.
+- [x] Zavrieť mapu možno dotykovým cieľom 44×44 px; automatický test kontroluje vykreslenie a zánik prerušovanej stopy po objavení skrýše.
+- [ ] Android overenie čitateľnosti legendy a dotykového cieľa zostáva otvorené.
