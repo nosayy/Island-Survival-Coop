@@ -1,3 +1,31 @@
+export function getMovementIntent(input = {}, keys = new Set(), locked = false) {
+  if (locked) {
+    return { x: 0, y: 0, movementAmount: 0, sprinting: false, dodge: false };
+  }
+
+  let x = Number.isFinite(input.x) ? input.x : 0;
+  let y = Number.isFinite(input.y) ? input.y : 0;
+  x += keys.has("a") || keys.has("arrowleft") ? -1 : 0;
+  x += keys.has("d") || keys.has("arrowright") ? 1 : 0;
+  y += keys.has("w") || keys.has("arrowup") ? -1 : 0;
+  y += keys.has("s") || keys.has("arrowdown") ? 1 : 0;
+
+  const length = Math.hypot(x, y);
+  const movementAmount = Math.min(1, length);
+  if (length > 0) {
+    x /= length;
+    y /= length;
+  }
+
+  return {
+    x,
+    y,
+    movementAmount,
+    sprinting: Boolean(input.sprint) || keys.has("shift"),
+    dodge: Boolean(input.dodge)
+  };
+}
+
 export function getMovementSpeed(baseSpeed, options = {}) {
   if (!Number.isFinite(baseSpeed) || baseSpeed <= 0) return 0;
   const stealth = Boolean(options?.stealth);
