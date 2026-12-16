@@ -1,5 +1,5 @@
 import { Camera2D } from "./camera/Camera2D.js";
-import { Canvas2DRenderer } from "./render/Canvas2DRenderer.js";
+import { Canvas2DRenderer, intersectsViewportRect } from "./render/Canvas2DRenderer.js";
 import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngineLabScene.js";
 
 const canvas = document.querySelector("#lab");
@@ -20,8 +20,7 @@ let dirty = true;
 let debugEnabled = false;
 let followEnabled = false;
 let fps = 0;
-let fpsSampleStart = 0;
-let fpsSampleFrames = 0;
+let fpsLastFrameTime = 0;
 let lastFrameTime = 0;
 let lastDrawMs = 0;
 let visibleTileCount = 0;
@@ -53,7 +52,9 @@ function drawFrame(timestamp) {
   }
   lastFrameTime = timestamp;
   draw(timestamp);
-  if (followEnabled && !document.hidden) frameHandle = requestAnimationFrame(drawFrame);
+  if ((followEnabled || pointers.size > 0) && !document.hidden) {
+    frameHandle = requestAnimationFrame(drawFrame);
+  }
 }
 
 function resize() {
@@ -88,6 +89,12 @@ function drawDebugOverlay(width, height, bounds) {
       const points = worldCorners.map(([worldX, worldY, elevation]) =>
         camera.worldToScreen(worldX, worldY, { elevation })
       );
+      const center = camera.worldToScreen(x, y, { elevation: tile?.elevation ?? 0 });
+      const verticalPad = renderer.tileHeight * zoom / 2 + renderer.elevationStep * 3.2 * zoom + 2;
+      if (!intersectsViewportRect(
+        center.x, center.y, renderer.tileWidth * zoom / 2 + 2,
+        verticalPad, width, height
+      )) continue;
       ctx.beginPath();
       points.forEach((point, index) => {
         if (index) ctx.lineTo(renderer.snap(point.x), renderer.snap(point.y));
@@ -129,6 +136,8 @@ function drawDebugOverlay(width, height, bounds) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const pivot = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
+    const visualPad = entity.type === "tree" ? 32 * (entity.scale ?? 1) * zoom : 20 * zoom;
+    if (!intersectsViewportRect(pivot.x, pivot.y, visualPad, visualPad, width, height)) continue;
     ctx.strokeStyle = "rgba(80,240,130,.95)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -234,6 +243,10 @@ function draw(timestamp) {
       const item = scene.renderTileGrid[y]?.[x];
       if (!item) continue;
       const screen = camera.worldToScreen(item.tileX, item.tileY);
+      const halfWidth = renderer.tileWidth * camera.zoom / 2 + 2;
+      const halfHeight = renderer.tileHeight * camera.zoom / 2 +
+        renderer.elevationStep * 3.2 * camera.zoom + 2;
+      if (!intersectsViewportRect(screen.x, screen.y, halfWidth, halfHeight, width, height)) continue;
       renderer.drawTile(screen.x, screen.y, item.tile.material, item.tile.elevation,
         item.eastDrop, item.southDrop, item.corners);
       visibleTileCount += 1;
@@ -244,6 +257,8 @@ function draw(timestamp) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const screen = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
+    const visualPad = entity.type === "tree" ? 32 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
+    if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
     if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
     else if (entity.type === "wall") renderer.drawWall(screen.x, screen.y);
     else if (entity.type === "player") renderer.drawPlayer(screen.x, screen.y);
@@ -259,13 +274,13 @@ function draw(timestamp) {
     point = camera.screenToWorld(lastPointer.x, lastPointer.y, { elevation: tile?.elevation ?? 0 });
     pointerTile = "[" + Math.round(point.x) + ", " + Math.round(point.y) + "]";
   }
-  fpsSampleFrames += 1;
-  if (!fpsSampleStart) fpsSampleStart = timestamp;
-  if (timestamp - fpsSampleStart >= 500) {
-    fps = fpsSampleFrames * 1000 / Math.max(1, timestamp - fpsSampleStart);
-    fpsSampleStart = timestamp;
-    fpsSampleFrames = 0;
+  const isAnimating = followEnabled || pointers.size > 0;
+  if (isAnimating && fpsLastFrameTime > 0) {
+    const frameDelta = Math.max(1, timestamp - fpsLastFrameTime);
+    const instantaneousFps = 1000 / frameDelta;
+    fps = fps ? fps * 0.8 + instantaneousFps * 0.2 : instantaneousFps;
   }
+  fpsLastFrameTime = isAnimating ? timestamp : 0;
   lastDrawMs = performance.now() - drawStarted;
   stats.textContent =
     "FPS pri pohybe: " + (fps ? fps.toFixed(0) : "—") + " · Render: " + lastDrawMs.toFixed(1) + " ms\n" +

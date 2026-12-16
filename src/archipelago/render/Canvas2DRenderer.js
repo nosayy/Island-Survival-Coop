@@ -1,3 +1,8 @@
+export function intersectsViewportRect(x, y, halfWidth, halfHeight, viewportWidth, viewportHeight) {
+  return x + halfWidth >= 0 && x - halfWidth <= viewportWidth &&
+    y + halfHeight >= 0 && y - halfHeight <= viewportHeight;
+}
+
 const MATERIALS = Object.freeze({
   water: "#285f70", sand: "#bba778", grass: "#557d54", rock: "#777d7a"
 });

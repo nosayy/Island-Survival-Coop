@@ -872,3 +872,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Obdĺžnikový hitbox steny sa premieta v rovnakej výškovej hladine ako pivot steny.
 - [x] Terénny render prechádza iba viditeľný rozsah dlaždíc v poradí `worldX + worldY`, namiesto prechádzania celého ostrova pri každom frame.
 - [x] Testovacia scéna má predpočítanú mriežku render dát a demonštračnú stenu pre kontrolu box hitboxu.
+
+
+### Engine Lab — frame-time meranie a screen-space culling
+- [x] Počas držania pointera a vo follow režime render loop beží každý RAF frame; po uvoľnení sa vráti k event-driven prekresleniu.
+- [x] FPS sa počíta z časových rozdielov skutočne vykreslených snímok počas aktívneho gesta, nie z počtu pointer udalostí.
+- [x] Dlaždice, entity aj debug mriežka používajú screen-space viewport intersection po hrubom world/chunk cullingu; mimoobrazovkové bunky sa nekreslia.
+- [x] Pridaný test viewport intersection vrátane buniek dotýkajúcich sa okraja obrazovky.
+- [ ] Nový screenshot artifact musí potvrdiť nižší počet render operácií v landscape aj portrait; fyzické Android FPS stále čaká.

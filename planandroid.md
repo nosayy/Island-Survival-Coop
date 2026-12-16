@@ -1348,3 +1348,6 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] Debug overlay musí zobraziť aj demonštračnú stenu: zelený box hitbox a červený pivot na zemi.
 
 - [ ] Pri zapnutom overlayi skontrolovať, že čiary mriežky a žlté zvýraznenie presne kopírujú nerovné rohy svahu, nie iba rovný diamant.
+
+- [ ] Počas nepretržitého ťahania musí FPS panel ukazovať obnovovaciu frekvenciu render loopu (nie iba počet dotykových udalostí).
+- [ ] V portrait nesmie renderer kresliť všetkých 4096 buniek, ak sú mimo obrazovky; porovnať Tiles/Draw ops s landscape.

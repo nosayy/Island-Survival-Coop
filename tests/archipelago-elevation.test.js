@@ -127,3 +127,12 @@ test("render data is precomputed per tile and per chunk", () => {
   assert.equal(scene.renderChunks.size, scene.island.chunks.size);
   assert.ok(scene.renderTiles.every((item, index, list) => index === 0 || list[index - 1].depth <= item.depth));
 });
+
+
+test("viewport culling rejects off-screen tiles and keeps intersecting edge tiles", async () => {
+  const { intersectsViewportRect } = await import("../src/archipelago/render/Canvas2DRenderer.js");
+  assert.equal(intersectsViewportRect(50, 50, 20, 10, 100, 100), true);
+  assert.equal(intersectsViewportRect(-21, 50, 20, 10, 100, 100), false);
+  assert.equal(intersectsViewportRect(110, 50, 20, 10, 100, 100), true);
+  assert.equal(intersectsViewportRect(110.1, 50, 10, 10, 100, 100), false);
+});
