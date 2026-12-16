@@ -385,7 +385,10 @@ function handleCraftResult(result) {
 
 function updateNeedsUI() {
   for (const key of ["health", "hunger", "thirst", "temperature"]) {
-    document.getElementById(key).value = state.player[key];
+    const meter = document.getElementById(key);
+    const value = Math.max(0, Math.min(100, Number(state.player[key]) || 0));
+    meter.value = value;
+    meter.style.setProperty("--fill", String(value));
   }
   const moodles = document.querySelector("#moodles");
   const active = getActiveMoodles(state.player);
