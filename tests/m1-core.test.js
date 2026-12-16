@@ -42,6 +42,21 @@ test("starter island guarantees three nearby wood pickups for the opening axe", 
   }
 });
 
+test("starter island guarantees two nearby stone pickups across 100 seeds", () => {
+  for (let seed = 0; seed < 100; seed += 1) {
+    const island = createIsland(seed);
+    const starterStone = island.resources.filter((resource) =>
+      resource.starterSupply === true &&
+      resource.type === "stone" &&
+      resource.amount === 1 &&
+      isLand(island, resource.x, resource.y) &&
+      Math.hypot(resource.x - 18, resource.y - 18) <= 6
+    );
+    assert.equal(starterStone.length, 2, `seed ${seed} should have exactly two nearby starter stone pickups`);
+    assert.equal(new Set(starterStone.map((resource) => `${resource.x},${resource.y}`)).size, 2);
+  }
+});
+
 test("starter island generates deterministic axe-harvestable trees on land", () => {
   const first = createIsland(1847);
   const second = createIsland(1847);
