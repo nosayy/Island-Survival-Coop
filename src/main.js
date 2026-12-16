@@ -763,6 +763,9 @@ function setBuildMode(enabled) {
   buildUpgradeMode = false;
   selectedUpgradeId = null;
   state.buildUpgradePreview = null;
+  document.querySelector("#build-upgrade").setAttribute("aria-pressed", "false");
+  document.querySelector("#build-upgrade").textContent = "Spevniť";
+  document.querySelector("#build-place").textContent = "POSTAVIŤ";
   document.querySelector("#build-toggle").classList.toggle("selected", buildMode);
   document.querySelector("#build-toggle").textContent = buildMode ? "Zavrieť stavbu" : "Stavať";
   if (buildMode) {
@@ -903,6 +906,13 @@ function updateBuildLinePreview(end) {
 
 document.querySelector("#build-line").addEventListener("click", (event) => {
   buildLineMode = !buildLineMode;
+  if (buildLineMode) {
+    buildUpgradeMode = false;
+    selectedUpgradeId = null;
+    state.buildUpgradePreview = null;
+    document.querySelector("#build-upgrade").setAttribute("aria-pressed", "false");
+    document.querySelector("#build-upgrade").textContent = "Spevniť";
+  }
   buildLineAnchor = null;
   buildLineEnd = null;
   buildLinePreviews = [];
