@@ -1,7 +1,7 @@
 import { addItem, hasItems, spendItems, weightOf, ITEM_DATA } from "./inventory.js";
 
 export const RECIPES = {
-  stone_axe: { label: "Kamenná sekera", costs: { wood: 3, stone: 2 }, result: "stone_axe" },
+  undefined
   campfire: { label: "Ohnisko", costs: { wood: 4, stone: 2 }, result: "campfire" },
   raft: { label: "Plť 2×2", costs: { wood: 7, fiber: 4 }, result: "raft" }
 };
