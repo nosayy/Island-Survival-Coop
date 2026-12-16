@@ -25,6 +25,9 @@ export function collectNearbyResource(state, range = 1.55) {
   }
   const resource = findNearbyResource(state.island.resources, state.collected, state.player, range);
   if (!resource) return { ok: false, reason: "none_nearby" };
+  if (resource.requiresTool && (state.inventory[resource.requiresTool] ?? 0) < 1) {
+    return { ok: false, reason: "tool_required", requiredTool: resource.requiresTool, resource };
+  }
   const amount = resource.amount ?? 1;
   if (!addItem(state.inventory, resource.type, amount)) {
     return { ok: false, reason: "inventory_rejected", resource };
@@ -43,7 +46,8 @@ export function listNearbyItems(state, range = 3.5) {
     const distance = Math.hypot(resource.x - state.player.x, resource.y - state.player.y);
     if (distance <= range) items.push({
       key: "resource:" + resource.id, source: "resource", sourceId: resource.id,
-      type: resource.type, amount: resource.amount ?? 1, distance
+      type: resource.type, amount: resource.amount ?? 1, distance,
+      requiresTool: resource.requiresTool
     });
   }
   for (const item of state.groundItems) {
@@ -60,6 +64,9 @@ export function listNearbyItems(state, range = 3.5) {
 export function collectNearbyItem(state, key, range = 3.5) {
   const item = listNearbyItems(state, range).find((candidate) => candidate.key === key);
   if (!item) return { ok: false, reason: "out_of_reach" };
+  if (item.requiresTool && (state.inventory[item.requiresTool] ?? 0) < 1) {
+    return { ok: false, reason: "tool_required", requiredTool: item.requiresTool };
+  }
   if (!addItem(state.inventory, item.type, item.amount)) {
     return { ok: false, reason: "inventory_rejected" };
   }
