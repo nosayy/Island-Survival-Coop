@@ -750,3 +750,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] X-ray interiéru zostáva oddelený od vonkajšieho ghost efektu.
 - [ ] Overiť vizuálne pri všetkých orientáciách strechy a pri stenách bez strechy.
 - [ ] Opraviť automatický screenshot scenár chatrče: cieľ sa vyberá skenovaním voľných pozícií, nie pevným klikom na obsadené miesto.
+
+
+## X-ray ghost — lokálne prekrytie prednou stenou (2026-12-16)
+- [x] Pridaná geometrická vzdialenosť bodu hráča od segmentu steny; mimo interiéru sa spriehľadní iba konkrétny predný panel, ktorý prekrýva postavu.
+- [x] Vnútorný režim zostáva samostatný: pri hráčovi v miestnosti sa predné steny spriehľadnia na 25 %, zadné zostávajú nepriehľadné.
+- [x] Zúžená vzdialenosť aktivácie strechy pri otvorených dverách z 2,5 na 1,35 dlaždice, aby sa interiér neodhaľoval pri obyčajnom obchádzaní stavby.
+- [ ] Overiť všetky štyri strany, rotácie stien, dvere a viacero miestností na reálnych screenshotoch a Androide.
+- Zmena: `src/engine/renderer.js`; kolízna a stavebná logika nedotknutá.
