@@ -398,5 +398,6 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Upozornenia používajú iba existujúce survival hodnoty; nepridávajú neexistujúce stavy zranenia ani otravy.
 - [x] Pridané automatické testy prahov, chýbajúcich hodnôt a teplotných extrémov.
 - [x] Rozloženie upravené pre portrait/landscape a upozornenia sa skryjú spolu s HUD.
+- [x] DOM prvky Moodles sa obnovujú iba pri zmene aktívnych upozornení, nie pri každom render frame; CI 140/140.
 - Automatické CI overenie: **140/140 testov úspešných**, 0 zlyhaní (Node.js 24, run `49841432428`).
 - Android vizuálna kontrola: čaká na fyzický test.
