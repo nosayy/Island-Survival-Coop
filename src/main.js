@@ -7,6 +7,7 @@ import { collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNe
 import { getMovementSpeed, getDodgeStep } from "./systems/movement.js";
 import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
+import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -34,6 +35,8 @@ let dodgeRemaining = 0;
 let dodgeCooldown = 0;
 let dodgeDirection = { x: 0, y: 1 };
 let autosaveElapsed = 0;
+let gamePaused = document.visibilityState === "hidden";
+const debugEnabled = new URLSearchParams(window.location.search).get("debug") === "1";
 
 const toast = (message) => {
   const element = document.querySelector("#toast");
@@ -134,9 +137,51 @@ document.querySelector("#save-button").addEventListener("click", () => {
 
 const saveSafely = () => saveGame(state);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") saveSafely();
+  if (document.visibilityState === "hidden") {
+    gamePaused = true;
+    saveSafely();
+  } else {
+    last = performance.now();
+    gamePaused = false;
+  }
 });
-window.addEventListener("pagehide", saveSafely);
+window.addEventListener("pagehide", () => {
+  gamePaused = true;
+  saveSafely();
+});
+window.addEventListener("pageshow", () => {
+  if (document.visibilityState === "visible") {
+    last = performance.now();
+    gamePaused = false;
+  }
+});
+
+const debugToggle = document.querySelector("#debug-toggle");
+const debugPanel = document.querySelector("#debug-panel");
+const debugClose = document.querySelector("#debug-close");
+debugToggle.hidden = !debugEnabled;
+debugToggle.addEventListener("click", () => {
+  if (debugEnabled) debugPanel.hidden = !debugPanel.hidden;
+});
+debugClose.addEventListener("click", () => { debugPanel.hidden = true; });
+debugPanel.addEventListener("click", (event) => {
+  const action = event.target.closest("[data-debug-action]")?.dataset.debugAction;
+  if (!action || !debugEnabled) return;
+  let message = "Debug akcia sa nepodarila.";
+  if (action === "resources" && grantDebugResources(state.inventory)) {
+    message = "Debug: pridané základné suroviny.";
+    updateInventoryUI();
+  } else if (action === "time" && toggleDebugTime(state)) {
+    message = "Debug: čas prepnutý na " + (state.worldTime % 1200 < 600 ? "deň." : "noc.");
+  } else if (action === "heal" && healDebugPlayer(state.player)) {
+    message = "Debug: postava obnovená.";
+    updateNeedsUI();
+  } else if (action === "teleport" && teleportDebugPlayerToSpawn(state)) {
+    message = "Debug: presun na stred ostrova.";
+  }
+  saveSafely();
+  toast(message);
+});
 
 document.addEventListener("toggle-stealth", () => {
   state.player.stealth = !state.player.stealth;
@@ -152,6 +197,10 @@ document.querySelectorAll(".slot").forEach((element) => {
 });
 
 function frame(now) {
+  if (gamePaused) {
+    requestAnimationFrame(frame);
+    return;
+  }
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   state.worldTime += dt;
@@ -159,10 +208,12 @@ function frame(now) {
 
   const { input, keys } = controls;
   const inventoryOpen = !document.querySelector("#inventory-screen").hidden;
-  let x = inventoryOpen ? 0 : input.x
+  const debugOpen = debugEnabled && !debugPanel.hidden;
+  const uiOpen = inventoryOpen || debugOpen;
+  let x = uiOpen ? 0 : input.x
     + (keys.has("a") || keys.has("arrowleft") ? -1 : 0)
     + (keys.has("d") || keys.has("arrowright") ? 1 : 0);
-  let y = inventoryOpen ? 0 : input.y
+  let y = uiOpen ? 0 : input.y
     + (keys.has("w") || keys.has("arrowup") ? -1 : 0)
     + (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
   const length = Math.hypot(x, y);
@@ -207,7 +258,7 @@ function frame(now) {
   if (movementAmount > 0.05) state.player.facing = { x, y };
 
   updateNeeds(state.player, dt);
-  if (!inventoryOpen && input.action && !actionLatch) {
+  if (!uiOpen && input.action && !actionLatch) {
     interact();
     actionLatch = true;
   }
