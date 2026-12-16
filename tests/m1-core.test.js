@@ -781,7 +781,7 @@ test("island generation creates one deterministic shoreline wreck landmark", () 
   const first = createIsland(1847);
   const second = createIsland(1847);
   assert.deepEqual(first.landmarks, second.landmarks);
-  assert.equal(first.landmarks.length, 4);
+  assert.equal(first.landmarks.length, 7);
   assert.equal(first.landmarks[0].type, "wreck");
   assert.equal(first.landmarks[0].name, "Vrak na pobreží");
   assert.equal(first.landmarks[1].type, "lookout");
@@ -793,11 +793,51 @@ test("island generation creates one deterministic shoreline wreck landmark", () 
   assert.equal(first.landmarks[3].type, "cache");
   assert.equal(first.landmarks[3].requiresDiscovery, "lookout-1");
   assert.equal(first.landmarks[3].name, "Zakopaná skrýša");
+  assert.equal(first.landmarks[4].type, "cave");
+  assert.equal(first.landmarks[4].id, "cave-1");
+  assert.equal(first.landmarks[5].type, "map_bottle");
+  assert.equal(first.landmarks[5].id, "map-1");
+  assert.equal(first.landmarks[6].type, "suitcase");
+  assert.equal(first.landmarks[6].id, "suitcase-1");
+  assert.ok(first.landmarks.every((point, index) => first.landmarks.slice(index + 1)
+    .every((other) => Math.hypot(point.x - other.x, point.y - other.y) >= 4)));
   assert.notDeepEqual(
     [first.landmarks[0].x, first.landmarks[0].y],
     [first.landmarks[1].x, first.landmarks[1].y]
   );
   assert.equal(first.landmarks.every((point) => point.x >= 0 && point.y >= 0), true);
+});
+
+test("map bottle records a persistent clue without requiring backpack space", () => {
+  const island = createIsland(1847);
+  const bottle = island.landmarks.find((point) => point.type === "map_bottle");
+  const inventory = createInventory(); inventory.wood = 8;
+  const state = { island, player: { x: bottle.x, y: bottle.y }, inventory,
+    discoveredLandmarks: new Set(), lootedLandmarks: new Set(), mapClue: false };
+  assert.deepEqual(discoverNearbyLandmarks(state), [bottle]);
+  assert.equal(findNearbyLandmark(state), bottle);
+  assert.deepEqual(searchLandmark(state, bottle), { ok: true, reward: {}, mapClue: true });
+  assert.equal(state.mapClue, true);
+  assert.equal(searchLandmark(state, bottle).reason, "already_looted");
+});
+
+test("cave and suitcase rewards are one-time and stay available when backpack is full", () => {
+  const island = createIsland(1847);
+  const cave = island.landmarks.find((point) => point.type === "cave");
+  const suitcase = island.landmarks.find((point) => point.type === "suitcase");
+  const inventory = createInventory(); inventory.wood = 8;
+  const state = { island, player: { x: cave.x, y: cave.y }, inventory,
+    discoveredLandmarks: new Set(), lootedLandmarks: new Set() };
+  discoverNearbyLandmarks(state);
+  assert.equal(searchLandmark(state, cave).reason, "inventory_full");
+  assert.equal(state.lootedLandmarks.has(cave.id), false);
+  inventory.wood = 0;
+  assert.deepEqual(searchLandmark(state, cave), { ok: true, reward: { stone: 2, fiber: 2 } });
+  assert.equal(searchLandmark(state, cave).reason, "already_looted");
+  state.player = { x: suitcase.x, y: suitcase.y }; discoverNearbyLandmarks(state);
+  inventory.wood = 8;
+  assert.equal(searchLandmark(state, suitcase).reason, "inventory_full");
+  assert.equal(state.lootedLandmarks.has(suitcase.id), false);
 });
 
 test("lookout is a discoverable landmark but does not expose a wreck loot action", () => {
