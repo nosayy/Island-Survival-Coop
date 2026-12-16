@@ -529,6 +529,12 @@ export function getBuildPlanPreview(state, plan) {
       : { valid: false, reason: "missing_materials", cost: plan.costs };
   }
   if (plan.tiles.some((tile) => !isLand(state.island, tile.x, tile.y))) return { valid: false, reason: "not_land" };
+  for (const item of plan.placedItems || []) {
+    if ((state.placedObjects || []).some((object) =>
+      object.type === item.type && object.x === item.x && object.y === item.y)) {
+      return { valid: false, reason: "occupied" };
+    }
+  }
   const simulated = { ...state, buildings: [...state.buildings] };
   for (const piece of plan.pieces) {
     const result = getBuildingPreview({ ...simulated, inventory: state.inventory }, piece.type, piece.x, piece.y, piece.rotation);
