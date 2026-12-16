@@ -566,6 +566,7 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Safe-area insets a systémové gestá Androidu neblokujú žiadne ovládanie.
 - [ ] Päťslotový hotbar a swipe-up fungujú pri bežnom hraní bez nechceného použitia predmetu pri krátkom ťuknutí.
 - [ ] Vizuál landmarkov, surovín, budov a hráča používa konzistentný izometrický uhol, mierku, tieň a materiály.
+- [ ] Porovnať základňu tieňa a svetlého okraja landmarkov so zberateľnými surovinami pri dennom aj nočnom osvetlení; overiť, že jemný okraj nezlieva objekty s terénom.
 - [ ] Pri zníženom výkone zostáva čitateľnosť objektov a akčných ikon zachovaná.
 - Poznámka: CSS úpravy sú implementované, ale žiadny bod sa nezaškrtne bez fyzickej Android kontroly.
 
