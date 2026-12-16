@@ -1,7 +1,7 @@
 import { isLand } from "../world/islandGen.js";
 import { removeItem } from "./inventory.js";
 
-const PLACEABLE_TYPES = new Set(["campfire", "raft"]);
+const PLACEABLE_TYPES = new Set(["campfire", "raft", "crab_trap"]);
 
 function findRaftWaterTile(island, player, placedObjects) {
   const originX = Math.round(player.x);
@@ -38,16 +38,21 @@ export function placeInventoryObject(state, type) {
   }
 
   let position;
-  if (type === "campfire") {
+  if (type === "campfire" || type === "crab_trap") {
     const x = Math.round(state.player.x);
     const y = Math.round(state.player.y);
     if (!isLand(state.island, x, y)) {
       return { ok: false, reason: "Ohnisko môžeš rozložiť iba na pevnej zemi." };
     }
+    if (type === "crab_trap") {
+      const shoreline = !isLand(state.island, x - 1, y) || !isLand(state.island, x + 1, y) ||
+        !isLand(state.island, x, y - 1) || !isLand(state.island, x, y + 1);
+      if (!shoreline) return { ok: false, reason: "Krabiu pascu umiestni na okraj pobrežia." };
+    }
     const occupied = state.placedObjects.some((object) =>
-      object.type === "campfire" && Math.hypot(object.x - x, object.y - y) < 1
+      object.type === type && Math.hypot(object.x - x, object.y - y) < 1
     );
-    if (occupied) return { ok: false, reason: "Na tomto mieste už stojí ohnisko." };
+    if (occupied) return { ok: false, reason: type === "crab_trap" ? "Na tomto mieste už stojí pasca." : "Na tomto mieste už stojí ohnisko." };
     position = { x, y };
   } else {
     position = findRaftWaterTile(state.island, state.player, state.placedObjects);
