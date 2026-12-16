@@ -86,6 +86,14 @@ try {
       errors,
     });
 
+    if (scenario.build) {
+      await page.locator("#build-done").click();
+      await page.waitForFunction(() => !document.body.classList.contains("build-mode"));
+      const restoredHotbar = await page.locator(".hotbar").evaluate((element) => getComputedStyle(element).display);
+      if (restoredHotbar === "none") errors.push("Closing build mode did not restore the hotbar.");
+      results[results.length - 1].errors = errors;
+    }
+
     await context.close();
   }
 } finally {
