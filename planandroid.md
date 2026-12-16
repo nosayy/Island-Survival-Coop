@@ -1067,3 +1067,22 @@ Používateľ výslovne uviedol, že celý systém stavania chce prerobiť podľ
 - [ ] Oheň — postavenie a používanie ešte potvrdiť.
 
 **Pravidlo pre ďalší vývoj:** stavanie je blokované do dodania používateľovho nového návrhu. Ostatné potvrdené oblasti sa považujú za Androidom otestované; neopakovať ich testy bez dôvodu alebo novej zmeny.
+
+---
+
+## Budúca Android vizuálna akceptácia — kompletný 2.5D štandard
+
+**Toto nie je požiadavka na okamžité testovanie.** Nižšie uvedené kontroly sa aktivujú až po implementácii príslušných assetov/systémov. Nežiadať používateľa testovať neimplementované prvky a nezaškrtávať ich podľa screenshotu samotného assetu.
+
+- [ ] Mapa má prirodzené pobrežie, čitateľné materiály terénu a plynulé prechody biomov bez rušivej štvorcovej mriežky.
+- [ ] Výškové úrovne, útesy, svahy, jaskyne, mosty a schody majú správnu izometrickú geometriu a priechodnosť.
+- [ ] Vegetácia má rôzne rozpoznateľné siluety, primeranú mierku, tiene a správne prekrytie hráča.
+- [ ] Suroviny a predmety sú rozpoznateľné pri bežnom zoome a odlíšené od dekorácií.
+- [ ] Všetky objekty majú správny kontakt so zemou/vodou a ich vizuál zodpovedá interakčným plochám.
+- [ ] Stavby a konštrukčné diely sa vizuálne napájajú bez medzier, deformácií a miešania perspektív — testovať až po používateľom schválenom novom stavebnom systéme.
+- [ ] Postavy a zvieratá majú správnu mierku, pivots, animácie a hĺbkové prekrytie.
+- [ ] Tiene, deň/noc, oheň, dážď, hmla a voda sú konzistentné a neprekryjú dôležité herné informácie.
+- [ ] Všetky assety zostávajú čitateľné pri bežnom zoome v portrait aj landscape režime.
+- [ ] Výkon zostáva stabilný pri väčšom množstve vegetácie, objektov, postáv a efektov.
+
+Pri každom vykonanom teste uviesť commit/verziu hry, zariadenie, orientáciu a screenshot. Automatické testy a screenshoty z vývojového prostredia nenahrádzajú fyzické Android potvrdenie.
