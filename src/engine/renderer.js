@@ -318,6 +318,23 @@ export function render(ctx, canvas, state) {
       ctx.strokeStyle = "#e0c18c"; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(-8, -8); ctx.lineTo(30 + paddle, -30 - paddle * 0.25); ctx.stroke();
       ctx.fillStyle = "#e0c18c"; ctx.beginPath(); ctx.ellipse(30 + paddle, -30 - paddle * 0.25, 5, 12, angle, 0, Math.PI * 2); ctx.fill();
+      if (object.anchored === true) {
+        ctx.strokeStyle = "#c8d0d0";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 25);
+        ctx.lineTo(0, 48);
+        ctx.stroke();
+        ctx.fillStyle = "#9ca9aa";
+        ctx.strokeStyle = "#e0e5df";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 50, 7, Math.PI * 0.1, Math.PI * 0.9);
+        ctx.lineTo(-11, 42);
+        ctx.moveTo(0, 50);
+        ctx.lineTo(11, 42);
+        ctx.stroke();
+      }
       if (state.activeRaftId === object.id) {
         ctx.fillStyle = "#d9e7d8"; ctx.beginPath(); ctx.arc(0, -3, 5, 0, Math.PI * 2); ctx.fill();
       }
