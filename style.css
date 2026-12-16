@@ -303,6 +303,7 @@ button { font: inherit; }
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .control-button small, .action-button small { font-size: 7px; line-height: 8px; letter-spacing: .15px; }
+.action-button small { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .control-button.selected { background: #356e50; border-color: #a6e2bf; }
 .action-button {
   flex-basis: 68px; width: 68px; min-width: 68px; height: 68px; min-height: 68px;
@@ -395,6 +396,7 @@ body.hud-hidden .dynamic-pill { display: none !important; }
   .needs div::before { font-size: 14px; }
   .moodles { top: calc(100px + var(--hud-safe-top)); left: calc(102px + env(safe-area-inset-left, 0px)); transform: none; justify-content: flex-start; max-width: calc(100vw - 116px); }
   .hotbar-use { display: none; }
+  .message { bottom: calc(196px + var(--hud-safe-bottom)); }
   .mobile-controls { left: 10px; right: 10px; bottom: calc(82px + var(--hud-safe-bottom)); }
   .joystick { width: 104px; height: 104px; flex-basis: 104px; }
   .stick { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
