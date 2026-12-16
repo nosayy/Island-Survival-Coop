@@ -142,7 +142,7 @@ test("save/load preserves hotbar assignments and migrates older saves to five em
     player: createPlayer(), inventory: createInventory(),
     island: { seed: 1847 }, collected: new Set(), worldTime: 15,
     groundItems: [], tutorial: { crafted: [] },
-    hotbar: ["coconut", null, "stone_axe", "spear"]
+    hotbar: ["coconut", null, "stone_axe", "spear", null]
   };
   assert.equal(saveGame(state), true);
   assert.deepEqual(loadGame().hotbar, state.hotbar);
