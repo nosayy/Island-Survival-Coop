@@ -8,7 +8,7 @@ import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNear
 import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
-import { getNightOpacity } from "../src/engine/renderer.js";
+import { getNightOpacity, getTerrainPalette } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
@@ -1390,4 +1390,23 @@ test("smell travels downwind and is reduced by weak scent or wind", () => {
   assert.equal(canSmell(upwindObserver, source, wind), false);
   assert.equal(canSmell(downwindObserver, source, { ...wind, strength: 0 }), false);
   assert.equal(canSmell(downwindObserver, source, wind, { scentStrength: 0.2 }), false);
+});
+
+
+test("starter terrain palettes are deterministic and biome-specific", () => {
+  const grass = getTerrainPalette({ type: "grass", x: 8, y: 12 });
+  const grassAgain = getTerrainPalette({ type: "grass", x: 8, y: 12 });
+  const sand = getTerrainPalette({ type: "sand", x: 8, y: 12 });
+  const rock = getTerrainPalette({ type: "rock", x: 8, y: 12 });
+  assert.deepEqual(grass, grassAgain);
+  assert.notEqual(grass.base, sand.base);
+  assert.notEqual(grass.base, rock.base);
+  assert.ok(grass.light && grass.base && grass.dark && grass.edge && grass.detail);
+});
+
+test("terrain palette variation stays deterministic across tile coordinates", () => {
+  const first = getTerrainPalette({ type: "grass", x: 4, y: 7 });
+  const second = getTerrainPalette({ type: "grass", x: 4, y: 7 });
+  assert.deepEqual(first, second);
+  assert.ok(["#477b59", "#4b8058", "#416f50"].includes(first.base));
 });
