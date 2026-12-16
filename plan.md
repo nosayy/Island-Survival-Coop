@@ -404,3 +404,11 @@ Referencie:
 - [ ] GitHub Pages deployment zatiaľ nepotvrdený: run `49803553048` zlyhal pri opakovanom deploy pokuse, pretože po retry existovali dva artefakty `github-pages`. Samotné nahratie statického artefaktu prešlo; chyba nastala pri výbere artefaktu v deploy akcii. Nový commit vytvorí čistý workflow run bez duplicitného artefaktu.
 - [~] Android runtime kontrola čaká na neskoršie napojenie zvierat; žiadne Android položky neboli odškrtnuté.
 - Ďalší presný krok: vytvoriť deterministické zvieracie entity a jednoduchý AI update využívajúci `canSee`, `canHear`, `canSmell` a vietor; zatiaľ bez lovu a bojového systému.
+
+
+## Web technické štandardy (2026-12-16)
+- [x] Preskúmané relevantné oficiálne zdroje pre JavaScript, HTML, CSS, Canvas, dotykové ovládanie, PWA/offline, výkon, IndexedDB, WebRTC a bezpečnosť.
+- [x] Vytvorený `WEB_TECHNICAL_STANDARDS.md` ako projektový referenčný dokument s pravidlami a zdrojmi.
+- [x] Zachovaný existujúci Vanilla JS + HTML Canvas prístup; žiadny framework ani herný engine sa nepridáva bez preukázanej potreby.
+- [x] Android plán doplnený o kontrolu mobilných rozhraní a fyzického zariadenia; žiadny Android test sa týmto štúdiom neoznačuje ako hotový.
+- Ďalší presný krok vývoja zostáva: deterministické zvieracie entity a AI využívajúca zmysly M3.1. Technické štandardy aplikovať postupne pri konkrétnych zmenách, nie plošným refaktorom.
