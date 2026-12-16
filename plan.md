@@ -1,40 +1,242 @@
-# Island Survival Coop — pracovný plán
+# Island Survival Coop — hlavný pracovný plán
 
-## Aktuálny míľnik: M1 — ostrov, pohyb, zber a základný crafting
+Tento súbor je živý plán implementácie. Obsahuje kompletný rozsah hry, rozšírenia (vsuvky), technické požiadavky a skutočný stav implementácie. Za hotové sa označuje iba to, čo je reálne implementované a overené; plánovaný obsah zostáva nezaškrtnutý.
 
-### Overené dokončené
-- [x] Základná HTML5 Canvas hra s ES modulmi.
-- [x] Procedurálne generovaný izometrický štartovací ostrov.
-- [x] Pohyb joystickom a klávesnicou (implementované; mobilný runtime test čaká).
-- [x] Zber dreva, kameňa, kokosov a vlákna (implementované; mobilný runtime test čaká).
-- [x] Inventár s hmotnostným limitom 8 kg a základné recepty.
-- [x] Lokálne uloženie postavy, inventára, ostrova a zozbieraných zdrojov.
-- [x] Herný cyklus 20 minút: 10 minút deň a 10 minút noc; čas sa ukladá a obnovuje.
-- [x] Opravené poradie súmraku a svitania: noc sa plynulo začína okolo 18:00 a končí okolo 06:00.
-- [x] Kontrola pevniny používa predpočítanú množinu dlaždíc namiesto lineárneho prehľadávania ostrova v každom frame.
-- [x] Automatizované základné testy M1: deterministický ostrov, spawn/pevnina, crafting plte, neúspešný crafting a denný/nočný cyklus.
-- [x] GitHub Actions kontrola používa Node.js 24.
-- [x] GitHub Pages deployment prešiel úspešne na commite 0ee68a5.
+## 1. Vízia a základná herná slučka
 
-### Zostáva v M1 — podľa priority
-- [ ] Otestovať pohyb a kolízie na reálnom Android zariadení vrátane okrajov ostrova.
-- [ ] Otestovať zber všetkých zdrojov a správanie pri plnom inventári na mobile.
-- [ ] Overiť obnovenie uloženia po obnovení stránky a po zatvorení prehliadača.
-- [ ] Skontrolovať čitateľnosť HUD a ovládania v mobilnom landscape aj portrait.
-- [ ] Overiť automatizované testy v GitHub Actions na novom commite.
+- Žáner: 2.5D izometrický hardcore survival / base-building / co-op v štýle Project Zomboid.
+- Platformy: Android a ďalšie mobilné zariadenia cez prehliadač/PWA, plus PC.
+- Technológie: HTML5 Canvas / WebGL, Vanilla JavaScript ES moduly, PeerJS/WebRTC pre online co-op.
+- Progresia sveta: štartovací ostrov → lesné a skalnaté ostrovy Tier 1–2 → vzdialené technologické ostrovy Tier 3 → podmorská Abyssal Zone → centrálna komunikačná veža.
 
-### Neskôr, až po dokončení M1
-- M2: stavba základne a plť.
-- M3: zvieratá, lov, koža a batoh.
-- M4: rybolov, potápanie, počasie a zdravie.
-- M5: technologické ostrovy a technologické monštrá.
-- M6: ponorka a podmorský svet.
-- M7: online co-op cez PeerJS a finále.
+### Herné fázy podľa dizajnu
 
-## Známe technické obmedzenia
-- Reálny browser runtime a dotykové ovládanie ešte neboli nezávisle overené na zariadení používateľa.
-- Kolízie používajú zaokrúhlenú pozíciu na dlaždicu; presný pocit pri prechode hraníc treba overiť na mobile.
-- Save súbor má jednoduché spracovanie JSON; odolnosť voči poškodeniu dát a automatické ukladanie zostávajú samostatnou úlohou.
+1. **Stroskotanec – štartovací ostrov:** tutoriál 2–3 minúty; zber naplaveného dreva, kameňov, chalúh a kokosov; kamenná sekera, oštep, oheň a prvá provizórna plť 2×2. Po tutoriáli sa končí ochrana a začína hardcore survival.
+2. **Lovec a staviteľ – vnútorné ostrovy:** plavba na lesné a skalnaté ostrovy, tichý lov, obrana pred predátormi, spracovanie kože na sušiaku, batoh, chatrč/základňa, rybolov a plytké potápanie pri vrakoch.
+3. **Prieskumník ruín – Tech-ostrovy:** bio-mechanické laboratóriá a taktické súboje; zisk servomotorov, batérií, senzorov a titánu; elektrina, solárne panely, motorová plť a potápačská výstroj.
+4. **Hlbočina a ponorka – Abyssal Zone:** lodenica a mini-ponorka; kaňony a zatopené komplexy; sonar, reflektory a mechanické rameno; hlbokomorské kryštály a dátové disky; Abyssal Leviathan; oprava centrálnej komunikačnej veže alebo nekonečný co-op sandbox.
 
-## Posledná aktualizácia
-- 2026-12-16: opravený smer súmraku/svitania, zrýchlené zisťovanie pevniny cez Set, pridaných 5 automatizovaných Node testov a CI workflow na Node.js 24.
+## 2. Survival, svet a tempo
+
+- [x] Základné survival ukazovatele HP, hlad, smäd a teplota sú v prototype.
+- [x] Herný časový základ: 10 minút deň + 10 minút noc (20 minút na herný deň) je implementovaný; automatické testy overujú nočný prechod.
+- [ ] Dokončiť vizuálne a herné napojenie času na všetky svetové systémy.
+- [ ] Príliv a odliv: každých 12 herných hodín zmena hladiny o 1 dlaždicu.
+- [ ] Odliv odhaľuje mušle, kraby a debny.
+- [ ] Nízko položená plážová základňa sa pri prílive zaplavuje.
+- [ ] Hlad a smäd sa rýchlejšie znižujú pri behu, rúbaní a horúčave.
+- [ ] Teplota tela: úpal cez deň bez strechy/klobúka; podchladenie v noci alebo daždi, so spomalením pohybu a trasením rúk.
+- [ ] Krvácanie: odoberá HP a priťahuje predátorov z 2× väčšej vzdialenosti; liečenie obväzom a dezinfekciou.
+- [ ] Zlomenina/podvrtnutie: zákaz šprintu a -50 % rýchlosť; liečenie dlahou.
+- [ ] Otrava: zvracanie a dehydratácia; liečenie živočíšnym uhlím a čistou vodou.
+- [ ] Hmotnosť a nosnosť: vrecká 8 kg → kožený batoh 18 kg → zosilnený batoh 28 kg → exo-rám 45 kg.
+- [ ] Preťaženie spomaľuje pohyb a blokuje úskok.
+- [ ] Kazenie jedla: surové mäso 1 deň; udiareň 7 dní; solenie s trvalou trvanlivosťou.
+- [ ] Dynamické počasie, vietor a jeho vplyv na zvieratá, pachy a prežitie.
+
+## 3. Taktické mechaniky a svetové udalosti
+
+- [ ] **Odlákanie pozornosti:** hádzanie kameňov vytvorí zvukový kruh v kríkoch a odvedie vlka alebo Scan-Hounda.
+- [ ] **Svetlice:** v noci oslepia optické senzory technologických monštier na 6 sekúnd.
+- [ ] **Maskovanie pachom:** popol z ohniska alebo bahno na 5 minút zruší pachovú stopu; dážď maskovanie zmyje.
+- [ ] **Dekódovanie schém:** poškodené dátové čipy z Tech-ostrovov sa dekódujú na pracovnom stole a odomykajú pokročilé recepty.
+- [ ] **Tech-spoločník:** preprogramovaný robotický pes/nosič z dielov Scan-Hounda a riadiaceho čipu; 6 inventárnych slotov a nočné svetlo.
+- [ ] **Dynamické udalosti:** po tropickej búrke sa môžu na útesoch objaviť čerstvé vraky alebo zásobovacie moduly; modul zmizne pod morom po 1 hernom dni.
+
+## 4. RPG, vlastnosti a zručnosti
+
+- [ ] Pri vytvorení postavy výber 2 pozitívnych a 2 negatívnych vlastností.
+- [ ] Príklady pozitívnych vlastností: Stopár, Stolár, Silný chrbát.
+- [ ] Príklady negatívnych vlastností: Krátkozraký, Ťažkopádny, Zimomravý.
+- [ ] Zručnosti úrovne 0–10 rastú používaním:
+  - [ ] **Zber a prežitie (Foraging):** skryté byliny, hniezda a vzácnejší šrot.
+  - [ ] **Lov a stealth (Hunting):** menší zvukový kruh, presnejší luk a nepoškodená koža.
+  - [ ] **Stolárstvo (Carpentry):** pevnejšie steny, dvere, sušiaky a väčšie trupy pltí.
+  - [ ] **Kováčstvo a mechanika (Engineering):** tavenie rudy, solárne siete a ponorka.
+  - [ ] **Medicína (First Aid):** rýchlejšie obväzovanie a výroba silnejších liečiv.
+- [ ] Smrť v co-op: parťák má 60 sekúnd na oživenie.
+- [ ] Ak oživenie neprebehne, telo s batohom ostáva na ostrove; nová postava začína na základni s 0 XP a hráč si musí vyzdvihnúť veci.
+
+## 5. Ekosystém, zvieratá a nepriatelia
+
+### Spoločné AI vnímanie
+- [ ] Všetky entity majú kužeľ dohľadu (FOV), sluchový kruh a čuch reagujúci na vietor a krv.
+
+### Prírodná fauna – Tier 1–2 a plytčina
+- [ ] **Plachá zver – kraby, zajace, srny:** uteká pri behu alebo keď hráč prichádza po vetre.
+- [ ] **Teritoriálna zver – diviak, medveď:** pred útokom varuje zavrčaním.
+- [ ] **Predátory – vlci, pumy:** lovia v noci a v svorkách, cítia krv a boja sa ohňa.
+- [ ] **Goliath-Krab:** obrnený pobrežný krab maskovaný ako skala; spredu odráža oštep, treba obísť bok alebo rozbiť pancier kyjakom/sekerou; drop chitín a mäso.
+- [ ] **Tieňový Leopard:** cez deň spí na skalách, v noci sleduje hráča z trávy; svietiace oči, skok pri otočení chrbta; oheň a cúvanie ho odradia.
+- [ ] **Elektrický Úhor:** plytčina a vraky; výboj v okruhu 2 dlaždíc dočasne znehybní ruky pod vodou.
+
+### Technologické zvieratá – Tier 3
+- [ ] **Scan-Hound:** laserový kužeľ; voda/dážď skratujú senzory, slabina úder zozadu do batérie; drop batérie, senzory a káble.
+- [ ] **Iron-Boar:** čelný pancier a nájazd; po úskoku narazí do prekážky a odhalí chladič na chrbte; drop servomotory.
+- [ ] **Stalker-Raptor:** skáče z krytu po kovovom cvaknutí; slabina EMP šípy/granáty; drop titánové pláty a procesory.
+- [ ] **Volt-Weaver:** mechanický pavúk naťahuje laserové lúče medzi stromami; preťatie spustí alarm a šok; drop cievky a optické káble.
+- [ ] **Flare-Owl:** lietajúci dron skenuje zem reflektorom, po odhalení vystrelí svetlicu a privolá Scan-Houndov; dá sa zostreliť lukom alebo sa skryť pod strechu/strom; drop gyroskopy a solárne články.
+- [ ] **Mimic-Turret:** zamaskovaná hrdzavá debna, pri priblížení bez stealthu spustí paľbu; slabina pomalé otáčanie a EMP; drop hlavne a munícia.
+
+### Hlbinný boss
+- [ ] **Abyssal Leviathan (Mecha-Kraken):** v tme ho hráč zachytí sonarom; mechanické chápadlá útočia na ponorku.
+- [ ] Co-op taktika: jeden hráč pilotuje a oslepuje reflektorom, druhý strieľa EMP harpúny do energetických uzlov.
+
+## 6. Mobilné ovládanie a používateľské rozhranie
+
+- [x] Základný virtuálny joystick a klávesnicový fallback sú implementované; dotykový test čaká.
+- [ ] Ľavý joystick: jemný pohyb = chôdza, plný náklon = beh.
+- [ ] Pravé kontextové tlačidlo mení akciu podľa situácie: Zobrať, Rúbať, Útok, Kormidlo, Potopiť sa.
+- [ ] Samostatné tlačidlo Stealth; v stealth režime zobraziť kužele dohľadu a hluku.
+- [ ] Tlačidlo Úskok (Dodge).
+- [ ] Spodný hotbar s 5 slotmi na rýchle prepínanie výbavy.
+- [ ] Inventár, crafting a všetky panely musia byť ovládateľné dotykom a čitateľné na mobilnom displeji.
+- [ ] Otestovať landscape aj portrait; cieľom je mobile-first ovládanie bez potreby PC.
+
+## 7. Plť, základňa, more a podmorský svet
+
+- [ ] Prvá provizórna plť má rozmer 2×2.
+- [ ] Modulárna plť je pohyblivý grid, po ktorom sa dá chodiť.
+- [ ] Spoločná plavba a obsluha plte: kormidlo + plachta/opravy.
+- [ ] Stavba základne: steny, dvere, truhlice.
+- [ ] Strecha a steny sa pri pohľade zvnútra stanú priehľadnými, aby hráč a interiér zostali viditeľní.
+- [ ] Generovanie a cestovanie na susedné ostrovy.
+- [ ] Rybolov a plytké potápanie pri vrakoch.
+- [ ] Potápačská výstroj a prieskum hlbších oblastí.
+- [ ] Lodenica a výroba mini-ponorky.
+- [ ] Ponorka: sonar, reflektory, mechanické rameno a zbrane/EMP harpúny.
+- [ ] Podmorské kaňony, zatopené komplexy, hlbokomorské kryštály a dátové disky.
+- [ ] Finálna oprava centrálnej komunikačnej veže; následne možnosť pokračovať v nekonečnom co-op sandboxe.
+
+## 8. Online co-op – PeerJS
+
+- [ ] Online hra pre 2 hráčov cez internet aj z rôznych miest.
+- [ ] Host-Client autoritatívny model: host simuluje svet pri 60 FPS.
+- [ ] Host posiela stav klientovi 20× za sekundu.
+- [ ] Interpolácia pohybu a stavov na klientovi.
+- [ ] Jeden zdieľaný svet a spoločná progresia.
+- [ ] Synergia: spoločné nosenie ťažkých klád plnou rýchlosťou.
+- [ ] Spoločná obsluha plte: kormidlo + plachta/opravy.
+- [ ] Spoločná posádka ponorky: pilot/sonar + reflektor/harpúna/rameno.
+- [ ] Oživovanie padnutého parťáka a 60-sekundové okno.
+- [ ] Otestovať výpadok spojenia, opätovné pripojenie a konzistenciu uloženého sveta.
+
+## 9. Technická architektúra a kvalita
+
+- [x] Modulárna aplikácia HTML5 Canvas s ES modulmi.
+- [x] Základné moduly: izometrické súradnice, renderer, generovanie ostrova, hráč, inventár, crafting, save a mobilné ovládanie.
+- [ ] Udržať modulárne rozdelenie; plánované moduly zahŕňajú `engine/iso.js`, `engine/lighting.js`, `engine/renderer.js`, `world/islandGen.js`, `world/underwater.js`, `world/weather.js`, `entities/player.js`, `entities/animals.js`, `entities/vehicles.js`, `systems/crafting.js`, `systems/building.js`, `net/coop.js`.
+- [x] Viewport culling v renderer-i.
+- [ ] Offscreen Canvas cache terénu.
+- [ ] Samostatný lighting/FOV systém.
+- [ ] Stabilný save/load vrátane kontroly poškodených alebo nekompatibilných dát.
+- [ ] Cieľ výkonu 60 FPS na mobilných zariadeniach; merať výkon na reálnom Androide.
+- [x] GitHub Actions automatické M1 testy používajú Node.js 24.
+- [x] GitHub Pages deployment je nakonfigurovaný; úspešné nasadenie bolo potvrdené na commite 3407f5a.
+
+### Povinné pravidlá vývoja
+1. Vždy pracovať iba na jednom míľniku alebo jednej vsuvke naraz.
+2. Pred úpravou kontrolovať závislé systémy a chrániť pohyb, kolízie, inventár a ukladanie.
+3. Pri úprave modulu zachovať kompletný spustiteľný obsah; nepoužívať skratky typu „zvyšok ostáva rovnaký“ ani TODO namiesto implementácie.
+4. Anti-loop: najviac 2 cielené pokusy na opravu chyby/testu. Ak chyba pretrváva, vysvetliť príčinu, použiť stabilný fallback a pokračovať.
+5. Míľnik označiť za dokončený až po syntaktickej kontrole a reálnom overení základnej hernej slučky na mobile bez pádu.
+6. Používateľ testuje na Android mobile/tablete; postup musí byť realizovateľný bez PC.
+7. Priame commity do `main`, nie PR, pokiaľ používateľ neurčí inak.
+
+## 10. Roadmapa a stav míľnikov
+
+Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
+
+### M1 — Štartovací ostrov a základné prežitie
+- [x] Izometrický štartovací ostrov a základná Canvas hra.
+- [x] Základný pohyb joystickom/klávesnicou implementovaný.
+- [x] Zber naplavenín: drevo, kameň, kokos, vlákno implementovaný.
+- [x] Inventár s váhou; základný crafting sekery, ohňa a plte implementovaný.
+- [x] Survival bary a 20-minútový deň/noc základne implementované.
+- [x] Automatické testy jadra M1 prechádzajú.
+- [ ] Dokončiť a otestovať FOV.
+- [ ] Doplniť/overiť všetky požadované akčné tlačidlá na mobile.
+- [ ] Overiť kolízie, hranice ostrova, zber a plný inventár na Android zariadení.
+- [ ] Overiť save/load po obnovení stránky a zatvorení prehliadača.
+- [ ] Overiť HUD v landscape/portrait a stabilitu bez pádu na mobile.
+
+### M2 — Stavba, plť, príliv a ďalšie ostrovy
+- [ ] Steny, dvere, truhlice a priehľadnosť striech/stien pri pohľade zvnútra.
+- [ ] Plavba plťou po mori a chôdza po modulárnom plávajúcom gride.
+- [ ] Príliv a odliv podľa 12 herných hodín; zaplavovanie nízkych základní.
+- [ ] Generovanie susedných ostrovov a cestovanie medzi nimi.
+
+### M3 — Prírodné zvieratá, lov, batoh a RPG
+- [ ] Kraby, srny, diviaky a vlci.
+- [ ] Vietor, stealth, FOV, sluch a pachové stopy.
+- [ ] Lov, sťahovanie kože a sušiak.
+- [ ] Kožený batoh a rozšírenie nosnosti na 18 kg.
+- [ ] Zranenia, liečenie, vlastnosti (traits) a RPG skilly.
+- [ ] Doplniť správanie medveďov a púm podľa ekosystému.
+
+### Vsuvka A — Rozšírená prírodná hrozba a taktika
+- [ ] Goliath-Krab.
+- [ ] Tieňový Leopard.
+- [ ] Hádzanie kameňov na odlákanie pozornosti.
+- [ ] Maskovanie bahnom/popolom proti čuchu.
+
+### M4 — Rybolov, vraky, plytké potápanie a počasie
+- [ ] Rybolov.
+- [ ] Plytké potápanie a prieskum vrakov.
+- [ ] Elektrický Úhor a jeho podvodný elektrický výboj.
+- [ ] Počasie a jeho účinky na hráča, svet a zvieratá.
+
+### M5 — Tech-ostrovy a technologické monštrá
+- [ ] Tech-ostrovy Tier 3 a bio-mechanické laboratóriá.
+- [ ] Scan-Hound, Iron-Boar a Stalker-Raptor.
+- [ ] Servomotory, batérie, senzory, káble, titán a procesory.
+- [ ] Pokročilý crafting: elektrina, solárne panely, EMP zbrane, motorová plť a potápačská výstroj.
+- [ ] Dekódovanie dátových čipov a blueprintov na pracovnom stole.
+
+### Vsuvka B — Rozšírené technologické hrozby a spoločník
+- [ ] Volt-Weaver.
+- [ ] Flare-Owl.
+- [ ] Mimic-Turret.
+- [ ] Preprogramovaný Tech-pes/nosič so 6 slotmi a nočným svetlom.
+
+### M6 — Mini-ponorka a podmorský svet
+- [ ] Lodenica a výroba mini-ponorky.
+- [ ] Podmorský svet, kaňony a zatopené komplexy.
+- [ ] Sonar, reflektory, mechanické rameno a zbrane.
+- [ ] Hlbokomorské kryštály a dátové disky.
+- [ ] Finálna komunikačná veža a možnosť pokračovať v sandboxe.
+
+### Vsuvka C — Svetové udalosti a hlbinný boss
+- [ ] Dynamické vraky a zásobovacie moduly po tropických búrkach; časový limit 1 herný deň.
+- [ ] Abyssal Leviathan (Mecha-Kraken).
+- [ ] Co-op súboj: pilot/reflector a EMP harpúny na energetické uzly.
+
+### M7 — Online co-op a finálna optimalizácia
+- [ ] PeerJS/WebRTC spojenie dvoch hráčov cez internet.
+- [ ] Host simuluje 60 FPS; synchronizácia 20×/s a interpolácia.
+- [ ] Zdieľaný svet, plť, ponorka a progresia.
+- [ ] Oživovanie, spoločné činnosti a obnova spojenia.
+- [ ] Finálna optimalizácia výkonu a testovanie na mobiloch aj PC.
+
+## 11. Aktuálny stav — 2026-12-16
+
+### Aktuálny míľnik
+**M1 — Štartovací ostrov a základné prežitie.** Míľnik NIE JE dokončený, pretože zatiaľ chýba reálne overenie ovládania, kolízií, zberu a ukladania na Android zariadení.
+
+### Posledné overené zmeny
+- Commit `3407f5afc4b06fc24373833a45b95b89d78123bb`: oprava nočného cyklu/súmraku, rýchlejšia kontrola pevniny cez `Set`, 5 automatických testov jadra a CI na Node.js 24.
+- Automatické M1 testy na GitHub Actions: úspešné.
+- GitHub Pages deploy na tomto commite: úspešný.
+- Hra: https://nosayy.github.io/Island-Survival-Coop/
+
+### Najbližšie presné úlohy
+1. Android test pohybu: voľný pohyb po ostrove, pobrežie, okraje mapy a blokovanie pohybu vo vode.
+2. Android test zberu: každý typ suroviny, dosah interakcie, opakované kliknutie a plný inventár bez straty predmetov.
+3. Android test uloženia: obnoviť stránku a znovu otvoriť hru; overiť pozíciu, čas, inventár a zozbierané zdroje.
+4. Opraviť iba potvrdené problémy, spustiť automatické testy a znovu nasadiť.
+
+### Známe obmedzenia, ktoré nesmú byť vydávané za hotové
+- Reálny browser runtime a dotykové ovládanie ešte používateľ nezávisle nepotvrdil.
+- Kolízie a prechod po okrajoch ostrova treba overiť na zariadení.
+- Offscreen Canvas cache, plnohodnotný FOV, príliv/odliv, počasie, zvieratá, stavba, PeerJS a podmorský svet ešte nie sú implementované ako kompletné systémy.
+- Automatické testy pokrývajú iba základné logické časti M1; nie celý browser runtime.
