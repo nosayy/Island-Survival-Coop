@@ -52,6 +52,23 @@ export function getBuildLineTiles(start, end, maxTiles = 12) {
   return tiles;
 }
 
+export function getBuildingEdgeKey(x, y, rotation) {
+  if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y) ||
+      !Number.isSafeInteger(rotation) || rotation < 0 || rotation > 3) return null;
+  const centerX = x - y;
+  const centerY = x + y;
+  const corners = [
+    [centerX, centerY - 1],
+    [centerX + 1, centerY],
+    [centerX, centerY + 1],
+    [centerX - 1, centerY]
+  ];
+  const first = corners[rotation];
+  const second = corners[(rotation + 1) % 4];
+  const ordered = [first, second].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return ordered.map(([px, py]) => px + "," + py).join("|");
+}
+
 function cellBuildings(state, x, y) {
   return state.buildings.filter((piece) => piece.x === x && piece.y === y);
 }
@@ -81,7 +98,10 @@ export function getBuildingPreview(state, type, x, y, rotation = 0) {
     return { valid: false, reason: "needs_foundation", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
   }
   if ((type === "wall" || type === "door") &&
-      existing.some((piece) => (piece.type === "wall" || piece.type === "door") && piece.rotation === rotation)) {
+      state.buildings.some((piece) =>
+        (piece.type === "wall" || piece.type === "door") &&
+        getBuildingEdgeKey(piece.x, piece.y, piece.rotation) === getBuildingEdgeKey(tileX, tileY, rotation)
+      )) {
     return { valid: false, reason: "edge_occupied", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
   }
   if (type === "chest" && existing.some((piece) => piece.type === "chest")) {
