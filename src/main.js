@@ -437,7 +437,8 @@ const BUILDING_ERRORS = {
 
 function updateBuildingPreview(x, y) {
   const result = getBuildingPreview(state, selectedBuildingType, x, y, buildingRotation);
-  buildPreview = { ...result, type: selectedBuildingType };\n  state.buildPreview = buildPreview;
+  buildPreview = { ...result, type: selectedBuildingType };
+  state.buildPreview = buildPreview;
   const info = document.querySelector("#build-info");
   if (!info) return;
   const cost = result.cost?.wood ?? 0;
@@ -455,7 +456,8 @@ function setBuildMode(enabled) {
     updateBuildingPreview(state.player.x, state.player.y);
     toast("Stavebný režim: vyber diel a ťukni na miesto v dosahu.");
   } else {
-    buildPreview = null;\n    state.buildPreview = null;
+    buildPreview = null;
+    state.buildPreview = null;
   }
 }
 
