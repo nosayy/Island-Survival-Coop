@@ -12,6 +12,22 @@ export const BUILDING_COSTS = Object.freeze({
 const VALID_TYPES = new Set(Object.keys(BUILDING_COSTS));
 const BUILD_RANGE = 3.5;
 
+export function getOffsetBuildPosition(player, distance = 2) {
+  if (!player || !Number.isFinite(player.x) || !Number.isFinite(player.y) ||
+      !Number.isFinite(distance) || distance < 1 || distance > BUILD_RANGE) {
+    return null;
+  }
+  const facingX = Number.isFinite(player.facing?.x) ? player.facing.x : 0;
+  const facingY = Number.isFinite(player.facing?.y) ? player.facing.y : 1;
+  const length = Math.hypot(facingX, facingY);
+  const directionX = length > 0.001 ? facingX / length : 0;
+  const directionY = length > 0.001 ? facingY / length : 1;
+  return {
+    x: Math.round(player.x + directionX * distance),
+    y: Math.round(player.y + directionY * distance)
+  };
+}
+
 function cellBuildings(state, x, y) {
   return state.buildings.filter((piece) => piece.x === x && piece.y === y);
 }
