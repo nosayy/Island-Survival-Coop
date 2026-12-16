@@ -10,6 +10,7 @@ import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
+import { placeInventoryObject } from "../src/systems/placement.js";
 
 test("island generation is deterministic and has a playable spawn tile", () => {
   const first = createIsland(1847);
@@ -569,4 +570,48 @@ test("debug crafting still requires ingredients and rejects unsafe output counts
   const overflowBefore = { ...inventory };
   assert.equal(craft(inventory, "stone_axe", { ignoreCapacity: true }).ok, false);
   assert.deepEqual(inventory, overflowBefore);
+});
+
+
+test("campfire can be placed on land and is removed from inventory", () => {
+  const island = createIsland(1847);
+  const player = { x: 18, y: 18 };
+  const state = {
+    island, player, inventory: createInventory(), placedObjects: [], nextPlacedObjectId: 1
+  };
+  state.inventory.campfire = 1;
+  const result = placeInventoryObject(state, "campfire");
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.object, { id: "placed-1", type: "campfire", x: 18, y: 18 });
+  assert.equal(state.inventory.campfire, 0);
+  assert.equal(state.placedObjects.length, 1);
+});
+
+test("raft can only be launched from a shoreline and is placed on adjacent water", () => {
+  const island = createIsland(1847);
+  const shore = island.tiles.find((tile) =>
+    [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => !isLand(island, tile.x + dx, tile.y + dy))
+  );
+  const state = {
+    island, player: { x: shore.x, y: shore.y }, inventory: createInventory(),
+    placedObjects: [], nextPlacedObjectId: 1
+  };
+  state.inventory.raft = 1;
+  const result = placeInventoryObject(state, "raft");
+  assert.equal(result.ok, true);
+  assert.equal(isLand(island, result.object.x, result.object.y), false);
+  assert.ok(Math.hypot(result.object.x - shore.x, result.object.y - shore.y) <= Math.SQRT2);
+  assert.equal(state.inventory.raft, 0);
+});
+
+test("placement rejects invalid terrain and preserves the item", () => {
+  const island = createIsland(1847);
+  const state = {
+    island, player: { x: 0, y: 0 }, inventory: createInventory(),
+    placedObjects: [], nextPlacedObjectId: 1
+  };
+  state.inventory.campfire = 1;
+  assert.equal(placeInventoryObject(state, "campfire").ok, false);
+  assert.equal(state.inventory.campfire, 1);
+  assert.equal(state.placedObjects.length, 0);
 });
