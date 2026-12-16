@@ -330,6 +330,8 @@ export function render(ctx, canvas, state) {
       ctx.lineTo(x, y + TILE_H / 4);
       ctx.stroke();
     } else if (piece.type === "roof") {
+      const playerInside = Math.round(state.player.x) === piece.x && Math.round(state.player.y) === piece.y;
+      ctx.globalAlpha = playerInside ? 0.2 : 0.82;
       ctx.fillStyle = "rgba(91, 67, 45, 0.78)";
       ctx.strokeStyle = "#d1a878";
       ctx.lineWidth = 2;
