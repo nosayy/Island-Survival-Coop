@@ -61,7 +61,7 @@ export class Canvas2DRenderer {
     if (![cssWidth, cssHeight, dpr].every(Number.isFinite) || cssWidth <= 0 || cssHeight <= 0 || dpr <= 0) {
       throw new RangeError("Invalid renderer dimensions or device pixel ratio");
     }
-    this.dpr = dpr;
+    this.dpr = Math.min(dpr, 2);
     this.canvas.width = Math.round(cssWidth * this.dpr);
     this.canvas.height = Math.round(cssHeight * this.dpr);
     this.canvas.style.width = cssWidth + "px";

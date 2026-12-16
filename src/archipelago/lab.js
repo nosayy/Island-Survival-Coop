@@ -315,7 +315,7 @@ function draw(timestamp) {
     point = camera.screenToWorld(lastPointer.x, lastPointer.y, { elevation: tile?.elevation ?? 0 });
     pointerTile = "[" + Math.round(point.x) + ", " + Math.round(point.y) + "]";
   }
-  const isAnimating = followEnabled || pointers.size > 0;
+  const isAnimating = followEnabled || pointers.size > 0 || scene.stressEnabled || inputX !== 0 || inputY !== 0;
   if (isAnimating && fpsLastFrameTime > 0) {
     const frameDelta = Math.max(1, timestamp - fpsLastFrameTime);
     const instantaneousFps = 1000 / frameDelta;
