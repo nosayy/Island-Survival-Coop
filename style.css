@@ -144,7 +144,7 @@
 }
 .island-map-panel[hidden] { display: none; }
 .island-map-panel header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:11px; letter-spacing:1px; }
-.island-map-panel header button { width:44px; height:44px; border:1px solid #68887c; border-radius:8px; background:#25433e; color:white; font-size:16px; touch-action:manipulation; }
+.island-map-panel header button { width:48px; height:48px; border:1px solid #68887c; border-radius:8px; background:#25433e; color:white; font-size:16px; touch-action:manipulation; }
 #island-map { display:block; width:100%; max-height:min(58vh,300px); aspect-ratio:1; border:1px solid #55746a; border-radius:9px; background:#132b36; image-rendering:pixelated; }
 .map-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:14px; padding-top:9px; font-size:9px; color:#d5e5dc; }
 .map-legend span { display:flex; align-items:center; gap:5px; }
@@ -183,7 +183,7 @@ button { font: inherit; }
 }
 .hud-actions { display: flex; align-items: flex-start; gap: 4px; pointer-events: auto; }
 .hud-icon-button {
-  width: 42px; min-width: 42px; height: 44px; min-height: 44px;
+  width: 48px; min-width: 48px; height: 48px; min-height: 48px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 1px; padding: 3px 2px; border: 1px solid var(--hud-border);
   border-radius: 11px; background: var(--hud-bg); color: var(--hud-text);
@@ -202,7 +202,7 @@ button { font: inherit; }
   left: 50%; transform: translateX(-50%); pointer-events: auto;
 }
 #dynamic-pill-toggle {
-  min-height: 40px; display: flex; align-items: center; justify-content: center;
+  min-height: 48px; display: flex; align-items: center; justify-content: center;
   gap: 7px; padding: 0 9px; border: 1px solid var(--hud-border);
   border-radius: 22px; background: var(--hud-bg-strong); color: var(--hud-text);
   box-shadow: 0 4px 14px #0007; backdrop-filter: blur(9px);
@@ -323,7 +323,7 @@ button { font: inherit; }
 }
 .radial-menu[hidden] { display: none; }
 .radial-menu button {
-  min-width: 0; min-height: 44px; display: flex; flex-direction: column;
+  min-width: 0; min-height: 48px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 1px; padding: 4px;
   border: 1px solid #607c70; border-radius: 8px; background: #203a39;
   color: var(--hud-text); font-size: 8px; font-weight: 900; touch-action: manipulation;
@@ -335,6 +335,7 @@ button { font: inherit; }
   border: 1px solid #8bd5b0; border-radius: 20px; background: #285443ed;
   color: white; font-size: 9px; font-weight: 900; touch-action: manipulation;
 }
+.hotbar-use { min-height: 48px; bottom: calc(66px + var(--hud-safe-bottom)); }
 .hotbar-use:disabled { opacity: .35; }
 .message {
   position: absolute; z-index: 3; left: 50%; bottom: calc(150px + var(--hud-safe-bottom));
@@ -371,7 +372,7 @@ body.hud-hidden .dynamic-pill { display: none !important; }
 #debug-panel button { min-height: 38px; border: 1px solid #55786d; border-radius: 7px; background: #24453e; color: #edf7f0; font-size: 10px; font-weight: 800; touch-action: manipulation; }
 #debug-panel header button { min-height: 28px; width: 28px; background: #34474a; }
 .build-panel { top: calc(58px + var(--hud-safe-top)); }
-.build-panel button { min-height: 44px; }
+.build-panel button { min-height: 48px; }
 .build-panel .build-footer button { min-height: 42px; }
 #build-place { min-height: 48px; }
 #toast {
@@ -384,12 +385,12 @@ body.hud-hidden .dynamic-pill { display: none !important; }
 
 /* Portrait: larger thumb controls and a vertical survival strip. */
 @media (max-width: 600px) and (orientation: portrait) {
-  .hud-icon-button { width: 44px; min-width: 44px; height: 46px; min-height: 46px; }
+  .hud-icon-button { width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
   .dynamic-pill { top: calc(54px + var(--hud-safe-top)); }
   .hud-icon-button svg { width: 19px; height: 19px; }
   .hud-icon-button span { font-size: 8px; line-height: 9px; }
   .control-button small, .action-button small { font-size: 8px; }
-  #dynamic-pill-toggle { min-height: 42px; padding: 0 10px; font-size: 9px; }
+  #dynamic-pill-toggle { min-height: 48px; padding: 0 10px; font-size: 9px; }
   .needs { top: calc(64px + var(--hud-safe-top)); gap: 8px; }
   .needs div { grid-template-columns: 38px auto; min-height: 38px; gap: 6px; }
   .needs progress, .needs div::before { width: 38px; height: 38px; }
@@ -412,7 +413,7 @@ body.hud-hidden .dynamic-pill { display: none !important; }
 }
 @media (max-width: 380px) and (orientation: portrait) {
   .moodles { top: calc(100px + var(--hud-safe-top)); }
-  .hud-icon-button { width: 42px; min-width: 42px; }
+  .hud-icon-button { width: 48px; min-width: 48px; }
   .hud-actions { gap: 3px; }
   #dynamic-pill-toggle { gap: 5px; padding: 0 7px; font-size: 8px; }
   .needs { left: 6px; }
@@ -424,6 +425,13 @@ body.hud-hidden .dynamic-pill { display: none !important; }
   .slot { flex-basis: 49px; width: 49px; min-width: 49px; height: 50px; }
 }
 
+@media (max-width: 480px) and (orientation: landscape) {
+  #craft-toggle { display: none; }
+}
+@media (max-width: 390px) and (orientation: landscape) {
+  #pill-temperature, .pill-divider { display: none; }
+  #dynamic-pill-toggle { gap: 5px; padding: 0 8px; font-size: 8px; }
+}
 @media (max-width: 340px) and (orientation: portrait) {
   .mobile-controls { left: 6px; right: 6px; }
   .joystick { width: 82px; height: 82px; flex-basis: 82px; }
@@ -436,10 +444,10 @@ body.hud-hidden .dynamic-pill { display: none !important; }
 /* Landscape: compact corners, never scale the entire HUD down. */
 @media (orientation: landscape) {
   .topbar { top: calc(5px + var(--hud-safe-top)); }
-  .hud-icon-button { width: 40px; min-width: 40px; height: 42px; min-height: 42px; }
+  .hud-icon-button { width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
   .hud-icon-button span { font-size: 7px; }
   .control-button small, .action-button small { font-size: 7px; }
-  #dynamic-pill-toggle { min-height: 38px; }
+  #dynamic-pill-toggle { min-height: 48px; }
   .needs { top: calc(54px + var(--hud-safe-top)); left: 10px; flex-direction: row; gap: 7px; }
   .needs div { grid-template-columns: 32px auto; min-height: 32px; gap: 4px; }
   .needs progress, .needs div::before { width: 32px; height: 32px; }
