@@ -709,3 +709,10 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Mapa sa správne zmestí v portrait pri šírkach 320/360/375 px aj v landscape pri výške 380–500 px.
 - [ ] Dynamic Pill ani otvorená mapa neblokujú inventár, stavbu, HUD toggle alebo debug ovládanie; mapu možno zatvoriť bez zmeny pohybu hráča.
 - [ ] Skrytie HUD skryje Dynamic Pill; po obnovení HUD sa dá mapa znovu otvoriť.
+
+
+### M1-D — živá poloha na otvorenej mape (Android)
+- [ ] Otvoriť mapu a pohybovať sa joystickom; značka hráča musí sledovať pohyb s krátkym oneskorením, nie zostať na pôvodnom mieste.
+- [ ] Pri objavení landmarku sa jeho značka objaví na otvorenej mape bez zatvorenia a opätovného otvorenia.
+- [ ] Pri státí na mieste mapa nebliká a zbytočne nezaťažuje zariadenie.
+- [ ] Pri rýchlom pohybe a jazde na plti značka hráča správne sleduje jeho aktuálnu polohu.
