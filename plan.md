@@ -69,7 +69,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
    - **Výstup:** hráč vie začať, prežiť, vyrobiť základnú výbavu a plť; celý štartovací ostrov funguje na Androide.
 2. **M2 — Základňa, plť a súostrovie**
    - [~] M2.1 stavebný základ: mobilný stavebný režim, podlaha/stena/dvere/strecha, rotácia, ghost preview, validácia dosahu/terénu/materiálov, Save v7 a renderer. Steny aj zatvorené dvere blokujú svoju hranu; dvere sa dajú otvárať/zatvárať kontextovým tlačidlom a ich stav sa ukladá. Strecha spriehľadnie pri hráčovi pod ňou. Automatické testy doplnené; Android runtime overenie stále čaká.
-   - M2.2 Úložiská a základňa: truhlice, presun koristi, interakcie a uloženie postavených objektov.
+   - [~] M2.2 Úložiská a základňa – prvá etapa: drevená truhlica za 5 dreva na podlahe, dotyková interakcia, presun 1 kusu medzi batohom a truhlicou, limit 30 kusov, izometrické vykreslenie a Save v8. Automatické testy doplnené; Android overenie a ďalšie typy úložných objektov ešte čakajú.
    - M2.3 More a plť Tier 1: pohyb po vode, nastupovanie/vystupovanie, kotvenie, poškodenie a rozšírenie 2×2 → 3×3.
    - M2.4 Svet súostrovia: procedurálne tematické ostrovy (džungľa, útesy, mangrovy), pobrežia, Ring 1 a príliv/odliv.
    - M2.5 Živé hlavné menu: Pokračovať, Nová hra/Co-op vstupná obrazovka, Nastavenia, 3 save sloty a JSON záloha; zatiaľ môže používať jednoduchú scénu.
@@ -169,9 +169,9 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Najbližší konkrétny krok
 
-**M2.1 – Android akceptačné overenie stavebného systému.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **94/94 úspešných**. GitHub Pages deployment: úspešný. Reálna Android kontrola zatiaľ nie je potvrdená.
+**M2.1/M2.2 – Android akceptačné overenie.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **94/94 úspešných**. GitHub Pages deployment: úspešný. Reálna Android kontrola zatiaľ nie je potvrdená.
 
-**Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. Po Android potvrdení M2.1 pokračovať M2.2 – úložiská a základňa.
+**Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa už je implementovaná; po Android kontrole truhlice pokračovať kapacitou viacerých úložných objektov a ďalšími stavebnými prvkami.
 
 
 
@@ -194,9 +194,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Aktuálny handoff — 2026-12-16
 - M2.1: stavebný režim, podlaha/stena/dvere/strecha, rotácia, ghost preview, validačné pravidlá, Save v7, kolízie stien a zatvorených dverí, kontextové otváranie/zatváranie dverí a spriehľadnenie strechy.
+- M2.2 prvá etapa: drevená truhlica, 30-slotová kapacita, presun predmetov jedným ťuknutím, renderer a Save v8 s migráciou zo Save v7. Automatické testy pokrývajú umiestnenie, kapacitu, limit batohu a migráciu.
 - Dvere sa po postavení začínajú zatvorené. Stav `open` sa ukladá; staršie uložené dvere bez tejto vlastnosti sa migrujú ako zatvorené.
 - CI: **94/94 testov úspešných**, run `49768911455`, commit `e885dcb5804f62c5264bec81b6c0d1f09980d6c9`.
 - GitHub Pages: deployment úspešný, run `49768911555`.
-- Android runtime testy ešte čakajú. Všetky kroky sú v `planandroid.md`; nové zmeny sa tam musia dopĺňať ako nezaškrtnuté položky.
+- Android runtime testy M2.1 a M2.2 ešte čakajú. Všetky kroky sú v `planandroid.md`; nové zmeny sa tam musia dopĺňať ako nezaškrtnuté položky.
 - Ďalší krok: Android akceptačné overenie M2.1. Až po ňom pokračovať M2.2 – úložiská a základňa.
 
