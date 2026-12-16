@@ -280,3 +280,6 @@ Príprava: nazbieraj 4 naplavené drevá, 3 liany a 2 vlákna. Priblíž sa k pl
 - [ ] Plť 3×3 kontroluje všetkých 9 buniek pri plavbe a zastaví sa pred súšou.
 - [ ] Vystupovanie z plte 3×3 funguje na bezpečný breh po jej obvode.
 - [ ] Po Save/Load zostane veľkosť plte 3×3, poloha a smer zachované.
+
+- [ ] Pri plavbe 3×3 plť nezmizne predčasne na okraji obrazovky; celý trup ostáva vykreslený až po opustenie viewportu.
+- [ ] Počas upgradu z paluby zostane postava vystredená na väčšom trupe.
