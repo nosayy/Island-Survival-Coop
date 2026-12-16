@@ -665,3 +665,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pri kontrole rendereru zistené, že `drawOceanBackground()` bolo definované, ale hlavný render stále kreslil plochú farbu. Opravené volanie gradientu.
 - [x] Odstránená neukotvená screen-space vodná textúra; detaily vody sa vrátia až ako world-space prvky.
 - [ ] Po commite `aa2f413` overiť M1 testy, deploy a nový screenshot. Vizuál pobrežia zostáva neoverený, pretože aktuálny screenshotový záber je z vnútrozemia.
+
+
+### Oceán a pobrežná línia — druhý vizuálny prechod (2026-12-16)
+
+- [x] Screenshoty z commitu `aa2f413` skontrolované v portrait aj landscape; oceánsky gradient je viditeľný na okrajoch ostrova, renderer bez JS chýb.
+- [x] Pôvodný deploy pokus pre `aa2f413` zlyhal v kroku Deploy; následný deploy z novšieho commitu `a360db8` úspešne publikoval rovnaký herný kód plus dokumentáciu.
+- [x] Pobrežná pena bola v automatickom zábere príliš nenápadná; mierne zvýšená priehľadnosť a šírka základnej linky aj odleskov. Bez zmeny kolízií, terénnej masky alebo hernej logiky.
+- [ ] Po commite `1cc93d2` skontrolovať screenshoty a deployment; záber pobrežia treba vizuálne posúdiť, nie iba testovať konzolu.
