@@ -778,3 +778,4 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Spevnený materiál je jasne odlíšiteľný od dreveného.
 - [ ] Opakované spevnenie, dvere, strecha a truhlica sú bezpečne odmietnuté.
 - [ ] Po obnovení hry zostane spevnenie zachované.
+\n\n## M1-B — meranie úvodnej slučky\n- [ ] Otvor debug panel cez `?debug=1` a sleduj „Aktívny čas“ a časy míľnikov.\n- [ ] Zaznamenaj sekera / oštep / ohnisko / vyrobenie plte / spustenie plte.\n- [ ] Skontroluj pauzu pri skrytí aplikácie a zachovanie časov po obnovení hry.\n
