@@ -791,3 +791,14 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Zaznamenaj sekera / oštep / ohnisko / vyrobenie plte / spustenie plte.
 - [ ] Skontroluj pauzu pri skrytí aplikácie a zachovanie časov po obnovení hry.
 - [ ] Ak vyrobíš niektorý neskorší recept skôr, skontroluj, že tutoriál nepreskočí chýbajúci skorší cieľ.
+
+
+## 13. M1-D — nový HUD akceptačný test (2026-12-16)
+- [ ] Landscape: HUD pôsobí kompaktne, neukrajuje hernú plochu a všetky akcie majú aspoň 48×48 px dotykový cieľ.
+- [ ] Portrait: ovládanie je väčšie a čitateľné; joystick, 4 pravé akcie a 5-slotový hotbar sa neprekrývajú.
+- [ ] Horné ikony Batoh/Stavba/Uložiť/HUD sú zrozumiteľné a neprekrývajú Dynamic Pill pri šírke 320, 360 a 375 px.
+- [ ] Štyri kruhové ukazovatele HP/hlad/smäd/teplota sú čitateľné a farebný stav sa mení podľa skutočnej hodnoty.
+- [ ] Rýchle akcie otvoria Batoh, Stavbu, Mapu a Uloženie; menu sa zatvorí po výbere, tapnutí mimo alebo Escape.
+- [ ] Skrytie HUD ponechá viditeľné iba tlačidlo obnovenia; radial menu sa nezasekne otvorené.
+- [ ] Zmena orientácie počas hry zachová stav, polohu joysticku a správne dotykové súradnice.
+- [ ] Overiť pri viewportoch 375×812 portrait, 360×800 portrait, 834×375 landscape a 1280×800 tablet landscape.
