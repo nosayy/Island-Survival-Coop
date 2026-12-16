@@ -184,3 +184,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Hotfix úvodnej fázy: po dokončení všetkých štyroch tutoriálových receptov sa informačný panel skryje úplne; dokončený stav zostáva uložený a ochrana sa nevzťahuje na ďalšiu hru.
 
 - Follow-up M1.3/M1.4: UI lock pohybu je centralizovaný v movement intent; otvorený inventár/debug panel blokuje aj rozbehnutý úskok, bez pozastavenia herného času a potrieb. Automatické overenie doplní CI.
+
+- UI movement lock commit `2d116ec3e973604823d50eeeaa85372f0c327e15`: CI success (run `49757810953`), 85/85 tests. Prvý Pages deploy pokus zlyhal na dočasnej nekonzistencii artifact API; opakovanie vytvorilo duplicitný artifact, preto sa nasledujúci push použije na čistý deploy.
