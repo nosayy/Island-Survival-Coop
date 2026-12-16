@@ -218,7 +218,8 @@ test("save/load preserves building pieces and filters malformed structure record
   };
   assert.equal(saveGame(state), true);
   assert.deepEqual(loadGame().buildings, [
-    ...state.buildings.slice(0, 2).map((piece) => ({ ...piece, upgradeLevel: 1 })),\n    state.buildings[2],
+    ...state.buildings.slice(0, 2).map((piece) => ({ ...piece, upgradeLevel: 1 })),
+    state.buildings[2],
     { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: {
       wood: 3, stone: 2, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0,
       spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
