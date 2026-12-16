@@ -671,3 +671,9 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Zapnúť režim stavby, skryť HUD a overiť, že panel stavby aj tlačidlo ukončenia zostanú dostupné.
 - [ ] Počas skrytého HUD ukončiť režim stavby; hráč sa musí vedieť opäť voľne pohybovať.
 - [ ] V debug režime skryť HUD a overiť, že debug panel sa nestratí ani nezablokuje návrat.
+
+
+### M1-D — pozícia tlačidla HUD (Android)
+- [ ] V portrait 320/360/375 px tlačidlo HUD neprekrýva čas, počasie, inventár, stav potrieb ani debug.
+- [ ] V landscape 380/500 px tlačidlo HUD je pod horným stavovým panelom a mimo pravých akčných tlačidiel.
+- [ ] Tlačidlo zostáva viditeľné po skrytí HUD a dá sa pohodlne obnoviť.
