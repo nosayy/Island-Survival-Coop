@@ -31,6 +31,10 @@ export function temperatureIndexToCelsius(value) {
   return Math.round(normalized * 0.4 - 5);
 }
 
+export function isGameplayInputBlocked({ inventoryOpen = false, craftingOpen = false, mapOpen = false, storageOpen = false, debugOpen = false, buildMode = false } = {}) {
+  return Boolean(inventoryOpen || craftingOpen || mapOpen || storageOpen || debugOpen || buildMode);
+}
+
 export function setContextActionLabel(button, label) {
   const labelNode = button.querySelector("[data-action-label]");
   if (!labelNode) return false;
