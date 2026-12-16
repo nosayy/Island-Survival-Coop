@@ -1239,3 +1239,10 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Predné steny/dvere majú alpha 0.25, zadné steny zostávajú nepriehľadné.
 - [ ] Hráč, truhlica a ohnisko sú viditeľné vnútri.
 - [ ] Po odchode od vchodu sa strecha obnoví.
+
+
+### X-ray ghost efekt za budovou — 2026-12-16
+- [ ] Android: obehnúť chatrč zo všetkých štyroch strán; hráč musí zostať čitateľný cez lokálny obrys, strecha a interiér musia zostať nepriehľadné.
+- [ ] Android: vstúpiť cez otvorené dvere; až vtedy sa má aktivovať interiérový X-ray a skryť strecha.
+- [ ] Android: odísť od vchodu; strecha sa musí plynulo vrátiť a interiér sa nesmie zobrazovať zvonka.
+- [ ] Automatický screenshot scenár musí umiestniť skutočnú chatrč na voľnú plochu.
