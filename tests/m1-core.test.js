@@ -416,6 +416,7 @@ test("context action targets the nearest pickup inside interaction reach", () =>
   };
   assert.equal(findNearbyItem(state).key, "resource:2");
   state.collected.add(2);
+  state.island.resources[0].x = 12;
   assert.equal(findNearbyItem(state), null);
 });
 
