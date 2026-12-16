@@ -761,5 +761,26 @@ export function render(ctx, canvas, state) {
     ctx.stroke();
   }
 
-  drawLightingOverlay(ctx, width, height, width / 2, height / 2, state.worldTime);
+  const nightOpacity = drawLightingOverlay(ctx, width, height, width / 2, height / 2, state.worldTime);
+  if (nightOpacity > 0.08) {
+    // A restrained post-lighting edge keeps discovered landmarks readable at night
+    // without illuminating the surrounding terrain or revealing hidden locations.
+    ctx.save();
+    ctx.strokeStyle = `rgba(221, 198, 145, ${0.12 + nightOpacity * 0.24})`;
+    ctx.lineWidth = 1.15;
+    for (const landmark of state.island.landmarks || []) {
+      if (landmark.requiresDiscovery && !state.discoveredLandmarks?.has(landmark.id)) continue;
+      const point = toScreen(landmark.x, landmark.y);
+      const x = point.x + offsetX;
+      const y = point.y + offsetY;
+      if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
+      const radiusX = landmark.type === "cave" || landmark.type === "camp" ? 27 :
+        landmark.type === "lookout" ? 21 : landmark.type === "map_bottle" ? 16 : 24;
+      const radiusY = landmark.type === "map_bottle" ? 5 : 8;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 8, radiusX, radiusY, -0.12, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
