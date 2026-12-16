@@ -10,6 +10,7 @@ import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, useHotbarItem } from "./systems/hotbar.js";
+import { placeInventoryObject } from "./systems/placement.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -22,10 +23,16 @@ const state = {
   hotbar: saved?.hotbar ?? createHotbar(),
   collected: new Set(saved?.collected ?? []),
   groundItems: saved?.groundItems ?? [],
+  placedObjects: saved?.placedObjects ?? [],
+  nextPlacedObjectId: 1,
   nextGroundItemId: 1,
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
   tutorial: saved?.tutorial ?? createTutorial()
 };
+state.nextPlacedObjectId = state.placedObjects.reduce((max, item) => {
+  const match = /^placed-(\\d+)$/.exec(item.id);
+  return match ? Math.max(max, Number(match[1]) + 1) : max;
+}, 1);
 state.nextGroundItemId = state.groundItems.reduce((max, item) => {
   const match = /^drop-(\d+)$/.exec(item.id);
   return match ? Math.max(max, Number(match[1]) + 1) : max;
@@ -135,7 +142,13 @@ function updateInventoryUI() {
   actions.hidden = !selectedInventoryItem;
   if (selectedInventoryItem) {
     document.querySelector("#item-action-use").hidden = selectedInventoryItem !== "coconut";
-    document.querySelector("#item-action-hotbar").textContent = "Do slotu " + (activeHotbarSlot + 1);
+    for (const button of document.querySelectorAll("[data-hotbar-slot]")) {
+      button.textContent = "Slot " + (Number(button.dataset.hotbarSlot) + 1);
+    }
+    const placeable = selectedInventoryItem === "campfire" || selectedInventoryItem === "raft";
+    document.querySelector("#item-action-place").hidden = !placeable;
+    document.querySelector("#item-action-place").textContent = selectedInventoryItem === "raft" ? "Spustiť plť" : "Rozložiť ohnisko";
+    document.querySelector("#item-action-drop").hidden = placeable;
     document.querySelector("#item-action-drop").textContent = "Položiť 1";
   }
   document.querySelector("#weight").textContent = weightOf(inventory).toFixed(1) + " / " + inventory.capacity + " kg";
@@ -227,10 +240,13 @@ document.querySelector("#item-actions").addEventListener("click", (event) => {
       updateNeedsUI();
       saveSafely();
     }
-  } else if (action === "hotbar") {
-    const ok = assignHotbarItem(state.hotbar, activeHotbarSlot, selectedInventoryItem, state.inventory);
-    toast(ok ? ITEM_DATA[selectedInventoryItem].name + " priradené do slotu " + (activeHotbarSlot + 1) + "." : "Predmet sa nepodarilo priradiť.");
-    if (ok) saveSafely();
+  } else if (action === "place") {
+    const result = placeInventoryObject(state, selectedInventoryItem);
+    toast(result.ok ? (selectedInventoryItem === "raft" ? "Plť spustená pri brehu." : "Ohnisko rozložené.") : result.reason);
+    if (result.ok) {
+      selectedInventoryItem = state.inventory[selectedInventoryItem] > 0 ? selectedInventoryItem : null;
+      saveSafely();
+    }
   } else if (action === "drop") {
     const result = dropInventoryItem(state, selectedInventoryItem);
     toast(result.ok ? "Položené: " + ITEM_DATA[result.item.type].name : "Predmet sa nepodarilo položiť.");
