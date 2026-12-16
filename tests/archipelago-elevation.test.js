@@ -108,7 +108,7 @@ test("shared terrain vertices stay identical across chunk boundaries", () => {
   const right = getTileCornerHeights(island, 16, 20);
   const upper = getTileCornerHeights(island, 24, 15);
   const lower = getTileCornerHeights(island, 24, 16);
-  assert.equal(left[1], right[3]);
+  assert.equal(left[2], right[3]);
   assert.equal(upper[2], lower[0]);
 });
 

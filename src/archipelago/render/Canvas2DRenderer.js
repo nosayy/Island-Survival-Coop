@@ -130,8 +130,10 @@ export class Canvas2DRenderer {
       const length = Math.hypot(dx, dy) || 1;
       const sx = px + dx / length * coverage;
       const sy = py + dy / length * coverage;
-      if (index) ctx.lineTo(sx, sy);
-      else ctx.moveTo(sx, sy);
+      const snappedX = this.snap(sx);
+      const snappedY = this.snap(sy);
+      if (index) ctx.lineTo(snappedX, snappedY);
+      else ctx.moveTo(snappedX, snappedY);
     });
     ctx.closePath();
     ctx.fillStyle = MATERIALS[material] ?? MATERIALS.grass;
