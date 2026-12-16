@@ -98,7 +98,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   const spatialGrid = new SpatialGrid({ cellSize: 4 });
   const staticEntities = [], dynamicEntities = [], stressStaticEntities = [];
   const renderables = objects.map(object => ({
-    type: "tree",
+    type: object.type,
     pivotWorldX: object.x,
     pivotWorldY: object.y,
     elevation: object.elevation,
