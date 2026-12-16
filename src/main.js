@@ -493,7 +493,13 @@ document.querySelector("#inventory-screen").addEventListener("click", (event) =>
   const select = event.target.closest("[data-select]");
   if (pickup) {
     const result = collectNearbyItem(state, pickup.dataset.pickup);
-    toast(result.ok ? "Pridané: " + ITEM_DATA[result.item.type].name : "Predmet sa nedá zobrať. Skontroluj dosah a miesto v batohu.");
+    toast(result.ok
+      ? (result.item.requiresTool === "stone_axe"
+        ? "Vyrúbal si strom: získal si " + result.item.amount + "× drevo."
+        : "Pridané: " + ITEM_DATA[result.item.type].name)
+      : result.reason === "tool_required"
+        ? "Na vyrúbanie stromu potrebuješ kamennú sekeru."
+        : "Predmet sa nedá zobrať. Skontroluj dosah a miesto v batohu.");
     if (result.ok) saveSafely();
     updateInventoryUI();
   } else if (select) {
