@@ -21,3 +21,6 @@
 .debug-panel header{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.7px;padding-bottom:4px}
 .debug-panel button{min-height:38px;border:1px solid #55786d;border-radius:7px;background:#24453e;color:#edf7f0;font-size:10px;font-weight:800;touch-action:manipulation}
 .debug-panel header button{min-height:28px;width:28px;background:#34474a}
+
+.action-button.has-target{background:#39785c;border-color:#b4efc7;box-shadow:0 0 0 2px #8bd5b044}
+.action-button:not(.has-target){background:#29434acb;border-color:#71858a}
