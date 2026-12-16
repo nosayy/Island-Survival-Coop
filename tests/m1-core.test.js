@@ -1066,7 +1066,7 @@ test("camp supply cache remains untouched when the backpack is too full", () => 
   const island = createIsland(1847);
   const camp = island.landmarks.find((point) => point.type === "camp");
   const inventory = createInventory();
-  inventory.wood = 5;
+  inventory.wood = 12;
   const state = { island, inventory, lootedLandmarks: new Set() };
   assert.equal(searchLandmark(state, camp).reason, "inventory_full");
   assert.equal(inventory.wood, 5);
@@ -1103,7 +1103,7 @@ test("wreck reward is granted once and stored as a persistent loot claim", () =>
 test("wreck keeps its reward when the backpack has less than 3 kg free", () => {
   const landmark = { id: "wreck-1", type: "wreck", x: 4, y: 4 };
   const inventory = createInventory();
-  inventory.wood = 6;
+  inventory.wood = 14;
   const state = {
     island: { landmarks: [landmark] }, inventory,
     lootedLandmarks: new Set()
@@ -1285,7 +1285,7 @@ test("storage transfers are atomic, capacity-limited and respect backpack weight
   assert.equal(transferToStorage(state, chest, "wood").reason, "storage_full");
   assert.equal(inventory.wood, 4);
   chest.storage.wood = 1;
-  inventory.wood = 8;
+  inventory.wood = 16;
   assert.equal(transferFromStorage(state, chest, "wood").reason, "inventory_full");
   assert.equal(chest.storage.wood, 1);
   assert.equal(findNearbyStorage({ player: { x: 20, y: 20 }, buildings: [chest] }), null);
@@ -1315,7 +1315,7 @@ test("bulk deposit moves only what fits and never exceeds chest capacity", () =>
 
 test("bulk withdrawal respects backpack weight and leaves the remainder in chest", () => {
   const inventory = createInventory();
-  inventory.wood = 6;
+  inventory.wood = 14;
   const chest = { id: "building-10", type: "chest", x: 1, y: 1, storage: Object.fromEntries(
     Object.keys(inventory).filter((id) => id !== "capacity").map((id) => [id, 0])
   ) };
