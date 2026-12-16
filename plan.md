@@ -68,7 +68,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
    - M1.4 Mobilné a vizuálne overenie: portrait/landscape, noc, lifecycle pauza, uloženie po návrate.
    - **Výstup:** hráč vie začať, prežiť, vyrobiť základnú výbavu a plť; celý štartovací ostrov funguje na Androide.
 2. **M2 — Základňa, plť a súostrovie**
-   - M2.1 Základ stavby: ghost placement, validácia miesta, steny/dvere, strecha a priehľadnosť interiéru.
+   - [~] M2.1 prvý stavebný základ: validácia dosahu/terénu/materiálov, podlaha, steny, dvere a strecha; stavebné diely sa ukladajú do Save v7 a majú jednoduchý izometrický renderer. Ghost placement, ovládanie stavebného režimu a priehľadnosť interiéru zostávajú ďalším krokom.
    - M2.2 Úložiská a základňa: truhlice, presun koristi, interakcie a uloženie postavených objektov.
    - M2.3 More a plť Tier 1: pohyb po vode, nastupovanie/vystupovanie, kotvenie, poškodenie a rozšírenie 2×2 → 3×3.
    - M2.4 Svet súostrovia: procedurálne tematické ostrovy (džungľa, útesy, mangrovy), pobrežia, Ring 1 a príliv/odliv.
@@ -186,3 +186,4 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Follow-up M1.3/M1.4: UI lock pohybu je centralizovaný v movement intent; otvorený inventár/debug panel blokuje aj rozbehnutý úskok, bez pozastavenia herného času a potrieb. Automatické overenie doplní CI.
 
 - UI movement lock commit `2d116ec3e973604823d50eeeaa85372f0c327e15`: CI success (run `49757810953`), 85/85 tests. Prvý Pages deploy pokus zlyhal na dočasnej nekonzistencii artifact API; opakovanie vytvorilo duplicitný artifact, preto sa nasledujúci push použije na čistý deploy.
+\n- M2.1 prvá technická etapa: pridaný `src/systems/building.js` s validáciou stavebného dielu, nákladmi dreva, podmienkou podlahy pre steny/dvere/strechu a blokovaním duplicitnej hrany/strechy. Pridané vykreslenie štyroch greybox dielov a Save v7 s validáciou/migráciou; UI ghost placement zatiaľ nie je zapojený.\n
