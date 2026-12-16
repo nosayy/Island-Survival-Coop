@@ -7,38 +7,47 @@ export const RAFT_UPGRADE_COST = Object.freeze({ driftwood: 4, liana: 3, fiber: 
 
 function raftSize(raft) { return raft.size === 3 ? 3 : 2; }
 
+export function getRaftDimensions(raft) {
+  const fallback = raftSize(raft);
+  const width = Number.isSafeInteger(raft?.width) && raft.width >= 2 && raft.width <= 6
+    ? raft.width : fallback;
+  const height = Number.isSafeInteger(raft?.height) && raft.height >= 2 && raft.height <= 6
+    ? raft.height : fallback;
+  return { width, height };
+}
+
 function isValidRaft(state, raft) {
   return Boolean(raft && raft.type === "raft" &&
     Array.isArray(state?.placedObjects) && state.placedObjects.includes(raft));
 }
 
 function raftCenter(raft) {
-  const size = raftSize(raft);
-  return { x: raft.x + size / 2, y: raft.y + size / 2 };
+  const { width, height } = getRaftDimensions(raft);
+  return { x: raft.x + width / 2, y: raft.y + height / 2 };
 }
 
-function raftCells(x, y, size = 2) {
+function raftCells(x, y, width = 2, height = width) {
   const left = Math.floor(x);
   const top = Math.floor(y);
   const cells = [];
-  for (let dy = 0; dy < size; dy += 1) {
-    for (let dx = 0; dx < size; dx += 1) cells.push([left + dx, top + dy]);
+  for (let dy = 0; dy < height; dy += 1) {
+    for (let dx = 0; dx < width; dx += 1) cells.push([left + dx, top + dy]);
   }
   return cells;
 }
 
-function overlapsRaft(x, y, size, other) {
-  const otherSize = raftSize(other);
+function overlapsRaft(x, y, width, height, other) {
+  const otherSize = getRaftDimensions(other);
   return other.type === "raft" &&
-    x < other.x + otherSize && x + size > other.x &&
-    y < other.y + otherSize && y + size > other.y;
+    x < other.x + otherSize.width && x + width > other.x &&
+    y < other.y + otherSize.height && y + height > other.y;
 }
 
-function hasWaterFootprint(state, x, y, footprintSize = 2) {
+function hasWaterFootprint(state, x, y, width = 2, height = width) {
   const mapSize = state.island?.size;
   if (!Number.isFinite(mapSize) || x < 0 || y < 0 ||
-      Math.floor(x) + footprintSize > mapSize || Math.floor(y) + footprintSize > mapSize) return false;
-  return raftCells(x, y, footprintSize).every(([cellX, cellY]) => !isLand(state.island, cellX, cellY));
+      Math.floor(x) + width > mapSize || Math.floor(y) + height > mapSize) return false;
+  return raftCells(x, y, width, height).every(([cellX, cellY]) => !isLand(state.island, cellX, cellY));
 }
 
 export function getActiveRaft(state) {
@@ -88,12 +97,15 @@ export function disembarkRaft(state) {
   }
 
   const facing = state.player.facing || { x: 0, y: 1 };
-  const size = raftSize(raft);
+  const { width, height } = getRaftDimensions(raft);
   const offsets = [];
-  for (let index = 0; index < size; index += 1) {
-    offsets.push([-1, index], [size, index], [index, -1], [index, size]);
+  for (let index = 0; index < height; index += 1) {
+    offsets.push([-1, index], [width, index]);
   }
-  offsets.push([-1, -1], [size, -1], [-1, size], [size, size]);
+  for (let index = 0; index < width; index += 1) {
+    offsets.push([index, -1], [index, height]);
+  }
+  offsets.push([-1, -1], [width, -1], [-1, height], [width, height]);
   offsets.sort((a, b) =>
     (b[0] * facing.x + b[1] * facing.y) -
     (a[0] * facing.x + a[1] * facing.y)
@@ -115,10 +127,10 @@ export function disembarkRaft(state) {
 }
 
 function canMoveRaftTo(state, raft, x, y) {
-  const size = raftSize(raft);
-  if (!hasWaterFootprint(state, x, y, size)) return false;
+  const { width, height } = getRaftDimensions(raft);
+  if (!hasWaterFootprint(state, x, y, width, height)) return false;
   return !state.placedObjects.some((object) =>
-    object.id !== raft.id && overlapsRaft(x, y, size, object)
+    object.id !== raft.id && overlapsRaft(x, y, width, height, object)
   );
 }
 
@@ -183,11 +195,11 @@ export function expandRaft(state, raft) {
       (!state.player || Math.hypot(state.player.x - center.x, state.player.y - center.y) > 3.2)) {
     return { ok: false, reason: "too_far" };
   }
-  if (!hasWaterFootprint(state, raft.x, raft.y, 3)) {
+  if (!hasWaterFootprint(state, raft.x, raft.y, 3, 3)) {
     return { ok: false, reason: "blocked" };
   }
   if (state.placedObjects.some((object) =>
-    object.id !== raft.id && overlapsRaft(raft.x, raft.y, 3, object)
+    object.id !== raft.id && overlapsRaft(raft.x, raft.y, 3, 3, object)
   )) return { ok: false, reason: "occupied" };
   if (!hasItems(state.inventory, RAFT_UPGRADE_COST)) {
     return { ok: false, reason: "missing_materials" };
@@ -197,6 +209,8 @@ export function expandRaft(state, raft) {
   }
 
   raft.size = 3;
+  raft.width = 3;
+  raft.height = 3;
   const upgradedCenter = raftCenter(raft);
   if (state.activeRaftId === raft.id) {
     state.player.x = upgradedCenter.x;
