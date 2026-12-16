@@ -1253,7 +1253,7 @@ const endBuildPointer = (event) => {
   }
   const gesture = buildGesture;
   buildPointers.delete(event.pointerId);
-  if (gesture && gesture.pointerId === event.pointerId && !gesture.moved) {
+  if (event.type === "pointerup" && gesture && gesture.pointerId === event.pointerId && !gesture.moved) {
     const tile = tileFromPointer(event);
     selectBuildTarget(tile);
   }
