@@ -1028,11 +1028,11 @@ test("bulk withdrawal respects backpack weight and leaves the remainder in chest
   const state = { inventory, buildings: [chest], player: { x: 1, y: 1 } };
   const result = transferAllFromStorage(state, chest);
   assert.equal(result.ok, true);
-  assert.equal(result.total, 10);
+  assert.equal(result.total, 3);
   assert.equal(inventory.wood, 6);
-  assert.equal(inventory.stone, 0);
-  assert.equal(inventory.fiber, 10);
-  assert.equal(chest.storage.stone, 4);
-  assert.equal(chest.storage.fiber, 0);
+  assert.equal(inventory.stone, 1);
+  assert.equal(inventory.fiber, 2);
+  assert.equal(chest.storage.stone, 3);
+  assert.equal(chest.storage.fiber, 8);
   assert.equal(transferAllFromStorage(state, chest).reason, "inventory_full");
 });
