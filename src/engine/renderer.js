@@ -281,7 +281,7 @@ export function render(ctx, canvas, state) {
       const screenX = heading.x - heading.y;
       const screenY = heading.x + heading.y;
       const angle = Math.atan2(screenY, screenX);
-      ctx.translate(x + TILE_W / 2, y + TILE_H / 2 + bob);
+      ctx.translate(x, y + TILE_H + bob);
       ctx.rotate(angle);
       ctx.fillStyle = "rgba(10, 34, 39, 0.38)";
       ctx.beginPath();
