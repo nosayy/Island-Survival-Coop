@@ -18,9 +18,18 @@ import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
-import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
+import { getBuildingPreview, getOffsetBuildPosition, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
+
+
+test("building ghost starts two tiles ahead of the player's facing direction", () => {
+  assert.deepEqual(getOffsetBuildPosition({ x: 18, y: 18, facing: { x: 1, y: 0 } }), { x: 20, y: 18 });
+  assert.deepEqual(getOffsetBuildPosition({ x: 18, y: 18, facing: { x: 0, y: -1 } }), { x: 18, y: 16 });
+  assert.deepEqual(getOffsetBuildPosition({ x: 18, y: 18, facing: { x: 0, y: 0 } }), { x: 18, y: 20 });
+  assert.equal(getOffsetBuildPosition({ x: 18, y: 18 }, 4), null);
+  assert.equal(getOffsetBuildPosition(null), null);
+});
 
 test("island generation is deterministic and has a playable spawn tile", () => {
   const first = createIsland(1847);
