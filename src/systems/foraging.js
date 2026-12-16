@@ -98,3 +98,8 @@ export function dropInventoryItem(state, type, amount = 1) {
   state.groundItems.push(item);
   return { ok: true, item };
 }
+
+
+export function findNearbyItem(state, range = 1.55) {
+  return listNearbyItems(state, range)[0] ?? null;
+}
