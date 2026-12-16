@@ -301,3 +301,9 @@ Príprava: spusti hru, vyrob plť a priblíž sa k nej; ovládanie kotvy je v in
 - [ ] Kotvenie funguje na plti 2×2 aj 3×3.
 - [ ] Po Save/Load zostane zakotvený stav zachovaný.
 - [ ] Staršia uložená plť sa načíta ako odkotvená.
+
+
+### M2.5 — stav automatického overenia
+- Automatické CI: **115/115 úspešných**, run 49777759706.
+- GitHub Pages: deployment úspešný, run 49777759646.
+- Všetky položky vyššie zostávajú nezaškrtnuté až do osobného testu na Androide.
