@@ -86,7 +86,7 @@ test("save/load preserves dropped ground items and accepts legacy version 1 save
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
   assert.deepEqual(loaded.groundItems, state.groundItems);
-  assert.equal(JSON.parse(read()).version, 7);
+  assert.equal(JSON.parse(read()).version, 8);
 
   installStorage(JSON.stringify({
     version: 1, player: createPlayer(), inventory: createInventory(),
