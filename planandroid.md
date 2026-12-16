@@ -747,3 +747,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Pri červenom/neplatnom náhľade je POSTAVIŤ vypnuté.
 - [ ] Po úspešnom položení sa materiál odpočíta iba raz a náhľad zostane pripravený.
 - [ ] Tlačidlo POSTAVIŤ má pohodlnú dotykovú plochu a neprekrýva výber dielov ani otočenie.
+
+
+### M2.1 — hromadné stavanie v rade (Android)
+- [ ] Zapni Rad: ZAP, potiahni prstom po mape a skontroluj súvislý náhľad dlaždíc.
+- [ ] Rad je obmedzený na 12 dielov a funguje vodorovne aj diagonálne.
+- [ ] Ak je čo i len jeden diel neplatný alebo chýbajú materiály, potvrdenie radu je vypnuté.
+- [ ] Jedno potvrdenie postaví celý platný rad a odpočíta správny počet materiálov.
+- [ ] Po postavení sa dá režim radu vypnúť a samostatne postaviť jeden diel.
