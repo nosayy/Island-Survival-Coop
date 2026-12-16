@@ -155,6 +155,17 @@ test("save/load preserves hotbar assignments and migrates older saves to four em
   assert.deepEqual(loadGame().hotbar, [null, null, null, null]);
 });
 
+test("save/load preserves discovered and looted landmarks and filters invalid IDs", () => {
+  const state = {
+    player: createPlayer(), inventory: createInventory(), island: { seed: 1847 },
+    collected: new Set(), groundItems: [], placedObjects: [], worldTime: 20,
+    discoveredLandmarks: new Set(["wreck-1", "invalid"]), lootedLandmarks: new Set(["wreck-1"])
+  };
+  assert.equal(saveGame(state), true);
+  assert.deepEqual(loadGame().discoveredLandmarks, ["wreck-1"]);
+  assert.deepEqual(loadGame().lootedLandmarks, ["wreck-1"]);
+});
+
 test("save/load sanitizes invalid and duplicate hotbar assignments", () => {
   installStorage(JSON.stringify({
     version: 4, player: createPlayer(), inventory: createInventory(),
@@ -178,7 +189,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 5);
+  assert.equal(loaded.version, 6);
   assert.deepEqual(loaded.placedObjects, state.placedObjects);
 
   const version4 = JSON.stringify({
@@ -187,6 +198,8 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   });
   installStorage(version4);
   const migrated = loadGame();
-  assert.equal(migrated.version, 5);
+  assert.equal(migrated.version, 6);
   assert.deepEqual(migrated.placedObjects, []);
+  assert.deepEqual(migrated.discoveredLandmarks, []);
+  assert.deepEqual(migrated.lootedLandmarks, []);
 });
