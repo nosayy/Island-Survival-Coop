@@ -224,3 +224,58 @@ Toto doplnenie spresňuje postupný vývoj jedného plavidla. Plť sa pri postup
 7. **M7:** online co-op pre dvoch hráčov cez PeerJS a finálna optimalizácia výkonu.
 
 Toto je cieľový dizajn. Žiadna z novo doplnených funkcií sa nepovažuje za implementovanú, kým ju nepotvrdí kód a príslušné testy.
+
+
+---
+
+## 11. Záväzný dizajnový dodatok — 2026-12-16
+
+Táto sekcia dopĺňa a v prípade rozporu **prepisuje staršie časti dokumentu**. Aktuálny implementačný stav je výhradne v `plan.md`.
+
+### 11.1 Aktuálne mobilné UI — štyri sloty
+- Hotbar má presne **4 sloty**, nie 5. Starší návrh s piatimi slotmi v časti 6 je nahradený.
+- Ľavý plávajúci joystick; dvojité ťuknutie a podržanie = šprint.
+- Pravé palcové ovládanie: situačné kontextové tlačidlo, stealth a úskok.
+- Kontextová akcia sa má meniť podľa blízkeho objektu/výbavy; podržanie má podporovať silný útok alebo mierenie, keď daná zbraň existuje.
+- HUD: štyri oblúkové hodnoty HP/stamina/hlad/smäd, moodles iba pri probléme; kompas, vietor, deň/noc, batoh s váhou a stavba.
+- Hotbar swipe-up použije predmet bez otvorenia inventára.
+- Vizuálny zvukový radar: červená = predátor, biela = plachá zver/kroky, modrá = ryba. Haptika je voliteľná a musí rešpektovať podporu zariadenia.
+
+### 11.2 One-Tap inventár a Smart Crafting
+- Inventár je rozdelený 50/50: Okolie/Truhlica/Úlovok a Batoh.
+- Veľké karty namiesto drobnej mriežky; názov, ikona, množstvo, hmotnosť a neskôr čerstvosť/trvanlivosť.
+- Jedno ťuknutie presúva; žiadny povinný drag-and-drop. Kontextová lišta ponúkne len relevantné akcie (napr. zjesť, návnada, presunúť).
+- Smart Crafting má štyri kategórie: Nástroje, Zbrane, Stavba & Loď, Prežitie & Tech.
+- Recepty vyrobiteľné z dostupných zdrojov sú navrchu. Pracovný stôl na základni/lodi smie čerpať z otvorených truhlíc v dosahu.
+- Ghost Placement: zelený/červený náhľad, poloha ovládaná pohybom hráča, potvrdenie jedným ťuknutím.
+
+### 11.3 Evolúcia jedného plavidla
+- Tier 1: plť 2×2 až 3×3 z naplaveného dreva, lian a kokosových vlákien; pádlo, jedna debna, kamenné ohnisko; Ring 1.
+- Tier 2: prestavba na katamarán/plachetnicu 3×4; plaváky, tvrdé drevo, klince a plachta; kormidlo, otočná plachta s indikátorom vetra, kotva, zberač dažďa, sušiak a držiak harpúny; Ring 2.
+- Tier 3: prestavba na expedičnú motorovú loď 4×6; oceľ/titán, motor a biopalivo/batérie; kajuta s posteľou/respawn bodom, stolom, chladničkou a nabíjačkou; zadný dok/žeriav pre mini-ponorku, reflektor a obranné pulzné cievky.
+- Predchádzajúci stupeň sa rozširuje a spevňuje; plavidlá nie sú tri oddelené kusy, ktoré hráč zahodí.
+- Modulárny grid plavidla musí umožniť pohyb hráča po palube a spoločnú obsluhu v co-op.
+
+### 11.4 Rozšírené taktické systémy a obsah
+- Odlákanie: hádzanie kameňov vytvára zvukový podnet, ktorý odvedie vhodné AI entity.
+- Svetlice oslepia optické senzory tech-monštier na 6 sekúnd.
+- Pachové maskovanie popolom/bahnom trvá 5 minút a dážď ho zmyje.
+- Poškodené dátové čipy sa dekódujú na pracovnom stole na blueprinty.
+- Tech-pes/nosič: zostavený z dielov Scan-Hounda a riadiaceho čipu; 6 slotov a nočné svetlo.
+- Po tropickej búrke sa môžu objaviť vraky alebo zásobovacie moduly; modul zmizne po jednom hernom dni.
+- Procedurálne zvuky generuje `audio/synth.js` cez Web Audio API; nepoužívať externé MP3 ako povinný obsah.
+- Skrytý Debug/God-Mode panel je požiadavka od M1: pridanie surovín, prepnutie dňa/noci, heal a teleport. Nesmie byť dostupný v bežnom hraní bez debug režimu.
+
+### 11.5 Rozšírený ekosystém a nepriatelia
+- Prírodné hrozby navyše: Goliath-Krab (pancier a bočné slabiny), Tieňový Leopard (nočný prenasledovateľ) a Elektrický Úhor (plytčina, výboj v dosahu 2 dlaždíc).
+- Tech hrozby navyše: Volt-Weaver (laserové pasce), Flare-Owl (reflektor a privolanie posíl), Mimic-Turret (maskovaná veža).
+- Hlbinný boss: Abyssal Leviathan/Mecha-Kraken; sonarom odhalené energetické uzly, co-op taktika pilot + reflektor proti obsluhe EMP harpúny.
+- Tieto rozšírenia patria do Vsuviek A/B/C podľa roadmapy; nesmú odsunúť dokončenie jadra príslušného míľnika.
+
+### 11.6 Pravidlá tempa a odovzdania
+- Poradie: M1 → M2 → M3 → Vsuvka A → M4 → M5 → Vsuvka B → M6 → Vsuvka C → M7.
+- Greyboxing, ovládanie, kolízie a herná slučka pred detailnou grafikou.
+- Debug nástroje od M1; Web Audio bez externých audio balíkov.
+- Po dokončení míľnika urobiť zálohu/commit a pripraviť stručný handoff. Nový chat je voliteľný organizačný krok, nie náhrada za plan.md a Git históriu.
+- Anti-loop: maximálne dva cielené pokusy na opravu jedného problému; potom stabilný fallback.
+- Míľnik je hotový až po syntaktickej čistote, automatických testoch a funkčnom runtime na cieľovom mobile.
