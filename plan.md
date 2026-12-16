@@ -961,3 +961,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Terén má mokrý piesok, plytčinu, lesný materiál a animovaný pobrežný overlay; statické dlaždice sa rasterizujú raz do Offscreen Chunk Cache.
 - [x] Diagnostika rozlišuje počet stavebných dielov, aktívnu miestnosť, stav interiéru a počet skrytých strešných dielov.
 - [ ] CI a screenshot automatizácia pre nový commit sa ešte musia potvrdiť; Android vizuál/FPS čaká na fyzický test.
+
+- [x] Doplnené samostatné cached sprite detaily: kamienky, mušle, trsy trávy a korene; dekorácie neblokujú pohyb.

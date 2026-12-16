@@ -50,8 +50,13 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
         objects.push({ type: roll < 0.11 ? "bush" : "fern", x:x+.5, y:y+.5, elevation:tile.elevation,
           scale:0.72 + ((x*3+y*5)%5)*0.1 });
       } else if ((tile.material === "rock" && roll < 0.13) || (nearCoast && tile.material === "sand" && roll < 0.025)) {
-        objects.push({ type:"rock", x:x+.5, y:y+.5, elevation:tile.elevation,
-          scale:0.7 + ((x+y)%5)*0.12 });
+        objects.push({ type:"rock", x:x+.5, y:y+.5, elevation:tile.elevation, scale:0.7 + ((x+y)%5)*0.12 });
+      } else if ((tile.material === "sand" || tile.material === "wetSand") && roll < 0.07) {
+        objects.push({type:roll<0.035?"shell":"pebble",x:x+.5,y:y+.5,elevation:tile.elevation,scale:.55+roll*4});
+      } else if ((tile.material === "grass" || tile.material === "forest") && roll > .78 && roll < .94) {
+        objects.push({type:"grass-tuft",x:x+.5,y:y+.5,elevation:tile.elevation,scale:.55+((x+y)%4)*.1});
+      } else if ((tile.material === "grass" || tile.material === "forest") && roll > .94) {
+        objects.push({type:"root",x:x+.5,y:y+.5,elevation:tile.elevation,scale:.65+((x*3+y)%4)*.12});
       }
     }
   }
@@ -138,7 +143,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     collisionShape: object.footprintW ? "box" : "circle",
     collisionWidth: object.footprintW ?? 0, collisionHeight: object.footprintH ?? 0,
     collisionRadius: (object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" ? 0.28 : 0.18) * object.scale,
-    scale: object.scale, solid: true
+    scale: object.scale, solid: !["shell","pebble","grass-tuft","root"].includes(object.type)
   }));
   for(const entity of buildingEntities){entity.pivotWorldX=entity.x;entity.pivotWorldY=entity.y;}
   renderables.push(...buildingEntities);

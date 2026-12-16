@@ -125,6 +125,10 @@ export class Canvas2DRenderer {
   drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,52,36)}
   drawFern(x,y,scale=1){this.drawSprite("fern",x,y,scale,42,44)}
   drawRock(x,y,scale=1){this.drawSprite("rock",x,y,scale,48,38)}
+  drawPebble(x,y,scale=1){this.drawSprite("pebble",x,y,scale,24,16)}
+  drawShell(x,y,scale=1){this.drawSprite("shell",x,y,scale,22,16)}
+  drawGrassTuft(x,y,scale=1){this.drawSprite("grass-tuft",x,y,scale,28,26)}
+  drawRoots(x,y,scale=1){this.drawSprite("root",x,y,scale,52,24)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
 
   drawShoreline(x,y,material,time=0){const c=this.context,n=this.zoom,p=(time*.8+x*.013+y*.017)%1;c.save();c.strokeStyle=material==="shallow"?"rgba(226,255,247,"+(.2+(1-p)*.35)+")":"rgba(244,231,190,.25)";c.lineWidth=Math.max(.6,n*.8);c.beginPath();c.ellipse(x,y+3*n,(8+p*8)*n,(2+p*2)*n,0,0,Math.PI*2);c.stroke();c.restore();this.lastDrawCount++}
