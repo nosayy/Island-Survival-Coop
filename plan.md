@@ -28,7 +28,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Pohyb joystickom a klávesnicou; osovo oddelené kolízie umožňujú kĺzanie popri pobreží.
 - [x] Zber dreva, kameňa, kokosu a vlákna; najbližší zdroj v dosahu 1,55 dlaždice; zdroj sa nestratí pri odmietnutí inventárom.
 - [x] Inventár s hmotnostným limitom 8 kg; validácia ID, množstva, kapacity a atomické odoberanie surovín.
-- [x] Základné recepty: kamenná sekera, kamenný oštep, ohnisko a plť 2×2.
+- [x] Základné recepty: kamenná sekera, kamenný oštep, ohnisko, plť 2×2 a krabia pasca.
 - [x] Základné survival hodnoty HP, hlad, smäd a teplota; zatiaľ iba jednoduché pasívne znižovanie potrieb.
 - [x] Herný čas 10/10 minút a základný prechod deň/noc.
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
@@ -63,7 +63,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 1. **M1 — Štartovací ostrov a základné prežitie**
    - M1.1 Stabilizácia jadra: pohyb, kolízie, hranice ostrova, zber, inventár a Save/Load.
    - M1.2 Dokončenie mobilného HUD a One-Tap inventára: ikony, kontextová akčná lišta a použitie predmetov z hotbaru.
-   - M1.3 Dokončenie úvodnej slučky: tutoriál, krabia pasca, orientačné body a odmeny z vrakov/kufrov; oštep dostane použiteľnú funkciu až spolu s bojovým systémom.
+   - M1.3 Dokončenie úvodnej slučky: tutoriál a funkčná krabia pasca (výroba, pobrežné umiestnenie, kokosová návnada, úlovok a Save); zostávajú orientačné body a odmeny z vrakov/kufrov. Oštep dostane použiteľnú funkciu až spolu s bojovým systémom.
    - M1.4 Mobilné a vizuálne overenie: portrait/landscape, noc, lifecycle pauza, uloženie po návrate.
    - **Výstup:** hráč vie začať, prežiť, vyrobiť základnú výbavu a plť; celý štartovací ostrov funguje na Androide.
 2. **M2 — Základňa, plť a súostrovie**
@@ -167,6 +167,8 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Android runtime overenie priameho priradenia slotov a umiestňovania ešte čaká; plť zatiaľ nie je pohyblivým plavidlom, to je M2.3.
 
 ## Najbližší konkrétny krok
+**M1.3 – ďalšia úloha:** orientačné body a odmeny z vrakov/kufrov; krabia pasca čaká na CI a Android runtime overenie.
+
 **M1.4 – oprava a Android akceptačné overenie:** debug crafting ignoruje limit nosnosti iba pri `?debug=1`; normálny crafting ostáva obmedzený. Portrétne UI prešlo na kompaktný HUD a zvisle rolovateľný inventár. Zostáva potvrdiť na Androide portrait/landscape, dotykové ciele a reálne vyrábanie všetkých receptov. Potom pokračovať v M1.3 obsahu štartovacieho ostrova.
 
 
