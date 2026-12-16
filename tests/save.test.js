@@ -183,7 +183,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
     island: { seed: 1847 }, collected: new Set(), groundItems: [],
     placedObjects: [
       { id: "placed-1", type: "campfire", x: 18, y: 18 },
-      { id: "placed-2", type: "raft", size: 2, anchored: false, x: 17, y: 18, heading: { x: 1, y: 0 } }
+      { id: "placed-2", type: "raft", size: 2, width: 2, height: 2, anchored: false, x: 17, y: 18, heading: { x: 1, y: 0 } }
     ],
     tutorial: { crafted: [] }, worldTime: 0
   };
