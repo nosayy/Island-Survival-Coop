@@ -1,5 +1,5 @@
 import test from "node:test";
-import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius } from "../src/ui/hud.js";
+import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius, isGameplayInputBlocked } from "../src/ui/hud.js";
 import { getActiveMoodles } from "../src/ui/moodles.js";
 import { drawIslandMap } from "../src/ui/islandMap.js";
 import { createPointerLatch } from "../src/ui/mobileControls.js";
@@ -48,6 +48,14 @@ test("build HUD button keeps its icon and reflects open and closed states", () =
   assert.equal(classes.has("selected"), false);
   assert.equal(attrs["aria-pressed"], "false");
   assert.equal(label.textContent, "STAVBA");
+});
+
+test("gameplay input is blocked by every full-screen or modal HUD panel", () => {
+  assert.equal(isGameplayInputBlocked(), false);
+  for (const key of ["inventoryOpen", "craftingOpen", "mapOpen", "storageOpen", "debugOpen", "buildMode"]) {
+    assert.equal(isGameplayInputBlocked({ [key]: true }), true, key + " must block gameplay input");
+  }
+  assert.equal(isGameplayInputBlocked({ craftingOpen: false, mapOpen: false, inventoryOpen: false }), false);
 });
 
 test("thermal comfort index is presented as a bounded Celsius value", () => {
