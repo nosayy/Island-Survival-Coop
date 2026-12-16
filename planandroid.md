@@ -1172,7 +1172,7 @@ Tieto body sú zatiaľ automaticky/zdrojovo overované, nie fyzicky potvrdené n
 - [x] Browser report pre oba Build Mode zábery má prázdne errors.
 - [x] Build mode test potvrdil skrytý hotbar/bojové tlačidlá, viditeľné HOTOVO a dostupnosť kategórie šablón.
 - [x] M1 CI prešlo: 177/177 testov; Pages deployment úspešný.
-- [ ] Dodatočná geometrická kontrola rozostupov panelu/joysticku/akcií stále prebieha.
+- [x] Geometrická kontrola portrait/landscape potvrdila, že panel, joystick a akčný pás sa neprekrývajú.
 - [ ] CI testy pokryjú šablóny, spotrebu z truhlíc, demoláciu a Save/Load.
 
 ### Známe zatiaľ neimplementované karty
