@@ -59,6 +59,7 @@ function buildDiagnosticReport(){
     performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
     camera:{zoom:Number(camera.zoom.toFixed(4)),worldCenter:[Number(center.x.toFixed(3)),Number(center.y.toFixed(3))],followEnabled,activePointers:pointers.size,lastPointer:lastPointer?{x:Number(lastPointer.x.toFixed(1)),y:Number(lastPointer.y.toFixed(1))}:null,pointerTile,debugOverlay:debugEnabled},
     player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3))},
+    building:{buildingPiecesCount:scene.buildingEntities.length,activeRoomId:scene.activeRoomId??null,isInsideBuilding:scene.isInsideBuilding??false,roofCulledCount:scene.roofCulledCount??0,terrainChunkCacheCount:terrainCache.count},
     stressTest:{active:scene.stressEnabled,staticObstacles:scene.stressStaticEntities.length,dynamicEntities:scene.dynamicEntities.length,expectedTotal:scene.stressEntityCount,scenario:scene.stressEntityCount===2000?"heavy":scene.stressEntityCount===500?"standard":"custom"},
     instructions:"Vlož celý tento JSON do ChatGPT. Ak testuješ problém, pridaj jednu vetu čo si práve urobil (napr. rýchly pinch, pohyb pri pobreží, 500 alebo 2 000 entít)."
   };
@@ -100,6 +101,8 @@ function drawFrame(timestamp) {
   const playerDraw = scene.playerRenderable;
   playerDraw.x=scene.player.x;playerDraw.y=scene.player.y;playerDraw.pivotWorldX=scene.player.x;playerDraw.pivotWorldY=scene.player.y;
   playerDraw.sortDepth=scene.player.x+scene.player.y;playerDraw.elevation=scene.player.elevation;
+  scene.activeRoomId=scene.building.rooms.getRoomId(Math.floor(scene.player.x),Math.floor(scene.player.y));
+  scene.isInsideBuilding=scene.activeRoomId!==null;
   if(scene.stressEnabled){
     for(const entity of scene.dynamicEntities){
       entity.phase+=dt*2;
