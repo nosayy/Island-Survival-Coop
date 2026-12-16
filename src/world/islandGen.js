@@ -51,6 +51,22 @@ export function createIsland(seed = 1847, size = 38) {
   const landmarks = wreckSite
     ? [{ id: "wreck-1", type: "wreck", x: wreckSite.x, y: wreckSite.y, name: "Vrak na pobreží" }]
     : [];
+  const lookoutSite = tiles
+    .filter((tile) => tile.type === "rock" && Math.hypot(tile.x - center, tile.y - center) >= 3)
+    .filter((tile) => !wreckSite || Math.hypot(tile.x - wreckSite.x, tile.y - wreckSite.y) >= 5)
+    .sort((a, b) =>
+      Math.abs(Math.hypot(a.x - center, a.y - center) - 5) -
+      Math.abs(Math.hypot(b.x - center, b.y - center) - 5) ||
+      a.y - b.y || a.x - b.x
+    )[0] || tiles
+      .filter((tile) => tile.type === "grass" && Math.hypot(tile.x - center, tile.y - center) >= 3)
+      .sort((a, b) => a.y - b.y || a.x - b.x)[0];
+  if (lookoutSite) {
+    landmarks.push({
+      id: "lookout-1", type: "lookout", x: lookoutSite.x, y: lookoutSite.y,
+      name: "Vyhliadka na útesoch"
+    });
+  }
 
   return { seed, size, tiles, resources, landKeys, landmarks };
 }
