@@ -211,9 +211,26 @@ test("save/load preserves building pieces and filters malformed structure record
     collected: new Set(), buildings: [
       { id: "building-1", type: "foundation", x: 18, y: 18, rotation: 0 },
       { id: "building-2", type: "wall", x: 18, y: 18, rotation: 2 },
+      { id: "building-3", type: "door", x: 18, y: 18, rotation: 1, open: true },
       { id: "bad", type: "wall", x: -1, y: 18, rotation: 9 }
     ]
   };
   assert.equal(saveGame(state), true);
-  assert.deepEqual(loadGame().buildings, state.buildings.slice(0, 2));
+  assert.deepEqual(loadGame().buildings, [
+    ...state.buildings.slice(0, 2),
+    { id: "building-3", type: "door", x: 18, y: 18, rotation: 1, open: true }
+  ]);
+});
+
+
+test("legacy saved doors without an open flag migrate to closed doors", () => {
+  installStorage(JSON.stringify({
+    version: 7, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], buildings: [
+      { id: "building-1", type: "door", x: 2, y: 3, rotation: 1 }
+    ]
+  }));
+  assert.deepEqual(loadGame().buildings, [
+    { id: "building-1", type: "door", x: 2, y: 3, rotation: 1, open: false }
+  ]);
 });
