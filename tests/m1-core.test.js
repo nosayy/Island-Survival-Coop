@@ -12,6 +12,7 @@ import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
+import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck } from "../src/systems/exploration.js";
 
 test("island generation is deterministic and has a playable spawn tile", () => {
   const first = createIsland(1847);
@@ -698,6 +699,56 @@ test("crab trap keeps its catch ready when the inventory is full", () => {
   assert.equal(inventory.wood, 8);
 });
 
+
+test("island generation creates one deterministic shoreline wreck landmark", () => {
+  const first = createIsland(1847);
+  const second = createIsland(1847);
+  assert.deepEqual(first.landmarks, second.landmarks);
+  assert.equal(first.landmarks.length, 1);
+  assert.equal(first.landmarks[0].type, "wreck");
+  assert.equal(first.landmarks[0].name, "Vrak na pobreží");
+  assert.equal(first.landmarks[0].y >= 0 && first.landmarks[0].x >= 0, true);
+});
+
+test("landmark is discovered once when the player approaches", () => {
+  const landmark = { id: "wreck-1", type: "wreck", x: 4, y: 4, name: "Vrak na pobreží" };
+  const state = {
+    island: { landmarks: [landmark] }, player: { x: 0, y: 0 },
+    discoveredLandmarks: new Set()
+  };
+  assert.deepEqual(discoverNearbyLandmarks(state), []);
+  state.player = { x: 2, y: 2 };
+  assert.deepEqual(discoverNearbyLandmarks(state), [landmark]);
+  assert.deepEqual(discoverNearbyLandmarks(state), []);
+  assert.equal(findNearbyLandmark({ ...state, player: { x: 4, y: 4 } }), landmark);
+});
+
+test("wreck reward is granted once and stored as a persistent loot claim", () => {
+  const landmark = { id: "wreck-1", type: "wreck", x: 4, y: 4 };
+  const state = {
+    island: { landmarks: [landmark] }, inventory: createInventory(),
+    lootedLandmarks: new Set()
+  };
+  const result = searchWreck(state, landmark);
+  assert.deepEqual(result, { ok: true, reward: { wood: 2, fiber: 2, coconut: 1 } });
+  assert.equal(state.inventory.wood, 2);
+  assert.equal(state.inventory.fiber, 2);
+  assert.equal(state.inventory.coconut, 1);
+  assert.equal(searchWreck(state, landmark).reason, "already_looted");
+});
+
+test("wreck keeps its reward when the backpack has less than 3 kg free", () => {
+  const landmark = { id: "wreck-1", type: "wreck", x: 4, y: 4 };
+  const inventory = createInventory();
+  inventory.wood = 6;
+  const state = {
+    island: { landmarks: [landmark] }, inventory,
+    lootedLandmarks: new Set()
+  };
+  assert.equal(searchWreck(state, landmark).reason, "inventory_full");
+  assert.equal(inventory.wood, 6);
+  assert.equal(state.lootedLandmarks.has(landmark.id), false);
+});
 
 test("crab meat can be eaten from the hotbar and restores hunger", () => {
   const state = {
