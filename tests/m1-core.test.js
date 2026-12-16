@@ -165,7 +165,7 @@ test("free diagonal movement advances on both axes", () => {
   assert.deepEqual(resolveLandMovement(island, 1, 1, 1, 1), { x: 2, y: 2 });
 });
 
-test("raft crafting respects the 8 kg inventory limit", () => {
+test("raft crafting respects the 16 kg starting inventory limit", () => {
   const inventory = createInventory();
   assert.equal(addItem(inventory, "driftwood", 5), true);
   assert.equal(addItem(inventory, "liana", 3), true);
@@ -174,6 +174,7 @@ test("raft crafting respects the 8 kg inventory limit", () => {
   assert.equal(result.ok, true);
   assert.equal(inventory.raft, 1);
   assert.equal(weightOf(inventory), 8);
+  assert.equal(inventory.capacity, 16);
 });
 
 test("first raft requires driftwood, lianas and fiber instead of normal wood", () => {
@@ -250,7 +251,7 @@ test("inventory rejects invalid capacity and unsafe item counts", () => {
   const inventory = createInventory();
   inventory.capacity = 0;
   assert.equal(addItem(inventory, "wood"), false);
-  inventory.capacity = 8;
+  inventory.capacity = 16;
   inventory.wood = Number.MAX_SAFE_INTEGER + 1;
   assert.equal(addItem(inventory, "wood"), false);
 });
@@ -559,7 +560,7 @@ test("debug resource grant adds a fixed bundle without changing the normal capac
   assert.equal(grantDebugResources(inventory), true);
   assert.deepEqual(
     [inventory.wood, inventory.stone, inventory.coconut, inventory.fiber, inventory.capacity],
-    [10, 10, 10, 10, 8]
+    [10, 10, 10, 10, 16]
   );
 });
 
@@ -624,6 +625,16 @@ test("context action can target a dropped item and rejects items outside reach",
   assert.equal(findNearbyItem(state), null);
 });
 
+
+test("starting backpack can carry more than the previous 8 kg limit", () => {
+  const inventory = createInventory();
+  assert.equal(inventory.capacity, 16);
+  assert.equal(addItem(inventory, "wood", 12), true);
+  assert.equal(weightOf(inventory), 12);
+  assert.equal(addItem(inventory, "stone", 3), true);
+  assert.equal(weightOf(inventory), 16.5);
+  assert.equal(addItem(inventory, "fiber"), false);
+});
 
 test("spear recipe consumes only its ingredients and respects inventory capacity", () => {
   const inventory = createInventory();
