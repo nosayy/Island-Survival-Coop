@@ -18,7 +18,7 @@ import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
-import { getBuildingPreview, getOffsetBuildPosition, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
+import { getBuildingPreview, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -1024,6 +1024,17 @@ test("crab meat can be eaten from the hotbar and restores hunger", () => {
   assert.equal(state.player.hunger, 58);
   assert.equal(state.player.thirst, 70);
   assert.equal(consumeCrabMeat(state).reason, "missing_item");
+});
+
+test("building line creates bounded continuous tile rows", () => {
+  assert.deepEqual(getBuildLineTiles({ x: 2, y: 3 }, { x: 5, y: 3 }), [
+    { x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 5, y: 3 }
+  ]);
+  assert.deepEqual(getBuildLineTiles({ x: 1, y: 1 }, { x: 3, y: 3 }), [
+    { x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }
+  ]);
+  assert.equal(getBuildLineTiles({ x: 0, y: 0 }, { x: 20, y: 0 }, 5).length, 5);
+  assert.deepEqual(getBuildLineTiles(null, { x: 1, y: 1 }), []);
 });
 
 test("building preview requires land, reach, materials and a foundation", () => {
