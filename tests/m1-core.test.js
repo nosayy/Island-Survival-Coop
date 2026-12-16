@@ -883,6 +883,27 @@ test("island generation creates one deterministic shoreline wreck landmark", () 
   assert.equal(first.landmarks.every((point) => point.x >= 0 && point.y >= 0), true);
 });
 
+test("all 100 starter-island seeds generate seven separated landmarks on valid terrain", () => {
+  const expectedTypes = ["wreck", "lookout", "camp", "cache", "cave", "map_bottle", "suitcase"];
+  for (let seed = 0; seed < 100; seed += 1) {
+    const island = createIsland(seed);
+    assert.deepEqual(
+      island.landmarks.map((landmark) => landmark.type),
+      expectedTypes,
+      `seed ${seed} should generate the complete landmark set`
+    );
+    for (let index = 0; index < island.landmarks.length; index += 1) {
+      const landmark = island.landmarks[index];
+      assert.equal(isLand(island, landmark.x, landmark.y), true,
+        `seed ${seed} landmark ${landmark.id} must be on land`);
+      for (const other of island.landmarks.slice(index + 1)) {
+        assert.ok(Math.hypot(landmark.x - other.x, landmark.y - other.y) >= 4,
+          `seed ${seed} landmarks ${landmark.id} and ${other.id} must remain separated`);
+      }
+    }
+  }
+});
+
 test("map bottle records a persistent clue without requiring backpack space", () => {
   const island = createIsland(1847);
   const bottle = island.landmarks.find((point) => point.type === "map_bottle");
