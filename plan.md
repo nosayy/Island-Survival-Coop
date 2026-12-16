@@ -47,6 +47,7 @@ Posledný implementačný blok: kamenná sekera rúbe stromy a získava 2 drevá
 - [ ] Overiť minimálne dotykové plochy, landscape/portrait, bezpečné okraje a prekrytie joystickom.
 - [ ] Overiť, že kontextové tlačidlo a inventár nepokrývajú hotbar ani ovládanie.
 - [~] Prvá vizuálna úprava zberateľných surovín: jednotný mäkký tieň a jemný svetlý okraj pod drevom, kameňmi, kokosmi a vláknom; zachováva existujúce tvary a nezasahuje do zberu. Android čitateľnosť ešte čaká. Ďalší krok: zjednotiť podklad a siluety landmarkov.
+- [~] Druhý vizuálny pass landmarkov: jednotný jemný okraj a drobné terénne detaily pod vrakom, táborom, vyhliadkou, skrýšou, jaskyňou, mapovou fľašou a kufrom; jednotlivé siluety a odmenové stavy zostávajú zachované. CI a Android overenie tohto commitu čakajú.
 - [ ] Sound radar sa zatiaľ neimplementuje ako izolovaná dekorácia: jeho podkladové zvukové udalosti a Web Audio patria do M4.4. V M1 sa overí iba existujúci FOV a stealth UI; sound radar zostáva plánovanou funkciou M4.4.
 
 **M1 akceptácia**
