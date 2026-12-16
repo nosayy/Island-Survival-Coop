@@ -213,9 +213,11 @@ try {
   await labPage.mouse.up();
   await labPage.waitForTimeout(100);
   const statsText = await labPage.locator("#stats").textContent();
-  const fpsValue = Number(statsText.match(/FPS pri pohybe: ([0-9.]+)/)?.[1] ?? 0);
-  if (!statsText.includes("Render:") || !statsText.includes("FPS pri pohybe:") ||
-      fpsValue < 10 || !statsText.includes("Draw ops:") || !statsText.includes("Zoom:") ||
+  const fpsValue = Number(statsText.match(/FPS: ([0-9.]+)/)?.[1] ?? 0);
+  const updateValue = Number(statsText.match(/Update: ([0-9.]+) ms/)?.[1] ?? -1);
+  const renderValue = Number(statsText.match(/Render: ([0-9.]+) ms/)?.[1] ?? -1);
+  if (!statsText.includes("Render:") || !statsText.includes("Update:") ||
+      fpsValue < 10 || updateValue < 0 || renderValue < 0 || !statsText.includes("Draw ops:") || !statsText.includes("Zoom:") ||
       !statsText.includes("Camera:") || !statsText.includes("Tile:")) {
     labErrors.push("Engine Lab performance and camera metrics are missing.");
   }
@@ -229,6 +231,14 @@ try {
   const debugFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
   if (debugFrame === beforeDebugFrame) labErrors.push("Engine Lab debug overlay did not change the canvas.");
   await labPage.screenshot({ path: `${outputDir}/engine-lab-debug-landscape.png`, animations: "disabled" });
+  await labPage.locator("#stress-toggle").click();
+  await labPage.waitForTimeout(700);
+  const stressStats = await labPage.locator("#stats").textContent();
+  if (!stressStats.includes("Grid: 500") || !stressStats.includes("Entity:") ||
+      !stressStats.includes("Update:") || !stressStats.includes("Render:")) {
+    labErrors.push("Engine Lab 500-entity stress test did not populate the spatial grid and timing metrics.");
+  }
+  await labPage.screenshot({ path: `${outputDir}/engine-lab-stress-landscape.png`, animations: "disabled" });
   await labPage.locator("#debug-toggle").click();
   await labPage.waitForTimeout(80);
   if (await labPage.locator("#debug-toggle").getAttribute("aria-pressed") !== "false") {

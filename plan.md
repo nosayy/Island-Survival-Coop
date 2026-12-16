@@ -906,3 +906,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 - [x] SpatialGrid používa vnorené Map riadkov/stĺpcov namiesto tvorby string kľúčov pri každom 3×3 dotaze; aktualizácia entity nemení bunky, ak ostáva v rovnakej bunke.
 - [x] Odstránené ďalšie dočasné polia z vykresľovania steny a comparator funkcia sa znovupoužíva pri Z-sortingu.
+
+- [x] Browser screenshot workflow overuje nové FPS/Update/Render metriky a spustenie 500-entitového stress testu vrátane počtu v Spatial Grid.
