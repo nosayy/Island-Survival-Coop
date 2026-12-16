@@ -970,3 +970,18 @@ Testované na reálnom Android zariadení používateľom. Zaškrtnuté sú iba 
 - [ ] Vizuálne pozície podlahy, stien, dverí, strechy a ich hitboxy sa zhodujú.
 
 **Implementačný stav:** mapové posúvanie/zoom a izometrické poradie stavieb sú implementované; CI 168/168 úspešných. Android vizuálne a dotykové potvrdenie ešte čaká.
+
+
+### Debug režim — Android test všetkých surovín a nekonečného inventára (2026-12-16)
+Príprava: otvor hru s `?debug=1`, otvor panel DEBUG / GOD MODE.
+
+- [ ] Tlačidlo +10 všetkých surovín pridá drevo, kameň, kokos, vlákno, naplavené drevo, lianu a krabie mäso.
+- [ ] Po otvorení debug panelu je Nekonečný inventár predvolene VYP.
+- [ ] Zapnutie prepínača zobrazí v batohu hmotnosť s `∞` a umožní zber zo zeme aj po prekročení 16 kg.
+- [ ] Pri zbere nad 16 kg sa predmet zo zeme odstráni až po úspešnom pridaní do batohu; nič sa nestratí.
+- [ ] Vypnutie prepínača vráti limit 16 kg; pri prekročení limitu sa ďalší predmet nezoberie.
+- [ ] Existujúce predmety sa pri vypnutí nekonečného inventára nevymažú.
+- [ ] Po reload-e sa debug nekonečný inventár neobnoví automaticky a bežný limit je 16 kg.
+- [ ] Bez parametra `?debug=1` nie je prepínač dostupný a bežná hra rešpektuje 16 kg.
+
+**Implementačný stav:** všetky suroviny a runtime prepínač sú implementované; CI 169/169 úspešných (Node.js 24). Fyzické Android overenie zostáva otvorené.
