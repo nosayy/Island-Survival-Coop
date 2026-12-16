@@ -12,6 +12,8 @@ const scenarios = [
   { name: "game-portrait-debug", width: 375, height: 812, debug: true },
   { name: "build-landscape", width: 834, height: 375, debug: false, build: true },
   { name: "build-portrait", width: 375, height: 812, debug: false, build: true },
+  { name: "hut-landscape", width: 834, height: 375, debug: true, build: true, hut: true },
+  { name: "hut-portrait", width: 375, height: 812, debug: true, build: true, hut: true },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -96,8 +98,27 @@ try {
       if (await page.locator("#build-cards [data-build-select='hut_2x2']").count() !== 1) {
         errors.push("Build templates category did not render the hut template.");
       }
-      await page.locator("#build-categories [data-build-category='base']").click();
-      await page.waitForTimeout(120);
+      if (scenario.hut) {
+        // Grant enough wood through the visible debug action, then capture an actual placed hut.
+        await page.locator("#debug-toggle").click();
+        for (let grant = 0; grant < 5; grant += 1) {
+          await page.locator('#debug-panel [data-debug-action="resources"]').click();
+        }
+        await page.locator("#debug-close").click();
+        await page.locator("#build-categories [data-build-category='templates']").click();
+        await page.locator("#build-cards [data-build-select='hut_2x2']").click();
+        await page.locator("#world").click({ position: { x: Math.round(scenario.width / 2), y: Math.round((scenario.height - 155) / 2) } });
+        await page.waitForTimeout(150);
+        if (await page.locator("#build-place").isDisabled()) {
+          errors.push("The 2x2 hut template did not produce a valid placement preview.");
+        } else {
+          await page.locator("#build-place").click();
+          await page.waitForTimeout(250);
+        }
+      } else {
+        await page.locator("#build-categories [data-build-category='base']").click();
+        await page.waitForTimeout(120);
+      }
     }
 
     const screenshotPath = `${outputDir}/${scenario.name}.png`;
