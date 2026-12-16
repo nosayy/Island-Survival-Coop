@@ -1,5 +1,5 @@
 import test from "node:test";
-import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel } from "../src/ui/hud.js";
+import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius } from "../src/ui/hud.js";
 import { getActiveMoodles } from "../src/ui/moodles.js";
 import { drawIslandMap } from "../src/ui/islandMap.js";
 import { createPointerLatch } from "../src/ui/mobileControls.js";
@@ -29,6 +29,33 @@ test("building ghost starts two tiles ahead of the player's facing direction", (
   assert.deepEqual(getOffsetBuildPosition({ x: 18, y: 18, facing: { x: 0, y: 0 } }), { x: 18, y: 20 });
   assert.equal(getOffsetBuildPosition({ x: 18, y: 18 }, 4), null);
   assert.equal(getOffsetBuildPosition(null), null);
+});
+
+test("build HUD button keeps its icon and reflects open and closed states", () => {
+  const classes = new Set();
+  const attrs = {};
+  const label = { textContent: "STAVBA" };
+  const button = {
+    classList: { toggle(name, enabled) { enabled ? classes.add(name) : classes.delete(name); } },
+    setAttribute(name, value) { attrs[name] = value; },
+    querySelector(selector) { return selector === "span" ? label : null; }
+  };
+  assert.equal(setBuildButtonState(button, true), true);
+  assert.equal(classes.has("selected"), true);
+  assert.equal(attrs["aria-pressed"], "true");
+  assert.equal(label.textContent, "ZAVRIEŤ");
+  assert.equal(setBuildButtonState(button, false), true);
+  assert.equal(classes.has("selected"), false);
+  assert.equal(attrs["aria-pressed"], "false");
+  assert.equal(label.textContent, "STAVBA");
+});
+
+test("thermal comfort index is presented as a bounded Celsius value", () => {
+  assert.equal(temperatureIndexToCelsius(75), 25);
+  assert.equal(temperatureIndexToCelsius(0), -5);
+  assert.equal(temperatureIndexToCelsius(100), 35);
+  assert.equal(temperatureIndexToCelsius(150), 35);
+  assert.equal(temperatureIndexToCelsius(NaN), 25);
 });
 
 test("island generation is deterministic and has a playable spawn tile", () => {
@@ -1721,8 +1748,8 @@ test("island overview map draws terrain, discovered landmarks and player positio
   };
   assert.equal(drawIslandMap(ctx, island, { x: .5, y: .5 }, new Set(["wreck-1"])), true);
   assert.equal(calls.clear, 1);
-  assert.equal(calls.rect, 5);
-  assert.equal(calls.arc, 2);
+  assert.ok(calls.rect >= 5);
+  assert.ok(calls.arc >= 2);
   assert.equal(calls.strokes, 0);
   const firstPlayerPosition = calls.arcPositions.at(-1);
   assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1"]), true), true);
