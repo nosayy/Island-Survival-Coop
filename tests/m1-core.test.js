@@ -1,4 +1,5 @@
 import test from "node:test";
+import { toggleHudVisibility } from "../src/ui/hud.js";
 import { createPointerLatch } from "../src/ui/mobileControls.js";
 import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
@@ -1514,4 +1515,29 @@ test("mobile press controls ignore secondary pointers and release only their own
   dodge.reset();
   assert.equal(input.dodge, false);
   assert.equal(dodge.release(21), false);
+});
+
+test("HUD visibility toggle hides and restores the game interface accessibly", () => {
+  const classes = new Set();
+  const root = { classList: { toggle(name) {
+    if (classes.has(name)) { classes.delete(name); return false; }
+    classes.add(name);
+    return true;
+  } } };
+  const attributes = {};
+  const button = {
+    title: "",
+    setAttribute(name, value) { attributes[name] = value; }
+  };
+
+  assert.equal(toggleHudVisibility(root, button), true);
+  assert.equal(classes.has("hud-hidden"), true);
+  assert.equal(attributes["aria-pressed"], "true");
+  assert.equal(attributes["aria-label"], "Zobraziť HUD");
+  assert.equal(button.title, "Zobraziť herné rozhranie");
+
+  assert.equal(toggleHudVisibility(root, button), false);
+  assert.equal(classes.has("hud-hidden"), false);
+  assert.equal(attributes["aria-pressed"], "false");
+  assert.equal(attributes["aria-label"], "Skryť HUD");
 });
