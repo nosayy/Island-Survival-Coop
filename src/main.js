@@ -3,7 +3,7 @@ import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
-import { collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
+import { findNearbyItem, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
 import { getMovementSpeed, getDodgeStep } from "./systems/movement.js";
 import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
@@ -46,16 +46,35 @@ const toast = (message) => {
   toastTimer = setTimeout(() => element.classList.remove("show"), 1500);
 };
 
+let lastContextTargetKey = null;
+
+function updateContextActionUI() {
+  const target = findNearbyItem(state);
+  const key = target?.key ?? "";
+  if (key === lastContextTargetKey) return;
+  lastContextTargetKey = key;
+  const button = document.querySelector("#action");
+  button.textContent = target ? "ZOBRAŤ" : "HĽADAŤ";
+  button.classList.toggle("has-target", Boolean(target));
+  button.setAttribute("aria-label", target
+    ? "Zobrať: " + ITEM_DATA[target.type].name
+    : "Hľadať predmety v okolí");
+}
+
 function interact() {
-  const result = collectNearbyResource(state);
-  if (!result.ok) {
-    toast(result.reason === "none_nearby"
-      ? "V blízkosti nie je nič na zber."
-      : "Inventár je plný alebo predmet nie je možné uložiť.");
+  const target = findNearbyItem(state);
+  if (!target) {
+    toast("V dosahu nie je žiadny predmet.");
     return;
   }
-  toast("Získal si: " + ITEM_DATA[result.resource.type].name);
+  const result = collectNearbyItem(state, target.key, 1.55);
+  if (!result.ok) {
+    toast("Inventár je plný alebo predmet nie je možné uložiť.");
+    return;
+  }
+  toast("Získal si: " + ITEM_DATA[result.item.type].name);
   updateInventoryUI();
+  updateContextActionUI();
 }
 
 function updateInventoryUI() {
@@ -270,6 +289,7 @@ function frame(now) {
   }
 
   render(ctx, canvas, state);
+  updateContextActionUI();
   updateClockUI();
   updateNeedsUI();
   requestAnimationFrame(frame);
@@ -278,6 +298,7 @@ function frame(now) {
 if (saved) toast("Pokračuješ v uloženej hre.");
 else toast("Vitaj na ostrove. Zbieraj suroviny.");
 updateInventoryUI();
+updateContextActionUI();
 updateNeedsUI();
 updateClockUI();
 requestAnimationFrame(frame);
