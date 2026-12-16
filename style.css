@@ -501,10 +501,7 @@ body.hud-hidden .needs,
 body.hud-hidden .hotbar,
 body.hud-hidden .hotbar-use,
 body.hud-hidden .mobile-controls,
-body.hud-hidden .message,
-body.hud-hidden #debug-toggle,
-body.hud-hidden #debug-panel,
-body.hud-hidden #build-panel {
+body.hud-hidden .message {
   display: none !important;
 }
 @media (max-height: 500px) and (orientation: landscape) {
