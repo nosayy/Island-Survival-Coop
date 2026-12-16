@@ -173,3 +173,4 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Follow-up M1.4: opravený tok hotbaru priamymi tlačidlami Slot 1–4 v inventári (výber slotu už nezávisí od ťuknutia na prekrytý hotbar).
 - Follow-up M1.4: nové umiestňovanie ohniska na súši a spúšťanie plte na vodu pri brehu; objekty sa vykresľujú a ukladajú v Save v5 s migráciou v1–v4.
 - Nasledujúce Android overenie: priradiť štyri rôzne predmety do štyroch slotov; umiestniť ohnisko na súš; postaviť sa na pobrežie a spustiť plť; reload a potvrdiť, že objekty zostanú na mieste.
+- Portrait UI hotfix: tlačidlo `Použiť` presunuté nad pravý riadok ovládania, aby sa neprekrývalo s `Plíženie`, kontextovou akciou ani úskokom.
