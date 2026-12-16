@@ -10,6 +10,21 @@ export function createInventory() {
   return { wood: 0, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0, capacity: 16 };
 }
 
+export function setDebugInfiniteInventory(inventory, enabled) {
+  if (!inventory || typeof inventory !== "object") return false;
+  try {
+    Object.defineProperty(inventory, "debugInfiniteInventory", {
+      value: enabled === true,
+      writable: true,
+      configurable: true,
+      enumerable: false
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const isValidCount = (value) => Number.isSafeInteger(value) && value >= 0;
 
 export function weightOf(inv) {
@@ -27,7 +42,8 @@ export function addItem(inv, id, amount = 1) {
   if (!isValidCount(currentCount) || !Number.isFinite(inv.capacity) || inv.capacity <= 0) return false;
   const nextCount = currentCount + amount;
   const nextWeight = weightOf(inv) + item.weight * amount;
-  if (!Number.isSafeInteger(nextCount) || !Number.isFinite(nextWeight) || nextWeight > inv.capacity) return false;
+  if (!Number.isSafeInteger(nextCount) || !Number.isFinite(nextWeight) ||
+      (inv.debugInfiniteInventory !== true && nextWeight > inv.capacity)) return false;
   inv[id] = nextCount;
   return true;
 }
