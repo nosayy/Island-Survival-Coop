@@ -156,5 +156,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Fyzické Android overenie inventára, hotbaru, orientácie a Save/Load ešte nie je potvrdené.
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
+- M1.4 opravy: debug crafting obchádza limit nosnosti iba v režime `?debug=1`; normálny crafting zachováva 8 kg limit. Portrait HUD/inventár majú samostatné responzívne rozloženie; Android vizuálne potvrdenie ešte čaká.
+- Posledný M1.4 commit: `00583465b108e58ed0d6412fb09b989245d7a5c9`.
+- CI na M1.4: success, 64/64 testov (run `49719392723`).
+- GitHub Pages deploy na M1.4: success (run `49719392686`).
+- Hra: https://nosayy.github.io/Island-Survival-Coop/
+
 ## Najbližší konkrétny krok
 **M1.4 – oprava a Android akceptačné overenie:** debug crafting ignoruje limit nosnosti iba pri `?debug=1`; normálny crafting ostáva obmedzený. Portrétne UI prešlo na kompaktný HUD a zvisle rolovateľný inventár. Zostáva potvrdiť na Androide portrait/landscape, dotykové ciele a reálne vyrábanie všetkých receptov. Potom pokračovať v M1.3 obsahu štartovacieho ostrova.
