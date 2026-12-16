@@ -531,3 +531,16 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Potiahnutie na prázdnom alebo nepoužiteľnom slote nič nespotrebuje a zobrazí spätnú väzbu.
 - [ ] Päť slotov a ich priradenia zostanú zachované po reload-e a Save/Load.
 - [ ] Hotbar sa pohodlne ovláda v portrait aj landscape režime a neprekrýva joystick ani akčné tlačidlá.
+
+
+## Android konkurenčný audit — nové akceptačné body
+- [ ] Hlavné akčné tlačidlo má dostatočne veľkú plochu (cieľ 80–84 px) a dá sa pohodlne stláčať pravým palcom.
+- [ ] Všetkých päť hotbar slotov má minimálne 48×48 px a neprekrýva joystick ani akčné tlačidlá.
+- [ ] Malé tlačidlá menu, craftingu a inventára majú minimálne 48 px výšku alebo rozšírený bezpečný hitbox.
+- [ ] Medzi susednými ovládacími prvkami je dostatočný odstup; nechcené dotyky nespúšťajú susednú akciu.
+- [ ] Landscape na mobile aj tablete používa zámerné rozloženie; portrait zostáva čitateľný a ovládateľný.
+- [ ] Safe-area insets a systémové gestá Androidu neblokujú žiadne ovládanie.
+- [ ] Päťslotový hotbar a swipe-up fungujú pri bežnom hraní bez nechceného použitia predmetu pri krátkom ťuknutí.
+- [ ] Vizuál landmarkov, surovín, budov a hráča používa konzistentný izometrický uhol, mierku, tieň a materiály.
+- [ ] Pri zníženom výkone zostáva čitateľnosť objektov a akčných ikon zachovaná.
+- Poznámka: CSS úpravy sú implementované, ale žiadny bod sa nezaškrtne bez fyzickej Android kontroly.
