@@ -44,37 +44,42 @@ function drawGroundShadow(ctx, x, y, radiusX, radiusY, alpha = 0.3) {
   ctx.restore();
 }
 
-function drawLandmarkRim(ctx, x, y, radiusX = 25, radiusY = 8) {
+export function drawGroundContact(ctx, x, y, radiusX, radiusY, {
+  offsetY = 8,
+  shadowAlpha = 0.12,
+  rimAlpha = 0.24
+} = {}) {
+  const groundY = y + offsetY;
+  drawGroundShadow(ctx, x, groundY, radiusX, radiusY, shadowAlpha);
   ctx.save();
-  ctx.strokeStyle = "rgba(224, 232, 207, 0.24)";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = `rgba(224, 232, 207, ${rimAlpha})`;
+  ctx.lineWidth = 0.9;
   ctx.beginPath();
-  ctx.ellipse(x, y + 8, radiusX, radiusY, -0.12, 0, Math.PI * 2);
+  ctx.ellipse(x, groundY, radiusX, radiusY, -0.12, 0, Math.PI * 2);
   ctx.stroke();
   ctx.fillStyle = "rgba(18, 35, 29, 0.12)";
   for (const [dx, dy, size] of [[-0.62, 0.1, 1.1], [0.48, -0.35, 0.8], [0.76, 0.18, 1]]) {
     ctx.beginPath();
-    ctx.arc(x + radiusX * dx, y + 8 + radiusY * dy, size, 0, Math.PI * 2);
+    ctx.arc(x + radiusX * dx, groundY + radiusY * dy, size, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
 }
 
+function drawLandmarkRim(ctx, x, y, radiusX = 25, radiusY = 8) {
+  drawGroundContact(ctx, x, y, radiusX, radiusY, {
+    offsetY: 8,
+    shadowAlpha: 0.12,
+    rimAlpha: 0.24
+  });
+}
+
 function drawPickupGround(ctx, radiusX = 10) {
-  drawGroundShadow(ctx, 0, 4, radiusX, 3.5, 0.32);
-  ctx.save();
-  ctx.strokeStyle = "rgba(224, 232, 207, 0.2)";
-  ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  ctx.ellipse(0, 3.5, radiusX, 3.2, -0.12, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(244, 230, 184, 0.18)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(-radiusX * 0.55, 2.8);
-  ctx.lineTo(-radiusX * 0.2, 2.3);
-  ctx.stroke();
-  ctx.restore();
+  drawGroundContact(ctx, 0, 0, radiusX, 3.2, {
+    offsetY: 3.5,
+    shadowAlpha: 0.32,
+    rimAlpha: 0.24
+  });
 }
 
 function drawTerrainTile(ctx, x, y, tile) {
