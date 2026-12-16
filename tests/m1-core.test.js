@@ -1186,7 +1186,7 @@ test("raft anchor toggles nearby or aboard and blocks paddling until released", 
   const raft = { id: "placed-90", type: "raft", size: 2, x: 2, y: 2 };
   const state = {
     player: { x: 3, y: 3, facing: { x: 0, y: 1 } },
-    island: { size: 10, landKeys: new Set() },
+    island: { size: 10, landKeys: new Set(["2,4"]) },
     placedObjects: [raft], activeRaftId: raft.id
   };
   assert.deepEqual(setRaftAnchored(state, raft), { ok: true, raft, anchored: true });
