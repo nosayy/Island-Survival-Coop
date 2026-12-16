@@ -11,7 +11,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/s
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece, resolveBuildingMovement } from "../src/systems/building.js";
+import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -935,10 +935,23 @@ test("building walls preserve sliding movement along an unblocked axis", () => {
   assert.deepEqual(resolveBuildingMovement(island, buildings, 1.4, 1, 0.2, 0.4), { x: 1.4, y: 1.4 });
 });
 
-test("door openings remain traversable while walls block the same edge", () => {
+test("closed doors block movement and opening them restores passage", () => {
   const island = { landKeys: new Set(["1,1", "2,1"]) };
-  const door = [{ id: "building-1", type: "door", x: 1, y: 1, rotation: 1 }];
-  const movement = resolveBuildingMovement(island, door, 1.4, 1, 0.2, 0);
+  const door = { id: "building-1", type: "door", x: 1, y: 1, rotation: 1, open: false };
+  const buildings = [door];
+  assert.deepEqual(resolveBuildingMovement(island, buildings, 1.4, 1, 0.2, 0), { x: 1.4, y: 1 });
+  const state = { player: { x: 1.4, y: 1 }, buildings };
+  assert.equal(findNearbyDoor(state), door);
+  assert.deepEqual(toggleBuildingDoor(state, door), { ok: true, open: true, door });
+  const movement = resolveBuildingMovement(island, buildings, 1.4, 1, 0.2, 0);
   assert.ok(Math.abs(movement.x - 1.6) < 1e-10);
   assert.equal(movement.y, 1);
+  assert.deepEqual(toggleBuildingDoor(state, door), { ok: true, open: false, door });
+  assert.deepEqual(resolveBuildingMovement(island, buildings, 1.4, 1, 0.2, 0), { x: 1.4, y: 1 });
+});
+
+test("door interaction is limited to the configured player range", () => {
+  const door = { id: "building-1", type: "door", x: 4, y: 4, rotation: 0, open: false };
+  assert.equal(findNearbyDoor({ player: { x: 0, y: 0 }, buildings: [door] }), null);
+  assert.equal(toggleBuildingDoor({ buildings: [] }, door).reason, "invalid_door");
 });
