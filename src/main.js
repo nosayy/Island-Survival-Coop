@@ -121,7 +121,7 @@ function frame(now) {
     + (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
   const length = Math.hypot(x, y);
   const movementAmount = Math.min(1, length);
-  if (length > 1) {
+  if (length > 0) {
     x /= length;
     y /= length;
   }
