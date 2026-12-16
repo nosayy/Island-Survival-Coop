@@ -642,6 +642,26 @@ export function render(ctx, canvas, state) {
   const orderedBuildings = [...(state.buildings || [])].sort((a, b) =>
     compareIsoDepth(a, b) || buildingLayer(a) - buildingLayer(b)
   );
+  const foundationCells = new Set(orderedBuildings
+    .filter((piece) => piece.type === "foundation")
+    .map((piece) => piece.x + "," + piece.y));
+  const interiorCells = new Set();
+  const playerCell = Math.round(state.player.x) + "," + Math.round(state.player.y);
+  if (foundationCells.has(playerCell)) {
+    const queue = [playerCell];
+    interiorCells.add(playerCell);
+    while (queue.length) {
+      const current = queue.shift();
+      const [cellX, cellY] = current.split(",").map(Number);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const neighbor = (cellX + dx) + "," + (cellY + dy);
+        if (foundationCells.has(neighbor) && !interiorCells.has(neighbor)) {
+          interiorCells.add(neighbor);
+          queue.push(neighbor);
+        }
+      }
+    }
+  }
 
   for (const piece of orderedBuildings) {
     const point = toScreen(piece.x, piece.y);
