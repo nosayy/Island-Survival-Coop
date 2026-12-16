@@ -376,3 +376,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridaný automatický test skrytia, obnovenia a prístupného stavu.
 - Automatické overenie: čaká na CI aktuálneho commitu.
 - Android vizuálna a dotyková akceptácia: čaká na fyzický test.
+
+
+### M1-D — bezpečné skrytie HUD počas režimu stavby (2026-12-16)
+- [x] Skrytie HUD už neschováva aktívny panel stavby; hráč môže stavbu dokončiť alebo režim bezpečne ukončiť.
+- [x] Debug panel a jeho ovládanie zostávajú prístupné aj pri skrytom HUD.
+- [x] Oprava nemení stav režimu stavby ani pohybové zámky; upravené sú len pravidlá viditeľnosti HUD.
+- Automatické overenie CSS/runtime: čaká na CI aktuálneho commitu.
+- Android akceptácia: čaká na fyzický test.
