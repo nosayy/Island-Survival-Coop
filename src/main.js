@@ -14,7 +14,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialStatus, getTutorialMetrics } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { BUILD_CATALOG, BUILD_CATEGORY_LABELS, getBuildMaterials, getBuildSelectionPlan, getBuildPlanPreview, placeBuildPlan, getBuildingUpgradePreview, upgradeBuildingPiece, demolishBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
+import { BUILD_CATALOG, BUILD_CATEGORY_LABELS, getBuildMaterials, getBuildSelectionPlan, getBuildPlanPreview, placeBuildPlan, getBuildingUpgradePreview, upgradeBuildingPiece, demolishBuildingPiece, demolishPlacedObject, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H, fromScreen } from "./engine/iso.js";
 import { getPinchZoom, clampCameraZoom } from "./engine/camera.js";
 import { renderBuildCatalog, setBuildCategoryTabs } from "./ui/buildUI.js";
@@ -1072,6 +1072,26 @@ function selectBuildTarget(tile) {
       : "Vybraný diel · rozobratie vráti 50 % základných surovín.";
     return;
   }
+  const placed = state.placedObjects.find((object) => {
+    if (object.type !== "raft") return object.x === tile.x && object.y === tile.y;
+    const width = object.width || object.size || 2;
+    const height = object.height || object.size || 2;
+    return tile.x >= object.x && tile.x < object.x + width && tile.y >= object.y && tile.y < object.y + height;
+  });
+  if (placed) {
+    selectedBuildPiece = placed;
+    buildPreview = null;
+    state.buildPreview = null;
+    state.buildUpgradePreview = null;
+    const occupiedRaft = placed.type === "raft" && state.activeRaftId === placed.id;
+    document.querySelector("#build-demolish").disabled = occupiedRaft;
+    document.querySelector("#build-demolish").textContent = "🗑 ZBÚRAŤ · VRÁTIŤ 50 %";
+    document.querySelector("#build-place").disabled = true;
+    document.querySelector("#build-info").textContent = occupiedRaft
+      ? "Najprv vystúp z plte, potom ju môžeš rozobrať."
+      : "Vybraný objekt · vráti sa 50 % použitých surovín.";
+    return;
+  }
   refreshBuildPreview(tile.x, tile.y);
 }
 
@@ -1140,16 +1160,23 @@ document.querySelector("#build-place").addEventListener("click", () => {
 
 document.querySelector("#build-demolish").addEventListener("click", () => {
   if (!buildMode || !selectedBuildPiece) return;
-  const upgrade = getBuildingUpgradePreview(state, selectedBuildPiece.id);
-  if (upgrade.valid) {
-    const result = upgradeBuildingPiece(state, selectedBuildPiece.id);
-    if (!result.ok) toast("Vylepšenie sa nepodarilo.");
-    else toast("Diel bol spevnený.");
-  } else {
-    const result = demolishBuildingPiece(state, selectedBuildPiece.id);
-    if (!result.ok) toast("Diel sa nepodarilo rozobrať.");
-    else toast("Diel rozobratý · vrátené suroviny: " +
+  if (selectedBuildPiece.id.startsWith("placed-")) {
+    const result = demolishPlacedObject(state, selectedBuildPiece.id);
+    if (!result.ok) toast(result.reason === "raft_occupied" ? "Najprv vystúp z plte." : "Objekt sa nepodarilo rozobrať.");
+    else toast("Objekt rozobratý · vrátené suroviny: " +
       (Object.entries(result.refund).map(([id, amount]) => amount + "× " + ITEM_DATA[id].name).join(", ") || "žiadne"));
+  } else {
+    const upgrade = getBuildingUpgradePreview(state, selectedBuildPiece.id);
+    if (upgrade.valid) {
+      const result = upgradeBuildingPiece(state, selectedBuildPiece.id);
+      if (!result.ok) toast("Vylepšenie sa nepodarilo.");
+      else toast("Diel bol spevnený.");
+    } else {
+      const result = demolishBuildingPiece(state, selectedBuildPiece.id);
+      if (!result.ok) toast("Diel sa nepodarilo rozobrať.");
+      else toast("Diel rozobratý · vrátené suroviny: " +
+        (Object.entries(result.refund).map(([id, amount]) => amount + "× " + ITEM_DATA[id].name).join(", ") || "žiadne"));
+    }
   }
   saveSafely();
   updateInventoryUI();
