@@ -2,6 +2,8 @@
 
 Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobile/tablete. Odškrtávaj iba to, čo si osobne vyskúšal/a na zariadení. Automatické CI testy neznamenajú, že ovládanie a vizuál fungujú na Androide.
 
+**Aktuálna verzia pripravená na test:** UI/crafting/mapa commit `c3ccb67`; CI 158/158 na Node.js 24; GitHub Pages deployment úspešný. Kód je nasadený, ale všetky nižšie uvedené Android body zostávajú nezaškrtnuté, kým ich fyzicky nevyskúšaš.
+
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 - Debug režim: pridaj na koniec adresy `?debug=1`
 - Zariadenie: doplň model Android zariadenia
