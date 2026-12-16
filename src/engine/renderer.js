@@ -301,6 +301,85 @@ export function render(ctx, canvas, state) {
     ctx.restore();
   }
 
+  for (const piece of state.buildings || []) {
+    const point = toScreen(piece.x, piece.y);
+    const x = point.x + offsetX;
+    const y = point.y + offsetY;
+    if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
+    const corners = [
+      [x, y - TILE_H / 2], [x + TILE_W / 2, y],
+      [x, y + TILE_H / 2], [x - TILE_W / 2, y]
+    ];
+    ctx.save();
+    if (piece.type === "foundation") {
+      ctx.fillStyle = "#72563d";
+      ctx.strokeStyle = "#c29a68";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(...corners[0]);
+      for (let i = 1; i < corners.length; i += 1) ctx.lineTo(...corners[i]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#4d3b2d";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - TILE_W / 4, y);
+      ctx.lineTo(x + TILE_W / 4, y);
+      ctx.moveTo(x, y - TILE_H / 4);
+      ctx.lineTo(x, y + TILE_H / 4);
+      ctx.stroke();
+    } else if (piece.type === "roof") {
+      ctx.fillStyle = "rgba(91, 67, 45, 0.78)";
+      ctx.strokeStyle = "#d1a878";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(...corners[0]);
+      for (let i = 1; i < corners.length; i += 1) ctx.lineTo(...corners[i]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#e0bd8e";
+      ctx.beginPath();
+      ctx.moveTo(...corners[0]);
+      ctx.lineTo(...corners[2]);
+      ctx.stroke();
+    } else {
+      const edge = piece.rotation;
+      const start = corners[edge];
+      const end = corners[(edge + 1) % 4];
+      const height = piece.type === "door" ? 16 : 22;
+      ctx.strokeStyle = "#3e2d20";
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(start[0], start[1]);
+      ctx.lineTo(end[0], end[1]);
+      ctx.stroke();
+      ctx.strokeStyle = piece.type === "door" ? "#b88a55" : "#9c7048";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(start[0], start[1] - height);
+      ctx.lineTo(end[0], end[1] - height);
+      ctx.stroke();
+      ctx.strokeStyle = "#d4ad78";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(start[0], start[1]);
+      ctx.lineTo(start[0], start[1] - height);
+      ctx.moveTo(end[0], end[1]);
+      ctx.lineTo(end[0], end[1] - height);
+      ctx.stroke();
+      if (piece.type === "door") {
+        ctx.fillStyle = "#e0c18c";
+        ctx.beginPath();
+        ctx.arc((start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - height / 2, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   ctx.save();
   ctx.translate(width / 2, height / 2);
   ctx.fillStyle = "#0005";
