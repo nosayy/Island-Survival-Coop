@@ -103,7 +103,7 @@ test("save/load migrates version 2 data and initializes tutorial progress", () =
     seed: 1847, collected: [], worldTime: 0, groundItems: []
   }));
   const loaded = loadGame();
-  assert.equal(loaded.version, 7);
+  assert.equal(loaded.version, 8);
   assert.deepEqual(loaded.tutorial, { crafted: [] });
 });
 
@@ -198,7 +198,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   });
   installStorage(version4);
   const migrated = loadGame();
-  assert.equal(migrated.version, 7);
+  assert.equal(migrated.version, 8);
   assert.deepEqual(migrated.placedObjects, []);
   assert.deepEqual(migrated.discoveredLandmarks, []);
   assert.deepEqual(migrated.lootedLandmarks, []);
@@ -212,6 +212,8 @@ test("save/load preserves building pieces and filters malformed structure record
       { id: "building-1", type: "foundation", x: 18, y: 18, rotation: 0 },
       { id: "building-2", type: "wall", x: 18, y: 18, rotation: 2 },
       { id: "building-3", type: "door", x: 18, y: 18, rotation: 1, open: true },
+    { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: { wood: 3, stone: 2, coconut: 0, fiber: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 } },
+      { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: { wood: 3, stone: 2 } },
       { id: "bad", type: "wall", x: -1, y: 18, rotation: 9 }
     ]
   };
@@ -233,4 +235,36 @@ test("legacy saved doors without an open flag migrate to closed doors", () => {
   assert.deepEqual(loadGame().buildings, [
     { id: "building-1", type: "door", x: 2, y: 3, rotation: 1, open: false }
   ]);
+});
+
+
+test("save/load preserves chest contents and clamps storage capacity", () => {
+  const chest = {
+    id: "building-9", type: "chest", x: 4, y: 5, rotation: 0,
+    storage: { wood: 45, stone: 20, unknown: 99 }
+  };
+  const state = {
+    player: createPlayer(), inventory: createInventory(),
+    island: { seed: 1847 }, collected: new Set(), buildings: [chest]
+  };
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.equal(loaded.version, 8);
+  assert.deepEqual(loaded.buildings[0].storage, {
+    wood: 30, stone: 0, coconut: 0, fiber: 0, stone_axe: 0,
+    spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
+  });
+});
+
+test("save/load migrates version 7 saves and initializes empty chest storage", () => {
+  installStorage(JSON.stringify({
+    version: 7, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], buildings: [
+      { id: "building-1", type: "chest", x: 2, y: 3, rotation: 0 }
+    ]
+  }));
+  assert.deepEqual(loadGame().buildings, [{
+    id: "building-1", type: "chest", x: 2, y: 3, rotation: 0,
+    storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 }
+  }]);
 });
