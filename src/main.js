@@ -14,7 +14,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { getBuildingPreview, getOffsetBuildPosition, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
+import { getBuildingPreview, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { getPinchZoom, clampCameraZoom } from "./engine/camera.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
@@ -84,6 +84,10 @@ let buildMode = false;
 let selectedBuildingType = "foundation";
 let buildingRotation = 0;
 let buildPreview = null;
+let buildLineMode = false;
+let buildLineAnchor = null;
+let buildLineEnd = null;
+let buildLinePreviews = [];
 
 const ITEM_ICONS = {
   wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿", driftwood: "🪵", liana: "🌱",
@@ -740,6 +744,7 @@ function updateBuildingPreview(x, y) {
   const result = getBuildingPreview(state, selectedBuildingType, x, y, buildingRotation);
   buildPreview = { ...result, type: selectedBuildingType };
   state.buildPreview = buildPreview;
+  state.buildLinePreview = null;
   const info = document.querySelector("#build-info");
   if (!info) return;
   const cost = result.cost?.wood ?? 0;
@@ -835,29 +840,89 @@ document.querySelector("#build-rotate").addEventListener("click", () => {
   if (buildPreview) updateBuildingPreview(buildPreview.x, buildPreview.y);
 });
 document.querySelector("#build-exit").addEventListener("click", () => setBuildMode(false));
+function updateBuildLinePreview(end) {
+  if (!buildLineAnchor || !end) return;
+  buildLineEnd = end;
+  const tiles = getBuildLineTiles(buildLineAnchor, end, 12);
+  buildLinePreviews = tiles.map((tile) => ({
+    ...getBuildingPreview(state, selectedBuildingType, tile.x, tile.y, buildingRotation),
+    type: selectedBuildingType
+  }));
+  state.buildLinePreview = buildLinePreviews;
+  state.buildPreview = null;
+  buildPreview = null;
+  const unitCost = buildLinePreviews[0]?.cost?.wood ?? 0;
+  const totalCost = unitCost * buildLinePreviews.length;
+  const valid = buildLinePreviews.length > 0 &&
+    buildLinePreviews.every((preview) => preview.valid) &&
+    state.inventory.wood >= totalCost;
+  const info = document.querySelector("#build-info");
+  info.textContent = valid
+    ? "RAD PRIPRAVENÝ · " + buildLinePreviews.length + " dielov · Drevo " + totalCost
+    : "Rad nemožno postaviť celý · " + buildLinePreviews.length + " dielov · Drevo " + totalCost;
+  document.querySelector("#build-place").disabled = !valid;
+  document.querySelector("#build-place").textContent = "POSTAVIŤ RAD";
+}
+
+document.querySelector("#build-line").addEventListener("click", (event) => {
+  buildLineMode = !buildLineMode;
+  buildLineAnchor = null;
+  buildLineEnd = null;
+  buildLinePreviews = [];
+  state.buildLinePreview = null;
+  event.currentTarget.setAttribute("aria-pressed", String(buildLineMode));
+  event.currentTarget.textContent = buildLineMode ? "Rad: ZAP" : "Rad: VYP";
+  document.querySelector("#build-place").textContent = buildLineMode ? "POSTAVIŤ RAD" : "POSTAVIŤ";
+  if (buildPreview) updateBuildingPreview(buildPreview.x, buildPreview.y);
+  toast(buildLineMode ? "Potiahni prstom po mape a označ rad dielov." : "Režim radu vypnutý.");
+});
+
 canvas.addEventListener("pointermove", (event) => {
   if (!buildMode) return;
   const tile = canvasTileFromPointer(event);
-  updateBuildingPreview(tile.x, tile.y);
+  if (buildLineMode && buildLineAnchor) updateBuildLinePreview(tile);
+  else if (!buildLineMode) updateBuildingPreview(tile.x, tile.y);
 });
 canvas.addEventListener("pointerdown", (event) => {
   if (!buildMode) return;
   event.preventDefault();
   const tile = canvasTileFromPointer(event);
-  updateBuildingPreview(tile.x, tile.y);
+  if (buildLineMode) {
+    buildLineAnchor = tile;
+    updateBuildLinePreview(tile);
+    if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
+  } else updateBuildingPreview(tile.x, tile.y);
+});
+canvas.addEventListener("pointerup", () => {
+  if (buildMode && buildLineMode) buildLineAnchor = null;
+});
+canvas.addEventListener("pointercancel", () => {
+  if (buildMode && buildLineMode) buildLineAnchor = null;
 });
 
 document.querySelector("#build-place").addEventListener("click", () => {
-  if (!buildMode || !buildPreview?.valid) return;
-  const result = placeBuildingPiece(
-    state, selectedBuildingType, buildPreview.x, buildPreview.y, buildingRotation
-  );
-  if (!result.ok) {
-    toast(BUILDING_ERRORS[result.reason] || "Stavba sa nepodarila.");
-  } else {
-    toast(BUILDING_LABELS[result.piece.type] + " postavená.");
+  if (!buildMode) return;
+  if (buildLineMode) {
+    if (!buildLinePreviews.length || !buildLinePreviews.every((preview) => preview.valid)) return;
+    const unitCost = buildLinePreviews[0].cost?.wood ?? 0;
+    if (state.inventory.wood < unitCost * buildLinePreviews.length) return;
+    const tiles = buildLinePreviews.map(({ x, y }) => ({ x, y }));
+    for (const tile of tiles) {
+      const result = placeBuildingPiece(state, selectedBuildingType, tile.x, tile.y, buildingRotation);
+      if (!result.ok) {
+        toast(BUILDING_ERRORS[result.reason] || "Rad sa nepodarilo postaviť celý.");
+        return;
+      }
+    }
+    toast("Postavený rad: " + tiles.length + " dielov.");
     saveSafely();
+    updateBuildLinePreview(buildLineEnd);
+    return;
   }
+  if (!buildPreview?.valid) return;
+  const result = placeBuildingPiece(state, selectedBuildingType, buildPreview.x, buildPreview.y, buildingRotation);
+  if (!result.ok) toast(BUILDING_ERRORS[result.reason] || "Stavba sa nepodarila.");
+  else { toast(BUILDING_LABELS[result.piece.type] + " postavená."); saveSafely(); }
   updateBuildingPreview(buildPreview.x, buildPreview.y);
 });
 
