@@ -190,6 +190,25 @@ export function render(ctx, canvas, state) {
     ctx.restore();
   }
 
+  if (state.mapClue === true && !state.discoveredLandmarks?.has("cache-1")) {
+    const cache = (state.island.landmarks || []).find((landmark) => landmark.id === "cache-1");
+    if (cache) {
+      const marker = toScreen(cache.x, cache.y);
+      const markerX = marker.x + offsetX;
+      const markerY = marker.y + offsetY - 30;
+      if (markerX >= -24 && markerY >= -40 && markerX <= width + 24 && markerY <= height + 24) {
+        ctx.save();
+        ctx.fillStyle = "rgba(244, 205, 112, 0.22)";
+        ctx.beginPath(); ctx.arc(markerX, markerY, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#f4cd70"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(markerX, markerY, 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#f4cd70";
+        ctx.beginPath(); ctx.moveTo(markerX, markerY - 6); ctx.lineTo(markerX + 5, markerY); ctx.lineTo(markerX, markerY + 6); ctx.lineTo(markerX - 5, markerY); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
   for (const resource of state.island.resources) {
     if (state.collected.has(resource.id)) continue;
     const point = toScreen(resource.x, resource.y);
