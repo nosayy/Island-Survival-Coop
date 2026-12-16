@@ -1184,3 +1184,10 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Vstup/dvere zostávajú čitateľné a strecha pri vstupe hráča správne spriehľadnie.
 - [ ] Skontrolovať portrait aj landscape a bežný herný zoom.
 - Poznámka: ide o prvý renderovací prechod, nie o finálne schválený vizuál. Testuj až po úspešnom CI a nasadení.
+
+
+### Chatrč 2×2 — vizuálna kontrola po nasadení
+- [ ] Overiť skutočne postavenú chatrč v landscape aj portrait; nejde o screenshot katalógu stavebných dielov.
+- [ ] Skontrolovať súvislosť strechy, drevené steny, vstup, podlahu, kontakt so zemou a mierku pri bežnom zoome.
+- [ ] Overiť, že kamera/Build Mode a ovládacie prvky nezakrývajú stavbu.
+- [ ] Fyzický Android test zostáva neoverený; Chromium screenshot nie je dôkazom výkonu na zariadení.
