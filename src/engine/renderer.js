@@ -1,4 +1,4 @@
-import { TILE_W, TILE_H, toScreen, drawDiamond } from "./iso.js";
+import { TILE_W, TILE_H, toScreen, drawDiamond, compareIsoDepth } from "./iso.js";
 import { drawLightingOverlay, getNightOpacity } from "./lighting.js";
 import { getCameraViewBounds } from "./camera.js";
 export { getNightOpacity } from "./lighting.js";
@@ -589,7 +589,7 @@ export function render(ctx, canvas, state) {
     foundation: 0, wall: 1, door: 1, chest: 2, roof: 3
   }[piece.type] ?? 1);
   const orderedBuildings = [...(state.buildings || [])].sort((a, b) =>
-    a.y - b.y || a.x - b.x || buildingLayer(a) - buildingLayer(b)
+    compareIsoDepth(a, b) || buildingLayer(a) - buildingLayer(b)
   );
 
   for (const piece of orderedBuildings) {
