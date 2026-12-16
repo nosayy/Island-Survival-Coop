@@ -162,6 +162,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - GitHub Pages deploy na M1.4: success (run `49719392686`).
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
+- Hotfix hotbar/umiestňovanie: priame tlačidlá Slot 1–4 odstránili závislosť od výberu prekrytého hotbaru; ohnisko sa ukladá na súš a plť na vodu pri brehu. Save v5 uchováva umiestnené objekty a migruje v1–v4.
+- Automatické overenie hotfixu: CI success, 68/68 testov (run `49719972023`, commit `26f61a7292fce8012655f68b932672ca448afcef`).
+- Android runtime overenie priameho priradenia slotov a umiestňovania ešte čaká; plť zatiaľ nie je pohyblivým plavidlom, to je M2.3.
+
 ## Najbližší konkrétny krok
 **M1.4 – oprava a Android akceptačné overenie:** debug crafting ignoruje limit nosnosti iba pri `?debug=1`; normálny crafting ostáva obmedzený. Portrétne UI prešlo na kompaktný HUD a zvisle rolovateľný inventár. Zostáva potvrdiť na Androide portrait/landscape, dotykové ciele a reálne vyrábanie všetkých receptov. Potom pokračovať v M1.3 obsahu štartovacieho ostrova.
 
