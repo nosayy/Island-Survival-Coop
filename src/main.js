@@ -230,6 +230,20 @@ document.querySelector("#inventory-screen").addEventListener("click", (event) =>
 });
 
 document.querySelector("#item-actions").addEventListener("click", (event) => {
+  const slotButton = event.target.closest("[data-hotbar-slot]");
+  if (slotButton && selectedInventoryItem) {
+    const slot = Number(slotButton.dataset.hotbarSlot);
+    if (!assignHotbarItem(state.hotbar, slot, selectedInventoryItem, state.inventory)) {
+      toast("Predmet sa nepodarilo priradiť do slotu.");
+      return;
+    }
+    activeHotbarSlot = slot;
+    toast("Priradené do slotu " + (slot + 1) + ": " + ITEM_DATA[selectedInventoryItem].name);
+    updateInventoryUI();
+    saveSafely();
+    return;
+  }
+
   const action = event.target.closest("[data-item-action]")?.dataset.itemAction;
   if (!action || !selectedInventoryItem) return;
   if (action === "use") {
