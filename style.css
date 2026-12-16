@@ -1018,3 +1018,26 @@ body.build-mode .mobile-controls { bottom: calc(160px + var(--hud-safe-bottom));
 }
 
 .build-panel { overflow: visible !important; }
+
+
+/* Mobile ergonomics: keep the play surface inside display cutouts and suppress browser gestures. */
+html, body {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+body, #game, #world, button, .mobile-controls {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#game {
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+#audio-toggle { min-width: 46px; }
+#audio-toggle[aria-pressed="true"] { border-color: #d3a18d; color: #ffd5c8; }
+@media (max-width: 600px) {
+  #audio-toggle span:last-child { display: none; }
+  #audio-toggle { width: 40px; min-width: 40px; }
+}

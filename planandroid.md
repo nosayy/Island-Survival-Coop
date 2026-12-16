@@ -1193,3 +1193,13 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Fyzický Android test zostáva neoverený; Chromium screenshot nie je dôkazom výkonu na zariadení.
 
 - [ ] Screenshotový scenár najprv doplní materiály mimo Build Mode a potom sa pokúsi skutočne postaviť chatrč 2×2; výsledok zatiaľ čaká na automatické overenie.
+
+
+### Nové kontroly — zvuk a bezpečné okraje (2026-12-16)
+- [ ] Prvý dotyk odomkne Web Audio bez chyby a zvuk sa začne prehrávať.
+- [ ] Tlačidlo ZVUK/MUTE prepína zvuk a stav zostane zachovaný po reload-e.
+- [ ] Pri pobreží je počuť jemný šum vĺn; smerom do vnútrozemia slabne.
+- [ ] Zvuky dreva, kameňa, stavby a búrania zodpovedajú akcii.
+- [ ] Portrait/landscape: žiadne HUD tlačidlo nie je pod výrezom ani systémovou lištou.
+- [ ] Rýchle ťahanie joystickom/kamerou neaktivuje pull-to-refresh ani označenie textu.
+- [ ] Fyzický Android test je povinný; Chromium emulácia ho nenahrádza.

@@ -16,6 +16,7 @@ import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHot
 import { placeInventoryObject } from "./systems/placement.js";
 import { BUILD_CATALOG, BUILD_CATEGORY_LABELS, getBuildMaterials, getBuildSelectionPlan, getBuildPlanPreview, placeBuildPlan, getBuildingUpgradePreview, upgradeBuildingPiece, demolishBuildingPiece, demolishPlacedObject, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H, fromScreen } from "./engine/iso.js";
+import { createAudioSynth } from "./audio/synth.js";
 import { getPinchZoom, clampCameraZoom } from "./engine/camera.js";
 import { renderBuildCatalog, setBuildCategoryTabs } from "./ui/buildUI.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
@@ -60,6 +61,29 @@ state.nextGroundItemId = state.groundItems.reduce((max, item) => {
   return match ? Math.max(max, Number(match[1]) + 1) : max;
 }, 1);
 const controls = setupControls();
+const audioSynth = createAudioSynth();
+let audioUnlocked = false;
+let audioAmbientElapsed = 0;
+const audioToggle = document.querySelector("#audio-toggle");
+const savedMute = localStorage.getItem("archipelago-audio-muted") === "1";
+audioSynth.setMuted(savedMute);
+audioToggle.setAttribute("aria-pressed", String(savedMute));
+audioToggle.setAttribute("aria-label", savedMute ? "Zapnúť zvuk" : "Vypnúť zvuk");
+audioToggle.title = savedMute ? "Zvuk vypnutý" : "Zvuk zapnutý";
+audioToggle.querySelector("span:last-child").textContent = savedMute ? "MUTE" : "ZVUK";
+document.addEventListener("pointerdown", async () => {
+  if (audioUnlocked) return;
+  audioUnlocked = await audioSynth.unlock();
+}, { once: true, passive: true });
+audioToggle.addEventListener("click", async () => {
+  if (!audioUnlocked) audioUnlocked = await audioSynth.unlock();
+  const muted = audioSynth.setMuted(!audioSynth.muted);
+  localStorage.setItem("archipelago-audio-muted", muted ? "1" : "0");
+  audioToggle.setAttribute("aria-pressed", String(muted));
+  audioToggle.setAttribute("aria-label", muted ? "Zapnúť zvuk" : "Vypnúť zvuk");
+  audioToggle.title = muted ? "Zvuk vypnutý" : "Zvuk zapnutý";
+  audioToggle.querySelector("span:last-child").textContent = muted ? "MUTE" : "ZVUK";
+});
 let last = performance.now();
 let toastTimer = 0;
 let actionLatch = false;
@@ -305,6 +329,7 @@ function interact() {
       : "Inventár je plný alebo predmet nie je možné uložiť.");
     return;
   }
+  audioSynth.play(result.item.requiresTool === "stone_axe" || result.item.type === "wood" ? "wood" : result.item.type === "stone" ? "stone" : "brush");
   toast(result.item.requiresTool === "stone_axe"
     ? "Vyrúbal si strom: získal si " + result.item.amount + "× drevo."
     : "Získal si: " + ITEM_DATA[result.item.type].name);
@@ -1163,6 +1188,7 @@ document.querySelector("#build-place").addEventListener("click", () => {
     return;
   }
   saveSafely();
+  audioSynth.play("build");
   updateInventoryUI();
   toast("Stavba úspešne umiestnená.");
   const nextTile = buildPreview.plan.tiles[0];
@@ -1190,6 +1216,7 @@ document.querySelector("#build-demolish").addEventListener("click", () => {
     }
   }
   saveSafely();
+  audioSynth.play("demolish");
   updateInventoryUI();
   refreshBuildPreview(selectedBuildPiece.x, selectedBuildPiece.y);
 });
@@ -1371,6 +1398,27 @@ function frame(now) {
   }
 
   updateNeeds(state.player, dt);
+  audioAmbientElapsed += dt;
+  if (audioAmbientElapsed >= 0.18) {
+    const px = Math.round(state.player.x);
+    const py = Math.round(state.player.y);
+    let waterProximity = 0;
+    for (let radius = 0; radius <= 3; radius += 1) {
+      let found = false;
+      for (let dx = -radius; dx <= radius; dx += 1) {
+        for (let dy = -radius; dy <= radius; dy += 1) {
+          if (Math.abs(dx) !== radius && Math.abs(dy) !== radius) continue;
+          if (state.island.landKeys.has((px + dx) + "," + (py + dy))) continue;
+          found = true;
+          break;
+        }
+        if (found) break;
+      }
+      if (found) { waterProximity = 1 - radius / 4; break; }
+    }
+    audioSynth.updateAmbient({ water: waterProximity });
+    audioAmbientElapsed = 0;
+  }
   if (!uiOpen && input.action && !actionLatch) {
     interact();
     actionLatch = true;

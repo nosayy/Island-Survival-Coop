@@ -714,3 +714,15 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 - [x] Opravené poradie screenshotového scenára: testovacie suroviny sa pridajú ešte pred Build Mode, pretože debug panel je počas stavby zámerne skrytý. Commit `b55e64c`.
 - [ ] Čaká na dokončenie GitHub Actions screenshotového behu; až jeho report potvrdí, či sa podarilo postaviť a zachytiť chatrč.
+
+
+## Zvuk a mobilná ergonómia — prvá implementačná vrstva (2026-12-16)
+- [x] Potvrdené, že meta viewport už obsahuje `viewport-fit=cover`; atribút nebol duplikovaný.
+- [x] Pridaná bezpečná plocha hry cez CSS safe-area insets a ochrana pred overscroll/pull-to-refresh/označovaním textu.
+- [x] Vytvorený samostatný procedurálny Web Audio modul `src/audio/synth.js`; bez externých audio súborov.
+- [x] Zvuk sa odomyká až po prvom dotyku a možno ho vypnúť tlačidlom ZVUK/MUTE; preferencia MUTE sa zachová lokálne.
+- [x] Napojený jemný oceánsky šum podľa blízkosti vody, vietor a zvuky zberu dreva/kameňa, stavania a búrania.
+- [ ] Praskanie ohňa čaká na skutočný stav zapálenia ohniska; súčasný objekt ohniska má iba statickú grafiku.
+- [ ] Šuchot kríkov čaká na samostatnú detekciu pohybu cez vegetáciu.
+- [ ] Vizuálne zásahové efekty, poškodenie nepriateľov, HP indikátory, zranenie/kamera shake, námraza, mokré stopy a brázda plte zostávajú v ďalšej vrstve.
+- [ ] Interiérový X-ray potrebuje prepojiť otvorený vchod, konkrétnu miestnosť, predné/zadné steny a plynulú animáciu; existujúci renderer iba znižuje alpha strechy pri státí na základe a nesplní požadovaný vstup cez dvere.
