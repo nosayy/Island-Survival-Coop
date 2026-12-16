@@ -14,13 +14,25 @@
     <header class="topbar">
       <div class="brand">ARCHIPELAGO <span>SURVIVAL</span></div>
       <div class="status">
-        <span id="daytime">DEŇ 1 · 08:00</span>
-        <span id="weather">JASNO</span>
         <button id="inventory-open" class="small-button">Batoh</button>
         <button id="build-toggle" class="small-button">Stavať</button>
         <button id="save-button" class="small-button">Uložiť</button>
       </div>
     </header>
+    <section class="dynamic-pill" aria-label="Informácie o ostrove">
+      <button id="dynamic-pill-toggle" type="button" aria-expanded="false" aria-controls="island-map-panel">
+        <span id="daytime">DEŇ 1 · 08:00</span>
+        <span class="pill-divider"></span>
+        <span id="pill-temperature">TEP 75°</span>
+        <span class="pill-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <section id="island-map-panel" class="island-map-panel" hidden aria-label="Mapa ostrova">
+        <header><b>MAPA OSTROVA</b><button id="map-close" type="button" aria-label="Zavrieť mapu">✕</button></header>
+        <canvas id="island-map" width="380" height="380" aria-label="Prehľad ostrova, objavených miest a tvojej polohy"></canvas>
+        <div class="map-legend"><span><i class="map-player-dot"></i> Ty</span><span><i class="map-landmark-dot"></i> Objavené miesto</span></div>
+        <p id="map-clue-status">Preskúmaj ostrov a objav jeho zákutia.</p>
+      </section>
+    </section>
     <button id="hud-toggle" class="hud-toggle" type="button" aria-label="Skryť HUD" aria-pressed="false" title="Skryť herné rozhranie">HUD</button>
     <button id="debug-toggle" class="debug-toggle" type="button" aria-label="Otvoriť vývojárske nástroje" hidden>⚙</button>
     <section id="debug-panel" class="debug-panel" hidden aria-label="Vývojárske nástroje">
