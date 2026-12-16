@@ -1142,3 +1142,36 @@ Pri každom vykonanom teste uviesť commit/verziu hry, zariadenie, orientáciu a
 - [x] Následný Pages deployment z commitu `a360db8` úspešne publikoval herný kód z `aa2f413`.
 - [x] Mierne zvýraznená pobrežná pena v `drawShoreline()`; iba renderovacia úprava.
 - [ ] Skontrolovať nové screenshoty po commite `1cc93d2`; Android zariadenie nie je fyzicky overené.
+
+## M2.1 — nový mobilný Build Mode (2026-12-16)
+
+Tieto body sú zatiaľ automaticky/zdrojovo overované, nie fyzicky potvrdené na Androide. Odškrtni ich až po reálnom teste na zariadení.
+
+- [ ] Otvorenie kladivka skryje klasický HUD, akčné tlačidlá a všetkých 5 slotov.
+- [ ] HOTOVO zavrie Build Mode, obnoví HUD a kameru pripne na hráča.
+- [ ] Ťahanie jedným prstom posúva kameru; ghost sa počas ťahania neposúva.
+- [ ] Kamera sa nedostane ďalej než 12 dlaždíc od hráča.
+- [ ] Ľavý joystick posúva kameru, nie postavu.
+- [ ] Pinch dvoma prstami a +/- menia zoom.
+- [ ] Kategórie Základňa / Prežitie / Plť & Loď / Mini-šablóny sa dajú prepínať.
+- [ ] Karty zobrazujú náhľad a zelenú/červenú cenu podľa batohu aj truhlíc.
+- [ ] Ťuknutie na mapu presunie ghost; stavba sa vykoná až po POSTAVIŤ.
+- [ ] Ghost Chatrče 2×2 a Plte 2×2 zobrazuje celý pôdorys.
+- [ ] OTOČIŤ mení orientáciu o 90°.
+- [ ] Neplatný terén/obsadená plocha/nedostatok surovín zablokujú POSTAVIŤ bez spotreby.
+- [ ] Po stavbe zostane ghost aktívny na susednej dlaždici.
+- [ ] Výber existujúceho dielu umožní vylepšenie alebo rozobratie s 50 % refundom.
+- [ ] Pri rozoberaní sa refund nestratí ani pri plnom batohu/truhlici; prebytok sa položí do sveta.
+- [ ] Plť sa pri umiestnení ďalšieho dielu automaticky prichytí k hrane existujúcej plte.
+- [ ] Steny/strecha sa spriehľadnia pri vstupe postavy do interiéru.
+- [ ] Portrait aj landscape; bezpečné okraje a minimálne dotykové plochy.
+- [ ] Staré uložené svety zachovajú podlahy, steny, dvere, strechy, truhlice, obsah truhlíc a plť.
+
+### Automatizované Build Mode kontroly
+- [ ] Screenshot pipeline vytvorí build-landscape.png a build-portrait.png.
+- [ ] Browser report neobsahuje runtime chyby.
+- [ ] Build mode test potvrdí skrytý hotbar/bojové tlačidlá, viditeľné HOTOVO a dostupnosť kategórie šablón.
+- [ ] CI testy pokryjú šablóny, spotrebu z truhlíc, demoláciu a Save/Load.
+
+### Známe zatiaľ neimplementované karty
+Sušiak na kožu, zberač vody, posteľ, samostatné kormidlo a plachta sú označené ČOSKORO. Nie sú pripravené na Android test, kým nedostanú recepty, dátový model a skutočnú funkciu.
