@@ -5,12 +5,53 @@ const OBJECTIVES = {
   campfire: { title: "Postav ohnisko", detail: "Potrebuješ 4 drevá a 2 kamene. Oheň bude základom prežitia." },
   raft: { title: "Priprav prvú plť", detail: "Potrebuješ 7 dreva a 4 vlákna. Plť váži 8 kg, preto pred výrobou odlož ostatnú výbavu. Jej umiestnenie a plavba prídu v M2." }
 };
-export function createTutorial() { return { crafted: [] }; }
-export function recordTutorialCraft(tutorial, recipeId) {
-  if (!tutorial || !Array.isArray(tutorial.crafted) || !ORDER.includes(recipeId) || tutorial.crafted.includes(recipeId)) return false;
-  tutorial.crafted.push(recipeId);
+
+const validTime = (value) => Number.isFinite(value) && value >= 0;
+
+export function createTutorial() {
+  return { crafted: [], elapsedSeconds: 0, milestoneTimes: {}, raftLaunchedAt: null };
+}
+
+export function advanceTutorialTime(tutorial, deltaSeconds) {
+  if (!tutorial || !validTime(tutorial.elapsedSeconds) ||
+      !Number.isFinite(deltaSeconds) || deltaSeconds < 0 || deltaSeconds > 0.25) return false;
+  tutorial.elapsedSeconds = Math.min(604800, tutorial.elapsedSeconds + deltaSeconds);
   return true;
 }
+
+export function recordTutorialCraft(tutorial, recipeId, elapsedSeconds = tutorial?.elapsedSeconds) {
+  if (!tutorial || !Array.isArray(tutorial.crafted) || !ORDER.includes(recipeId) ||
+      tutorial.crafted.includes(recipeId) || !validTime(elapsedSeconds)) return false;
+  tutorial.crafted.push(recipeId);
+  if (!tutorial.milestoneTimes || typeof tutorial.milestoneTimes !== "object" || Array.isArray(tutorial.milestoneTimes)) {
+    tutorial.milestoneTimes = {};
+  }
+  tutorial.milestoneTimes[recipeId] = elapsedSeconds;
+  return true;
+}
+
+export function recordTutorialRaftLaunch(tutorial, elapsedSeconds = tutorial?.elapsedSeconds) {
+  if (!tutorial || !Array.isArray(tutorial.crafted) || !tutorial.crafted.includes("raft") ||
+      tutorial.raftLaunchedAt !== null && tutorial.raftLaunchedAt !== undefined ||
+      !validTime(elapsedSeconds)) return false;
+  tutorial.raftLaunchedAt = elapsedSeconds;
+  return true;
+}
+
+export function getTutorialMetrics(tutorial) {
+  const elapsedSeconds = validTime(tutorial?.elapsedSeconds) ? tutorial.elapsedSeconds : 0;
+  const milestoneTimes = {};
+  for (const id of ORDER) {
+    const value = tutorial?.milestoneTimes?.[id];
+    if (validTime(value)) milestoneTimes[id] = value;
+  }
+  return {
+    elapsedSeconds,
+    milestoneTimes,
+    raftLaunchedAt: validTime(tutorial?.raftLaunchedAt) ? tutorial.raftLaunchedAt : null
+  };
+}
+
 export function getTutorialStatus(tutorial) {
   const crafted = Array.isArray(tutorial?.crafted) ? tutorial.crafted : [];
   const next = ORDER.find((recipeId) => !crafted.includes(recipeId));
