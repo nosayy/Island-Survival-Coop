@@ -936,6 +936,21 @@ test("cave and suitcase rewards are one-time and stay available when backpack is
   assert.equal(state.lootedLandmarks.has(suitcase.id), false);
 });
 
+test("nearby unlooted landmark takes priority over a closer completed landmark", () => {
+  const completed = { id: "wreck-1", type: "wreck", x: 10, y: 10 };
+  const available = { id: "camp-1", type: "camp", x: 11, y: 10 };
+  const state = {
+    island: { landmarks: [completed, available] },
+    player: { x: 10, y: 10 },
+    discoveredLandmarks: new Set(["wreck-1", "camp-1"]),
+    lootedLandmarks: new Set(["wreck-1"])
+  };
+  assert.equal(findNearbyLandmark(state), available);
+  state.lootedLandmarks.add("camp-1");
+  assert.equal(findNearbyLandmark(state), completed,
+    "when all nearby landmarks are completed, retain nearest completed feedback");
+});
+
 test("lookout is a discoverable landmark but does not expose a wreck loot action", () => {
   const island = createIsland(1847);
   const lookout = island.landmarks.find((point) => point.type === "lookout");
