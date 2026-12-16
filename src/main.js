@@ -11,7 +11,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece } from "./systems/building.js";
+import { getBuildingPreview, placeBuildingPiece, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
@@ -548,7 +548,7 @@ function frame(now) {
   if (dodgeRemaining > 0) {
     const dashDt = Math.min(dt, dodgeRemaining);
     const dash = getDodgeStep(dodgeDirection, state.player.speed, dashDt);
-    movement = resolveLandMovement(state.island, state.player.x, state.player.y, dash.x, dash.y);
+    movement = resolveBuildingMovement(state.island, state.buildings, state.player.x, state.player.y, dash.x, dash.y);
     dodgeRemaining = Math.max(0, dodgeRemaining - dt);
   } else {
     movement = resolveLandMovement(
