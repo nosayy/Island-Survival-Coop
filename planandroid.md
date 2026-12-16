@@ -1115,3 +1115,11 @@ Pri každom vykonanom teste uviesť commit/verziu hry, zariadenie, orientáciu a
 - [ ] Karta neprekrýva ľavé menu ani Dynamic Pill.
 - [ ] Portrait HUD zostáva nezmenený a čitateľný.
 - [ ] Nový Playwright screenshot po oprave skontrolovaný; automatický Chromium test nie je fyzické Android potvrdenie.
+
+
+## Portrait HUD — následná vizuálna kontrola (2026-12-16)
+
+- [x] Automatický screenshotový beh `49886133438` vytvoril štyri obrázky; všetky štyri scenáre majú v `report.json` prázdne pole `errors`.
+- [x] Landscape karta potrieb 2×2 je v screenshotoch bez prekrytia horného menu a Dynamic Pill.
+- [x] Zistený tesný kontakt panelu potrieb s Dynamic Pill v portrait pri 375 px.
+- [ ] Po oprave portrait panelu (posun na `110px + safe-area`) skontrolovať nový screenshot; emulácia nenahrádza fyzický Android test.
