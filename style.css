@@ -565,3 +565,23 @@ body.hud-hidden .dynamic-pill { display: none !important; }
   .craft-filters button { min-height: 38px; }
   .craft-recipe { min-height: 62px; padding: 6px; }
 }
+
+
+/* M1-D: prevent survival labels from colliding with their circular meters. */
+.needs label {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #07151b;
+}
+.needs progress {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+}
+@media (orientation: landscape) {
+  .moodles {
+    top: calc(94px + var(--hud-safe-top));
+  }
+}
