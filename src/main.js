@@ -85,15 +85,15 @@ let lastContextTargetKey = null;
 let selectedInventoryItem = null;
 let activeHotbarSlot = 0;
 let buildMode = false;
-let selectedBuildingType = "foundation";
+let selectedBuildId = "foundation";
+let buildCategory = "base";
 let buildingRotation = 0;
 let buildPreview = null;
-let buildLineMode = false;
-let buildUpgradeMode = false;
-let selectedUpgradeId = null;
-let buildLineAnchor = null;
-let buildLineEnd = null;
-let buildLinePreviews = [];
+let selectedBuildPiece = null;
+let buildGesture = null;
+const buildPointers = new Map();
+let buildPinchDistance = 0;
+let buildPinchZoom = 1;
 
 const ITEM_ICONS = {
   wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿", driftwood: "🪵", liana: "🌱",
