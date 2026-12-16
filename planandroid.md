@@ -942,3 +942,14 @@ Testované na reálnom Android zariadení používateľom. Zaškrtnuté sú iba 
 - [ ] Po otvorení/zatvorení inventára, craftingu, mapy a debug panelu zostáva HUD správne rozložený.
 
 **Implementačný stav:** CSS oprava a regresný test sú commitnuté; fyzické Android potvrdenie čaká a vyššie body zostávajú nezaškrtnuté.
+
+
+### M2.1 — Android test kompaktného stavebného panelu (2026-12-16)
+- [ ] Portrait: stavebný panel je pri pravom okraji, nezakrýva väčšinu ostrova a hráč vidí miesto stavby.
+- [ ] Landscape: panel je kompaktný a nezakrýva hráča ani Offset Ghost.
+- [ ] Všetkých päť typov dielov (podlaha, stena, dvere, strecha, truhlica) sa dá vybrať.
+- [ ] Otočiť, Rad, Spevniť a POSTAVIŤ zostávajú viditeľné a dajú sa pohodlne stlačiť.
+- [ ] Pri nízkej výške landscape sa panel dá zvisle posúvať a tlačidlo POSTAVIŤ je dostupné.
+- [ ] Po zatvorení panelu cez Hotovo sa obnoví pohyb hráča a panel sa nezasekne.
+
+**Implementačný stav:** kompaktné rozloženie a regresný test sú hotové; CI 166/166 úspešných (Node.js 24). Fyzické Android overenie zostáva otvorené.
