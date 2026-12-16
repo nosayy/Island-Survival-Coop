@@ -110,10 +110,21 @@ try {
         // Capture an actual placed hut, not only its catalog card.
         await page.locator("#build-categories [data-build-category='templates']").click();
         await page.locator("#build-cards [data-build-select='hut_2x2']").click();
-        await page.locator("#world").click({ position: { x: Math.round(scenario.width / 2), y: Math.round((scenario.height - 155) / 2) } });
-        await page.waitForTimeout(150);
-        if (await page.locator("#build-place").isDisabled()) {
-          errors.push("The 2x2 hut template did not produce a valid placement preview.");
+        let validHutTarget = false;
+        const world = page.locator("#world");
+        const scanTop = 55;
+        const scanBottom = Math.max(scanTop + 1, scenario.height - 225);
+        const scanLeft = 145;
+        const scanRight = Math.max(scanLeft + 1, scenario.width - 145);
+        for (let y = scanTop; y <= scanBottom && !validHutTarget; y += 42) {
+          for (let x = scanLeft; x <= scanRight && !validHutTarget; x += 48) {
+            await world.click({ position: { x, y } });
+            await page.waitForTimeout(25);
+            validHutTarget = !(await page.locator("#build-place").isDisabled());
+          }
+        }
+        if (!validHutTarget) {
+          errors.push("No clear land tile was found for the 2x2 hut template in the screenshot viewport.");
         } else {
           await page.locator("#build-place").click();
           await page.waitForTimeout(250);
