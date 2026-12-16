@@ -138,3 +138,60 @@ Primary and authoritative references consulted:
 - [OWASP JavaScript and TypeScript security cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/JavaScript_and_TypeScript_Security_Cheat_Sheet.html)
 
 These practices should be applied incrementally. Do not refactor working systems solely to match a guideline; first establish a concrete benefit, compatibility, tests, and a migration plan.
+
+
+## 13. External services and browser API integration register
+
+Important distinction: the game does not embed arbitrary websites as gameplay screens. It uses selected web services for hosting/deployment and browser APIs for gameplay features. No external runtime backend or third-party game service is currently configured in `package.json` (there are no npm dependencies).
+
+### Confirmed project infrastructure
+
+| Service | Current status | Purpose and limits |
+|---|---|---|
+| GitHub repository | In use | Source control, issue/plan history, code and assets. It is a development platform, not an in-game API. |
+| GitHub Pages | In use | Hosts the static HTML/CSS/JS game over HTTPS so Android and PC browsers can load it. It does not execute a custom backend, host authoritative multiplayer sessions, or provide a game database. |
+| GitHub Actions | In use | Runs automated Node.js tests and publishes the static site after repository events. This is CI/deployment automation, not a runtime game dependency. |
+
+### Planned runtime networking
+
+| Technology/service | Status | Intended use | Important constraints |
+|---|---|---|---|
+| PeerJS | Planned for M7 co-op | Simplifies browser WebRTC peer creation, connection setup, and data transfer between the two players. | Requires a signalling server; PeerJS Cloud can provide signalling, or we can self-host PeerServer. Some NAT/network combinations require a TURN relay. Do not treat P2P transport as authoritative game logic. |
+| WebRTC DataChannel | Planned with PeerJS | Send player intents, movement snapshots, world edits, inventory transactions, and other co-op messages. | Use reliable ordered delivery for critical transactions and consider unordered/unreliable delivery only for replaceable movement snapshots. Validate every received message; encryption does not prove that a client is honest. |
+| TURN/STUN service | Conditional, not selected | Helps peers discover routes and relays traffic when direct NAT traversal fails. | A public STUN example is not a production TURN service. TURN can add operating cost and must be tested on mobile networks and restrictive NATs. |
+
+### Browser capabilities to use when needed
+
+| API | Status | Game function | Decision |
+|---|---|---|---|
+| Canvas 2D | In use | Isometric world and entities. | Keep current renderer; optimize before considering a renderer rewrite. |
+| Pointer Events | In use / improve incrementally | Unified touch, pen and mouse input for joystick, gestures and controls. | Test pointer capture, cancellation and multi-touch on physical Android. |
+| Web Audio API | In use | Procedural sound effects and future ambience. | Create/resume audio after a user gesture; handle mobile autoplay restrictions. |
+| Page Visibility API | In use | Pause/save or reduce simulation when the tab is hidden. | Reset frame timing on resume to avoid a simulation time jump. |
+| localStorage | In use for current save/preferences | Small local state and current save flow. | Keep schema versioning and validation. Do not use for large worlds or secrets. |
+| IndexedDB | Candidate for later | Larger save slots, structured world data and asset metadata. | Migrate only when actual save size/requirements justify it; retain tested export/import and migration paths. |
+| Service Worker + Cache API | Candidate for later PWA/offline improvements | Cache versioned static assets and game shell for offline launch. | Requires HTTPS/secure context; use versioned cache invalidation. Do not cache live multiplayer data as static assets. |
+| Web Workers / OffscreenCanvas | Conditional optimization | Move isolated CPU-heavy work or rendering work off the main thread. | Only after profiling proves a bottleneck and target Android browsers support the required features. |
+| WebSocket + server backend | Alternative, not selected | Could support server-authoritative worlds, matchmaking or persistent cloud services. | Requires a maintained server and hosting. Not needed for the planned two-player PeerJS first implementation. |
+| WebGL | Not selected for current renderer | Hardware-accelerated graphics path for a future rendering redesign. | Do not migrate from Canvas 2D without measured evidence that Canvas cannot meet performance/art requirements. |
+| Fetch API | Optional future content delivery | Download versioned remote configuration or optional content. | Keep the core game playable if remote content is unavailable; validate and version all downloaded data. |
+
+### Explicitly not selected
+
+- No Firebase, Supabase, PlayFab, Photon, Nakama, external analytics, advertising SDK, login provider, or cloud-save provider is currently selected or integrated.
+- Do not add any of these just because a tutorial recommends them. First define the exact requirement, data ownership, privacy implications, cost, offline behavior, and whether it fits the two-player host-authoritative design.
+- Do not load third-party web pages inside the game as a substitute for implementing native game UI.
+
+### Research references
+
+- [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+- [GitHub Actions workflows](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflows)
+- [PeerJS](https://peerjs.com/)
+- [PeerJS FAQ — signalling and TURN](https://peerjs.com/client/faq)
+- [MDN WebRTC data channels](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Using_data_channels)
+- [MDN game development platform overview](https://developer.mozilla.org/en-US/docs/Games/Introduction)
+- [MDN Canvas optimization](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas)
+- [MDN IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
+- [MDN Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
+- [MDN Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
+- [MDN Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events)
