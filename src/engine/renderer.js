@@ -35,6 +35,41 @@ export function render(ctx, canvas, state) {
     drawDiamond(ctx, screenX, screenY, COLORS[tile.type], tile.type === "sand" ? "#d4c18e" : "#345f48");
   }
 
+  for (const landmark of state.island.landmarks || []) {
+    const point = toScreen(landmark.x, landmark.y);
+    const x = point.x + offsetX;
+    const y = point.y + offsetY;
+    if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
+    ctx.save();
+    ctx.fillStyle = "#263b3b";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 7, 23, 8, -0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#76543a";
+    ctx.beginPath();
+    ctx.moveTo(x - 22, y + 1);
+    ctx.lineTo(x - 12, y - 9);
+    ctx.lineTo(x + 19, y - 7);
+    ctx.lineTo(x + 24, y + 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#c29a61";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x - 13, y - 6);
+    ctx.lineTo(x + 15, y - 4);
+    ctx.moveTo(x - 2, y - 8);
+    ctx.lineTo(x + 3, y - 25);
+    ctx.lineTo(x + 9, y - 17);
+    ctx.stroke();
+    ctx.fillStyle = state.lootedLandmarks?.has(landmark.id) ? "#6d7d69" : "#c89b56";
+    ctx.fillRect(x - 7, y - 12, 12, 9);
+    ctx.strokeStyle = "#453728";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x - 7, y - 12, 12, 9);
+    ctx.restore();
+  }
+
   for (const resource of state.island.resources) {
     if (state.collected.has(resource.id)) continue;
     const point = toScreen(resource.x, resource.y);
