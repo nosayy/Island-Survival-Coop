@@ -457,7 +457,7 @@ export function render(ctx, canvas, state) {
     const point = toScreen(item.x, item.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
-    if (x < -40 || y < -40 || x > width + 40 || y > height + 40) continue;
+    if (x < viewLeft - 40 || y < viewTop - 40 || x > viewRight + 40 || y > viewBottom + 40) continue;
     ctx.save();
     ctx.fillStyle = "#182b30";
     ctx.beginPath();
@@ -584,7 +584,7 @@ export function render(ctx, canvas, state) {
     const point = toScreen(piece.x, piece.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
-    if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
+    if (x < viewLeft - 55 || y < viewTop - 55 || x > viewRight + 55 || y > viewBottom + 55) continue;
     const corners = [
       [x, y - TILE_H / 2], [x + TILE_W / 2, y],
       [x, y + TILE_H / 2], [x - TILE_W / 2, y]
@@ -779,6 +779,9 @@ export function render(ctx, canvas, state) {
     // A restrained post-lighting edge keeps discovered landmarks readable at night
     // without illuminating the surrounding terrain or revealing hidden locations.
     ctx.save();
+    ctx.translate(width / 2, height / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-width / 2, -height / 2);
     ctx.strokeStyle = `rgba(221, 198, 145, ${0.12 + nightOpacity * 0.24})`;
     ctx.lineWidth = 1.15;
     for (const landmark of state.island.landmarks || []) {
@@ -786,7 +789,7 @@ export function render(ctx, canvas, state) {
       const point = toScreen(landmark.x, landmark.y);
       const x = point.x + offsetX;
       const y = point.y + offsetY;
-      if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
+      if (x < viewLeft - 55 || y < viewTop - 55 || x > viewRight + 55 || y > viewBottom + 55) continue;
       const radiusX = landmark.type === "cave" || landmark.type === "camp" ? 27 :
         landmark.type === "lookout" ? 21 : landmark.type === "map_bottle" ? 16 : 24;
       const radiusY = landmark.type === "map_bottle" ? 5 : 8;
