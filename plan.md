@@ -15,7 +15,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Progresia: štartovací ostrov → lesné/skalisté ostrovy → Tech-ostrovy → Abyssal Zone → komunikačná veža/sandbox.
 - Plavidlo je jedno postupne vylepšované: Tier 1 plť 2×2–3×3 → Tier 2 plachetnica/katamarán 3×4 → Tier 3 expedičná loď 4×6 s kajutou a dokom pre ponorku.
 - Herný deň trvá 20 reálnych minút: 10 min deň + 10 min noc. Príliv/odliv sa mení každých 12 herných hodín.
-- Mobile UI: plávajúci joystick, šprint, 4-slotový hotbar, kontextová akcia, stealth, úskok, One-Tap inventár bez povinného drag-and-drop.
+- Aktuálne UI má 4-slotový hotbar; cieľový dizajn vyžaduje 5-slotový Smart Hotbar so swipe-up použitím. Migrácia je budúca úloha M1, nie hotová funkcia. Ostatné: plávajúci joystick, šprint, kontextová akcia, stealth, úskok a One-Tap inventár.
 - Co-op: 2 hráči cez PeerJS/WebRTC, host autorita; implementovať až po stabilnom singleplayer jadre.
 - Používateľ testuje na Android mobile/tablete, bez PC. Priame commity do `main`.
 
@@ -136,7 +136,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Taktika: hádzanie kameňov, svetlice, bahno/popol na pach, blueprinty a dynamické udalosti po búrke.
 - Lode: Tier 1 plť; Tier 2 katamarán/plachetnica 3×4; Tier 3 motorová loď 4×6 s kajutou, respawn posteľou, pracovným stolom, chladničkou, nabíjačkou, zadným žeriavom a pulznými cievkami.
 - Ponorka: sonar, reflektory, mechanické rameno, EMP harpúny; posádka má oddelené pilotné a obslužné úlohy.
-- Mobilné UX: moodles len pri probléme, kompas/vietor/deň-noc, štyri hotbar sloty, vizuálny zvukový radar, voliteľná haptika, Smart Crafting a Ghost Placement.
+- Mobilné UX: moodles len pri probléme, Dynamic Pill s kompasom/vetrom/deň-noc, cieľový 5-slotový Smart Hotbar (aktuálne 4), vizuálny zvukový radar, voliteľná haptika, Smart Crafting, Offset Ghost a tlačidlo skrytia HUD.
 - Vývojárske nástroje: Debug/God-Mode panel od M1; procedurálny Web Audio bez externých MP3.
 
 ## Technická architektúra a pravidlá práce
@@ -201,3 +201,24 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Android runtime testy M2.1 a M2.2 ešte čakajú. Všetky kroky sú v `planandroid.md`; nové zmeny sa tam musia dopĺňať ako nezaškrtnuté položky.
 - Ďalší krok: Android akceptačné overenie M2.1 a truhlice M2.2 podľa `planandroid.md`; následne rozšíriť úložiská a pokračovať M2.3 – plť Tier 1.
 
+
+
+## Nový dizajnový dodatok — 2026-12-16
+Úplná nová špecifikácia je zapracovaná v `GAME_DESIGN_DOCUMENT.md`, sekcia 12. Zahŕňa:
+- 4 fázy progresie a cieľ prvej plte do 5–8 minút.
+- Jeden postupne vylepšovaný trup plavidla Tier 1/2/3; Tier 3 loď má kajutu a dok/žeriav pre ponorku.
+- Živé hlavné menu, 3 save sloty, JSON zálohu, grafické profily, zoom a Touch Customizer.
+- Finálny Zero-Clutter HUD, Dynamic Pill, moodles, vizuálny radar, haptiku, Radial Wheel a cieľový 5-slotový hotbar.
+- Split-Screen One-Tap inventár, filtre, „Vziať všetko užitočné“, „Uložiť zhodné“, Offset Ghost, In-Place Upgrade a Smart Pull do 5 dlaždíc.
+- Štyri tiery craftingu, rozšírené survival/RPG systémy, prírodnú a technologickú faunu a Abyssal Leviathan.
+- Procedurálne Web Audio, skrytý Debug/God-Mode a aktualizované poradie M1 → M2 → M3 → Vsuvka A → M4 → M5 → Vsuvka B → M6 → Vsuvka C → M7.
+
+Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový cieľový dizajn a musí sa implementovať a otestovať samostatne. Rovnako nové menu, nastavenia, crafting recepty a neskoré herné systémy sa nepovažujú za hotové len tým, že sú zapísané v dizajnovom dokumente.
+
+### Nové plánované akceptačné body
+- M1: živý úvod a prvá plť v cieľovom časovom okne 5–8 min; migrovaný 5-slotový hotbar so swipe-up; mobilný HUD podľa finálnej špecifikácie.
+- M2: plť Tier 1 skutočne pláva a dá sa na ňu nastúpiť/vystúpiť; plavidlo možno rozšíriť na Tier 2; ostrovy a príliv/odliv ovplyvňujú navigáciu.
+- M2 menu: pokračovanie podľa posledného save, nová hra/solo/co-op vstup, nastavenia, tri sloty a JSON import/export.
+- M3/M4: zvieracie zmysly musia využívať reálny hluk, vietor a pach; radar sa zobrazuje iba na základe udalostí; grafické a dotykové nastavenia musia byť merateľné a uložené.
+- M5/M6: Tier 3 expedičná loď a ponorka musia byť súčasťou jedného rozširovaného plavidla; ponorka sa spúšťa cez zadný žeriav.
+- M7: host-authoritative co-op, spoločná loď/ponorka, Radial Wheel pingy a test na dvoch Android zariadeniach.
