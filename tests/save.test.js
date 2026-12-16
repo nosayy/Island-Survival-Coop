@@ -86,7 +86,7 @@ test("save/load preserves dropped ground items and accepts legacy version 1 save
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
   assert.deepEqual(loaded.groundItems, state.groundItems);
-  assert.equal(JSON.parse(read()).version, 3);
+  assert.equal(JSON.parse(read()).version, 4);
 
   installStorage(JSON.stringify({
     version: 1, player: createPlayer(), inventory: createInventory(),
@@ -103,7 +103,7 @@ test("save/load migrates version 2 data and initializes tutorial progress", () =
     seed: 1847, collected: [], worldTime: 0, groundItems: []
   }));
   const loaded = loadGame();
-  assert.equal(loaded.version, 3);
+  assert.equal(loaded.version, 4);
   assert.deepEqual(loaded.tutorial, { crafted: [] });
 });
 
@@ -133,4 +133,33 @@ test("save/load preserves tutorial progress and filters invalid milestones", () 
   assert.equal(saveGame(state), true);
   assert.deepEqual(loadGame().tutorial, { crafted: ["stone_axe", "spear"] });
   assert.deepEqual(JSON.parse(read()).tutorial, { crafted: ["stone_axe", "spear"] });
+});
+
+
+test("save/load preserves hotbar assignments and migrates older saves to four empty slots", () => {
+  const read = installStorage();
+  const state = {
+    player: createPlayer(), inventory: createInventory(),
+    island: { seed: 1847 }, collected: new Set(), worldTime: 15,
+    groundItems: [], tutorial: { crafted: [] },
+    hotbar: ["coconut", null, "stone_axe", "spear"]
+  };
+  assert.equal(saveGame(state), true);
+  assert.deepEqual(loadGame().hotbar, state.hotbar);
+  assert.deepEqual(JSON.parse(read()).hotbar, state.hotbar);
+
+  installStorage(JSON.stringify({
+    version: 3, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], worldTime: 0, groundItems: []
+  }));
+  assert.deepEqual(loadGame().hotbar, [null, null, null, null]);
+});
+
+test("save/load sanitizes invalid and duplicate hotbar assignments", () => {
+  installStorage(JSON.stringify({
+    version: 4, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], worldTime: 0,
+    hotbar: ["wood", "wood", "unknown", "coconut", "stone"]
+  }));
+  assert.deepEqual(loadGame().hotbar, ["wood", null, null, "coconut"]);
 });

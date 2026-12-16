@@ -1,8 +1,9 @@
 import { createPlayer } from "../entities/player.js";
 import { createInventory, ITEM_DATA } from "./inventory.js";
+import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -64,6 +65,7 @@ export function saveGame(state) {
       version: SAVE_VERSION, savedAt: Date.now(),
       player: normalizePlayer(state.player),
       inventory: normalizeInventory(state.inventory),
+      hotbar: normalizeHotbar(state.hotbar),
       seed: finiteNumber(state.island?.seed, 1847, 0, 2147483647),
       collected: Array.from(state.collected || []).filter(Number.isSafeInteger),
       groundItems: normalizeGroundItems(state.groundItems),
@@ -83,12 +85,13 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
       player: normalizePlayer(data.player),
       inventory: normalizeInventory(data.inventory),
+      hotbar: Array.isArray(data.hotbar) ? normalizeHotbar(data.hotbar) : createHotbar(),
       seed: finiteNumber(data.seed, 1847, 0, 2147483647),
       collected: Array.isArray(data.collected) ? data.collected.filter(Number.isSafeInteger) : [],
       groundItems: normalizeGroundItems(data.groundItems),

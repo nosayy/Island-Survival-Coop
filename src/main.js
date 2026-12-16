@@ -9,6 +9,7 @@ import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
+import { createHotbar, assignHotbarItem, consumeCoconut, useHotbarItem } from "./systems/hotbar.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -18,6 +19,7 @@ const state = {
   island,
   player: saved?.player ?? createPlayer(),
   inventory: saved?.inventory ?? createInventory(),
+  hotbar: saved?.hotbar ?? createHotbar(),
   collected: new Set(saved?.collected ?? []),
   groundItems: saved?.groundItems ?? [],
   nextGroundItemId: 1,
@@ -49,6 +51,13 @@ const toast = (message) => {
 };
 
 let lastContextTargetKey = null;
+let selectedInventoryItem = null;
+let activeHotbarSlot = 0;
+
+const ITEM_ICONS = {
+  wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿",
+  stone_axe: "🪓", spear: "🔱", campfire: "🔥", raft: "🛶"
+};
 
 function updateContextActionUI() {
   const target = findNearbyItem(state);
@@ -79,27 +88,59 @@ function interact() {
   updateContextActionUI();
 }
 
+function updateHotbarUI() {
+  document.querySelectorAll(".slot").forEach((element) => {
+    const slot = Number(element.dataset.slot);
+    const itemId = state.hotbar[slot];
+    const count = itemId ? state.inventory[itemId] : 0;
+    element.classList.toggle("active", slot === activeHotbarSlot);
+    element.innerHTML = '<span class="slot-number">' + (slot + 1) + '</span>' +
+      '<strong>' + (itemId ? ITEM_ICONS[itemId] : "＋") + '</strong>' +
+      '<small>' + (itemId ? ITEM_DATA[itemId].name : "Prázdny") + (itemId ? " · " + count : "") + '</small>';
+    element.setAttribute("aria-label", itemId
+      ? "Slot " + (slot + 1) + ": " + ITEM_DATA[itemId].name + ", " + count + " kusov"
+      : "Prázdny slot " + (slot + 1));
+  });
+  const itemId = state.hotbar[activeHotbarSlot];
+  const useButton = document.querySelector("#hotbar-use");
+  useButton.disabled = itemId !== "coconut" || state.inventory.coconut < 1;
+  useButton.textContent = itemId === "coconut" ? "ZJESŤ 🥥" : "POUŽIŤ";
+}
+
 function updateInventoryUI() {
   const inventory = state.inventory;
   const nearby = listNearbyItems(state);
   document.querySelector("#nearby-items").innerHTML = nearby.map((entry) =>
     '<button class="item-card nearby-card" data-pickup="' + entry.key + '">' +
-      '<span class="item-icon">' + (entry.source === "ground" ? "📦" : "✦") + '</span>' +
+      '<span class="item-icon">' + ITEM_ICONS[entry.type] + '</span>' +
       '<span class="item-details"><b>' + ITEM_DATA[entry.type].name + '</b><small>' +
       entry.amount + ' ks · ' + entry.distance.toFixed(1) + ' m</small></span><span class="card-action">Zobrať</span></button>'
   ).join("") || '<p class="empty-state">V okolí nie sú žiadne predmety.</p>';
 
+  if (!selectedInventoryItem || inventory[selectedInventoryItem] < 1) {
+    selectedInventoryItem = null;
+  }
   document.querySelector("#inventory").innerHTML = Object.entries(ITEM_DATA)
     .filter(([id]) => inventory[id] > 0)
     .map(([id, item]) =>
-      '<button class="item-card bag-card" data-drop="' + id + '">' +
-      '<span class="item-icon">▣</span><span class="item-details"><b>' + item.name + '</b><small>' +
+      '<button class="item-card bag-card' + (selectedInventoryItem === id ? ' selected' : '') +
+      '" data-select="' + id + '" aria-pressed="' + (selectedInventoryItem === id) + '">' +
+      '<span class="item-icon">' + ITEM_ICONS[id] + '</span>' +
+      '<span class="item-details"><b>' + item.name + '</b><small>' +
       inventory[id] + ' ks · ' + (inventory[id] * item.weight).toFixed(1) + ' kg</small></span>' +
-      '<span class="card-action">Položiť 1</span></button>'
+      '<span class="card-action">Vybrať</span></button>'
     ).join("") || '<p class="empty-state">Batoh je prázdny.</p>';
 
+  const actions = document.querySelector("#item-actions");
+  actions.hidden = !selectedInventoryItem;
+  if (selectedInventoryItem) {
+    document.querySelector("#item-action-use").hidden = selectedInventoryItem !== "coconut";
+    document.querySelector("#item-action-hotbar").textContent = "Do slotu " + (activeHotbarSlot + 1);
+    document.querySelector("#item-action-drop").textContent = "Položiť 1";
+  }
   document.querySelector("#weight").textContent = weightOf(inventory).toFixed(1) + " / " + inventory.capacity + " kg";
   document.querySelector("#nearby-count").textContent = nearby.length + " predmetov";
+  updateHotbarUI();
 }
 
 function updateTutorialUI() {
@@ -163,16 +204,52 @@ document.querySelector("#take-useful").addEventListener("click", () => {
 });
 document.querySelector("#inventory-screen").addEventListener("click", (event) => {
   const pickup = event.target.closest("[data-pickup]");
-  const drop = event.target.closest("[data-drop]");
+  const select = event.target.closest("[data-select]");
   if (pickup) {
     const result = collectNearbyItem(state, pickup.dataset.pickup);
     toast(result.ok ? "Pridané: " + ITEM_DATA[result.item.type].name : "Predmet sa nedá zobrať. Skontroluj dosah a miesto v batohu.");
+    if (result.ok) saveSafely();
     updateInventoryUI();
-  } else if (drop) {
-    const result = dropInventoryItem(state, drop.dataset.drop);
-    toast(result.ok ? "Položené: " + ITEM_DATA[result.item.type].name : "Predmet sa nepodarilo položiť.");
+  } else if (select) {
+    selectedInventoryItem = select.dataset.select;
     updateInventoryUI();
   }
+});
+
+document.querySelector("#item-actions").addEventListener("click", (event) => {
+  const action = event.target.closest("[data-item-action]")?.dataset.itemAction;
+  if (!action || !selectedInventoryItem) return;
+  if (action === "use") {
+    const result = consumeCoconut(state);
+    toast(result.ok ? "Kokos ti doplnil hlad a smäd." : "Nemáš kokos na zjedenie.");
+    if (result.ok) {
+      selectedInventoryItem = state.inventory.coconut > 0 ? "coconut" : null;
+      updateNeedsUI();
+      saveSafely();
+    }
+  } else if (action === "hotbar") {
+    const ok = assignHotbarItem(state.hotbar, activeHotbarSlot, selectedInventoryItem, state.inventory);
+    toast(ok ? ITEM_DATA[selectedInventoryItem].name + " priradené do slotu " + (activeHotbarSlot + 1) + "." : "Predmet sa nepodarilo priradiť.");
+    if (ok) saveSafely();
+  } else if (action === "drop") {
+    const result = dropInventoryItem(state, selectedInventoryItem);
+    toast(result.ok ? "Položené: " + ITEM_DATA[result.item.type].name : "Predmet sa nepodarilo položiť.");
+    if (result.ok && state.inventory[selectedInventoryItem] < 1) selectedInventoryItem = null;
+    if (result.ok) saveSafely();
+  }
+  updateInventoryUI();
+});
+
+document.querySelector("#hotbar-use").addEventListener("click", () => {
+  const result = useHotbarItem(state, state.hotbar, activeHotbarSlot);
+  if (!result.ok) {
+    toast(result.reason === "not_usable" ? "Tento predmet zatiaľ nemá použiteľnú funkciu." : "V tomto slote nie je použiteľný predmet.");
+    return;
+  }
+  toast("Použité: " + ITEM_DATA[result.item].name + ".");
+  updateNeedsUI();
+  updateInventoryUI();
+  saveSafely();
 });
 document.querySelector("#save-button").addEventListener("click", () => {
   toast(saveGame(state) ? "Hra uložená v tomto zariadení." : "Uloženie zlyhalo. Skontroluj úložisko prehliadača.");
@@ -234,8 +311,10 @@ document.addEventListener("toggle-stealth", () => {
 
 document.querySelectorAll(".slot").forEach((element) => {
   element.addEventListener("click", () => {
-    document.querySelectorAll(".slot").forEach((slot) => slot.classList.remove("active"));
-    element.classList.add("active");
+    activeHotbarSlot = Number(element.dataset.slot);
+    updateHotbarUI();
+    const itemId = state.hotbar[activeHotbarSlot];
+    toast(itemId ? "Vybraný slot: " + ITEM_DATA[itemId].name : "Vybraný prázdny slot.");
   });
 });
 
@@ -322,6 +401,7 @@ function frame(now) {
 if (saved) toast("Pokračuješ v uloženej hre.");
 else toast("Vitaj na ostrove. Zbieraj suroviny.");
 updateInventoryUI();
+updateHotbarUI();
 updateContextActionUI();
 updateTutorialUI();
 updateNeedsUI();

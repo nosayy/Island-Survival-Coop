@@ -50,6 +50,11 @@
           <section class="inventory-column bag-column">
             <div class="column-heading"><b>MÔJ BATOH</b><span id="weight">0 / 8 kg</span></div>
             <div id="inventory" class="item-list"></div>
+            <div id="item-actions" class="item-actions" hidden aria-label="Akcie vybraného predmetu">
+              <button type="button" id="item-action-use" data-item-action="use">Zjesť kokos</button>
+              <button type="button" id="item-action-hotbar" data-item-action="hotbar">Do hotbaru</button>
+              <button type="button" id="item-action-drop" data-item-action="drop">Položiť 1</button>
+            </div>
             <div class="craft-row">
               <button data-recipe="stone_axe">Vyrobiť: Kamenná sekera</button>
               <button data-recipe="spear">Vyrobiť: Kamenný oštep</button>
@@ -66,6 +71,7 @@
       <button class="slot" data-slot="2">3>><span>Oštep</span></button>
       <button class="slot" data-slot="3">4<span>Jedlo</span></button>
     </nav>
+    <button id="hotbar-use" class="hotbar-use" type="button" disabled>Použiť</button>
     <div class="mobile-controls">
       <div id="joystick" class="joystick"><div id="stick" class="stick"></div></div>
       <div class="right-controls">

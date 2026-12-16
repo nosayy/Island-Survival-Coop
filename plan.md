@@ -34,7 +34,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
 - [x] Mobilné vstupy: pointer capture, sprint pri dvojitom ťuknutí a podržaní, stealth prepínač a úskok s cooldownom.
 - [x] Štyri sloty hotbaru sú zobrazené; reálne použitie predmetu potiahnutím nahor ani plná správa výbavy zatiaľ nie sú hotové.
-- [x] One-Tap inventár: rozdelenie Okolie/Batoh 50/50, karty, presun jedným ťuknutím, zobrať užitočné a položiť jeden kus na zem.
+- [x] One-Tap inventár – základ: rozdelenie Okolie/Batoh 50/50, karty, presun jedným ťuknutím, zobrať užitočné a položiť jeden kus na zem.
 - [x] Položené predmety sa vykreslia vo svete a ukladajú sa.
 - [x] Save v3 s migráciou Save v1/v2, normalizáciou poškodených dát, položených predmetov a postupu tutoriálu.
 - [x] Autosave každých 15 sekúnd, pri skrytí stránky a pri pagehide.
@@ -47,11 +47,11 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [~] One-Tap inventár: základný tok je implementovaný; Android dotyk, orientácia a reálna použiteľnosť neoverené.
 - [~] Nočné osvetlenie: automatické/logické overenie existuje, vizuálny výsledok na Androide neoverený.
 - [~] Save/load: automatické testy existujú; treba potvrdiť obnovenie po reload a úplnom zatvorení prehliadača.
-- [ ] Inventárne karty ešte nemajú finálne ikony, čerstvosť/trvanlivosť ani kontextovú akčnú lištu (jesť/návnada/presun).
+- [~] Inventárne karty majú tematické ikony a kontextové akcie (zjesť kokos / priradiť do hotbaru / položiť); finálne vlastné ilustrácie a trvanlivosť potravín čakajú na príslušné potravinové systémy.
 - [ ] Otvorený inventár blokuje pohyb hráča, ale herný čas a potreby zatiaľ pokračujú.
 - [~] Pauza pri skrytí stránky je implementovaná a automaticky pokrytá nepriamymi lifecycle hookmi; fyzické prepnutie aplikácie na Android zariadení ešte treba overiť.
 - [x] Kontextové tlačidlo v M1 prepína „ZOBRAŤ“/„HĽADAŤ“ podľa najbližšieho predmetu; zber podporuje prírodné zdroje aj položené predmety. Ostatné kontexty (zbrane, kormidlo, potápanie) čakajú na príslušné systémy.
-- [ ] Hotbar má štyri vizuálne sloty, ale sloty zatiaľ neovládajú použitie predmetov.
+- [~] Hotbar má štyri priraditeľné a ukladateľné sloty; kokos sa dá použiť z inventára aj hotbaru. Sekera a oštep sú zatiaľ iba vybaviteľné položky bez bojových/ťažobných akcií.
 - [ ] Základné survival bary zatiaľ nereprezentujú plnohodnotný systém úpalu, podchladenia, zranení, otravy a stamina.
 - [ ] FOV je iba geometrická utilita; chýba kužeľ vnímania napojený na zvieratá a prekážky.
 

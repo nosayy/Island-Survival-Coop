@@ -477,3 +477,61 @@ test("tutorial rejects unknown milestones and tolerates malformed state", () => 
   assert.equal(getTutorialStatus(null).complete, false);
   assert.equal(getTutorialStatus({ crafted: ["unknown"] }).step, 0);
 });
+
+
+import {
+  createHotbar, normalizeHotbar, assignHotbarItem, consumeCoconut, useHotbarItem
+} from "../src/systems/hotbar.js";
+
+test("hotbar always normalizes to four unique valid item slots", () => {
+  assert.deepEqual(createHotbar(), [null, null, null, null]);
+  assert.deepEqual(
+    normalizeHotbar(["wood", "wood", "unknown", "coconut", "stone"]),
+    ["wood", null, null, "coconut"]
+  );
+  assert.deepEqual(normalizeHotbar("invalid"), [null, null, null, null]);
+});
+
+test("assigning an inventory item replaces the active slot and removes duplicate assignment", () => {
+  const inventory = createInventory();
+  inventory.wood = 2;
+  inventory.coconut = 1;
+  const hotbar = ["wood", null, "wood", null];
+  assert.equal(assignHotbarItem(hotbar, 2, "coconut", inventory), true);
+  assert.deepEqual(hotbar, [null, null, "coconut", null]);
+  assert.equal(assignHotbarItem(hotbar, 4, "wood", inventory), false);
+  assert.equal(assignHotbarItem(hotbar, 1, "stone", inventory), false);
+});
+
+test("coconut consumption restores hunger and thirst and consumes exactly one item", () => {
+  const state = {
+    inventory: createInventory(),
+    player: { hunger: 91, thirst: 82 }
+  };
+  state.inventory.coconut = 2;
+  assert.deepEqual(consumeCoconut(state), { ok: true, item: "coconut" });
+  assert.equal(state.player.hunger, 100);
+  assert.equal(state.player.thirst, 100);
+  assert.equal(state.inventory.coconut, 1);
+});
+
+test("coconut use rejects missing items without changing survival values", () => {
+  const state = { inventory: createInventory(), player: { hunger: 30, thirst: 20 } };
+  assert.deepEqual(consumeCoconut(state), { ok: false, reason: "missing_item" });
+  assert.equal(state.player.hunger, 30);
+  assert.equal(state.player.thirst, 20);
+});
+
+test("hotbar use only activates a supported consumable and safely rejects empty or tool slots", () => {
+  const state = {
+    inventory: createInventory(),
+    player: { hunger: 40, thirst: 40 }
+  };
+  state.inventory.coconut = 1;
+  state.inventory.stone_axe = 1;
+  const hotbar = ["stone_axe", "coconut", null, null];
+  assert.deepEqual(useHotbarItem(state, hotbar, 1), { ok: true, item: "coconut" });
+  assert.equal(state.inventory.coconut, 0);
+  assert.equal(useHotbarItem(state, hotbar, 0).reason, "not_usable");
+  assert.equal(useHotbarItem(state, hotbar, 2).reason, "empty_slot");
+});
