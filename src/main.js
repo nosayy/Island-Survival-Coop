@@ -8,6 +8,7 @@ import { getMovementSpeed, getDodgeStep } from "./systems/movement.js";
 import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
+import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -20,7 +21,8 @@ const state = {
   collected: new Set(saved?.collected ?? []),
   groundItems: saved?.groundItems ?? [],
   nextGroundItemId: 1,
-  worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0
+  worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
+  tutorial: saved?.tutorial ?? createTutorial()
 };
 state.nextGroundItemId = state.groundItems.reduce((max, item) => {
   const match = /^drop-(\d+)$/.exec(item.id);
@@ -100,6 +102,28 @@ function updateInventoryUI() {
   document.querySelector("#nearby-count").textContent = nearby.length + " predmetov";
 }
 
+function updateTutorialUI() {
+  const status = getTutorialStatus(state.tutorial);
+  const message = document.querySelector("#message");
+  message.textContent = status.complete
+    ? status.title + " · " + status.detail
+    : status.title + " (" + status.step + "/" + status.total + ") · " + status.detail;
+  message.classList.toggle("tutorial-complete", status.complete);
+}
+
+function handleCraftResult(result) {
+  if (!result.ok) {
+    toast(result.reason);
+    return;
+  }
+  const advanced = recordTutorialCraft(state.tutorial, result.item);
+  toast("Vyrobené: " + ITEM_DATA[result.item].name);
+  if (advanced && getTutorialStatus(state.tutorial).complete) {
+    toast("Plť je pripravená. Úvodná ochrana sa skončila.");
+  }
+  updateTutorialUI();
+}
+
 function updateNeedsUI() {
   for (const key of ["health", "hunger", "thirst", "temperature"]) {
     document.getElementById(key).value = state.player[key];
@@ -119,8 +143,7 @@ function updateClockUI() {
 document.querySelectorAll("[data-recipe]").forEach((button) => {
   button.addEventListener("click", () => {
     const result = craft(state.inventory, button.dataset.recipe);
-    if (result.ok) toast("Vyrobené: " + ITEM_DATA[result.item].name);
-    else toast(result.reason);
+    handleCraftResult(result);
     updateInventoryUI();
   });
 });
@@ -299,6 +322,7 @@ if (saved) toast("Pokračuješ v uloženej hre.");
 else toast("Vitaj na ostrove. Zbieraj suroviny.");
 updateInventoryUI();
 updateContextActionUI();
+updateTutorialUI();
 updateNeedsUI();
 updateClockUI();
 requestAnimationFrame(frame);
