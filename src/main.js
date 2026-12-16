@@ -2,7 +2,7 @@ import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
-import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius } from "./ui/hud.js";
+import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius, isGameplayInputBlocked } from "./ui/hud.js";
 import { getActiveMoodles } from "./ui/moodles.js";
 import { drawIslandMap } from "./ui/islandMap.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
@@ -515,7 +515,13 @@ function setMapOpen(open) {
 mapToggle.addEventListener("click", () => setMapOpen(mapPanel.hidden));
 document.querySelector("#map-close").addEventListener("click", () => setMapOpen(false));
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !mapPanel.hidden) {
+  if (event.key !== "Escape") return;
+  if (!craftScreen.hidden) {
+    craftScreen.hidden = true;
+    document.querySelector("#craft-toggle").focus();
+    return;
+  }
+  if (!mapPanel.hidden) {
     setMapOpen(false);
     mapToggle.focus();
   }
@@ -1126,7 +1132,11 @@ function frame(now) {
   const inventoryOpen = !document.querySelector("#inventory-screen").hidden;
   const debugOpen = debugEnabled && !debugPanel.hidden;
   const storageOpen = !document.querySelector("#storage-screen").hidden;
-  const uiOpen = inventoryOpen || storageOpen || debugOpen || buildMode;
+  const craftingOpen = !craftScreen.hidden;
+  const mapOpen = !mapPanel.hidden;
+  const uiOpen = isGameplayInputBlocked({
+    inventoryOpen, craftingOpen, mapOpen, storageOpen, debugOpen, buildMode
+  });
   const intent = getMovementIntent(input, keys, uiOpen);
   const { x, y, movementAmount, sprinting } = intent;
   const speed = getMovementSpeed(state.player.speed, {
