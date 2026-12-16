@@ -78,7 +78,8 @@ function normalizeBuildings(value) {
     Number.isFinite(piece.y) && piece.y >= 0 && piece.y <= 10000 &&
     Number.isSafeInteger(piece.rotation) && piece.rotation >= 0 && piece.rotation <= 3
   ).slice(0, 4000).map((piece) => ({
-    id: piece.id, type: piece.type, x: piece.x, y: piece.y, rotation: piece.rotation
+    id: piece.id, type: piece.type, x: piece.x, y: piece.y, rotation: piece.rotation,
+    ...(piece.type === "door" ? { open: piece.open === true } : {})
   }));
 }
 
