@@ -189,7 +189,7 @@ Pri každej chybe doplň:
 - [ ] Crafting sekery, oštepu, ohniska a plte; úvodný tutoriál.
 - [ ] Survival ukazovatele HP, hlad, smäd a teplota.
 - [ ] Mobilný joystick, šprint, plíženie a úskok.
-- [ ] One-Tap inventár, položené predmety a štyri sloty hotbaru.
+- [ ] One-Tap inventár, položené predmety a päť slotov hotbaru.
 - [ ] Nočný cyklus a lokálne osvetlenie.
 - [ ] Autosave a pauza pri skrytí aplikácie.
 
@@ -404,7 +404,7 @@ Nasledujúce funkcie ešte nie sú potvrdené ako implementované. Položky sú 
 ### M1 — chýbajúce alebo neoverené požiadavky
 - [ ] Dokončiť M1 test v portrait aj landscape vrátane štartu novej hry a obnovenia uloženia.
 - [ ] Overiť, že úvodný tutoriál trvá približne 2–3 minúty a prvá plť je dosiahnuteľná približne za 5–8 minút.
-- [ ] Overiť 5-slotový Smart Hotbar a swipe-up použitie po jeho implementácii.
+- [ ] Overiť 5-slotový Smart Hotbar a swipe-up použitie na fyzickom Androide.
 - [ ] Overiť reálne používanie sekery pri zbere/ťažbe po implementácii.
 - [ ] Overiť oštep až po rozhodnutí, či jeho bojová funkcia patrí do M1 alebo neskoršieho míľnika.
 - [ ] Otestovať jaskyňu, mapovú fľašu a kufor po ich implementácii.
@@ -462,7 +462,7 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Vrak, vyhliadka, tábor, skrýša, jaskyňa, fľaša a kufor sa neprekrývajú a dajú sa nájsť.
 - [ ] Objavy a odmeny prežijú Save/Load.
 
-### M1-D: HUD a hotbar (po implementácii)
+### M1-D: HUD a hotbar (Android akceptácia)
 - [ ] Všetkých 5 slotov hotbaru je čitateľných a dosiahnuteľných palcom.
 - [ ] Priradenie predmetu do slotu funguje a prežije Save/Load.
 - [ ] Swipe-up použije vybraný predmet bez náhodného pohybu/scrollu stránky.
@@ -708,7 +708,7 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 
 
 ### M1-D — Dynamic Pill a mapa ostrova (Android)
-- [ ] Dynamic Pill zobrazuje správny herný deň/čas a aktuálnu hodnotu teploty; údaje sa aktualizujú počas hrania.
+- [ ] Dynamic Pill zobrazuje správny herný deň/čas a teplotu v °C; údaje sa aktualizujú počas hrania.
 - [ ] Ťuknutie otvorí mapu; druhé ťuknutie alebo tlačidlo ✕ ju zavrie.
 - [ ] Mapa zobrazuje tvar ostrova a odlišné typy terénu, aktuálnu polohu hráča a iba objavené landmarky.
 - [ ] Po objavení fľaše sa na mape zobrazí informácia o mapovej stope.
