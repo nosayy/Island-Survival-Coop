@@ -1097,3 +1097,10 @@ Používateľ výslovne uviedol, že celý systém stavania chce prerobiť podľ
 - [ ] Výkon zostáva stabilný pri väčšom množstve vegetácie, objektov, postáv a efektov.
 
 Pri každom vykonanom teste uviesť commit/verziu hry, zariadenie, orientáciu a screenshot. Automatické testy a screenshoty z vývojového prostredia nenahrádzajú fyzické Android potvrdenie.
+
+## Automatické screenshoty z CI
+
+- Screenshoty hry sa vytvárajú automaticky cez Playwright pri každom pushi na main a dajú sa spustiť aj ručne z GitHub Actions.
+- Zachytávajú mobilné rozlíšenia 834×375 a 375×812, vždy s debug panelom aj bez neho.
+- Ide o Chromium emuláciu rozlíšenia a touch vstupu, nie o fyzický Android test. Tieto obrázky nenahrádzajú potvrdenie výkonu ani správania na skutočnom zariadení.
+- Výsledky sa ukladajú ako artifact workflowu na 14 dní; Android checklist sa tým automaticky nezaškrtáva.
