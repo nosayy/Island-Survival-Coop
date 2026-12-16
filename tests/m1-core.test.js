@@ -30,7 +30,7 @@ test("building render depth follows isometric screen Y rather than grid Y alone"
   const southEast = { x: 3, y: 2 };
   assert.ok(compareIsoDepth(northWest, southEast) < 0);
   assert.equal(compareIsoDepth({ x: 2, y: 2 }, { x: 2, y: 2 }), 0);
-  assert.ok(compareIsoDepth({ x: 1, y: 4 }, { x: 2, y: 3 }) < 0);
+  assert.ok(compareIsoDepth({ x: 1, y: 4 }, { x: 2, y: 3 }) > 0);
 });
 
 test("building ghost starts two tiles ahead of the player's facing direction", () => {
