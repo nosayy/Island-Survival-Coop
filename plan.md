@@ -169,7 +169,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Najbližší konkrétny krok
 
-**M2.1/M2.2 – Android akceptačné overenie.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **94/94 úspešných**. GitHub Pages deployment: úspešný. Reálna Android kontrola zatiaľ nie je potvrdená.
+**M2.1/M2.2 – Android akceptačné overenie.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **98/98 úspešných** (run `49770007544`). GitHub Pages deployment: úspešný (run `49770007925`). Reálna Android kontrola zatiaľ nie je potvrdená.
 
 **Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa už je implementovaná; po Android kontrole truhlice pokračovať kapacitou viacerých úložných objektov a ďalšími stavebnými prvkami.
 
@@ -196,8 +196,8 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - M2.1: stavebný režim, podlaha/stena/dvere/strecha, rotácia, ghost preview, validačné pravidlá, Save v7, kolízie stien a zatvorených dverí, kontextové otváranie/zatváranie dverí a spriehľadnenie strechy.
 - M2.2 prvá etapa: drevená truhlica, 30-slotová kapacita, presun predmetov jedným ťuknutím, renderer a Save v8 s migráciou zo Save v7. Automatické testy pokrývajú umiestnenie, kapacitu, limit batohu a migráciu.
 - Dvere sa po postavení začínajú zatvorené. Stav `open` sa ukladá; staršie uložené dvere bez tejto vlastnosti sa migrujú ako zatvorené.
-- CI: **94/94 testov úspešných**, run `49768911455`, commit `e885dcb5804f62c5264bec81b6c0d1f09980d6c9`.
-- GitHub Pages: deployment úspešný, run `49768911555`.
+- CI: **98/98 testov úspešných**, run `49770007544`, commit `675c7c006722fa1c9b1593b52f5e229d17f4e973`.
+- GitHub Pages: deployment úspešný, run `49770007925`.
 - Android runtime testy M2.1 a M2.2 ešte čakajú. Všetky kroky sú v `planandroid.md`; nové zmeny sa tam musia dopĺňať ako nezaškrtnuté položky.
-- Ďalší krok: Android akceptačné overenie M2.1. Až po ňom pokračovať M2.2 – úložiská a základňa.
+- Ďalší krok: Android akceptačné overenie M2.1 a truhlice M2.2 podľa `planandroid.md`; následne rozšíriť úložiská a pokračovať M2.3 – plť Tier 1.
 
