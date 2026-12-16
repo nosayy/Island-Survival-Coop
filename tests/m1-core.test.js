@@ -26,6 +26,15 @@ test("island generation is deterministic and has a playable spawn tile", () => {
   assert.equal(isLand(first, -1, -1), false);
 });
 
+test("starter island generates deterministic axe-harvestable trees on land", () => {
+  const first = createIsland(1847);
+  const second = createIsland(1847);
+  const trees = first.resources.filter((resource) => resource.requiresTool === "stone_axe");
+  assert.ok(trees.length > 0);
+  assert.deepEqual(trees, second.resources.filter((resource) => resource.requiresTool === "stone_axe"));
+  assert.ok(trees.every((tree) => tree.type === "wood" && tree.amount === 2 && isLand(first, tree.x, tree.y)));
+});
+
 test("land lookup accepts the containing tile and rejects water", () => {
   const island = createIsland(1847);
   const landTile = island.tiles[0];
@@ -192,6 +201,50 @@ test("full inventory does not consume or mark a resource as collected", () => {
   assert.equal(result.reason, "inventory_rejected");
   assert.deepEqual(inventory, before);
   assert.equal(state.collected.has("stone-1"), false);
+});
+
+test("trees cannot be harvested without a stone axe", () => {
+  const state = {
+    island: { resources: [{ id: 21, x: 10.5, y: 10, type: "wood", amount: 2, requiresTool: "stone_axe" }] },
+    collected: new Set(), groundItems: [], player: { x: 10, y: 10 }, inventory: createInventory()
+  };
+  const result = collectNearbyItem(state, "resource:21", 1.55);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "tool_required");
+  assert.equal(state.inventory.wood, 0);
+  assert.equal(state.collected.has(21), false);
+});
+
+test("stone axe harvests a tree for two wood exactly once", () => {
+  const inventory = createInventory();
+  assert.equal(addItem(inventory, "stone_axe"), true);
+  const state = {
+    island: { resources: [{ id: 22, x: 10.5, y: 10, type: "wood", amount: 2, requiresTool: "stone_axe" }] },
+    collected: new Set(), groundItems: [], player: { x: 10, y: 10 }, inventory
+  };
+  const result = collectNearbyItem(state, "resource:22", 1.55);
+  assert.equal(result.ok, true);
+  assert.equal(result.item.requiresTool, "stone_axe");
+  assert.equal(inventory.wood, 2);
+  assert.equal(state.collected.has(22), true);
+  assert.equal(collectNearbyItem(state, "resource:22", 1.55).ok, false);
+  assert.equal(inventory.wood, 2);
+});
+
+test("tree remains available when the backpack cannot hold its wood", () => {
+  const inventory = createInventory();
+  assert.equal(addItem(inventory, "stone_axe"), true);
+  assert.equal(addItem(inventory, "wood", 6), true);
+  const state = {
+    island: { resources: [{ id: 23, x: 10.5, y: 10, type: "wood", amount: 2, requiresTool: "stone_axe" }] },
+    collected: new Set(), groundItems: [], player: { x: 10, y: 10 }, inventory
+  };
+  const before = { ...inventory };
+  const result = collectNearbyItem(state, "resource:23", 1.55);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "inventory_rejected");
+  assert.deepEqual(inventory, before);
+  assert.equal(state.collected.has(23), false);
 });
 
 test("gathering respects resource stack amounts atomically", () => {
