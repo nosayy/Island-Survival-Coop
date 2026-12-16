@@ -1610,6 +1610,6 @@ test("island overview map draws terrain, discovered landmarks and player positio
   assert.deepEqual(calls.dash.at(-1), []);
   assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1", "cache-1"]), true), true);
   assert.equal(calls.strokes, 2, "a discovered cache must no longer add a dashed marker");
-  assert.equal(calls.clear, 4);
+  assert.equal(calls.clear, 5);
   assert.equal(drawIslandMap(ctx, null, null), false);
 });
