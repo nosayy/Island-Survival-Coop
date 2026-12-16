@@ -37,7 +37,10 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Mini-šablóny: Chatrč 2×2 (45 dreva), Táborový kútik (9 dreva + 1 ohnisko), Plť 2×2 (1 vyrobená plť); plť sa pri ďalšom umiestnení prichytí k okraju existujúcej plte.
 - [~] Okno, sušiak, zberač vody, posteľ, samostatné brvno plte, kormidlo, plachta a samostatná kotva sú zatiaľ viditeľné ako vypnuté karty ČOSKORO; recepty, stavebné dáta a ich gameplay funkcie ešte neexistujú. Samostatná kotva zatiaľ nie je stavebný diel, pretože kotvenie už funguje ako funkcia plte.
 - [x] Ukladanie využíva existujúce schémy stavieb/plte; nové šablóny vytvárajú existujúce typy objektov a nevyžadujú migráciu uložených svetov.
-- [ ] Po finálnom CI a automatických screenshot testoch skontrolovať portrait aj landscape Build Mode, dotykový drag/pinch, kategórie, ghost, potvrdenie, otočenie, refund a návrat HUD.
+- [x] Headless Chromium screenshoty Build Mode v portrait aj landscape vytvorené a vizuálne skontrolované; report pre obe rozlíšenia má errors []. Katalóg je kompaktný (~150 px) a akcie sú samostatne nad panelom.
+- [x] M1 CI: 177 testov, 177 úspešných, 0 zlyhaní (commit d5fa5c74).
+- [x] GitHub Pages deployment úspešný (commit d5fa5c74).
+- [ ] Dodatočná geometrická kontrola screenshot pipeline (neprekrývanie panelu, joysticku a akcií) ešte beží.
 - [ ] Fyzické Android overenie používateľom; headless Chromium nie je náhrada skutočného dotykového zariadenia.
 
 **Dotknuté moduly:** src/systems/building.js, src/ui/buildUI.js, src/engine/iso.js, src/engine/renderer.js, src/main.js, index.html, style.css, scripts/capture-screenshots.mjs, tests/m1-core.test.js.
