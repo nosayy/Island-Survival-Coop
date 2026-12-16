@@ -524,3 +524,13 @@ Stavby potrebujú presnú geometriu pôdorysu, výšky a hrán, správne napája
 ### 13.2 Stav implementácie
 
 Tento dodatok definuje cieľovú kvalitu, nie aktuálnu implementáciu. Aktuálny stav, priority a dôkazy sú v plan.md; fyzické Android testy sú v planandroid.md. Funkcia sa nesmie označiť za implementovanú ani ponúknuť na testovanie bez overenia zdrojového kódu. Vizuálny cyklus je TEST → SCREENSHOT → OPRAVA → SCREENSHOT.
+
+## M2.1 — Mobilný systém stavby (schválený 2026-12-16)
+
+Build Mode je samostatný pracovný režim. Po otvorení sa odstráni bojový HUD a hotbar, zobrazí sa tlačidlo HOTOVO a spodný katalóg. Kamera sa odpojí od hráča, ale jej stred ostáva v okruhu 12 dlaždíc. Drag/joystick posúva kameru, pinch a +/- menia zoom. Ťuknutie na mapu vyberá cieľ ghostu; drag nesmie premiestniť ghost ani postaviť diel. Potvrdenie stavby je samostatná akcia.
+
+Katalóg má kategórie Základňa, Prežitie, Plť & Loď a Mini-šablóny. Každá karta má názov, izometrický náhľad a farebný stav ceny vrátane surovín v truhliciach. Šablóny sa validujú a umiestňujú transakčne ako celok. Rotácia je po 90°. Existujúce uložené typy dielov a plte zostávajú kompatibilné.
+
+Rozobratie vracia 50 % použitých materiálov; refund sa uloží do truhlíc/batohu alebo ako predmet na zemi, aby sa nestratil pri kapacitnom limite. Spevnenie používa rovnaké úložiská ako zdroj materiálov. Steny a strechy sa pri vstupe hráča do interiéru vykreslia priesvitne.
+
+**Aktuálne obmedzenie:** sušiak, zberač vody, posteľ, samostatné kormidlo a plachta sú iba vypnuté karty katalógu. Kotvenie už existuje ako funkcia plte. Karty sa nesmú prezentovať ako hotové herné funkcie, kým nebudú implementované ich recepty, uloženie a gameplay správanie.
