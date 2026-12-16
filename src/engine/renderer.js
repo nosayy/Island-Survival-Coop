@@ -156,8 +156,8 @@ function drawShoreline(ctx, x, y, tile, landKeys) {
     if (landKeys.has(`${tile.x + edge.dx},${tile.y + edge.dy}`)) continue;
     const [ax, ay] = edge.a;
     const [bx, by] = edge.b;
-    ctx.strokeStyle = "rgba(224, 242, 226, 0.48)";
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "rgba(224, 242, 226, 0.58)";
+    ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(x + ax, y + ay);
@@ -165,7 +165,7 @@ function drawShoreline(ctx, x, y, tile, landKeys) {
     ctx.stroke();
 
     // Small broken foam glints soften the hard tile-to-water boundary.
-    ctx.strokeStyle = "rgba(188, 226, 218, 0.42)";
+    ctx.strokeStyle = "rgba(188, 226, 218, 0.5)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x + ax * 0.72 + bx * 0.28, y + ay * 0.72 + by * 0.28);
