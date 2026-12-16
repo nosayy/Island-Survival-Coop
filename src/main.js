@@ -162,7 +162,8 @@ function updateInventoryUI() {
   const actions = document.querySelector("#item-actions");
   actions.hidden = !selectedInventoryItem;
   if (selectedInventoryItem) {
-    document.querySelector("#item-action-use").hidden = !["coconut", "crab_meat"].includes(selectedInventoryItem);\n    document.querySelector("#item-action-use").textContent = selectedInventoryItem === "crab_meat" ? "Zjesť krabie mäso" : "Zjesť kokos";
+    document.querySelector("#item-action-use").hidden = !["coconut", "crab_meat"].includes(selectedInventoryItem);
+    document.querySelector("#item-action-use").textContent = selectedInventoryItem === "crab_meat" ? "Zjesť krabie mäso" : "Zjesť kokos";
     for (const button of document.querySelectorAll("[data-hotbar-slot]")) {
       button.textContent = "Slot " + (Number(button.dataset.hotbarSlot) + 1);
     }
