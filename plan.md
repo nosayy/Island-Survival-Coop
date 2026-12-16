@@ -20,6 +20,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Používateľ testuje na Android mobile/tablete, bez PC. Priame commity do `main`.
 
 ## Overené dokončené jadro
+- [x] Situačné kontextové tlačidlo pre zber: vyhľadá najbližší prírodný alebo položený predmet v dosahu 1,55 dlaždice, mení popis a stav podľa cieľa a zbiera ho jedným stlačením.
 - [x] Skrytý Debug/God-Mode panel cez `?debug=1`: +10 základných surovín, prepnutie dňa/noci, obnova potrieb a teleport na najbližšiu stredovú dlaždicu ostrova; pomocné funkcie majú regresné testy.
 - [x] Pauza simulácie pri `visibilitychange` do hidden a pri `pagehide`, spolu s uložením; pri návrate sa časový základ obnoví bez simulovania času stráveného na pozadí.
 - [x] HTML5 Canvas aplikácia s ES modulmi; izometrické súradnice, renderer a deterministický generátor jedného štartovacieho ostrova.
@@ -48,7 +49,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [ ] Inventárne karty ešte nemajú finálne ikony, čerstvosť/trvanlivosť ani kontextovú akčnú lištu (jesť/návnada/presun).
 - [ ] Otvorený inventár blokuje pohyb hráča, ale herný čas a potreby zatiaľ pokračujú.
 - [~] Pauza pri skrytí stránky je implementovaná a automaticky pokrytá nepriamymi lifecycle hookmi; fyzické prepnutie aplikácie na Android zariadení ešte treba overiť.
-- [ ] Kontextové tlačidlo má zatiaľ statický text „ZOBRAŤ“, nie situačne meniace sa akcie.
+- [x] Kontextové tlačidlo v M1 prepína „ZOBRAŤ“/„HĽADAŤ“ podľa najbližšieho predmetu; zber podporuje prírodné zdroje aj položené predmety. Ostatné kontexty (zbrane, kormidlo, potápanie) čakajú na príslušné systémy.
 - [ ] Hotbar má štyri vizuálne sloty, ale sloty zatiaľ neovládajú použitie predmetov.
 - [ ] Základné survival bary zatiaľ nereprezentujú plnohodnotný systém úpalu, podchladenia, zranení, otravy a stamina.
 - [ ] FOV je iba geometrická utilita; chýba kužeľ vnímania napojený na zvieratá a prekážky.
@@ -106,4 +107,4 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ## Najbližší konkrétny krok
-**M1-2: situačné kontextové tlačidlo** — zobraziť dostupnú akciu podľa najbližšieho predmetu, podporiť zber prírodných aj položených predmetov a mať jasný stav bez cieľa. Debug/God-Mode a pauza na pozadí sú implementované; Android overenie všetkých dotykových a lifecycle funkcií zostáva manuálnou kontrolou.
+**M1-3: dokončenie hernej slučky** — oštep a recept, krátky tutoriál, prvá plť a podmienka ukončenia ochrany. Situačné tlačidlo teraz rozpoznáva najbližší prírodný/položený predmet a zobrazuje stav „ZOBRAŤ“ alebo „HĽADAŤ“. Android overenie všetkých dotykových a lifecycle funkcií zostáva manuálnou kontrolou.
