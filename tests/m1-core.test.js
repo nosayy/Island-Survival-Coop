@@ -11,7 +11,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/s
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
+import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -993,4 +993,46 @@ test("storage transfers are atomic, capacity-limited and respect backpack weight
   assert.equal(transferFromStorage(state, chest, "wood").reason, "inventory_full");
   assert.equal(chest.storage.wood, 1);
   assert.equal(findNearbyStorage({ player: { x: 20, y: 20 }, buildings: [chest] }), null);
+});
+
+
+test("bulk deposit moves only what fits and never exceeds chest capacity", () => {
+  const inventory = createInventory();
+  inventory.wood = 5;
+  inventory.stone = 3;
+  inventory.coconut = 2;
+  const chest = { id: "building-9", type: "chest", x: 1, y: 1, storage: Object.fromEntries(
+    Object.keys(inventory).filter((id) => id !== "capacity").map((id) => [id, 0])
+  ) };
+  chest.storage.wood = 27;
+  const state = { inventory, buildings: [chest], player: { x: 1, y: 1 } };
+  const result = transferAllToStorage(state, chest);
+  assert.equal(result.ok, true);
+  assert.equal(result.total, 3);
+  assert.equal(chest.storage.wood, 30);
+  assert.equal(chest.storage.stone, 0);
+  assert.equal(inventory.wood, 2);
+  assert.equal(inventory.stone, 3);
+  assert.equal(inventory.coconut, 2);
+  assert.equal(transferAllToStorage(state, chest).reason, "storage_full");
+});
+
+test("bulk withdrawal respects backpack weight and leaves the remainder in chest", () => {
+  const inventory = createInventory();
+  inventory.wood = 6;
+  const chest = { id: "building-10", type: "chest", x: 1, y: 1, storage: Object.fromEntries(
+    Object.keys(inventory).filter((id) => id !== "capacity").map((id) => [id, 0])
+  ) };
+  chest.storage.stone = 4;
+  chest.storage.fiber = 10;
+  const state = { inventory, buildings: [chest], player: { x: 1, y: 1 } };
+  const result = transferAllFromStorage(state, chest);
+  assert.equal(result.ok, true);
+  assert.equal(result.total, 10);
+  assert.equal(inventory.wood, 6);
+  assert.equal(inventory.stone, 0);
+  assert.equal(inventory.fiber, 10);
+  assert.equal(chest.storage.stone, 4);
+  assert.equal(chest.storage.fiber, 0);
+  assert.equal(transferAllFromStorage(state, chest).reason, "inventory_full");
 });
