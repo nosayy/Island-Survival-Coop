@@ -375,6 +375,7 @@ function updateInventoryUI() {
   updateHotbarUI();
   updateRaftUpgradeUI();
   updateCraftUI();
+  if (buildMode) updateBuildCatalogUI();
 }
 
 function updateCraftUI() {
@@ -1233,7 +1234,7 @@ function frame(now) {
   const uiOpen = isGameplayInputBlocked({
     inventoryOpen, craftingOpen, mapOpen, storageOpen, debugOpen, radialOpen, buildMode
   });
-  const intent = getMovementIntent(input, keys, uiOpen);
+  const intent = getMovementIntent(input, keys, uiOpen);\n  const cameraIntent = buildMode ? getMovementIntent(input, keys, false) : null;
   const { x, y, movementAmount, sprinting } = intent;
   const speed = getMovementSpeed(state.player.speed, {
     stealth: state.player.stealth,
@@ -1255,7 +1256,15 @@ function frame(now) {
 
   let movement;
   const activeRaft = getActiveRaft(state);
-  if (activeRaft) {
+  if (buildMode) {
+    if (cameraIntent && cameraIntent.movementAmount > 0.05 && state.cameraTarget) {
+      const panSpeed = 7 * dt * cameraIntent.movementAmount;
+      state.cameraTarget.x += cameraIntent.x * panSpeed;
+      state.cameraTarget.y += cameraIntent.y * panSpeed;
+      clampBuildCamera();
+    }
+    movement = { x: state.player.x, y: state.player.y };
+  } else if (activeRaft) {
     dodgeRemaining = 0;
     if (movementAmount > 0.05) {
       moveRaft(state, activeRaft, x * RAFT_SPEED * dt, y * RAFT_SPEED * dt);
@@ -1282,7 +1291,7 @@ function frame(now) {
 
   state.player.x = movement.x;
   state.player.y = movement.y;
-  if (movementAmount > 0.05 && !activeRaft) state.player.facing = { x, y };
+  if (!buildMode && movementAmount > 0.05 && !activeRaft) state.player.facing = { x, y };
   const discoveries = discoverNearbyLandmarks(state);
   if (discoveries.length) {
     for (const landmark of discoveries) toast("Objavil si orientačný bod: " + landmark.name + ".");
