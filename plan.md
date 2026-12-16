@@ -68,7 +68,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
    - M1.4 Mobilné a vizuálne overenie: portrait/landscape, noc, lifecycle pauza, uloženie po návrate.
    - **Výstup:** hráč vie začať, prežiť, vyrobiť základnú výbavu a plť; celý štartovací ostrov funguje na Androide.
 2. **M2 — Základňa, plť a súostrovie**
-   - [~] M2.1 prvý stavebný základ: mobilný stavebný režim, podlaha/stena/dvere/strecha, rotácia, ghost preview, validácia dosahu/terénu/materiálov, Save v7 a renderer. Nové: steny blokujú prechod cez svoju hranu, dverný otvor je priechodný a strecha spriehľadnie pri hráčovi pod ňou. Automatické testy doplnené; Android runtime overenie stále čaká.
+   - [~] M2.1 stavebný základ: mobilný stavebný režim, podlaha/stena/dvere/strecha, rotácia, ghost preview, validácia dosahu/terénu/materiálov, Save v7 a renderer. Steny aj zatvorené dvere blokujú svoju hranu; dvere sa dajú otvárať/zatvárať kontextovým tlačidlom a ich stav sa ukladá. Strecha spriehľadnie pri hráčovi pod ňou. Automatické testy doplnené; Android runtime overenie stále čaká.
    - M2.2 Úložiská a základňa: truhlice, presun koristi, interakcie a uloženie postavených objektov.
    - M2.3 More a plť Tier 1: pohyb po vode, nastupovanie/vystupovanie, kotvenie, poškodenie a rozšírenie 2×2 → 3×3.
    - M2.4 Svet súostrovia: procedurálne tematické ostrovy (džungľa, útesy, mangrovy), pobrežia, Ring 1 a príliv/odliv.
@@ -196,3 +196,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Dverný otvor je momentálne priechodný; otváranie/zatváranie dverí nie je implementované a nesmie sa označiť ako hotové.
 - Strecha sa spriehľadňuje iba vtedy, keď je hráč na rovnakej dlaždici ako diel strechy; viacdlaždicové interiéry a pokročilé vrstvenie zatiaľ nie sú súčasťou M2.1.
 - Ďalší krok: overiť M2.1 na Androide podľa `planandroid.md`; potom dokončiť prípadné chyby a prejsť na M2.2 úložiská.
+
+
+- M2.1 pokračovanie: dvere majú stav otvorené/zatvorené. Zatvorené blokujú pohyb, otvorené prepúšťajú; kontextová akcia ich prepína a Save uchováva stav. Staršie uložené dvere bez poľa `open` sa migrujú ako zatvorené.
+- Android test: postav dvere, prejdi k nim, otvor ich kontextovým tlačidlom, prejdi cez otvor, zatvor ich a potvrď, že zatvorené dvere blokujú pohyb. Potom ulož hru, obnov stránku a over, že stav dverí zostal zachovaný.
