@@ -496,7 +496,9 @@ test("hotbar always normalizes to four unique valid item slots", () => {
 test("assigning an inventory item moves it to the active slot and normalizes duplicates", () => {
   const inventory = createInventory();
   inventory.wood = 2;
+  inventory.stone = 1;
   inventory.coconut = 1;
+  inventory.fiber = 1;
   const hotbar = ["wood", null, "wood", null];
   assert.equal(assignHotbarItem(hotbar, 2, "coconut", inventory), true);
   assert.deepEqual(hotbar, ["wood", null, "coconut", null]);
