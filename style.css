@@ -935,3 +935,6 @@ body.build-mode .stick { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
   body.build-mode .mobile-controls { bottom: calc(170px + var(--hud-safe-bottom)); }
   .build-card { grid-template-rows: 20px 1fr auto; }
 }
+
+body.build-mode #debug-toggle,
+body.build-mode #debug-panel { display: none !important; }
