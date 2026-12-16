@@ -2,13 +2,13 @@ import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
-import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel } from "./ui/hud.js";
+import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius } from "./ui/hud.js";
 import { getActiveMoodles } from "./ui/moodles.js";
 import { drawIslandMap } from "./ui/islandMap.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
 import { findNearbyItem, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
 import { getMovementIntent, getMovementSpeed, getDodgeStep } from "./systems/movement.js";
-import { craft } from "./systems/crafting.js";
+import { craft, RECIPES } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialStatus, getTutorialMetrics } from "./systems/tutorial.js";
@@ -95,6 +95,13 @@ const ITEM_ICONS = {
   wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿", driftwood: "🪵", liana: "🌱",
   stone_axe: "🪓", spear: "🔱", campfire: "🔥", raft: "🛶", crab_trap: "🦀", crab_meat: "🍖"
 };
+const CRAFT_RECIPE_CATEGORIES = {
+  stone_axe: "tools", spear: "weapons", campfire: "survival", raft: "vessel", crab_trap: "survival"
+};
+const CRAFT_CATEGORY_LABELS = {
+  all: "Všetky recepty", tools: "Nástroje", weapons: "Zbrane", survival: "Prežitie", vessel: "Plavidlá"
+};
+let activeCraftCategory = "all";
 
 
 let activeStorage = null;
@@ -364,6 +371,44 @@ function updateInventoryUI() {
   document.querySelector("#nearby-count").textContent = nearby.length + " predmetov";
   updateHotbarUI();
   updateRaftUpgradeUI();
+  updateCraftUI();
+}
+
+function updateCraftUI() {
+  const container = document.querySelector("#craft-recipes");
+  if (!container) return;
+  const entries = Object.entries(RECIPES).filter(([id]) =>
+    activeCraftCategory === "all" || CRAFT_RECIPE_CATEGORIES[id] === activeCraftCategory
+  );
+  let availableCount = 0;
+  container.innerHTML = entries.map(([id, recipe]) => {
+    const hasMaterials = Object.entries(recipe.costs).every(([item, amount]) =>
+      Number.isSafeInteger(state.inventory[item]) && state.inventory[item] >= amount
+    );
+    const usedWeight = Object.entries(recipe.costs).reduce((sum, [item, amount]) =>
+      sum + ITEM_DATA[item].weight * amount, 0
+    );
+    const resultingWeight = weightOf(state.inventory) - usedWeight + ITEM_DATA[recipe.result].weight;
+    const hasCapacity = debugEnabled || resultingWeight <= state.inventory.capacity;
+    const ready = hasMaterials && hasCapacity;
+    if (ready) availableCount += 1;
+    const materials = Object.entries(recipe.costs).map(([item, amount]) => {
+      const owned = Number.isSafeInteger(state.inventory[item]) ? state.inventory[item] : 0;
+      return '<span class="craft-material' + (owned >= amount ? ' enough' : ' missing') + '">' +
+        ITEM_ICONS[item] + ' ' + owned + '/' + amount + '</span>';
+    }).join("");
+    const status = ready ? "PRIPRAVENÉ" : !hasMaterials ? "CHÝBAJÚ SUROVINY" : "PLNÝ BATOH";
+    return '<button class="craft-recipe' + (ready ? ' ready' : '') + '" type="button" data-recipe="' + id + '"' +
+      (ready ? '' : ' disabled') + '>' +
+      '<span class="craft-recipe-icon">' + ITEM_ICONS[recipe.result] + '</span>' +
+      '<span class="craft-recipe-main"><b>' + recipe.label + '</b><small>' + materials + '</small></span>' +
+      '<span class="craft-recipe-status">' + status + '</span></button>';
+  }).join("") || '<p class="empty-state">V tejto kategórii zatiaľ nie sú recepty.</p>';
+  document.querySelector("#craft-category-title").textContent = CRAFT_CATEGORY_LABELS[activeCraftCategory];
+  document.querySelector("#craft-available-count").textContent = availableCount + " / " + entries.length + " dostupných";
+  document.querySelectorAll("[data-craft-filter]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.craftFilter === activeCraftCategory));
+  });
 }
 
 function updateTutorialUI() {
@@ -441,7 +486,7 @@ function updateClockUI() {
   document.querySelector("#daytime").textContent =
     "DEŇ " + day + " · " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
   document.querySelector("#pill-temperature").textContent =
-    "TEP " + Math.round(Number.isFinite(state.player.temperature) ? state.player.temperature : 75);
+    temperatureIndexToCelsius(state.player.temperature) + " °C";
 }
 
 function updateIslandMap() {
@@ -476,12 +521,23 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-document.querySelectorAll("[data-recipe]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const result = craft(state.inventory, button.dataset.recipe, { ignoreCapacity: debugEnabled });
-    handleCraftResult(result);
-    updateInventoryUI();
-  });
+const craftScreen = document.querySelector("#craft-screen");
+const craftRecipes = document.querySelector("#craft-recipes");
+craftRecipes.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-recipe]");
+  if (!button || button.disabled) return;
+  const result = craft(state.inventory, button.dataset.recipe, { ignoreCapacity: debugEnabled });
+  handleCraftResult(result);
+  updateInventoryUI();
+});
+document.querySelector(".craft-filters").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-craft-filter]");
+  if (!button) return;
+  activeCraftCategory = button.dataset.craftFilter;
+  updateCraftUI();
+});
+document.querySelector("#craft-close").addEventListener("click", () => {
+  craftScreen.hidden = true;
 });
 
 document.querySelector("#storage-close").addEventListener("click", closeStorage);
@@ -561,13 +617,14 @@ document.querySelector("#raft-upgrade").addEventListener("click", () => {
 });
 
 document.querySelector("#inventory-open").addEventListener("click", () => {
+  craftScreen.hidden = true;
   updateInventoryUI();
   document.querySelector("#inventory-screen").hidden = false;
 });
 document.querySelector("#craft-toggle").addEventListener("click", () => {
-  updateInventoryUI();
-  document.querySelector("#inventory-screen").hidden = false;
-  document.querySelector(".craft-row").scrollIntoView({ block: "nearest" });
+  document.querySelector("#inventory-screen").hidden = true;
+  updateCraftUI();
+  craftScreen.hidden = false;
 });
 document.querySelector("#inventory-close").addEventListener("click", () => {
   document.querySelector("#inventory-screen").hidden = true;
@@ -824,8 +881,7 @@ function setBuildMode(enabled) {
   document.querySelector("#build-upgrade").setAttribute("aria-pressed", "false");
   document.querySelector("#build-upgrade").textContent = "Spevniť";
   document.querySelector("#build-place").textContent = "POSTAVIŤ";
-  document.querySelector("#build-toggle").classList.toggle("selected", buildMode);
-  document.querySelector("#build-toggle").textContent = buildMode ? "Zavrieť stavbu" : "Stavať";
+  setBuildButtonState(document.querySelector("#build-toggle"), buildMode);
   if (buildMode) {
     const target = getOffsetBuildPosition(state.player, 2);
     updateBuildingPreview(target.x, target.y);
