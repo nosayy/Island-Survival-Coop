@@ -139,22 +139,7 @@ function drawOceanBackground(ctx, width, height) {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);
 
-  // Quiet, screen-space water texture: restrained enough to keep gameplay readable.
-  ctx.save();
-  ctx.globalAlpha = 0.13;
-  ctx.strokeStyle = "#b8d9d2";
-  ctx.lineWidth = 1;
-  const spacing = 46;
-  const offset = 23;
-  for (let y = -spacing; y < height + spacing; y += spacing) {
-    for (let x = -spacing; x < width + spacing; x += spacing) {
-      const waveX = x + ((Math.floor(y / spacing) % 2) * offset);
-      ctx.beginPath();
-      ctx.moveTo(waveX - 8, y + 3);
-      ctx.quadraticCurveTo(waveX, y - 2, waveX + 9, y + 2);
-      ctx.stroke();
-    }
-  }
+  // Keep the ocean gradient clean until water detail can be anchored in world space.
   ctx.restore();
 }
 
@@ -208,8 +193,7 @@ export function render(ctx, canvas, state) {
   const camera = toScreen(state.player.x, state.player.y);
   const offsetX = width / 2 - camera.x;
   const offsetY = height / 2 - camera.y;
-  ctx.fillStyle = "#397f91";
-  ctx.fillRect(0, 0, width, height);
+  drawOceanBackground(ctx, width, height);
 
   const zoom = Number.isFinite(state.cameraZoom) ? Math.min(1.6, Math.max(0.75, state.cameraZoom)) : 1;
   const viewBounds = getCameraViewBounds(width, height, zoom);
