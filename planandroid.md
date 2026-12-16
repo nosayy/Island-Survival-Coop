@@ -259,3 +259,6 @@ Príprava: vyrob plť, postav sa na pláž pri vode, vyber plť v inventári a p
 - [ ] Plť sa vizuálne pohupuje na vode bez roztrasenia hráča.
 - [ ] Po uložení a reload-e zostane poloha a orientácia 2×2 plte správna.
 - [ ] Vystúpenie je možné na bezpečný breh po obvode 2×2 trupu.
+
+- [ ] Pri diagonálnom pádlovaní popri pobreží plť zastaví iba blokovanú os a pokračuje pozdĺž voľnej osi.
+- [ ] Pri zablokovaní oboch osí sa plť bezpečne zastaví bez preniknutia do súše.
