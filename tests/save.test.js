@@ -86,7 +86,7 @@ test("save/load preserves dropped ground items and accepts legacy version 1 save
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
   assert.deepEqual(loaded.groundItems, state.groundItems);
-  assert.equal(JSON.parse(read()).version, 6);
+  assert.equal(JSON.parse(read()).version, 7);
 
   installStorage(JSON.stringify({
     version: 1, player: createPlayer(), inventory: createInventory(),
@@ -103,7 +103,7 @@ test("save/load migrates version 2 data and initializes tutorial progress", () =
     seed: 1847, collected: [], worldTime: 0, groundItems: []
   }));
   const loaded = loadGame();
-  assert.equal(loaded.version, 6);
+  assert.equal(loaded.version, 7);
   assert.deepEqual(loaded.tutorial, { crafted: [] });
 });
 
@@ -189,7 +189,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 6);
+  assert.equal(loaded.version, 7);
   assert.deepEqual(loaded.placedObjects, state.placedObjects);
 
   const version4 = JSON.stringify({
@@ -198,7 +198,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   });
   installStorage(version4);
   const migrated = loadGame();
-  assert.equal(migrated.version, 6);
+  assert.equal(migrated.version, 7);
   assert.deepEqual(migrated.placedObjects, []);
   assert.deepEqual(migrated.discoveredLandmarks, []);
   assert.deepEqual(migrated.lootedLandmarks, []);
