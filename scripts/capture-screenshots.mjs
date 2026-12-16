@@ -63,6 +63,17 @@ try {
       if (hiddenHud.hotbar !== "none" || hiddenHud.actions !== "none" || hiddenHud.done === "none") {
         errors.push("Build mode did not hide gameplay HUD or show the exit action.");
       }
+      await page.locator("#build-categories [data-build-category='survival']").click();
+      await page.waitForTimeout(80);
+      if (await page.locator("#build-cards [data-build-select='chest']").count() !== 1 ||
+          await page.locator("#build-cards [data-build-select='drying_rack']:disabled").count() !== 1) {
+        errors.push("Survival category did not expose its implemented and unavailable cards correctly.");
+      }
+      await page.locator("#build-categories [data-build-category='vessel']").click();
+      await page.waitForTimeout(80);
+      if (await page.locator("#build-cards [data-build-select='anchor']:disabled").count() !== 1) {
+        errors.push("Vessel category did not expose the anchor placeholder.");
+      }
       await page.locator("#build-categories [data-build-category='templates']").click();
       await page.waitForTimeout(120);
       if (await page.locator("#build-cards [data-build-select='hut_2x2']").count() !== 1) {
