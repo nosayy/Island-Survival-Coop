@@ -627,6 +627,36 @@ test("placement rejects invalid terrain and preserves the item", () => {
 });
 
 
+test("crab trap can be placed on a shoreline tile and is removed from inventory", () => {
+  const island = createIsland(1847);
+  const shore = island.tiles.find((tile) =>
+    [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => !isLand(island, tile.x + dx, tile.y + dy))
+  );
+  const state = {
+    island, player: { x: shore.x, y: shore.y }, inventory: createInventory(),
+    placedObjects: [], nextPlacedObjectId: 1
+  };
+  state.inventory.crab_trap = 1;
+  const result = placeInventoryObject(state, "crab_trap");
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.object, { id: "placed-1", type: "crab_trap", x: shore.x, y: shore.y });
+  assert.equal(state.inventory.crab_trap, 0);
+  assert.equal(state.placedObjects.length, 1);
+});
+
+test("crab trap cannot be placed inland and remains in inventory", () => {
+  const island = createIsland(1847);
+  const state = {
+    island, player: { x: 18, y: 18 }, inventory: createInventory(),
+    placedObjects: [], nextPlacedObjectId: 1
+  };
+  state.inventory.crab_trap = 1;
+  const result = placeInventoryObject(state, "crab_trap");
+  assert.equal(result.ok, false);
+  assert.equal(state.inventory.crab_trap, 1);
+  assert.equal(state.placedObjects.length, 0);
+});
+
 test("crab trap crafting consumes wood and fiber and respects inventory capacity", () => {
   const inventory = createInventory();
   inventory.wood = 3;
