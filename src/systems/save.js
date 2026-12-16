@@ -3,7 +3,7 @@ import { createInventory, ITEM_DATA } from "./inventory.js";
 import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 4;
+const SAVE_VERSION = 5;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -51,6 +51,19 @@ function normalizeGroundItems(value) {
   }));
 }
 
+function normalizePlacedObjects(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((object) =>
+    object && typeof object === "object" &&
+    typeof object.id === "string" && /^placed-\\d+$/.test(object.id) &&
+    ["campfire", "raft"].includes(object.type) &&
+    Number.isFinite(object.x) && object.x >= 0 && object.x <= 10000 &&
+    Number.isFinite(object.y) && object.y >= 0 && object.y <= 10000
+  ).slice(0, 1000).map((object) => ({
+    id: object.id, type: object.type, x: object.x, y: object.y
+  }));
+}
+
 function normalizeTutorial(value) {
   const valid = ["stone_axe", "spear", "campfire", "raft"];
   const crafted = Array.isArray(value?.crafted)
@@ -69,6 +82,7 @@ export function saveGame(state) {
       seed: finiteNumber(state.island?.seed, 1847, 0, 2147483647),
       collected: Array.from(state.collected || []).filter(Number.isSafeInteger),
       groundItems: normalizeGroundItems(state.groundItems),
+      placedObjects: normalizePlacedObjects(state.placedObjects),
       tutorial: normalizeTutorial(state.tutorial),
       worldTime: finiteNumber(state.worldTime, 0)
     };
@@ -85,7 +99,7 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, 3, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, 4, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
@@ -95,6 +109,7 @@ export function loadGame() {
       seed: finiteNumber(data.seed, 1847, 0, 2147483647),
       collected: Array.isArray(data.collected) ? data.collected.filter(Number.isSafeInteger) : [],
       groundItems: normalizeGroundItems(data.groundItems),
+      placedObjects: normalizePlacedObjects(data.placedObjects),
       tutorial: normalizeTutorial(data.tutorial),
       worldTime: finiteNumber(data.worldTime, 0)
     };
