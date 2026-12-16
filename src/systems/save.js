@@ -69,7 +69,7 @@ function normalizePlacedObjects(value) {
 
 function normalizeLandmarkIds(value) {
   return Array.isArray(value)
-    ? [...new Set(value.filter((id) => typeof id === "string" && /^(wreck|lookout|camp)-\d+$/.test(id)))].slice(0, 100)
+    ? [...new Set(value.filter((id) => typeof id === "string" && /^(wreck|lookout|camp|cache)-\d+$/.test(id)))].slice(0, 100)
     : [];
 }
 
