@@ -112,15 +112,24 @@ try {
         await page.locator("#build-cards [data-build-select='hut_2x2']").click();
         let validHutTarget = false;
         const world = page.locator("#world");
-        const scanTop = 55;
-        const scanBottom = Math.max(scanTop + 1, scenario.height - 225);
-        const scanLeft = 145;
-        const scanRight = Math.max(scanLeft + 1, scenario.width - 145);
-        for (let y = scanTop; y <= scanBottom && !validHutTarget; y += 42) {
-          for (let x = scanLeft; x <= scanRight && !validHutTarget; x += 48) {
-            await world.click({ position: { x, y } });
-            await page.waitForTimeout(25);
-            validHutTarget = !(await page.locator("#build-place").isDisabled());
+        // Search outward from the player/camera center so the placed hut stays
+        // close enough to inspect after Build Mode returns the camera to the avatar.
+        const centerX = scenario.width / 2;
+        const centerY = scenario.height / 2;
+        const candidates = [];
+        for (let y = 55; y <= scenario.height - 225; y += 36) {
+          for (let x = 70; x <= scenario.width - 70; x += 36) {
+            const distance = Math.hypot(x - centerX, y - centerY);
+            if (distance >= 78) candidates.push({ x, y, distance });
+          }
+        }
+        candidates.sort((a, b) => a.distance - b.distance);
+        for (const candidate of candidates) {
+          await world.click({ position: { x: candidate.x, y: candidate.y } });
+          await page.waitForTimeout(25);
+          if (!(await page.locator("#build-place").isDisabled())) {
+            validHutTarget = true;
+            break;
           }
         }
         if (!validHutTarget) {
@@ -133,6 +142,14 @@ try {
         await page.locator("#build-categories [data-build-category='base']").click();
         await page.waitForTimeout(120);
       }
+    }
+
+    if (scenario.hut) {
+      // Inspect the placed structure in normal gameplay, with the player camera
+      // restored and the Build Mode ghost/catalog no longer covering the scene.
+      await page.locator("#build-done").click();
+      await page.waitForFunction(() => !document.body.classList.contains("build-mode"));
+      await page.waitForTimeout(500);
     }
 
     const screenshotPath = `${outputDir}/${scenario.name}.png`;
@@ -149,9 +166,11 @@ try {
       errors,
     });
 
-    if (scenario.build) {
+    if (scenario.build && !scenario.hut) {
       await page.locator("#build-done").click();
       await page.waitForFunction(() => !document.body.classList.contains("build-mode"));
+    }
+    if (scenario.build) {
       const restoredHotbar = await page.locator(".hotbar").evaluate((element) => getComputedStyle(element).display);
       if (restoredHotbar === "none") errors.push("Closing build mode did not restore the hotbar.");
       results[results.length - 1].errors = errors;
