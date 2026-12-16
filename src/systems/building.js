@@ -561,7 +561,7 @@ export function placeBuildPlan(state, plan) {
 export function getBuildSelectionPlan(selection, x, y, rotation = 0) {
   if (selection?.template) return getBuildTemplatePlan(selection.template, x, y, rotation);
   if (!selection?.type) return null;
-  if (selection.type === "campfire" || selection.type === "crab_trap") {
+  if (selection.type === "raft") {\n    return { kind: "raft", tiles: [{ x: Math.round(x), y: Math.round(y) }], pieces: [], costs: selection.cost };\n  }\n  if (selection.type === "campfire" || selection.type === "crab_trap") {
     return { kind: "item", itemType: selection.type, tiles: [{ x: Math.round(x), y: Math.round(y) }], pieces: [], costs: selection.cost };
   }
   return {
