@@ -12,6 +12,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - M2: **čiastočne implementované, nie uzavreté**. Stavanie, truhlica, plť, kotvenie a rozšírenie existujú; skutočná slučka súostrovia a viacero cieľových funkcií chýbajú.
 - M3.1 `senses.js`: užitočný technický základ, ale živá fauna/AI je pozastavená do uzavretia M1/M2.
 - Android akceptácia: používateľ testuje fyzicky na Androide; žiadna položka sa neoznačí ako Android overená bez jeho potvrdenia.
+- `planandroid.md` bol zosúladený s aktuálnym M1 obsahom: doplnený piaty slot, swipe-up použitie a testy jaskyne, mapovej fľaše a kufra. Všetky body zostávajú nezaškrtnuté do fyzického Android testu.
 
 ### PRIORITA 0 — M1 uzavretie: štartovací ostrov a základné prežitie
 
