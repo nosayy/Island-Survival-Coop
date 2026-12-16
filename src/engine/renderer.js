@@ -1,32 +1,12 @@
 import { TILE_W, TILE_H, toScreen, drawDiamond } from "./iso.js";
+import { getNightOpacity, drawLightingOverlay } from "./lighting.js";
+export { getNightOpacity } from "./lighting.js";
 
 const COLORS = {
   grass: "#477b59",
   sand: "#c5ae78",
   rock: "#777d70"
 };
-
-export function getNightOpacity(worldTime) {
-  const cycleSeconds = ((worldTime % 1200) + 1200) % 1200;
-  const transitionSeconds = 45;
-  const maximumOpacity = 0.48;
-
-  // Dawn: darkness fades out during the first 45 seconds of the new day.
-  if (cycleSeconds < transitionSeconds) {
-    return maximumOpacity * (1 - cycleSeconds / transitionSeconds);
-  }
-
-  // Full daylight between dawn and dusk.
-  if (cycleSeconds < 600 - transitionSeconds) return 0;
-
-  // Dusk: darkness fades in during the final 45 seconds of daytime.
-  if (cycleSeconds < 600) {
-    return maximumOpacity * ((cycleSeconds - (600 - transitionSeconds)) / transitionSeconds);
-  }
-
-  // Full night lasts until the next dawn.
-  return maximumOpacity;
-}
 
 export function render(ctx, canvas, state) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -121,9 +101,5 @@ export function render(ctx, canvas, state) {
     ctx.stroke();
   }
 
-  const nightOpacity = getNightOpacity(state.worldTime);
-  if (nightOpacity > 0) {
-    ctx.fillStyle = "rgba(5, 12, 28, " + nightOpacity.toFixed(3) + ")";
-    ctx.fillRect(0, 0, width, height);
-  }
+  drawLightingOverlay(ctx, width, height, width / 2, height / 2, state.worldTime);
 }

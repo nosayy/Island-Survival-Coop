@@ -6,6 +6,7 @@ import { craft } from "../src/systems/crafting.js";
 import { getMovementSpeed, getDodgeStep } from "../src/systems/movement.js";
 import { findNearbyResource, collectNearbyResource } from "../src/systems/foraging.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
+import { isWithinFieldOfView } from "../src/engine/lighting.js";
 
 test("island generation is deterministic and has a playable spawn tile", () => {
   const first = createIsland(1847);
@@ -234,4 +235,32 @@ test("dodge step safely rejects invalid direction and timing", () => {
   assert.deepEqual(getDodgeStep({ x: 0, y: 0 }, 3.2, 0.1), { x: 0, y: 0 });
   assert.deepEqual(getDodgeStep({ x: 1, y: 0 }, 3.2, -1), { x: 0, y: 0 });
   assert.deepEqual(getDodgeStep(null, 3.2, 0.1), { x: 0, y: 0 });
+});
+
+
+test("field of view accepts targets in front and within range", () => {
+  const observer = { x: 5, y: 5, facing: { x: 1, y: 0 } };
+  assert.equal(isWithinFieldOfView(observer, { x: 8, y: 5 }), true);
+  assert.equal(isWithinFieldOfView(observer, { x: 6, y: 6 }), true);
+});
+
+test("field of view rejects targets behind, outside the cone or beyond range", () => {
+  const observer = { x: 5, y: 5, facing: { x: 1, y: 0 } };
+  assert.equal(isWithinFieldOfView(observer, { x: 2, y: 5 }), false);
+  assert.equal(isWithinFieldOfView(observer, { x: 6, y: 9 }), false);
+  assert.equal(isWithinFieldOfView(observer, { x: 20, y: 5 }), false);
+});
+
+test("field of view handles zero distance and rejects invalid observer data", () => {
+  const observer = { x: 5, y: 5, facing: { x: 1, y: 0 } };
+  assert.equal(isWithinFieldOfView(observer, { x: 5, y: 5 }), true);
+  assert.equal(isWithinFieldOfView({ x: 0, y: 0 }, { x: 1, y: 1 }), false);
+  assert.equal(isWithinFieldOfView(observer, { x: NaN, y: 1 }), false);
+});
+
+test("field of view supports configurable range and angle", () => {
+  const observer = { x: 0, y: 0, facing: { x: 0, y: 1 } };
+  assert.equal(isWithinFieldOfView(observer, { x: 2, y: 0 }, { halfAngle: Math.PI / 2 }), true);
+  assert.equal(isWithinFieldOfView(observer, { x: 2, y: 0 }, { halfAngle: Math.PI / 4 }), false);
+  assert.equal(isWithinFieldOfView(observer, { x: 0, y: 3 }, { range: 2 }), false);
 });

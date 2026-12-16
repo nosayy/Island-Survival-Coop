@@ -188,7 +188,7 @@ Pravidlo progresie: predchádzajúci stupeň plavidla sa prestavuje na ďalší;
 - [ ] Udržať modulárne rozdelenie; plánované moduly zahŕňajú `engine/iso.js`, `engine/lighting.js`, `engine/renderer.js`, `world/islandGen.js`, `world/underwater.js`, `world/weather.js`, `entities/player.js`, `entities/animals.js`, `entities/vehicles.js`, `systems/crafting.js`, `systems/building.js`, `net/coop.js`.
 - [x] Viewport culling v renderer-i.
 - [ ] Offscreen Canvas cache terénu.
-- [ ] Samostatný lighting/FOV systém.
+- [x] Samostatný `src/engine/lighting.js`: prechod deň/noc, nočné lokálne osvetlenie okolo hráča a opakovateľný FOV výpočet pre entity. AI/prekážky zatiaľ nie sú súčasťou M1.
 - [x] Save/load v1 normalizuje poškodené polia a odmieta poškodený alebo nepodporovaný JSON formát; automatické ukladanie každých 15 sekúnd, pri skrytí stránky a pri opustení stránky.
 - [ ] Cieľ výkonu 60 FPS na mobilných zariadeniach; merať výkon na reálnom Androide.
 - [x] GitHub Actions automatické M1 testy používajú Node.js 24.
@@ -217,7 +217,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - [x] Odoberanie surovín validuje všetky náklady pred úpravou inventára; neplatná požiadavka nemení stav.
 - [x] Survival bary a 20-minútový deň/noc základne implementované.
 - [x] Automatické testy jadra M1 prechádzajú; rozšírené o 4 prípady pohybu pri okraji pevniny.
-- [ ] Dokončiť a otestovať FOV.
+- [x] Základný FOV výpočet: smerový kužeľ, dosah a nastaviteľný uhol; otestované hraničné prípady. Napojenie kužeľov na zvieratá/AI patrí do M3.
 - [x] Implementované tri pravé akčné tlačidlá: kontextová akcia, stealth a úskok; dotykové správanie čaká na Android overenie.
 - [x] Kolízny pohyb rieši osi samostatne: pri blokovanom diagonálnom kroku hráč kĺže popri pobreží namiesto zastavenia oboch osí.
 - [ ] Overiť kolízie, hranice ostrova, zber a plný inventár na Android zariadení.
@@ -303,6 +303,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Commit `9dcadc1` doplnil špecifikáciu evolúcie plavidla a mobilného UX do oboch dokumentácií.
 - Nový blok zberu: interakcia presunutá do `src/systems/foraging.js`; doplnených 7 regresných testov pre dosah, prioritu najbližšieho zdroja, plný inventár a bezpečné spracovanie množstva.
 - Nový blok mobilného ovládania: 5-slotový HUD zjednotený na 4 sloty; joystick má analógovú rýchlosť a dvojklikový šprint, pridaný úskok s kolíziami a cooldownom; doplnené 3 testy pohybových výpočtov. Opravená normalizácia smeru joysticku pred škálovaním rýchlosti.
+- Nový blok lighting/FOV: nočné prekrytie nahradené mäkkou lokálnou zónou viditeľnosti okolo hráča; čistá FOV geometria s nastaviteľným dosahom a uhlom; zachovaná kompatibilita exportu `getNightOpacity` z renderer-a; doplnené 4 regresné testy.
 - GitHub Actions `M1 core checks` na commite `8e29fb2`: úspešné, 29 testov / 29 pass / 0 fail, Node.js 24.22.3 (run `49712736994`).
 - GitHub Pages deploy na commite `8e29fb2`: úspešný (run `49712737079`).
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
@@ -316,7 +317,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Doplnený dizajn 2026-12-16: evolúcia plavidla Tier 1–3, One-Tap inventár, Smart Crafting, Ghost Placement, vizuálny zvukový radar a haptika zostávajú požiadavkami bez implementácie. Štyri sloty hotbaru, analógový joystick, šprint a úskok sú implementované, ale čakajú na fyzické Android overenie.
 
 ### Známe obmedzenia, ktoré nesmú byť vydávané za hotové
-- Reálny browser runtime a dotykové ovládanie (vrátane dvojitého ťuknutia, šprintu a úskoku) ešte používateľ nezávisle nepotvrdil.
+- Reálny browser runtime a dotykové ovládanie (vrátane dvojitého ťuknutia, šprintu a úskoku) ešte používateľ nezávisle nepotvrdil. Nočná maska a vizuálny FOV kužeľ potrebujú kontrolu priamo na Androide.
 - Kolízie a prechod po okrajoch ostrova treba overiť na zariadení.
 - Offscreen Canvas cache, plnohodnotný FOV, príliv/odliv, počasie, zvieratá, stavba, PeerJS a podmorský svet ešte nie sú implementované ako kompletné systémy.
 - Automatické testy pokrývajú iba logické časti M1; nie celý browser runtime ani fyzickú ergonómiu dotykových tlačidiel.
