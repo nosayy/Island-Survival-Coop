@@ -15,7 +15,7 @@ export const BUILD_RANGE = 12;
 
 export function getOffsetBuildPosition(player, distance = 2) {
   if (!player || !Number.isFinite(player.x) || !Number.isFinite(player.y) ||
-      !Number.isFinite(distance) || distance < 1 || distance > BUILD_RANGE) {
+      !Number.isFinite(distance) || distance < 1 || distance > 3.5) {
     return null;
   }
   const facingX = Number.isFinite(player.facing?.x) ? player.facing.x : 0;
