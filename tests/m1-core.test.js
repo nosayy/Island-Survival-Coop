@@ -873,7 +873,15 @@ test("building preview requires land, reach, materials and a foundation", () => 
   };
   assert.equal(getBuildingPreview(state, "wall", 18, 18).reason, "needs_foundation");
   assert.equal(getBuildingPreview(state, "foundation", 30, 30).reason, "out_of_reach");
-  assert.equal(getBuildingPreview(state, "foundation", -1, -1).reason, "not_land");
+  const waterTile = [];
+  for (let y = 0; y < island.size && !waterTile.length; y += 1) {
+    for (let x = 0; x < island.size; x += 1) {
+      if (!isLand(island, x, y)) { waterTile.push(x, y); break; }
+    }
+  }
+  state.player = { x: waterTile[0], y: waterTile[1] };
+  assert.equal(getBuildingPreview(state, "foundation", waterTile[0], waterTile[1]).reason, "not_land");
+  state.player = { x: 18, y: 18 };
   assert.equal(getBuildingPreview(state, "foundation", 18, 18).valid, true);
 });
 
