@@ -378,7 +378,7 @@ export const BUILD_CATALOG = Object.freeze({
     { id: "anchor", label: "Kotva", disabled: true, reason: "Kotvenie je funkcia plte, samostatný stavebný diel nie je implementovaný." }
   ]),
   templates: Object.freeze([
-    { id: "hut_2x2", label: "Chatrč 2×2", template: "hut_2x2", cost: { wood: 41 } },
+    { id: "hut_2x2", label: "Chatrč 2×2", template: "hut_2x2", cost: { wood: 45 } },
     { id: "camp_corner", label: "Táborový kútik", template: "camp_corner", cost: { wood: 9, campfire: 1 } },
     { id: "raft_2x2", label: "Plť 2×2", template: "raft_2x2", cost: { raft: 1 } }
   ])
