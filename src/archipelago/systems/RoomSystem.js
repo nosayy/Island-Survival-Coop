@@ -7,7 +7,7 @@ export class RoomSystem{
  addFloor(x,y){if(x<0||y<0||x>=this.width||y>=this.height||this.hasFloor(x,y))return false;this.floors.add(key(x,y));this.recalculate();return true}
  removeFloor(x,y){const changed=this.floors.delete(key(x,y));if(changed)this.recalculate();return changed}
  hasWall(x,y,d){return this.walls.has(edge(x,y,d))}
- addWall(x,y,d,recalc=true){const dir=DIRS.find(v=>v[0]===d);if(!dir||!this.hasFloor(x,y))return false;const nx=x+dir[1],ny=y+dir[2];if(nx>=0&&ny>=0&&nx<this.width&&ny<this.height&&!this.hasFloor(nx,ny))return false;const a=edge(x,y,d),b=edge(nx,ny,dir[3]);if(this.walls.has(a))return false;this.walls.add(a);this.walls.add(b);if(recalc)this.recalculate();return true}
+ addWall(x,y,d,recalc=true){const dir=DIRS.find(v=>v[0]===d);if(!dir||!this.hasFloor(x,y))return false;const nx=x+dir[1],ny=y+dir[2];const a=edge(x,y,d),b=edge(nx,ny,dir[3]);if(this.walls.has(a))return false;this.walls.add(a);this.walls.add(b);if(recalc)this.recalculate();return true}
  removeWall(x,y,d){const dir=DIRS.find(v=>v[0]===d);if(!dir)return false;const nx=x+dir[1],ny=y+dir[2];const changed=this.walls.delete(edge(x,y,d))|this.walls.delete(edge(nx,ny,dir[3]));if(changed)this.recalculate();return Boolean(changed)}
  canPass(x,y,nx,ny){const dir=DIRS.find(v=>v[1]===nx-x&&v[2]===ny-y);return Boolean(dir&&this.hasFloor(nx,ny)&&!this.hasWall(x,y,dir[0]))}
  getRoomId(x,y){return this.roomIds.get(key(x,y))??null}

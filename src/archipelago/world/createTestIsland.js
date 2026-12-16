@@ -71,7 +71,8 @@ export function createTestIsland({
     }
   }
 
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const tile=tileLookup.get(x+","+y);if(!tile||tile.material!=="water")continue;let near=false;for(let oy=-2;oy<=2&&!near;oy++)for(let ox=-2;ox<=2;ox++){const n=tileLookup.get((x+ox)+","+(y+oy));if(n&&(n.material==="sand"||n.material==="grass"||n.material==="rock")){near=true;break}}if(near){tile.material="shallow";collision.delete(x+","+y)}else if(tile.material==="sand"){tile.material="wetSand"}}
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const tile=tileLookup.get(x+","+y);if(!tile||tile.material!=="water")continue;let near=false;for(let oy=-2;oy<=2&&!near;oy++)for(let ox=-2;ox<=2;ox++){const n=tileLookup.get((x+ox)+","+(y+oy));if(n&&(n.material==="sand"||n.material==="grass"||n.material==="forest"||n.material==="rock")){near=true;break}}if(near){tile.material="shallow";collision.delete(x+","+y)}}
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const tile=tileLookup.get(x+","+y);if(!tile||tile.material!=="sand")continue;let nearWater=false;for(let oy=-1;oy<=1&&!nearWater;oy++)for(let ox=-1;ox<=1;ox++){if(tileLookup.get((x+ox)+","+(y+oy))?.material==="shallow"){nearWater=true;break}}if(nearWater)tile.material="wetSand"}
 
   return {
     seed,

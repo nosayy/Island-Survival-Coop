@@ -327,6 +327,7 @@ function draw(timestamp) {
     else if(entity.type==="room-roof"){if(scene.activeRoomId!==entity.roomId)renderer.drawRoomRoof(screen.x,screen.y);else scene.roofCulledCount++}
     else if(entity.type==="room-wall")renderer.drawRoomWall(screen.x,screen.y,entity.side,scene.activeRoomId===entity.roomId&&entity.isFront ? .25 : 1,entity.windowed,entity.door);
     else if(entity.type==="room-furniture")renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
+    else if(entity.type==="room-door")renderer.drawRoomDoor(screen.x,screen.y,entity.side);
     else if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
     else if (entity.type === "palm") renderer.drawPalm(screen.x, screen.y, entity.scale);
     else if (entity.type === "bush") renderer.drawBush(screen.x, screen.y, entity.scale);

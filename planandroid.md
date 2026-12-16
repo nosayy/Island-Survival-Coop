@@ -1398,3 +1398,10 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] Obíď nábytok a skontroluj Z-sorting/kolízie.
 - [ ] Skopíruj diagnostiku a skontroluj nové metriky a FPS.
 - [ ] Porovnaj FPS so zapnutou/vypnutou budovou a pri 500/2 000 entitách.
+
+## Engine Lab — nové testy budovy a terénu
+- [ ] Po nasadení otvoriť Engine Lab; potvrdiť zobrazenie 8×8 budovy a prírodného pobrežia.
+- [ ] Prejsť do každej miestnosti a overiť lokálny X-ray bez odhalenia susedných miestností.
+- [ ] Prejsť oboma dvernými otvormi; overiť kolízie stien a nábytku.
+- [ ] Vypnúť/zapnúť budovu a porovnať Render ms/Draw ops.
+- [ ] Skopírovať diagnostiku a poslať JSON.

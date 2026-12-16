@@ -952,3 +952,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Diagnostika rozšírená o buildingPiecesCount, activeRoomId, isInsideBuilding a roofCulledCount.
 - [x] Offscreen TerrainChunkCache vytvára statický terén raz na chunk; animovaná pena sa kreslí samostatne.
 - [ ] Fyzické Android FPS/vizuálne potvrdenie.
+
+### E3.3 — ostrov + budova X-ray (implementácia 2026-12-16)
+- [x] RoomSystem a testovacia 8×8 budova sú v oddelenom engine-lab module; hlavná hra a existujúce save dáta sa nemenia.
+- [x] Štyri miestnosti vznikajú Flood-Fill podľa priečok a dverových otvorov; stena/podlaha majú add/remove API s okamžitým prepočtom.
+- [x] X-ray sa odvodzuje z aktuálnej pozície hráča; skrýva len strechu aktuálneho roomId a predné steny tej istej miestnosti nastavuje na 0.25 alpha.
+- [x] Budova obsahuje pevné steny, podlahy, strechu, okná, dverné otvory, stoly, postele a truhlice; samostatný prepínač ON/OFF umožňuje porovnať záťaž.
+- [x] Terén má mokrý piesok, plytčinu, lesný materiál a animovaný pobrežný overlay; statické dlaždice sa rasterizujú raz do Offscreen Chunk Cache.
+- [x] Diagnostika rozlišuje počet stavebných dielov, aktívnu miestnosť, stav interiéru a počet skrytých strešných dielov.
+- [ ] CI a screenshot automatizácia pre nový commit sa ešte musia potvrdiť; Android vizuál/FPS čaká na fyzický test.

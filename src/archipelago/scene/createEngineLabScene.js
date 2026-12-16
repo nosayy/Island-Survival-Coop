@@ -2,6 +2,7 @@ import { createTestIsland } from "../world/createTestIsland.js";
 import { worldToScreen } from "../math/isometric.js";
 import { SpatialGrid } from "../engine/spatialGrid.js";
 import { Player } from "../entities/player.js";
+import { createLargeBuildingLayout } from "../systems/RoomSystem.js";
 
 export function getTileCornerHeights(island, x, y) {
   const cornerHeight = (cornerX, cornerY) => {
@@ -40,12 +41,12 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       const tile = island.getTile(x, y);
       if (!tile) continue;
       const roll = hashDecoration(x, y, seed);
-      const nearCoast = tile.material === "sand" || tile.material === "shallow";
-      if (tile.material === "grass" && roll < 0.075) {
+      const nearCoast = tile.material === "sand" || tile.material === "wetSand" || tile.material === "shallow";
+      if ((tile.material === "grass" || tile.material === "forest") && roll < (tile.material === "forest" ? 0.14 : 0.075)) {
         const palm = roll < 0.012;
         objects.push({ type: palm ? "palm" : "tree", x:x+.5, y:y+.5, elevation:tile.elevation,
           scale: palm ? 0.9 + (roll * 8) : 0.72 + (roll * 4.2) });
-      } else if (tile.material === "grass" && roll >= 0.075 && roll < 0.16) {
+      } else if ((tile.material === "grass" || tile.material === "forest") && roll >= 0.075 && roll < 0.2) {
         objects.push({ type: roll < 0.11 ? "bush" : "fern", x:x+.5, y:y+.5, elevation:tile.elevation,
           scale:0.72 + ((x*3+y*5)%5)*0.1 });
       } else if ((tile.material === "rock" && roll < 0.13) || (nearCoast && tile.material === "sand" && roll < 0.025)) {
@@ -118,6 +119,14 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     if(chosen){campObjects.push(chosen);objects.push(chosen)}
   }
 
+  const buildingX=Math.max(2,Math.min(width-10,Math.floor(playerX-4)));
+  const buildingY=Math.max(2,Math.min(height-10,Math.floor(playerY-4)));
+  const building=createLargeBuildingLayout({x:buildingX,y:buildingY,size:8});
+  const buildingEntities=[];
+  for(const [x,y] of building.floors){const tile=island.getTile(x,y);if(!tile)continue;const roomId=building.rooms.getRoomId(x,y);buildingEntities.push({type:"room-floor",x:x+.5,y:y+.5,elevation:tile.elevation,roomId,sortDepth:x+y+.01,solid:false});buildingEntities.push({type:"room-roof",x:x+.5,y:y+.5,elevation:tile.elevation,roomId,sortDepth:x+y+.03,solid:false})}
+  for(const w of building.walls){const side=w.direction;const x=side==="east"?w.x+1:side==="west"?w.x:w.x+.5,y=side==="south"?w.y+1:side==="north"?w.y:w.y+.5,tile=island.getTile(w.x,w.y);if(!tile)continue;const roomId=building.rooms.getRoomId(w.x,w.y);buildingEntities.push({type:"room-wall",x,y,elevation:tile.elevation,roomId,side,isFront:side==="south"||side==="east",windowed:(w.x+w.y)%5===0,sortDepth:x+y+.025,solid:true,collisionShape:"box",collisionWidth:side==="east"||side==="west"?.14:.9,collisionHeight:side==="south"||side==="north"?.14:.9})}
+  for(const d of building.doorways){const x=d.x+(d.direction==="east"?1:.5),y=d.y+(d.direction==="south"?1:.5),tile=island.getTile(d.x,d.y);if(tile)buildingEntities.push({type:"room-door",x,y,elevation:tile.elevation,roomId:building.rooms.getRoomId(d.x,d.y),side:d.direction,sortDepth:x+y+.026,solid:false})}
+  for(const [kind,x,y] of [["table",buildingX+2,buildingY+2],["chest",buildingX+5,buildingY+2],["bed",buildingX+2,buildingY+5],["table",buildingX+5,buildingY+5],["chest",buildingX+4,buildingY+4]]){const tile=island.getTile(x,y);if(tile)buildingEntities.push({type:"room-furniture",furniture:kind,x:x+.5,y:y+.5,elevation:tile.elevation,roomId:building.rooms.getRoomId(x,y),sortDepth:x+y+.02,solid:true,collisionShape:"box",collisionWidth:.65,collisionHeight:.55})}
   const spatialGrid = new SpatialGrid({ cellSize: 4 });
   const staticEntities = [], dynamicEntities = [], stressStaticEntities = [];
   const renderables = objects.map(object => ({
@@ -131,6 +140,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     collisionRadius: (object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" ? 0.28 : 0.18) * object.scale,
     scale: object.scale, solid: true
   }));
+  renderables.push(...buildingEntities);
   if (wall) {
     renderables.push({
       type: "wall",
@@ -246,7 +256,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   }
 
   return {
-    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables,
+    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables, building, buildingEntities,
     spatialGrid, staticEntities, dynamicEntities, stressStaticEntities, playerRenderable,
     get stressEnabled() { return stressEnabled; },
     get stressEntityCount() { return stressEntityCount; },

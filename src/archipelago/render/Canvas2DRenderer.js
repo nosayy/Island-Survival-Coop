@@ -127,6 +127,13 @@ export class Canvas2DRenderer {
   drawRock(x,y,scale=1){this.drawSprite("rock",x,y,scale,48,38)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
 
+  drawShoreline(x,y,material,time=0){const c=this.context,n=this.zoom,p=(time*.8+x*.013+y*.017)%1;c.save();c.strokeStyle=material==="shallow"?"rgba(226,255,247,"+(.2+(1-p)*.35)+")":"rgba(244,231,190,.25)";c.lineWidth=Math.max(.6,n*.8);c.beginPath();c.ellipse(x,y+3*n,(8+p*8)*n,(2+p*2)*n,0,0,Math.PI*2);c.stroke();c.restore();this.lastDrawCount++}
+  drawRoomFloor(x,y){this.drawDiamond(x,y,"#8b7456","rgba(43,32,22,.55)")}
+  drawRoomRoof(x,y){this.drawDiamond(x,y,"#9a7951","rgba(48,34,24,.75)")}
+  drawRoomWall(x,y,side,alpha=1,windowed=false){const c=this.context,n=this.zoom;let ax,ay,bx,by;if(side==="south"){ax=x-12*n;ay=y+6*n;bx=x+12*n;by=y+18*n}else if(side==="north"){ax=x-12*n;ay=y-6*n;bx=x+12*n;by=y+6*n}else if(side==="west"){ax=x-12*n;ay=y+6*n;bx=x;by=y-6*n}else{ax=x+12*n;ay=y+6*n;bx=x+24*n;by=y-6*n}c.save();c.globalAlpha=alpha;c.fillStyle="#765139";c.strokeStyle="#392d24";c.lineWidth=Math.max(.8,n);c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(bx,by-17*n);c.lineTo(ax,ay-17*n);c.closePath();c.fill();c.stroke();if(windowed){c.fillStyle="#78b8c0";c.fillRect((ax+bx)/2-3*n,(ay+by)/2-12*n,6*n,6*n)}c.restore();this.lastDrawCount++}
+  drawRoomDoor(x,y,side){const c=this.context,n=this.zoom;c.save();c.fillStyle="#a77a4b";c.strokeStyle="#493322";c.lineWidth=Math.max(.8,n);if(side==="east")c.fillRect(x-3*n,y-12*n,6*n,17*n);else c.fillRect(x-10*n,y-7*n,20*n,5*n);c.restore();this.lastDrawCount++}
+  drawRoomFurniture(x,y,type){const c=this.context,n=this.zoom;c.fillStyle=type==="bed"?"#a8b7b0":type==="table"?"#8e623c":"#65452e";c.fillRect(x-8*n,y-7*n,16*n,8*n);c.fillStyle="rgba(0,0,0,.2)";c.fillRect(x-7*n,y+1*n,3*n,5*n);c.fillRect(x+4*n,y+1*n,3*n,5*n);this.lastDrawCount++}
+
   drawWall(x,y){
     const c=this.context,n=this.zoom;
     const lx=x-12*n,ly=y-6*n,rx=x+12*n,ry=y+6*n,rt=ry-12*n,lt=ly-12*n;
