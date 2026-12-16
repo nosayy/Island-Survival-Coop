@@ -76,7 +76,7 @@
     touch-action: manipulation;
   }
   .needs {
-    top: calc(46px + env(safe-area-inset-top, 0px));
+    top: calc(94px + env(safe-area-inset-top, 0px));
     left: 8px;
     width: 148px;
     padding: 6px 7px;
@@ -88,7 +88,7 @@
   .needs label { font-size: 8px; }
   progress { height: 6px; }
   .debug-toggle {
-    top: calc(49px + env(safe-area-inset-top, 0px));
+    top: calc(94px + env(safe-area-inset-top, 0px));
     right: 8px;
     width: 32px;
     height: 32px;
@@ -543,7 +543,7 @@ body.hud-hidden .message {
 }
 .moodle.critical { border-color: #bd6b58; color: #ffd2c5; }
 @media (max-width: 600px) and (orientation: portrait) {
-  .moodles { top: calc(70px + env(safe-area-inset-top, 0px)); left: auto; right: 64px; max-width: min(210px, calc(100vw - 220px)); }
+  .moodles { top: calc(94px + env(safe-area-inset-top, 0px)); left: auto; right: 64px; max-width: min(150px, calc(100vw - 220px)); }
 }
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 900px) {
   .moodles { top: calc(43px + env(safe-area-inset-top, 0px)); left: 140px; right: 44px; max-width: none; }
