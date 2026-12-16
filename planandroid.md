@@ -837,3 +837,10 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Potvrdenie upozorní na vymazanie uloženia, odstráni starý save a načíta nový ostrov od začiatku.
 - [ ] Počas reštartu pagehide/visibility autosave neobnoví vymazané uloženie.
 - [ ] Nová hra sa korektne spustí v portrait aj landscape.
+
+
+### M1 — naplavené drevo a prvá plť
+- [ ] Spustiť Novú hru a pozbierať naplavené drevo na pláži; musí sa pripočítať ako „Naplavené drevo“, nie „Drevo“.
+- [ ] V okolí štartu pozbierať 3 liany a 4 vlákna; skontrolovať ich samostatné počty v batohu.
+- [ ] Overiť, že recept plte vyžaduje 5 naplavených driev + 3 liany + 4 vlákna a obyčajné drevo ho nenahradí.
+- [ ] Vyrobiť plť; skontrolovať odpočítanie presných surovín a zachovanie 8 kg limitu.
