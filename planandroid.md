@@ -650,3 +650,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Pri šírke 320 px a landscape výške 380–500 px zostávajú všetky tri pravé tlačidlá celé na obrazovke.
 - [ ] Opakované dotyky na kontextové tlačidlo nevytvoria nechcený pohyb hráča ani neaktivujú susedné tlačidlo.
 - [ ] Otestovať akcie pri plti, truhlici, dverách, pasci a zberateľnom predmete.
+
+
+### M1-D — dotykové držanie a viac prstov (Android)
+- [ ] Podržať kontextovú akciu; tlačidlo sa vizuálne stlačí a po uvoľnení sa vráti.
+- [ ] Pri podržaní akcie sa dotknúť druhým prstom obrazovky; akcia sa nesmie predčasne uvoľniť.
+- [ ] Podržať úskok; po uvoľnení prsta sa úskok korektne ukončí.
+- [ ] Prerušiť dotyk zrušením alebo prepnutím aplikácie; žiadna akcia nesmie zostať zaseknutá.
+- [ ] Otestovať kombináciu joystick + kontextová akcia a joystick + úskok.
