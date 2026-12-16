@@ -8,6 +8,77 @@ const COLORS = {
   rock: "#777d70"
 };
 
+const TERRAIN_PALETTES = {
+  grass: [
+    { light: "#63936a", base: "#477b59", dark: "#315b43", edge: "#315a43", detail: "#a4c47d" },
+    { light: "#6b9868", base: "#4b8058", dark: "#355f43", edge: "#345d42", detail: "#b0c982" },
+    { light: "#5b895f", base: "#416f50", dark: "#2e563e", edge: "#2e543c", detail: "#93b875" }
+  ],
+  sand: [
+    { light: "#e0cd9b", base: "#c5ae78", dark: "#a78c5c", edge: "#a58b60", detail: "#f0dfb0" },
+    { light: "#ead5a0", base: "#d0b77e", dark: "#b19765", edge: "#aa9164", detail: "#f4e3b8" },
+    { light: "#d8c28e", base: "#bea573", dark: "#9e865d", edge: "#9d845b", detail: "#ead7a8" }
+  ],
+  rock: [
+    { light: "#a0a59a", base: "#777d70", dark: "#555d55", edge: "#535b53", detail: "#c0c5b7" },
+    { light: "#a7aaa0", base: "#808579", dark: "#5b625b", edge: "#596158", detail: "#c8c9bc" },
+    { light: "#92998f", base: "#6d756d", dark: "#4c554f", edge: "#4b534d", detail: "#b7beb1" }
+  ]
+};
+
+export function getTerrainPalette(tile) {
+  const palettes = TERRAIN_PALETTES[tile?.type] || TERRAIN_PALETTES.grass;
+  const x = Number.isFinite(tile?.x) ? Math.trunc(tile.x) : 0;
+  const y = Number.isFinite(tile?.y) ? Math.trunc(tile.y) : 0;
+  const hash = (Math.imul(x + 1, 374761393) + Math.imul(y + 1, 668265263)) >>> 0;
+  return palettes[hash % palettes.length];
+}
+
+function drawTerrainTile(ctx, x, y, tile) {
+  const palette = getTerrainPalette(tile);
+  const gradient = ctx.createLinearGradient(x - TILE_W / 2, y - TILE_H / 2, x + TILE_W / 2, y + TILE_H / 2);
+  gradient.addColorStop(0, palette.light);
+  gradient.addColorStop(0.58, palette.base);
+  gradient.addColorStop(1, palette.dark);
+  drawDiamond(ctx, x, y, gradient, palette.edge);
+
+  ctx.save();
+  ctx.globalAlpha = 0.3;
+  ctx.strokeStyle = palette.detail;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x, y - TILE_H / 2 + 1);
+  ctx.lineTo(x - TILE_W / 2 + 1, y);
+  ctx.stroke();
+
+  const hash = (Math.imul(Math.trunc(tile.x) + 1, 2246822519) ^ Math.imul(Math.trunc(tile.y) + 1, 3266489917)) >>> 0;
+  ctx.globalAlpha = 0.28;
+  if (tile.type === "grass") {
+    ctx.strokeStyle = palette.detail;
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 2; i += 1) {
+      const dx = ((hash >>> (i * 7)) % 15) - 7;
+      const dy = ((hash >>> (i * 9 + 4)) % 9) - 4;
+      ctx.beginPath();
+      ctx.moveTo(x + dx, y + dy + 2);
+      ctx.lineTo(x + dx - 1, y + dy - 1);
+      ctx.moveTo(x + dx, y + dy + 2);
+      ctx.lineTo(x + dx + 2, y + dy - 1);
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = palette.detail;
+    for (let i = 0; i < 2; i += 1) {
+      const dx = ((hash >>> (i * 8)) % 17) - 8;
+      const dy = ((hash >>> (i * 10 + 3)) % 9) - 4;
+      ctx.beginPath();
+      ctx.ellipse(x + dx, y + dy, tile.type === "rock" ? 2 : 1.4, 1, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 export function render(ctx, canvas, state) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const width = canvas.clientWidth;
@@ -32,7 +103,7 @@ export function render(ctx, canvas, state) {
     const screenX = point.x + offsetX;
     const screenY = point.y + offsetY;
     if (screenX < -TILE_W || screenY < -TILE_H || screenX > width + TILE_W || screenY > height + TILE_H) continue;
-    drawDiamond(ctx, screenX, screenY, COLORS[tile.type], tile.type === "sand" ? "#d4c18e" : "#345f48");
+    drawTerrainTile(ctx, screenX, screenY, tile);
   }
 
   for (const landmark of state.island.landmarks || []) {
@@ -219,24 +290,44 @@ export function render(ctx, canvas, state) {
     ctx.save();
     ctx.translate(x, y);
     if (resource.type === "wood" && resource.requiresTool === "stone_axe") {
-      ctx.fillStyle = "rgba(25, 45, 34, 0.42)";
+      ctx.fillStyle = "rgba(19, 38, 29, 0.38)";
       ctx.beginPath();
-      ctx.ellipse(0, 5, 13, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 5, 14, 4.5, -0.12, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#765238";
-      ctx.fillRect(-3, -18, 6, 22);
-      ctx.fillStyle = "#a47a4c";
-      ctx.fillRect(-1, -16, 2, 18);
-      ctx.fillStyle = "#315d3d";
+
+      const trunkGradient = ctx.createLinearGradient(-3, -18, 4, 2);
+      trunkGradient.addColorStop(0, "#a17a4d");
+      trunkGradient.addColorStop(0.55, "#765238");
+      trunkGradient.addColorStop(1, "#4e392a");
+      ctx.fillStyle = trunkGradient;
       ctx.beginPath();
-      ctx.arc(0, -25, 12, 0, Math.PI * 2);
-      ctx.arc(-7, -20, 8, 0, Math.PI * 2);
-      ctx.arc(7, -20, 8, 0, Math.PI * 2);
+      ctx.moveTo(-2, 1);
+      ctx.lineTo(-3, -18);
+      ctx.lineTo(3, -19);
+      ctx.lineTo(4, 1);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#57834c";
+      ctx.strokeStyle = "#c29a61";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(-3, -28, 5, 0, Math.PI * 2);
-      ctx.arc(6, -23, 4, 0, Math.PI * 2);
+      ctx.moveTo(-1, -15);
+      ctx.lineTo(0, -2);
+      ctx.stroke();
+
+      const canopyGradient = ctx.createLinearGradient(-10, -33, 10, -13);
+      canopyGradient.addColorStop(0, "#75a85e");
+      canopyGradient.addColorStop(0.5, "#477d4a");
+      canopyGradient.addColorStop(1, "#294d39");
+      ctx.fillStyle = canopyGradient;
+      ctx.beginPath();
+      ctx.ellipse(0, -24, 13, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(-7, -21, 8, 6.5, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(7, -21, 8, 6.5, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(177, 207, 123, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(-3, -28, 5, 3, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(6, -24, 3.5, 2.2, 0.2, 0, Math.PI * 2);
       ctx.fill();
     } else if (resource.type === "wood") {
       ctx.rotate(-0.35);
