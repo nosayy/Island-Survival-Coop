@@ -18,9 +18,29 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 
 - Kompletné pravidlá pre mapy, terén, biomy, vegetáciu, suroviny, predmety, stavby, postavy, zvieratá, plavidlá, svetlo, asset pipeline a mobilné vykresľovanie sú v [VISUAL_ART_STANDARD.md](VISUAL_ART_STANDARD.md).
 - Toto je cieľový štandard, nie tvrdenie, že súčasná grafika ho už spĺňa. Súčasný svet a assety potrebujú systematický audit; nedostatky sa budú evidovať a riešiť po prioritách M1/M2.
-- Používateľ chce sám vysvetliť nový stavebný systém. **Do jeho výslovného schválenia sa nesmie meniť stavebná logika, ovládanie, umiestňovanie, validácia ani správanie stavieb.** Možná je iba analýza a dokumentácia nedostatkov.
+- Pôvodné zmrazenie stavebného systému bolo zrušené používateľovou výslovnou špecifikáciou z 2026-12-16. Nový mobilný Build Mode je teraz schválený rozsah a nahrádza staré ovládanie, umiestňovanie a katalóg. Existujúce Save/Load dáta, dvere, truhlice, plť a kolízie musia zostať kompatibilné.
 - Žiadny Android test sa nesmie žiadať pre neimplementovanú funkciu. Pred testovacou požiadavkou overiť aktuálny kód a uviesť presný rozsah implementácie.
 - Vizuálne zmeny musia prejsť cyklom TEST → SCREENSHOT → OPRAVA → SCREENSHOT; screenshot samostatného assetu nestačí, kontroluje sa aj v hernej scéne a pri bežnom zoome.
+
+### M2.1 — nový mobilný Build Mode (schválený 2026-12-16)
+
+**Záväzný návrh používateľa:** po otvorení stavby skryť bojový HUD, akčné tlačidlá a hotbar; vpravo hore zobraziť HOTOVO; odpojiť kameru od hráča; voľne ju posúvať ťahom/ľavým joystickom v kruhovom dosahu 12 dlaždíc; pinch + tlačidlá +/-; spodný katalóg kategórií Základňa/Prežitie/Plť & Loď/Mini-šablóny; karty s izometrickým náhľadom a farebnou cenou; klik na mapu iba presúva ghost; stavba sa vykoná až zeleným POSTAVIŤ; rotácia po 90°; výber existujúceho dielu na vylepšenie alebo rozobratie s 50 % refundom; priesvitné steny/strechy pri vstupe do interiéru.
+
+**Implementačný stav na main:**
+- [x] Nový src/ui/buildUI.js pre kategórie a karty; nové rozloženie spodného katalógu v index.html a style.css.
+- [x] V Build Mode sa skryje klasický HUD/hotbar/bojové tlačidlá; zostane joystick kamery, HOTOVO a +/-.
+- [x] Kamera používa samostatný state.cameraTarget; drag a joystick ju posúvajú, hranica je 12 dlaždíc od hráča; pinch a +/- menia zoom.
+- [x] Klik na mapu presúva ghost; drag posúva kameru a nikdy priamo nestavia; zrušený pointer gesture nevykoná výber.
+- [x] src/engine/iso.js má spätnú projekciu fromScreen() a ghost footprint primitive; renderer kreslí celý footprint šablóny a hráča na správnej pozícii voľnej kamery.
+- [x] src/systems/building.js má katalóg, validáciu, náklady z batohu aj truhlíc, rotovateľné šablóny, umiestnenie a 50 % rozobratie/vylepšenie.
+- [x] Implementované karty existujúcich funkčných dielov: podlaha, stena, dvere, strecha, truhlica, ohnisko, krabia pasca, plť 2×2.
+- [x] Mini-šablóny: Chatrč 2×2 (45 dreva), Táborový kútik (9 dreva + 1 ohnisko), Plť 2×2 (1 vyrobená plť); plť sa pri ďalšom umiestnení prichytí k okraju existujúcej plte.
+- [~] Sušiak, zberač vody, posteľ, samostatné kormidlo a plachta sú zatiaľ viditeľné ako vypnuté karty ČOSKORO; recepty, stavebné dáta a ich gameplay funkcie ešte neexistujú. Samostatná kotva zatiaľ nie je stavebný diel, pretože kotvenie už funguje ako funkcia plte.
+- [x] Ukladanie využíva existujúce schémy stavieb/plte; nové šablóny vytvárajú existujúce typy objektov a nevyžadujú migráciu uložených svetov.
+- [ ] Po finálnom CI a automatických screenshot testoch skontrolovať portrait aj landscape Build Mode, dotykový drag/pinch, kategórie, ghost, potvrdenie, otočenie, refund a návrat HUD.
+- [ ] Fyzické Android overenie používateľom; headless Chromium nie je náhrada skutočného dotykového zariadenia.
+
+**Dotknuté moduly:** src/systems/building.js, src/ui/buildUI.js, src/engine/iso.js, src/engine/renderer.js, src/main.js, index.html, style.css, scripts/capture-screenshots.mjs, tests/m1-core.test.js.
 
 ### Vizuálny blok 1 — oceán a pobrežná pena (2026-12-16)
 
