@@ -11,21 +11,15 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
       - name: Install Playwright package
         run: npm install --no-save --no-package-lock playwright@1.58.2
-
-      - name: Install Chromium browser
-        run: ./node_modules/.bin/playwright install chromium
 
       - name: Start local game server
         run: |
