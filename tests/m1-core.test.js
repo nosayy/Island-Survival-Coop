@@ -1597,9 +1597,13 @@ test("island overview map draws terrain, discovered landmarks and player positio
   assert.equal(calls.arc, 2);
   assert.equal(calls.strokes, 0);
   const firstPlayerPosition = calls.arcPositions.at(-1);
-  assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1"])), true);
+  assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1"]), true), true);
   const movedPlayerPosition = calls.arcPositions.at(-1);
   assert.notDeepEqual(movedPlayerPosition, firstPlayerPosition);
+  assert.equal(calls.strokes, 1, "an active map clue must draw one dashed cache marker");
+  assert.deepEqual(calls.dash.at(-1), []);
+  assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1", "cache-1"]), true), true);
+  assert.equal(calls.strokes, 1, "a discovered cache must no longer show the hidden-cache clue");
   assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1"]), true), true);
   assert.equal(calls.strokes, 1);
   assert.deepEqual(calls.arcPositions.at(-2), { x: 75, y: 75 });
