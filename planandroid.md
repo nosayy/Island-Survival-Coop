@@ -190,7 +190,7 @@ Pri každej chybe doplň:
 
 ### M1 — základ hry a mobilné ovládanie
 - [ ] Canvas/izometrický ostrov, pohyb, kolízie pobrežia a hranice mapy.
-- [ ] Zber dreva, kameňa, kokosu a vlákna; inventár s limitom 8 kg.
+- [ ] Zber dreva, kameňa, kokosu a vlákna; inventár s limitom 16 kg.
 - [ ] Crafting sekery, oštepu, ohniska a plte; úvodný tutoriál.
 - [ ] Survival ukazovatele HP, hlad, smäd a teplota.
 - [ ] Mobilný joystick, šprint, plíženie a úskok.
@@ -236,7 +236,7 @@ Príprava: postav podlahu, nazbieraj 5 dreva a v režime Stavať vyber Truhlica.
 - [ ] Otvorenie truhlice zobrazí samostatné úložné okno.
 - [ ] Tlačidlo Uložiť 1 presunie jeden kus z batohu do truhlice.
 - [ ] Tlačidlo Vybrať 1 presunie jeden kus z truhlice do batohu.
-- [ ] Batoh si zachová limit 8 kg a pri nedostatku miesta sa predmet nevyberie.
+- [ ] Batoh si zachová limit 16 kg a pri nedostatku miesta sa predmet nevyberie.
 - [ ] Truhlica prijme najviac 30 kusov spolu.
 - [ ] Pri plnej truhlici sa predmet v batohu nestratí.
 - [ ] Obsah truhlice a jej pozícia zostanú zachované po reload-e.
@@ -248,7 +248,7 @@ Príprava: postav podlahu, nazbieraj 5 dreva a v režime Stavať vyber Truhlica.
 - [ ] Tlačidlo „Uložiť všetko“ prenesie všetky dostupné predmety z batohu.
 - [ ] Ak je truhlica takmer plná, uloží iba toľko kusov, koľko sa zmestí; zvyšok ostane v batohu.
 - [ ] Tlačidlo „Vybrať všetko“ prenesie dostupné predmety do batohu.
-- [ ] Ak by vybratie prekročilo hmotnostný limit 8 kg, prenesie iba toľko kusov, koľko sa zmestí.
+- [ ] Ak by vybratie prekročilo hmotnostný limit 16 kg, prenesie iba toľko kusov, koľko sa zmestí.
 - [ ] Predmety, ktoré sa nezmestia do truhlice alebo batohu, sa nestratia.
 - [ ] Po hromadnom presune sa správne aktualizujú počty, kapacita a hmotnosť.
 - [ ] Po hromadnom presune a reload-e zostanú obsahy batohu a truhlice zachované.
@@ -843,7 +843,7 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Spustiť Novú hru a pozbierať naplavené drevo na pláži; musí sa pripočítať ako „Naplavené drevo“, nie „Drevo“.
 - [ ] V okolí štartu pozbierať 3 liany a 4 vlákna; skontrolovať ich samostatné počty v batohu.
 - [ ] Overiť, že recept plte vyžaduje 5 naplavených driev + 3 liany + 4 vlákna a obyčajné drevo ho nenahradí.
-- [ ] Vyrobiť plť; skontrolovať odpočítanie presných surovín a zachovanie 8 kg limitu.
+- [ ] Vyrobiť plť; skontrolovať odpočítanie presných surovín a zachovanie 16 kg limitu.
 
 
 ### M1 — nová počiatočná nosnosť 16 kg
