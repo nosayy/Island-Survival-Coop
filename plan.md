@@ -288,7 +288,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Žiadne skrátené moduly, placeholder TODO ani označovanie neoverených funkcií za hotové.
 - Po každom bloku: testy → kontrola runtime → commit do `main` → kontrola CI a Pages. Nový chat po míľniku je odporúčaná záloha/handoff, nie dôvod stratiť históriu.
 
-## Posledná overená GitHub revízia
+## História starších GitHub revízií (historický záznam)
 - M1.2 implementácia: `96b786eb8640b9f0c35b27f52cb04c0e36dbecb6`; opravené očakávanie testu: `ce45bbc56570b6e739dbb35859764bc49a3d5270`.
 - CI na revízii `ce45bbc56570b6e739dbb35859764bc49a3d5270`: success, 62/62 testov (run `49717486367`).
 - GitHub Pages deploy na rovnakej revízii: success (run `49717486426`).
@@ -302,13 +302,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - GitHub Pages deploy na M1.4: success (run `49719392686`).
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
-- Hotfix hotbar/umiestňovanie: priame tlačidlá Slot 1–4 odstránili závislosť od výberu prekrytého hotbaru; ohnisko sa ukladá na súš a plť na vodu pri brehu. Save v5 uchováva umiestnené objekty a migruje v1–v4.
+- Pôvodný hotfix hotbar/umiestňovania: priame tlačidlá Slot 1–4 odstránili závislosť od výberu prekrytého hotbaru; tento historický štvorslotový stav bol neskôr rozšírený na päť slotov. Ohnisko sa ukladá na súš a plť na vodu pri brehu. Save v5 uchováva umiestnené objekty a migruje v1–v4.
 - Automatické overenie hotfixu: CI success, 68/68 testov (run `49719972023`, commit `26f61a7292fce8012655f68b932672ca448afcef`).
 - Android runtime overenie priameho priradenia slotov a umiestňovania ešte čaká; plť zatiaľ nie je pohyblivým plavidlom, to je M2.3.
 
 ## Najbližší konkrétny krok
 
-**Aktuálny krok:** postupovať podľa sekcie `AKTÍVNY ZÁVÄZNÝ PLÁN` vyššie. Najbližšie je M1-A Android baseline a následne M1-B/M1-C/M1-D; M2 a M3 nezačínať mimo stanoveného poradia.
+**Aktuálny krok po dokumentačnom audite:** používateľ vykoná fyzický Android akceptačný test aktuálnej verzie v portrait a landscape. Priorita: spustenie, pohyb, HUD, stavba otvor/zatvor, samostatný crafting, mapa, teplota °C, inventár, hotbar, tutoriál, landmarky a Save/Load. Zistené chyby sa zapíšu do `planandroid.md` a opravia podľa reprodukovateľnosti; M2/M3 nové systémy sa zatiaľ nezačínajú.
 
 
 ### M1-C — nové štartovacie objavy (implementačný blok)
@@ -510,6 +510,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Survival ukazovatele majú kruhové farebné prstence a krátke symboly; Moodles zostávajú podmienené varovaniami.
 - [x] Zachovaný 5-slotový hotbar, swipe-up použitie a pôvodné herné vstupy; bez zmeny simulácie/save schémy.
 - [ ] Fyzicky overiť Android portrait, landscape a tablet landscape; CSS layout nie je považovaný za potvrdený bez zariadenia.
-- [x] Oddelený priamy vstup do craftingu: ikonové tlačidlo otvorí batoh a presunie pohľad na recepty; dostupné aj z rýchleho menu.
+- [x] Crafting má samostatnú obrazovku s kategóriami a dostupnosťou receptov; otvorenie craftingu už neotvára inventár ani nemení jeho stav.
 
-- [x] Finálna kontrola HUD commitu `c3ce9f3`: CI Node.js 24 — 156/156 testov úspešných; GitHub Pages deployment úspešný. Fyzické Android testy zostávajú otvorené.
+- [x] Pôvodný HUD commit `c3ce9f3`: CI Node.js 24 — 156/156 testov; Pages úspešné.
+- [x] Nadväzujúci crafting/mapa/farby/HUD stav `c3ccb67`: CI Node.js 24 — 158/158 testov úspešných (run `49865731035`); GitHub Pages deployment úspešný (run `49865731106`). Fyzické Android testy zostávajú otvorené.
