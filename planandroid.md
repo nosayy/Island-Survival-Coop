@@ -544,3 +544,14 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Vizuál landmarkov, surovín, budov a hráča používa konzistentný izometrický uhol, mierku, tieň a materiály.
 - [ ] Pri zníženom výkone zostáva čitateľnosť objektov a akčných ikon zachovaná.
 - Poznámka: CSS úpravy sú implementované, ale žiadny bod sa nezaškrtne bez fyzickej Android kontroly.
+
+
+### M1-D — vizuál terénu a stromov (nová kontrola)
+- [ ] Tráva má jemné farebné variácie a nevytvára rušivú štvorcovú mriežku.
+- [ ] Piesok a skaly sú farebne odlíšené, ale stále patria do rovnakého svetelného štýlu.
+- [ ] Strom má čitateľnú izometrickú siluetu a nevyzerá ako plochá kruhová ikona.
+- [ ] Tieň stromu sedí na zemi a neruší okolité objekty.
+- [ ] Terén a stromy zostávajú ostré a čitateľné pri priblížení/oddialení a pri pohybe kamery.
+- [ ] Detaily terénu neprekážajú rozpoznaniu zdrojov ani landmarkov.
+- [ ] Pri dlhšom hraní nevzniká viditeľný pokles výkonu.
+- Všetky body zostávajú nezaškrtnuté do fyzickej Android kontroly.
