@@ -89,12 +89,22 @@ test("save/load preserves dropped ground items and accepts legacy version 1 save
   assert.equal(JSON.parse(read()).version, 3);
 
   installStorage(JSON.stringify({
-    version: 2, player: createPlayer(), inventory: createInventory(),
-    seed: 1847, collected: [], worldTime: 0, groundItems: []
+    version: 1, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], worldTime: 0
   }));
   const legacy = loadGame();
   assert.deepEqual(legacy.groundItems, []);
   assert.deepEqual(legacy.tutorial, { crafted: [] });
+});
+
+test("save/load migrates version 2 data and initializes tutorial progress", () => {
+  installStorage(JSON.stringify({
+    version: 2, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], worldTime: 0, groundItems: []
+  }));
+  const loaded = loadGame();
+  assert.equal(loaded.version, 3);
+  assert.deepEqual(loaded.tutorial, { crafted: [] });
 });
 
 test("save/load rejects malformed dropped ground item records", () => {
