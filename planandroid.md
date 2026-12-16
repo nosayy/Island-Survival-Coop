@@ -1,0 +1,185 @@
+# Android testovací plán — Archipelago Survival
+
+Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobile/tablete. Odškrtávaj iba to, čo si osobne vyskúšal/a na zariadení. Automatické CI testy neznamenajú, že ovládanie a vizuál fungujú na Androide.
+
+- Hra: https://nosayy.github.io/Island-Survival-Coop/
+- Debug režim: pridaj na koniec adresy `?debug=1`
+- Zariadenie: doplň model Android zariadenia
+- Dátum testu: doplň dátum
+- Výsledok: **PASS** = funguje, **FAIL** = chyba, **N/T** = netestované
+
+## 1. Spustenie a základné ovládanie
+
+- [ ] Hra sa otvorí bez čiernej obrazovky alebo nekonečného načítania.
+- [ ] Po štarte sa zobrazí ostrov, hráč a HUD.
+- [ ] Joystick pohybuje hráčom všetkými smermi.
+- [ ] Hráč sa nezasekáva pri pobreží a vie sa kĺzať popri prekážke.
+- [ ] Šprint funguje podržaním/dvojitým ťuknutím podľa ovládania.
+- [ ] Plíženie sa zapne a vypne; rýchlosť sa zmení.
+- [ ] Úskok sa vykoná a cooldown zabráni okamžitému opakovaniu.
+- [ ] Otvorenie inventára zablokuje pohyb.
+- [ ] Otvorenie debug panelu zablokuje pohyb.
+- [ ] Po zatvorení UI sa pohyb obnoví.
+- [ ] Otočenie zariadenia portrait/landscape nerozbije HUD ani ovládanie.
+
+## 2. Zber surovín a inventár
+
+- [ ] Kontextové tlačidlo nájde najbližší predmet v dosahu.
+- [ ] Jedným ťuknutím sa zoberie drevo.
+- [ ] Jedným ťuknutím sa zoberie kameň.
+- [ ] Jedným ťuknutím sa zoberie kokos.
+- [ ] Jedným ťuknutím sa zoberie vlákno.
+- [ ] Predmet mimo dosahu sa nedá zobrať.
+- [ ] Pri plnom batohu sa predmet nestratí.
+- [ ] Inventár sa dá otvoriť a zavrieť.
+- [ ] Karty inventára sa dajú pohodlne stláčať prstom.
+- [ ] Presun predmetu medzi okolím a batohom funguje jedným ťuknutím.
+- [ ] „Zobrať užitočné“ zoberie dostupné predmety bez prekročenia kapacity.
+- [ ] „Položiť 1“ položí jeden kus a zobrazí ho vo svete.
+
+## 3. Hotbar a použitie predmetov
+
+- [ ] Predmet sa dá priradiť do Slotu 1.
+- [ ] Predmet sa dá priradiť do Slotu 2.
+- [ ] Predmet sa dá priradiť do Slotu 3.
+- [ ] Predmet sa dá priradiť do Slotu 4.
+- [ ] Priradenie jedného predmetu do iného slotu odstráni jeho starú duplicitu.
+- [ ] Ťuknutie na slot ho označí ako aktívny.
+- [ ] Kokos sa dá zjesť cez tlačidlo Použiť.
+- [ ] Krabie mäso sa dá zjesť cez tlačidlo Použiť.
+- [ ] Po zjedení sa aktualizuje hlad/smäd a počet predmetov.
+- [ ] Po reload-e zostanú priradenia hotbaru zachované.
+
+## 4. Crafting a úvodný tutoriál
+
+- [ ] Kamenná sekera sa vyrobí po dodaní surovín.
+- [ ] Kamenný oštep sa vyrobí po dodaní surovín.
+- [ ] Ohnisko sa vyrobí po dodaní surovín.
+- [ ] Plť 2×2 sa vyrobí po dodaní surovín.
+- [ ] Krabia pasca sa vyrobí po dodaní surovín.
+- [ ] Pri nedostatku surovín crafting nič nespotrebuje.
+- [ ] Tutoriál postupuje: sekera → oštep → ohnisko → plť.
+- [ ] Po dokončení tutoriálu úvodný panel zmizne.
+- [ ] Po reload-e sa postup tutoriálu nestratí.
+
+## 5. Krabia pasca
+
+- [ ] Pasca sa dá umiestniť na pobrežnú dlaždicu.
+- [ ] Pasca sa nedá umiestniť do vnútrozemia.
+- [ ] Po umiestnení je pasca viditeľná na mape.
+- [ ] Pasca sa dá nastražiť kokosom.
+- [ ] Bez kokosu hra zobrazí zrozumiteľnú správu.
+- [ ] Pred uplynutím času sa úlovok nedá vyzdvihnúť.
+- [ ] Po približne 90 sekundách herného času je pasca pripravená.
+- [ ] Krabie mäso sa dá vyzdvihnúť.
+- [ ] Pri plnom inventári zostane úlovok v pasci.
+- [ ] Pasca a jej stav návnady/času zostanú po reload-e zachované.
+
+## 6. Orientačné body ostrova
+
+- [ ] Na pobreží sa dá objaviť vrak.
+- [ ] Vrak sa dá prehľadať a odmena sa pridá do batohu.
+- [ ] Vrak sa nedá vylootovať opakovane.
+- [ ] Dá sa nájsť skalná vyhliadka.
+- [ ] Po objavení vyhliadky sa odomkne skrytá skrýša.
+- [ ] Skrýša sa pred objavením vyhliadky nezobrazuje ani nedá preskúmať.
+- [ ] Po odomknutí sa skrýša dá nájsť a vykopať.
+- [ ] Skrýša dá kamennú sekeru a vlákno.
+- [ ] Skrýša sa nedá vylootovať opakovane.
+- [ ] Dá sa nájsť opustený tábor.
+- [ ] Tábor poskytne zásoby iba raz.
+- [ ] Pri plnom inventári zostane odmena na mieste.
+- [ ] Objavené a vylootované miesta zostanú uložené po reload-e.
+
+## 7. Stavebný režim M2.1
+
+Príprava: zapni debug režim cez `?debug=1`, pridaj suroviny a zatvor debug panel. Alebo nazbieraj potrebné drevo bežným hraním.
+
+- [ ] Tlačidlo Stavať otvorí stavebný panel.
+- [ ] Počas stavebného režimu sa hráč nehýbe.
+- [ ] Pohyb kamery/svetu a náhľad umiestnenia fungujú pri ťukaní na mapu.
+- [ ] Náhľad podlahy je zelený na platnom mieste.
+- [ ] Náhľad je červený pri vode.
+- [ ] Náhľad je červený mimo dosahu hráča.
+- [ ] Podlaha sa dá postaviť na prázdnej súši za 4 drevo.
+- [ ] Druhá podlaha na tej istej dlaždici sa odmietne.
+- [ ] Stenu nemožno postaviť bez podlahy.
+- [ ] Stenu možno postaviť na hrane podlahy za 2 drevo.
+- [ ] Dvere možno postaviť na hrane podlahy za 3 drevo.
+- [ ] Stena a dvere nemôžu zabrať tú istú hranu.
+- [ ] Otočenie mení orientáciu steny/dverí.
+- [ ] Strecha sa dá postaviť na podlahe za 3 drevo.
+- [ ] Na jednej podlahe nemožno postaviť druhú strechu.
+- [ ] Pri nedostatku dreva sa stavba neumiestni a nič sa nespotrebuje.
+- [ ] Postavená stena blokuje pohyb cez svoju hranu.
+- [ ] Pri stene sa dá kĺzať pozdĺž voľnej hrany.
+- [ ] Dverný otvor zostáva priechodný (do doplnenia otvárania/zatvárania dverí).
+- [ ] Strecha je zvonka nepriehľadná.
+- [ ] Keď hráč vstúpi na dlaždicu pod strechou, strecha spriehľadnie a odhalí interiér.
+- [ ] Po odchode hráča sa strecha vráti do normálnej viditeľnosti.
+- [ ] Tlačidlo Hotovo zavrie stavebný režim a obnoví pohyb.
+- [ ] Stavby a ich pozície zostanú zachované po reload-e.
+- [ ] Starší uložený svet bez stavieb sa načíta bez chyby.
+
+## 8. Ukladanie, návrat do hry a čas
+
+- [ ] Tlačidlo Uložiť zobrazí potvrdenie.
+- [ ] Po reload-e sa obnoví pozícia hráča.
+- [ ] Po reload-e sa obnoví inventár a hotbar.
+- [ ] Po reload-e sa obnovia položené predmety a pasce.
+- [ ] Po reload-e sa obnovia stavby.
+- [ ] Po reload-e sa obnoví postup tutoriálu a orientačných bodov.
+- [ ] Pri prepnutí do inej aplikácie sa hra uloží a simulácia sa pozastaví.
+- [ ] Po návrate do hry sa čas strávený na pozadí nepripočíta.
+- [ ] Po úplnom zatvorení a opätovnom otvorení prehliadača sa uloženie načíta.
+
+## 9. Vizuál a výkon
+
+- [ ] Hráč a dôležité objekty sú viditeľné aj na menšom displeji.
+- [ ] Texty a tlačidlá sa neprekrývajú.
+- [ ] Dotykové ciele sa dajú stlačiť bez neúmyselného pohybu.
+- [ ] Inventár sa dá zvisle posúvať v portrait režime.
+- [ ] Stavebný panel neprekrýva survival bary ani dôležité ovládanie.
+- [ ] Hra zostáva plynulá pri pohybe a otáčaní zariadenia.
+- [ ] V debug režime nie sú opakované chyby v konzole/paneli.
+
+## 10. Záznam chyby
+
+Pri každej chybe doplň:
+- Dátum a zariadenie:
+- Číslo sekcie a presný krok:
+- Čo som urobil:
+- Čo sa malo stať:
+- Čo sa naozaj stalo:
+- Screenshot / krátky záznam:
+- Opakuje sa chyba po obnovení hry? Áno / Nie
+
+## 11. História zmien, ktoré treba testovať
+
+### M1 — základ hry a mobilné ovládanie
+- [ ] Canvas/izometrický ostrov, pohyb, kolízie pobrežia a hranice mapy.
+- [ ] Zber dreva, kameňa, kokosu a vlákna; inventár s limitom 8 kg.
+- [ ] Crafting sekery, oštepu, ohniska a plte; úvodný tutoriál.
+- [ ] Survival ukazovatele HP, hlad, smäd a teplota.
+- [ ] Mobilný joystick, šprint, plíženie a úskok.
+- [ ] One-Tap inventár, položené predmety a štyri sloty hotbaru.
+- [ ] Nočný cyklus a lokálne osvetlenie.
+- [ ] Autosave a pauza pri skrytí aplikácie.
+
+### M1.3 — obsah štartovacieho ostrova
+- [ ] Krabia pasca: crafting, pobrežné umiestnenie, kokosová návnada, čas čakania, zber a Save/Load.
+- [ ] Pobrežný vrak s jednorazovou korisťou.
+- [ ] Skalná vyhliadka.
+- [ ] Opustený tábor s jednorazovými zásobami.
+- [ ] Skrytá skrýša odomknutá objavením vyhliadky.
+
+### M2.1 — stavba základne (aktuálny míľnik)
+- [ ] Režim stavby, výber podlahy/stien/dverí/strechy a rotácia.
+- [ ] Zelený/červený náhľad a validácia dosahu, terénu, podlahy a materiálov.
+- [ ] Ukladanie stavieb v Save v7.
+- [ ] Izometrické vykreslenie stavebných dielov.
+- [ ] Kolízie hráča so stenami a priechod dverami.
+- [ ] Spriehľadnenie strechy pri vstupe hráča do interiéru.
+
+### Pravidlo aktualizácie tohto súboru
+Každú novú hernú zmenu pridaj do histórie zmien a do príslušnej testovacej sekcie ako nezaškrtnutý krok. Zaškrtni ju až po potvrdení na reálnom Androide. Automatické testy zapisuj oddelene v `plan.md`.
