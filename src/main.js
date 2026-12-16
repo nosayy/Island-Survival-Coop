@@ -9,7 +9,7 @@ import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
-import { createHotbar, assignHotbarItem, consumeCoconut, useHotbarItem } from "./systems/hotbar.js";
+import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 
@@ -131,8 +131,8 @@ function updateHotbarUI() {
   });
   const itemId = state.hotbar[activeHotbarSlot];
   const useButton = document.querySelector("#hotbar-use");
-  useButton.disabled = itemId !== "coconut" || state.inventory.coconut < 1;
-  useButton.textContent = itemId === "coconut" ? "ZJESŤ 🥥" : "POUŽIŤ";
+  useButton.disabled = !["coconut", "crab_meat"].includes(itemId) || state.inventory[itemId] < 1;
+  useButton.textContent = itemId === "coconut" ? "ZJESŤ 🥥" : itemId === "crab_meat" ? "ZJESŤ 🍖" : "POUŽIŤ";
 }
 
 function updateInventoryUI() {
@@ -162,7 +162,7 @@ function updateInventoryUI() {
   const actions = document.querySelector("#item-actions");
   actions.hidden = !selectedInventoryItem;
   if (selectedInventoryItem) {
-    document.querySelector("#item-action-use").hidden = selectedInventoryItem !== "coconut";
+    document.querySelector("#item-action-use").hidden = !["coconut", "crab_meat"].includes(selectedInventoryItem);\n    document.querySelector("#item-action-use").textContent = selectedInventoryItem === "crab_meat" ? "Zjesť krabie mäso" : "Zjesť kokos";
     for (const button of document.querySelectorAll("[data-hotbar-slot]")) {
       button.textContent = "Slot " + (Number(button.dataset.hotbarSlot) + 1);
     }
@@ -277,7 +277,7 @@ document.querySelector("#item-actions").addEventListener("click", (event) => {
     const result = consumeCoconut(state);
     toast(result.ok ? "Kokos ti doplnil hlad a smäd." : "Nemáš kokos na zjedenie.");
     if (result.ok) {
-      selectedInventoryItem = state.inventory.coconut > 0 ? "coconut" : null;
+      selectedInventoryItem = state.inventory[selectedInventoryItem] > 0 ? selectedInventoryItem : null;
       updateNeedsUI();
       saveSafely();
     }
