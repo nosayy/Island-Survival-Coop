@@ -49,7 +49,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [~] Nočné osvetlenie: automatické/logické overenie existuje, vizuálny výsledok na Androide neoverený.
 - [~] Save/load: automatické testy existujú; treba potvrdiť obnovenie po reload a úplnom zatvorení prehliadača.
 - [~] Inventárne karty majú tematické ikony a kontextové akcie (zjesť kokos / priradiť do hotbaru / položiť); finálne vlastné ilustrácie a trvanlivosť potravín čakajú na príslušné potravinové systémy.
-- [ ] Otvorený inventár blokuje pohyb hráča, ale herný čas a potreby zatiaľ pokračujú.
+- [x] Otvorený inventár aj debug panel blokujú joystick, klávesnicu, šprint a úskok; herný čas a potreby pokračujú. Rozbehnutý úskok sa pri otvorení UI okamžite zruší.
 - [~] Portrétne rozloženie HUD-u a inventára upravené v M1.4; čaká na opakované Android overenie.
 - [~] Pauza pri skrytí stránky je implementovaná a automaticky pokrytá nepriamymi lifecycle hookmi; fyzické prepnutie aplikácie na Android zariadení ešte treba overiť.
 - [x] Kontextové tlačidlo v M1 prepína „ZOBRAŤ“/„HĽADAŤ“ podľa najbližšieho predmetu; zber podporuje prírodné zdroje aj položené predmety. Ostatné kontexty (zbrane, kormidlo, potápanie) čakajú na príslušné systémy.
@@ -182,3 +182,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 - Oprava M1.3 krabiej pasce: po craftingu sa pasca automaticky označí v inventári, takže sa hneď zobrazí tlačidlo „Umiestniť pascu“; doplnené testy pobrežného umiestnenia a odmietnutia vnútrozemia.
 - Hotfix úvodnej fázy: po dokončení všetkých štyroch tutoriálových receptov sa informačný panel skryje úplne; dokončený stav zostáva uložený a ochrana sa nevzťahuje na ďalšiu hru.
+
+- Follow-up M1.3/M1.4: UI lock pohybu je centralizovaný v movement intent; otvorený inventár/debug panel blokuje aj rozbehnutý úskok, bez pozastavenia herného času a potrieb. Automatické overenie doplní CI.
