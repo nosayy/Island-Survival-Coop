@@ -131,7 +131,6 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     }
   }
   const playerRenderable = renderables.find(entity => entity.type === "player");
-  const baseStaticCount = staticEntities.length;
   const stressLand = [];
   for (let y = 3; y < height - 3; y += 1) {
     for (let x = 3; x < width - 3; x += 1) {
@@ -218,7 +217,6 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     spatialGrid, staticEntities, dynamicEntities, stressStaticEntities, playerRenderable,
     get stressEnabled() { return stressEnabled; },
     get stressEntityCount() { return stressEntityCount; },
-    get baseStaticCount() { return baseStaticCount; },
     createStressTest,
     clearStressTest,
     project(x, y, elevation = 0, options = {}) {

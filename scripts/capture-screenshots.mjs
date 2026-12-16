@@ -234,7 +234,7 @@ try {
   await labPage.locator("#stress-500").click();
   await labPage.waitForTimeout(700);
   const standardStressStats = await labPage.locator("#stats").textContent();
-  const standardGridCount = Number(standardStressStats.match(/Grid: (\\d+)/)?.[1] ?? 0);
+  const standardGridCount = Number(standardStressStats.match(/Grid: (\d+)/)?.[1] ?? 0);
   if (standardGridCount < 500 || !standardStressStats.includes("Stress: 500") ||
       !standardStressStats.includes("Entity:") || !standardStressStats.includes("Update:") ||
       !standardStressStats.includes("Render:")) {
@@ -244,7 +244,7 @@ try {
   await labPage.locator("#stress-2000").click();
   await labPage.waitForTimeout(1400);
   const heavyStressStats = await labPage.locator("#stats").textContent();
-  const heavyGridCount = Number(heavyStressStats.match(/Grid: (\\d+)/)?.[1] ?? 0);
+  const heavyGridCount = Number(heavyStressStats.match(/Grid: (\d+)/)?.[1] ?? 0);
   if (heavyGridCount < 2000 || !heavyStressStats.includes("Stress: 2000") ||
       !heavyStressStats.includes("Entity:") || !heavyStressStats.includes("Update:") ||
       !heavyStressStats.includes("Render:") ||
