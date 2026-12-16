@@ -522,3 +522,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Nová hra vyžaduje potvrdenie a jasne upozorní na vymazanie aktuálneho lokálneho uloženia.
 - [x] Vymazanie save má bezpečné ošetrenie nedostupného úložiska; pri reštarte sa pagehide/visibility autosave nesmie pokúsiť obnoviť starý postup.
 - [ ] Android: potvrdiť novú hru, odmietnuť potvrdenie a overiť štart v portrait/landscape.
+
+
+### M1 — oprava rozlíšenia dreva a materiálov prvej plte (2026-12-16)
+- [x] Prvá plť 2×2 sa vyrába z 5 naplavených driev, 3 lian a 4 vlákien; obyčajné drevo zostáva pre nástroje, oštep a ohnisko.
+- [x] Generovanie ostrova garantuje štartovaciu zásobu naplaveného dreva na pláži a lian/vlákien na blízkom teréne; zdroje sú deterministické.
+- [x] Tutoriál zobrazuje správne suroviny a hmotnosť plte.
+- [x] Automatické testy kontrolujú dostupnosť surovín naprieč 100 seedmi a odmietnutie starej receptúry z obyčajného dreva.
+- [ ] Android: overiť zber naplavenín na pláži, lian/vlákien v okolí a výrobu plte z nových surovín.
