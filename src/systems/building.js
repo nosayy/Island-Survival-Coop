@@ -74,3 +74,42 @@ export function placeBuildingPiece(state, type, x, y, rotation = 0) {
   state.buildings.push(piece);
   return { ok: true, piece };
 }
+
+
+const WALL_EDGE_FOR_STEP = Object.freeze({
+  "0,-1": 0,
+  "1,0": 1,
+  "0,1": 2,
+  "-1,0": 3
+});
+
+function hasBlockingWall(buildings, fromX, fromY, toX, toY) {
+  const dx = Math.round(toX) - Math.round(fromX);
+  const dy = Math.round(toY) - Math.round(fromY);
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
+  const edge = WALL_EDGE_FOR_STEP[dx + "," + dy];
+  const opposite = (edge + 2) % 4;
+  return buildings.some((piece) => piece.type === "wall" && (
+    (piece.x === Math.round(fromX) && piece.y === Math.round(fromY) && piece.rotation === edge) ||
+    (piece.x === Math.round(toX) && piece.y === Math.round(toY) && piece.rotation === opposite)
+  ));
+}
+
+// Keeps the existing coast-sliding movement while treating wall edges as solid.
+// Door pieces intentionally remain passable until door interaction is implemented.
+export function resolveBuildingMovement(island, buildings, x, y, dx, dy) {
+  const pieces = Array.isArray(buildings) ? buildings : [];
+  let nextX = x;
+  let nextY = y;
+
+  if (dx !== 0 && isLand(island, x + dx, y) &&
+      !hasBlockingWall(pieces, x, y, x + dx, y)) {
+    nextX = x + dx;
+  }
+  if (dy !== 0 && isLand(island, nextX, y + dy) &&
+      !hasBlockingWall(pieces, nextX, y, nextX, y + dy)) {
+    nextY = y + dy;
+  }
+
+  return { x: nextX, y: nextY };
+}
