@@ -15,7 +15,7 @@ import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingD
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
-import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST, RAFT_SPEED } from "./systems/vehicles.js";
+import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST, RAFT_SPEED } from "./systems/vehicles.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -749,9 +749,12 @@ function frame(now) {
       moveRaft(state, activeRaft, x * RAFT_SPEED * dt, y * RAFT_SPEED * dt);
       state.player.facing = { x, y };
     }
-    state.player.x = activeRaft.x;
-    state.player.y = activeRaft.y;
-    movement = { x: activeRaft.x, y: activeRaft.y };
+    const raftDimensions = getRaftDimensions(activeRaft);
+    const raftCenterX = activeRaft.x + raftDimensions.width / 2;
+    const raftCenterY = activeRaft.y + raftDimensions.height / 2;
+    state.player.x = raftCenterX;
+    state.player.y = raftCenterY;
+    movement = { x: raftCenterX, y: raftCenterY };
   } else if (dodgeRemaining > 0) {
     const dashDt = Math.min(dt, dodgeRemaining);
     const dash = getDodgeStep(dodgeDirection, state.player.speed, dashDt);
