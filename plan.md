@@ -58,12 +58,12 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 ## Aktuálne priority — poradie sa nemení bez dôvodu
 1. **M1 stabilizácia a mobilné overenie.** Overiť pohyb, kolízie, zber, inventár a save/load na Androide; opraviť iba potvrdené chyby.
 2. **M1 One-Tap UX dokončenie.** Kontextové akcie karty, ikony a príprava polí pre trvanlivosť; neimplementovať kazenie jedla skôr než existujú jedlá a časové pravidlá.
-5. **M2 – stavba a plavba.** Ghost Placement, steny/dvere/truhlice, priehľadnosť interiéru, pohyblivá modulárna plť, more a ďalšie ostrovy, príliv/odliv; potom Tier 2 plachetnica.
-6. **M3 – fauna a RPG.** Zvieratá a AI zmysly (FOV/sluch/čuch/vietor), lov/koža/sušiak/batoh, zranenia, traits a skilly; potom Vsuvka A.
-7. **M4 – rybolov, potápanie, počasie a zvuk.** Plytké vraky, elektrický úhor, dynamické počasie a procedurálne Web Audio (`audio/synth.js`).
-8. **M5 – Tech-ostrovy.** Scan-Hound, Iron-Boar, Stalker-Raptor, technické suroviny a crafting; potom Vsuvka B (Volt-Weaver, Flare-Owl, Mimic-Turret, Tech-pes).
-9. **M6 – ponorka a hlbočina.** Tier 3 expedičná loď s kajutou/dokom/žeriavom, mini-ponorka, sonar, reflektory, rameno, podmorské komplexy a veža; potom Vsuvka C (dynamické vraky a Abyssal Leviathan).
-10. **M7 – online co-op a finálna optimalizácia.** PeerJS, autoritatívny host, 20 tickov/s, interpolácia, spoločná loď/ponorka, revive a obnova spojenia.
+3. **M2 – stavba a plavba.** Ghost Placement, steny/dvere/truhlice, priehľadnosť interiéru, pohyblivá modulárna plť, more a ďalšie ostrovy, príliv/odliv; potom Tier 2 plachetnica.
+4. **M3 – fauna a RPG.** Zvieratá a AI zmysly (FOV/sluch/čuch/vietor), lov/koža/sušiak/batoh, zranenia, traits a skilly; potom Vsuvka A.
+5. **M4 – rybolov, potápanie, počasie a zvuk.** Plytké vraky, elektrický úhor, dynamické počasie a procedurálne Web Audio (`audio/synth.js`).
+6. **M5 – Tech-ostrovy.** Scan-Hound, Iron-Boar, Stalker-Raptor, technické suroviny a crafting; potom Vsuvka B (Volt-Weaver, Flare-Owl, Mimic-Turret, Tech-pes).
+7. **M6 – ponorka a hlbočina.** Tier 3 expedičná loď s kajutou/dokom/žeriavom, mini-ponorka, sonar, reflektory, rameno, podmorské komplexy a veža; potom Vsuvka C (dynamické vraky a Abyssal Leviathan).
+8. **M7 – online co-op a finálna optimalizácia.** PeerJS, autoritatívny host, 20 tickov/s, interpolácia, spoločná loď/ponorka, revive a obnova spojenia.
 
 ## Míľniky a akceptačné podmienky
 - **M1 — Štartovací ostrov:** základný pohyb, zber, crafting, survival, noc, inventár, save, mobilné UI, debug a základné tutoriálové zakončenie. Hotový až po automatických testoch, bezchybnom štarte a fyzickom Android overení.
