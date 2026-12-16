@@ -1,11 +1,12 @@
 import { isLand } from "../world/islandGen.js";
-import { spendItems, hasItems } from "./inventory.js";
+import { spendItems, hasItems, ITEM_DATA, addItem, removeItem } from "./inventory.js";
 
 export const BUILDING_COSTS = Object.freeze({
   foundation: Object.freeze({ wood: 4 }),
   wall: Object.freeze({ wood: 2 }),
   door: Object.freeze({ wood: 3 }),
-  roof: Object.freeze({ wood: 3 })
+  roof: Object.freeze({ wood: 3 }),
+  chest: Object.freeze({ wood: 5 })
 });
 
 const VALID_TYPES = new Set(Object.keys(BUILDING_COSTS));
@@ -43,6 +44,9 @@ export function getBuildingPreview(state, type, x, y, rotation = 0) {
       existing.some((piece) => (piece.type === "wall" || piece.type === "door") && piece.rotation === rotation)) {
     return { valid: false, reason: "edge_occupied", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
   }
+  if (type === "chest" && existing.some((piece) => piece.type === "chest")) {
+    return { valid: false, reason: "chest_exists", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+  }
   if (type === "roof" && existing.some((piece) => piece.type === "roof")) {
     return { valid: false, reason: "roof_exists", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
   }
@@ -70,12 +74,69 @@ export function placeBuildingPiece(state, type, x, y, rotation = 0) {
     x: preview.x,
     y: preview.y,
     rotation: preview.rotation,
-    ...(type === "door" ? { open: false } : {})
+    ...(type === "door" ? { open: false } : {}),
+    ...(type === "chest" ? { storage: createStorageInventory() } : {})
   };
   state.buildings.push(piece);
   return { ok: true, piece };
 }
 
+
+export const STORAGE_CAPACITY = 30;
+
+export function createStorageInventory() {
+  return Object.fromEntries(Object.keys(ITEM_DATA).map((id) => [id, 0]));
+}
+
+function storageCount(storage) {
+  return Object.keys(ITEM_DATA).reduce((sum, id) =>
+    sum + (Number.isSafeInteger(storage?.[id]) && storage[id] > 0 ? storage[id] : 0), 0);
+}
+
+export function findNearbyStorage(state, range = 1.55) {
+  if (!state?.player || !Array.isArray(state.buildings) || !Number.isFinite(range) || range < 0) return null;
+  let nearest = null;
+  let nearestDistance = range;
+  for (const piece of state.buildings) {
+    if (piece.type !== "chest") continue;
+    const distance = Math.hypot(piece.x - state.player.x, piece.y - state.player.y);
+    if (distance <= nearestDistance) {
+      nearest = piece;
+      nearestDistance = distance;
+    }
+  }
+  return nearest;
+}
+
+export function transferToStorage(state, chest, itemId, amount = 1) {
+  if (!state?.inventory || !Array.isArray(state.buildings) || !chest ||
+      !state.buildings.includes(chest) || chest.type !== "chest" ||
+      !Object.hasOwn(ITEM_DATA, itemId) || !Number.isSafeInteger(amount) || amount < 1) {
+    return { ok: false, reason: "invalid_transfer" };
+  }
+  if (!chest.storage || typeof chest.storage !== "object") chest.storage = createStorageInventory();
+  if (!removeItem(state.inventory, itemId, amount)) return { ok: false, reason: "missing_item" };
+  if (storageCount(chest.storage) + amount > STORAGE_CAPACITY) {
+    addItem(state.inventory, itemId, amount);
+    return { ok: false, reason: "storage_full" };
+  }
+  chest.storage[itemId] = (Number.isSafeInteger(chest.storage[itemId]) ? chest.storage[itemId] : 0) + amount;
+  return { ok: true, item: itemId, amount, count: chest.storage[itemId] };
+}
+
+export function transferFromStorage(state, chest, itemId, amount = 1) {
+  if (!state?.inventory || !Array.isArray(state.buildings) || !chest ||
+      !state.buildings.includes(chest) || chest.type !== "chest" ||
+      !Object.hasOwn(ITEM_DATA, itemId) || !Number.isSafeInteger(amount) || amount < 1) {
+    return { ok: false, reason: "invalid_transfer" };
+  }
+  if (!chest.storage || !Number.isSafeInteger(chest.storage[itemId]) || chest.storage[itemId] < amount) {
+    return { ok: false, reason: "missing_item" };
+  }
+  if (!addItem(state.inventory, itemId, amount)) return { ok: false, reason: "inventory_full" };
+  chest.storage[itemId] -= amount;
+  return { ok: true, item: itemId, amount, count: chest.storage[itemId] };
+}
 
 const WALL_EDGE_FOR_STEP = Object.freeze({
   "0,-1": 0,
