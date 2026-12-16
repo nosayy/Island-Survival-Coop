@@ -295,3 +295,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 ## Najbližší konkrétny krok
 
 **Aktuálny krok:** postupovať podľa sekcie `AKTÍVNY ZÁVÄZNÝ PLÁN` vyššie. Najbližšie je M1-A Android baseline a následne M1-B/M1-C/M1-D; M2 a M3 nezačínať mimo stanoveného poradia.
+
+
+### M1-C — nové štartovacie objavy (implementačný blok)
+- [~] Deterministický vchod do jaskyne s vlastným vizuálom a jednorazovou zásobou kameňa/vlákna.
+- [~] Fľaša s mapou; prečítanie nastaví trvalý príznak mapovej stopy bez spotreby miesta v batohu.
+- [~] Zabudnutý kufor s jednorazovou zásobou; pri plnom batohu zostane korisť dostupná.
+- [x] Nové typy landmarkov sú zahrnuté do validácie ID pri Save/Load.
+- [x] Automatické testy doplnené pre deterministické rozmiestnenie, odmeny, plný batoh a mapovú stopu.
+- Android vizuálna a dotyková kontrola zostáva otvorená; M1-C sa nepovažuje za fyzicky potvrdený.
