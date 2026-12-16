@@ -970,7 +970,7 @@ test("storage chest requires a foundation and costs five wood", () => {
   assert.equal(result.piece.type, "chest");
   assert.equal(inventory.wood, 11);
   assert.deepEqual(result.piece.storage, Object.fromEntries(
-    ["wood", "stone", "coconut", "fiber", "stone_axe", "spear", "campfire", "raft", "crab_trap", "crab_meat"]
+    ["wood", "stone", "coconut", "fiber", "driftwood", "liana", "stone_axe", "spear", "campfire", "raft", "crab_trap", "crab_meat"]
       .map((id) => [id, 0])
   ));
   assert.equal(placeBuildingPiece(state, "chest", 18, 18).reason, "chest_exists");
@@ -979,7 +979,7 @@ test("storage chest requires a foundation and costs five wood", () => {
 test("storage transfers are atomic, capacity-limited and respect backpack weight", () => {
   const inventory = createInventory();
   inventory.wood = 4;
-  const chest = { id: "building-2", type: "chest", x: 1, y: 1, storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 } };
+  const chest = { id: "building-2", type: "chest", x: 1, y: 1, storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 } };
   const state = { inventory, buildings: [chest], player: { x: 1, y: 1 } };
   assert.equal(findNearbyStorage(state), chest);
   assert.deepEqual(transferToStorage(state, chest, "wood"), { ok: true, item: "wood", amount: 1, count: 1 });
