@@ -60,6 +60,10 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 - [ ] Kamenný oštep sa vyrobí po dodaní surovín.
 - [ ] Ohnisko sa vyrobí po dodaní surovín.
 - [ ] Plť 2×2 sa vyrobí po dodaní surovín.
+- [ ] Celý reťazec sa dá dokončiť v jednom svete: sekera → oštep → ohnisko → plť.
+- [ ] Vlákno potrebné na oštep a plť sa dá získať aj z vraku a opusteného tábora.
+- [ ] Pri plnom batohu sa odmena landmarku nestratí; po uvoľnení miesta sa dá zobrať.
+- [ ] Pred výrobou 8 kg plte sa dajú odložiť nepotrebné predmety bez straty a plť sa úspešne vyrobí.
 - [ ] Krabia pasca sa vyrobí po dodaní surovín.
 - [ ] Pri nedostatku surovín crafting nič nespotrebuje.
 - [ ] Tutoriál postupuje: sekera → oštep → ohnisko → plť.
