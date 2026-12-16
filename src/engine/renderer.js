@@ -35,6 +35,18 @@ export function getTerrainPalette(tile) {
   return palettes[hash % palettes.length];
 }
 
+function isPointInsidePolygon(point, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const [xi, yi] = polygon[i];
+    const [xj, yj] = polygon[j];
+    const intersects = ((yi > point.y) !== (yj > point.y)) &&
+      (point.x < ((xj - xi) * (point.y - yi)) / ((yj - yi) || Number.EPSILON) + xi);
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
 function drawGroundShadow(ctx, x, y, radiusX, radiusY, alpha = 0.3) {
   ctx.save();
   ctx.fillStyle = `rgba(18, 35, 29, ${alpha})`;
@@ -873,6 +885,9 @@ export function render(ctx, canvas, state) {
   const roofFadeNow = performance.now();
   const roofFadeDt = Math.max(0, Math.min(0.1, (roofFadeNow - state.visualEffects.roofAlphaTime) / 1000));
   state.visualEffects.roofAlphaTime = roofFadeNow;
+  let playerRoofOcclusion = false;
+  const playerWorldPoint = toScreen(state.player.x, state.player.y);
+  const playerRoofProbe = { x: playerWorldPoint.x + offsetX, y: playerWorldPoint.y + offsetY - 7 };
   for (const seed of roofPieces) {
     const seedKey = seed.x + "," + seed.y;
     if (visitedRoofCells.has(seedKey)) continue;
@@ -908,6 +923,9 @@ export function render(ctx, canvas, state) {
     const span = Math.max(maxX - minX + 1, maxY - minY + 1);
     const peak = [cx, cy - 25 - span * 9];
     const inside = group.some((p) => Math.round(state.player.x) === p.x && Math.round(state.player.y) === p.y);
+    const roofPolygon = corners;
+    const playerOverRoof = isPointInsidePolygon(playerRoofProbe, roofPolygon);
+    if (!inside && playerOverRoof) playerRoofOcclusion = true;
     const doorApproach = orderedBuildings.some((door) =>
       door.type === "door" && door.open === true &&
       Math.hypot(state.player.x - door.x, state.player.y - door.y) <= 2.5 &&
@@ -1074,6 +1092,25 @@ export function render(ctx, canvas, state) {
   ctx.fillRect(-5, 9, 4, 7);
   ctx.fillRect(2, 9, 4, 7);
   ctx.restore();
+
+  // Outside the structure, reveal only the avatar when its screen position is
+  // covered by the roof silhouette. The roof and all interior objects remain opaque.
+  if (playerRoofOcclusion) {
+    ctx.save();
+    const glow = ctx.createRadialGradient(playerScreenX, playerScreenY - 7, 3, playerScreenX, playerScreenY - 7, 25);
+    glow.addColorStop(0, "rgba(211, 239, 230, 0.24)");
+    glow.addColorStop(1, "rgba(211, 239, 230, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(playerScreenX, playerScreenY - 7, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(218, 244, 235, 0.88)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(playerScreenX, playerScreenY - 7, 10, 15, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   if (state.player.stealth) {
     ctx.strokeStyle = "#cce9a0aa";
