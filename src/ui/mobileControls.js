@@ -1,9 +1,11 @@
 export function setupControls() {
-  const input = { x: 0, y: 0, action: false };
+  const input = { x: 0, y: 0, action: false, sprint: false, dodge: false };
   const joy = document.querySelector("#joystick");
   const stick = document.querySelector("#stick");
   const actionButton = document.querySelector("#action");
+  const dodgeButton = document.querySelector("#dodge");
   let pointer = null;
+  let lastJoystickTap = -Infinity;
 
   const move = (event) => {
     if (pointer !== event.pointerId) return;
@@ -24,6 +26,14 @@ export function setupControls() {
     if (pointer !== null) return;
     pointer = event.pointerId;
     joy.setPointerCapture(pointer);
+    const now = performance.now();
+    if (now - lastJoystickTap <= 320) {
+      input.sprint = true;
+      lastJoystickTap = -Infinity;
+    } else {
+      lastJoystickTap = now;
+      input.sprint = false;
+    }
     move(event);
   });
   joy.addEventListener("pointermove", move);
@@ -33,6 +43,7 @@ export function setupControls() {
     pointer = null;
     input.x = 0;
     input.y = 0;
+    input.sprint = false;
     stick.style.transform = "translate(0,0)";
   };
   joy.addEventListener("pointerup", releaseJoystick);
@@ -46,7 +57,12 @@ export function setupControls() {
     keys.add(key);
   });
   window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
-  window.addEventListener("blur", () => keys.clear());
+  window.addEventListener("blur", () => {
+    keys.clear();
+    input.sprint = false;
+    input.dodge = false;
+    input.action = false;
+  });
 
   const pressAction = (event) => {
     event.preventDefault();
@@ -60,6 +76,19 @@ export function setupControls() {
   actionButton.addEventListener("pointerup", releaseAction);
   actionButton.addEventListener("pointercancel", releaseAction);
   actionButton.addEventListener("lostpointercapture", releaseAction);
+
+  const pressDodge = (event) => {
+    event.preventDefault();
+    input.dodge = true;
+    if (dodgeButton.setPointerCapture && event.pointerId !== undefined) {
+      dodgeButton.setPointerCapture(event.pointerId);
+    }
+  };
+  const releaseDodge = () => { input.dodge = false; };
+  dodgeButton.addEventListener("pointerdown", pressDodge);
+  dodgeButton.addEventListener("pointerup", releaseDodge);
+  dodgeButton.addEventListener("pointercancel", releaseDodge);
+  dodgeButton.addEventListener("lostpointercapture", releaseDodge);
 
   document.querySelector("#stealth").addEventListener("click", () => {
     document.dispatchEvent(new Event("toggle-stealth"));

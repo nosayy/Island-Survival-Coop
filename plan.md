@@ -85,11 +85,11 @@ Tento súbor je živý plán implementácie. Obsahuje kompletný rozsah hry, roz
 ## 6. Mobilné ovládanie a používateľské rozhranie
 
 - [x] Základný virtuálny joystick a klávesnicový fallback sú implementované; dotykový test čaká.
-- [ ] Ľavý joystick: jemný pohyb = chôdza, plný náklon = beh.
+- [x] Joystick reguluje rýchlosť podľa náklonu; dvojité ťuknutie a podržanie aktivuje šprint.
 - [ ] Pravé kontextové tlačidlo mení akciu podľa situácie: Zobrať, Rúbať, Útok, Kormidlo, Potopiť sa.
 - [ ] Samostatné tlačidlo Stealth; v stealth režime zobraziť kužele dohľadu a hluku.
-- [ ] Tlačidlo Úskok (Dodge).
-- [ ] Spodný hotbar so 4 veľkými slotmi; potiahnutie slotu nahor okamžite použije predmet.
+- [x] Tlačidlo Úskok: krátky pohyb v smere joysticku alebo posledného smeru pohľadu s cooldownom.
+- [x] Spodný hotbar má presne 4 veľké sloty; výber slotu je dotykový (použitie potiahnutím nahor zostáva otvorené).
 - [ ] One-Tap Smart Inventory: rozdelenie 50/50, veľké karty, presun jedným ťuknutím, bez povinného drag-and-drop.
 - [ ] Smart Crafting: 4 kategórie, dostupné recepty navrchu a čerpanie surovín z otvorených truhlíc v dosahu pracovného stola.
 - [ ] Ghost Placement so zeleným/červeným náhľadom stavby a potvrdením jedným ťuknutím.
@@ -149,7 +149,7 @@ Pravidlo progresie: predchádzajúci stupeň plavidla sa prestavuje na ďalší;
 - [ ] Pravý horný roh: kruhový kompas, smer vetra, deň/noc, tlačidlo batohu s aktuálnou váhou a tlačidlo stavby.
 - [ ] Plávajúci joystick sa objaví pod miestom dotyku; dvojité ťuknutie a podržanie aktivuje šprint.
 - [ ] Spodný hotbar má 4 veľké sloty; potiahnutie slotu nahor okamžite použije predmet.
-- [ ] Pravé palcové ovládanie: kontextová akcia 80×80 px, stealth prepínač a úskok.
+- [x] Pravé palcové ovládanie: kontextová akcia, stealth prepínač a úskok.
 - [ ] Podržanie kontextovej akcie vykoná silný útok alebo mierenie lukom podľa výbavy.
 - [ ] Vizuálny zvukový radar na okraji obrazovky: červená = predátor, biela = kroky plachej zveri, modrá = ryba.
 - [ ] Haptická odozva pri zásahu, napnutí luku, nebezpečenstve v tme a náraze lode; musí byť voliteľná a rešpektovať podporu zariadenia.
@@ -218,12 +218,13 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - [x] Survival bary a 20-minútový deň/noc základne implementované.
 - [x] Automatické testy jadra M1 prechádzajú; rozšírené o 4 prípady pohybu pri okraji pevniny.
 - [ ] Dokončiť a otestovať FOV.
-- [ ] Doplniť/overiť všetky požadované akčné tlačidlá na mobile.
+- [x] Implementované tri pravé akčné tlačidlá: kontextová akcia, stealth a úskok; dotykové správanie čaká na Android overenie.
 - [x] Kolízny pohyb rieši osi samostatne: pri blokovanom diagonálnom kroku hráč kĺže popri pobreží namiesto zastavenia oboch osí.
 - [ ] Overiť kolízie, hranice ostrova, zber a plný inventár na Android zariadení.
 - [x] Automatické testy inventára: neplatné množstvá, neznáme predmety, plná kapacita, poškodené počty a atomické odoberanie surovín.
 - [x] Automatické testy zberu: výber najbližšieho zdroja, dosah interakcie, už zozbierané zdroje, plný inventár, množstvo zásobníka a odmietnutie neplatných dát.
-- [x] Ovládanie: zachytenie pointeru pri akčnom tlačidle, korektné uvoľnenie pri zrušení/strate pointer capture a vyčistenie kláves pri strate fokusu.
+- [x] Ovládanie: pointer capture pre joystick, akciu a úskok; uvoľnenie pri zrušení/strate capture; sprint pri dvojitom ťuknutí a podržaní; Shift na klávesnici; vyčistenie vstupov pri strate fokusu.
+- [x] Hotbar má štyri sloty podľa doplneného dizajnu; úskok používa kolízny pohyb a krátky cooldown.
 - [x] Automatické testy save/load: round-trip pozície, inventára, seed, zozbieraných zdrojov a času; poškodený/nepodporovaný save; normalizácia poškodených polí; zlyhanie úložiska.
 - [ ] Používateľsky overiť save/load po obnovení stránky a zatvorení prehliadača.
 - [ ] Overiť HUD v landscape/portrait a stabilitu bez pádu na mobile.
@@ -301,6 +302,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Nový blok inventára: validácia kladných celých množstiev, kapacity, ID predmetov a atomického odoberania; doplnené regresné testy.
 - Commit `9dcadc1` doplnil špecifikáciu evolúcie plavidla a mobilného UX do oboch dokumentácií.
 - Nový blok zberu: interakcia presunutá do `src/systems/foraging.js`; doplnených 7 regresných testov pre dosah, prioritu najbližšieho zdroja, plný inventár a bezpečné spracovanie množstva.
+- Nový blok mobilného ovládania: 5-slotový HUD zjednotený na 4 sloty; joystick má analógovú rýchlosť a dvojklikový šprint, pridaný úskok s kolíziami a cooldownom; doplnené 3 testy pohybových výpočtov.
 - Automatické M1 testy na GitHub Actions: úspešné na commite `ac371f1`; testy kolízneho pohybu v commite `9e0da64` čakajú na nový beh.
 - GitHub Pages deploy na commite `ac371f1`: úspešný.
 - GitHub Pages deploy na tomto commite: úspešný.
@@ -315,7 +317,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Nový doplnený dizajn 2026-12-16: evolúcia plavidla Tier 1–3, 4-slotový hotbar, plávajúci joystick so šprintom, 50/50 One-Tap inventár, Smart Crafting, Ghost Placement, vizuálny zvukový radar a haptika sú zapísané ako požiadavky; implementácia zostáva nezaškrtnutá.
 
 ### Známe obmedzenia, ktoré nesmú byť vydávané za hotové
-- Reálny browser runtime a dotykové ovládanie ešte používateľ nezávisle nepotvrdil.
+- Reálny browser runtime a dotykové ovládanie (vrátane dvojitého ťuknutia, šprintu a úskoku) ešte používateľ nezávisle nepotvrdil.
 - Kolízie a prechod po okrajoch ostrova treba overiť na zariadení.
 - Offscreen Canvas cache, plnohodnotný FOV, príliv/odliv, počasie, zvieratá, stavba, PeerJS a podmorský svet ešte nie sú implementované ako kompletné systémy.
-- Automatické testy pokrývajú iba základné logické časti M1; nie celý browser runtime.
+- Automatické testy pokrývajú iba logické časti M1; nie celý browser runtime ani fyzickú ergonómiu dotykových tlačidiel.

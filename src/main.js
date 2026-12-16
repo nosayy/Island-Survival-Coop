@@ -4,6 +4,7 @@ import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
 import { collectNearbyResource } from "./systems/foraging.js";
+import { getMovementSpeed, getDodgeStep } from "./systems/movement.js";
 import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
 
@@ -22,6 +23,10 @@ const controls = setupControls();
 let last = performance.now();
 let toastTimer = 0;
 let actionLatch = false;
+let dodgeLatch = false;
+let dodgeRemaining = 0;
+let dodgeCooldown = 0;
+let dodgeDirection = { x: 0, y: 1 };
 let autosaveElapsed = 0;
 
 const toast = (message) => {
@@ -115,22 +120,45 @@ function frame(now) {
     + (keys.has("w") || keys.has("arrowup") ? -1 : 0)
     + (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
   const length = Math.hypot(x, y);
+  const movementAmount = Math.min(1, length);
   if (length > 1) {
     x /= length;
     y /= length;
   }
 
-  const speed = state.player.speed * (state.player.stealth ? 0.48 : 1);
-  const movement = resolveLandMovement(
-    state.island,
-    state.player.x,
-    state.player.y,
-    x * speed * dt,
-    y * speed * dt
-  );
+  const sprinting = input.sprint || keys.has("shift");
+  const speed = getMovementSpeed(state.player.speed, {
+    stealth: state.player.stealth,
+    sprinting
+  }) * movementAmount;
+
+  dodgeCooldown = Math.max(0, dodgeCooldown - dt);
+  if (input.dodge && !dodgeLatch && dodgeCooldown === 0) {
+    dodgeRemaining = 0.18;
+    dodgeCooldown = 1.1;
+    dodgeDirection = movementAmount > 0.05 ? { x, y } : state.player.facing;
+  }
+  dodgeLatch = input.dodge;
+
+  let movement;
+  if (dodgeRemaining > 0) {
+    const dashDt = Math.min(dt, dodgeRemaining);
+    const dash = getDodgeStep(dodgeDirection, state.player.speed, dashDt);
+    movement = resolveLandMovement(state.island, state.player.x, state.player.y, dash.x, dash.y);
+    dodgeRemaining = Math.max(0, dodgeRemaining - dt);
+  } else {
+    movement = resolveLandMovement(
+      state.island,
+      state.player.x,
+      state.player.y,
+      x * speed * dt,
+      y * speed * dt
+    );
+  }
+
   state.player.x = movement.x;
   state.player.y = movement.y;
-  if (length > 0.05) state.player.facing = { x, y };
+  if (movementAmount > 0.05) state.player.facing = { x, y };
 
   updateNeeds(state.player, dt);
   if (input.action && !actionLatch) {

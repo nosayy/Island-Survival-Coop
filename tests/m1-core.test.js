@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
 import { createInventory, addItem, weightOf, hasItems, spendItems } from "../src/systems/inventory.js";
 import { craft } from "../src/systems/crafting.js";
+import { getMovementSpeed, getDodgeStep } from "../src/systems/movement.js";
 import { findNearbyResource, collectNearbyResource } from "../src/systems/foraging.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 
@@ -211,4 +212,26 @@ test("invalid resource amounts are rejected without losing the resource", () => 
   assert.equal(result.ok, false);
   assert.deepEqual(state.inventory, before);
   assert.equal(state.collected.has("bad-stack"), false);
+});
+
+
+test("movement speed scales with joystick intent, stealth and sprint rules", () => {
+  assert.equal(getMovementSpeed(3.2), 3.2);
+  assert.equal(getMovementSpeed(3.2, { sprinting: true }), 5.28);
+  assert.equal(getMovementSpeed(3.2, { stealth: true }), 1.536);
+  assert.equal(getMovementSpeed(3.2, { stealth: true, sprinting: true }), 1.536);
+  assert.equal(getMovementSpeed(0, { sprinting: true }), 0);
+});
+
+test("dodge step normalizes direction and respects the requested frame duration", () => {
+  const step = getDodgeStep({ x: 3, y: 4 }, 2, 0.1);
+  assert.ok(Math.abs(Math.hypot(step.x, step.y) - 0.76) < 1e-10);
+  assert.ok(Math.abs(step.x - 0.456) < 1e-10);
+  assert.ok(Math.abs(step.y - 0.608) < 1e-10);
+});
+
+test("dodge step safely rejects invalid direction and timing", () => {
+  assert.deepEqual(getDodgeStep({ x: 0, y: 0 }, 3.2, 0.1), { x: 0, y: 0 });
+  assert.deepEqual(getDodgeStep({ x: 1, y: 0 }, 3.2, -1), { x: 0, y: 0 });
+  assert.deepEqual(getDodgeStep(null, 3.2, 0.1), { x: 0, y: 0 });
 });
