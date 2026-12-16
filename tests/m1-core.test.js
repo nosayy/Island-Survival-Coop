@@ -9,7 +9,7 @@ import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
 import { getNightOpacity, getTerrainPalette } from "../src/engine/renderer.js";
-import { clampCameraZoom, getPinchZoom, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
+import { clampCameraZoom, getPinchZoom, getCameraViewBounds, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
@@ -1470,6 +1470,19 @@ test("camera zoom clamps to a safe mobile range", () => {
   assert.equal(clampCameraZoom(0.1), MIN_CAMERA_ZOOM);
   assert.equal(clampCameraZoom(4), MAX_CAMERA_ZOOM);
   assert.equal(clampCameraZoom(Number.NaN), 1);
+});
+
+test("camera viewport bounds expand when zooming out and contract when zooming in", () => {
+  assert.deepEqual(getCameraViewBounds(800, 600, 1), {
+    left: 0, right: 800, top: 0, bottom: 600
+  });
+  const zoomOut = getCameraViewBounds(800, 600, 0.75);
+  assert.ok(zoomOut.left < 0 && zoomOut.right > 800);
+  assert.ok(zoomOut.top < 0 && zoomOut.bottom > 600);
+  const zoomIn = getCameraViewBounds(800, 600, 1.6);
+  assert.ok(zoomIn.left > 0 && zoomIn.right < 800);
+  assert.ok(zoomIn.top > 0 && zoomIn.bottom < 600);
+  assert.equal(getCameraViewBounds(0, 600, 1), null);
 });
 
 test("pinch distance scales camera zoom proportionally and respects limits", () => {
