@@ -1260,3 +1260,8 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Po úspešnom screenshot workflow skontrolovať hut-landscape a hut-portrait po zatvorení Build Mode; musí byť viditeľná celá strecha, steny, vstup a hráč.
 - [ ] Predchádzajúci artifact 105 zachytával stavbu ešte v Build Mode s ghost overlay; nepovažuje sa za finálne vizuálne overenie chatrče ani X-ray.
 - [ ] Samostatné Android overenie priehľadnosti prednej steny a interiéru zostáva povinné.
+
+
+### X-ray — exteriérová stena (2026-12-16)
+- [ ] Po úspešnom screenshot workflow overiť, že pri státí na dlaždici pred prednou stenou sa spriehľadní iba prekrývajúci panel; strecha a interiér zostanú skryté.
+- [ ] Vo vnútri chatrče overiť samostatný interiérový X-ray režim (strecha zmizne, predné steny ~25 %, zadné steny nepriehľadné).
