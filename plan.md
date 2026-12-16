@@ -40,7 +40,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Headless Chromium screenshoty Build Mode v portrait aj landscape vytvorené a vizuálne skontrolované; report pre obe rozlíšenia má errors []. Katalóg je kompaktný (~150 px) a akcie sú samostatne nad panelom.
 - [x] M1 CI: 177 testov, 177 úspešných, 0 zlyhaní (commit d5fa5c74).
 - [x] GitHub Pages deployment úspešný (commit d5fa5c74).
-- [ ] Dodatočná geometrická kontrola screenshot pipeline (neprekrývanie panelu, joysticku a akcií) ešte beží.
+- [x] Dodatočná geometrická kontrola prešla: panel končí pri spodnom okraji, joystick aj akčný pás zostávajú nad panelom bez prekrytia (screenshot run 49892731170, artifact island-survival-screenshots-79).
 - [ ] Fyzické Android overenie používateľom; headless Chromium nie je náhrada skutočného dotykového zariadenia.
 
 **Dotknuté moduly:** src/systems/building.js, src/ui/buildUI.js, src/engine/iso.js, src/engine/renderer.js, src/main.js, index.html, style.css, scripts/capture-screenshots.mjs, tests/m1-core.test.js.
