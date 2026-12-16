@@ -36,6 +36,7 @@
         <button type="button" data-building-type="wall">Stena · 2 drevo</button>
         <button type="button" data-building-type="door">Dvere · 3 drevo</button>
         <button type="button" data-building-type="roof">Strecha · 3 drevo</button>
+        <button type="button" data-building-type="chest">Truhlica · 5 drevo</button>
       </div>
       <div class="build-footer"><span id="build-info">Vyber miesto na stavbu.</span><button id="build-rotate" type="button">Otočiť ↻</button></div>
     </section>
@@ -79,6 +80,16 @@
             </div>
           </section>
         </div>
+      </div>
+    </section>
+    <section id="storage-screen" class="storage-screen" hidden aria-label="Truhlica">
+      <div class="storage-window">
+        <header class="inventory-header">
+          <div><b>DREVENÁ TRUHLICA</b><small>Presuň predmety jedným ťuknutím</small></div>
+          <span id="storage-capacity">0 / 30 miest</span>
+          <button id="storage-close" class="small-button" type="button">Zavrieť ✕</button>
+        </header>
+        <div id="storage-items" class="storage-items"></div>
       </div>
     </section>
     <nav class="hotbar" aria-label="Rýchly panel">
