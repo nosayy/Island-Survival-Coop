@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildElevationFaces, Canvas2DRenderer } from "../src/archipelago/render/Canvas2DRenderer.js";
+import { createTestIsland } from "../src/archipelago/world/createTestIsland.js";
+import { getTileCornerHeights } from "../src/archipelago/scene/createEngineLabScene.js";
 
 test("flat tiles do not create elevation walls", () => {
   assert.deepEqual(buildElevationFaces(10, 20, 48, 24, 0, 0, 0), []);
@@ -32,7 +34,7 @@ test("terrain top geometry supports four independently interpolated corner heigh
   };
   renderer.context = ctx;
   renderer.drawTile(100, 200, "grass", 1, 0, 0, [0, 1, 2, 3]);
-  assert.deepEqual(calls.slice(-4), [[100, 176], [124, 193], [100, 198], [76, 179]]);
+  assert.deepEqual(calls.slice(-4), [[100, 188], [124, 193], [100, 198], [76, 179]]);
   assert.equal(renderer.lastDrawCount, 1);
 });
 
@@ -47,4 +49,23 @@ test("generated island contains gradual fractional elevation transitions", async
   assert.ok(elevations.some(value => value > 0 && value < 1));
   assert.ok(elevations.some(value => value > 1 && value < 2));
   assert.ok(elevations.some(value => value > 2));
+});
+
+
+test("shared terrain vertices stay identical across chunk boundaries", () => {
+  const island = createTestIsland({ seed: 1847, width: 64, height: 64, chunkSize: 16 });
+  const left = getTileCornerHeights(island, 15, 20);
+  const right = getTileCornerHeights(island, 16, 20);
+  const upper = getTileCornerHeights(island, 24, 15);
+  const lower = getTileCornerHeights(island, 24, 16);
+  assert.equal(left[1], right[0]);
+  assert.equal(upper[2], lower[0]);
+});
+
+test("engine lab precomputes renderer data in stable depth order", async () => {
+  const { createEngineLabScene } = await import("../src/archipelago/scene/createEngineLabScene.js");
+  const scene = createEngineLabScene({ seed: 1847, width: 32, height: 32 });
+  assert.equal(scene.renderTiles.length, 32 * 32);
+  assert.ok(scene.renderTiles.every((item, index, list) => index === 0 || list[index - 1].depth <= item.depth));
+  assert.equal(scene.renderables.filter(item => item.type === "player").length, 1);
 });

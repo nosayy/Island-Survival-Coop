@@ -828,3 +828,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Regresné testy kontrolujú polohu hornej hrany, výšku bočných stien a potlačenie stien pri malých rozdieloch.
 - [ ] Vizuálne overiť útesy v nových automatických screenshotoch a na fyzickom Androide.
 - [ ] Ďalej doplniť samostatnú priechodnosť/kolízie svahov a útesov; renderovaná výška zatiaľ neurčuje pohyb hráča.
+
+
+### Archipelago Engine Lab — oprava kontinuity a výkonu (2026-12-16)
+- [x] Výšky spoločných vrcholov sa počítajú v kanonickom poradí svetových súradníc; susedné bunky na hranici chunkov dostávajú bitovo rovnakú výšku vrcholu.
+- [x] Povrchové polygóny dostali minimálne prekrytie proti subpixelovým antialiasingovým trhlinám pri zoome; odstránený vnútorný obrys každej dlaždice, ktorý vytváral falošný dojem rozpojených buniek.
+- [x] Render dáta dlaždíc a objektov sa predpočítajú raz pri vytvorení scény; pan/zoom už neopakuje susedské lookupy, výpočty rohov, alokácie render polí ani depth sort.
+- [x] Render sa plánuje iba po zmene (dotyk, zoom, resize, návrat z pozadia); neprebieha nekonečná requestAnimationFrame slučka v nečinnosti.
+- [x] Metriky rozlišujú FPS počas pohybu kamery a čas posledného renderu; predchádzajúce FPS meralo obnovovaciu frekvenciu RAF, nie skutočné vykresľovanie.
+- [x] Doplnené regresné testy spoločných vrcholov na hraniciach chunkov a predpočítaných render dát.
+- [ ] CI musí potvrdiť testy a screenshot workflow; Android FPS a vizuálna kontinuita zostávajú fyzickým testom používateľa.

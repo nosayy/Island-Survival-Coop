@@ -1318,3 +1318,11 @@ Táto stránka je izolovaný technický prototyp, nie súčasť bežného herné
 - [ ] Bočné steny sa napájajú bez medzier na susedné steny a pri rôznych úrovniach zoomu.
 - [ ] Skontrolovať prekrytie objektov a postavy pred/za útesom.
 - [ ] Fyzický Android test a kontrola výkonu zostávajú nevykonané.
+
+
+## Archipelago Engine Lab — kontinuita chunkov a FPS (2026-12-16)
+- [ ] Po deployi priblížiť a oddialiť ostrov viackrát; povrch musí zostať súvislý bez svetlých/tmavých medzier medzi bunkami.
+- [ ] Pri pomalom a rýchlom pinch zoome sa nesmú objaviť rozchádzajúce sa hranice chunkov.
+- [ ] Pri ťahaní kamery sledovať FPS počas pohybu a čas renderu (ms); metriky už neukazujú iba obnovovaciu frekvenciu nečinného RAF.
+- [ ] Po zastavení kamery sa scéna nesmie zbytočne prekresľovať.
+- [ ] Overiť landscape aj portrait orientáciu na fyzickom Androide; automatické CI screenshoty nenahrádzajú GPU/performance test zariadenia.

@@ -92,14 +92,21 @@ export class Canvas2DRenderer {
       [x, baseY + halfH - corners[2] * step],
       [x - halfW, baseY - corners[3] * step]
     ];
+    // Expand the surface by a fraction of a CSS pixel. Separate antialiased
+    // polygon fills can otherwise expose hairline gaps when the camera zooms.
+    const centerX = points.reduce((sum, point) => sum + point[0], 0) / 4;
+    const centerY = points.reduce((sum, point) => sum + point[1], 0) / 4;
+    const coverage = 0.45;
+    const coveredPoints = points.map(([px, py]) => {
+      const dx = px - centerX, dy = py - centerY;
+      const length = Math.hypot(dx, dy) || 1;
+      return [px + dx / length * coverage, py + dy / length * coverage];
+    });
     ctx.beginPath();
-    points.forEach(([px, py], index) => index ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+    coveredPoints.forEach(([px, py], index) => index ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
     ctx.closePath();
     ctx.fillStyle = palette[material] ?? palette.grass;
     ctx.fill();
-    ctx.strokeStyle = "rgba(12,30,30,.16)";
-    ctx.lineWidth = 0.7;
-    ctx.stroke();
     this.lastDrawCount += 1;
   }
   drawTree(x, y, scale = 1) {
