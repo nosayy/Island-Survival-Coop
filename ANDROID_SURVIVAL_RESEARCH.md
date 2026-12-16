@@ -46,9 +46,9 @@ Rozsah: verejne dostupné Android hry a ich deklarované funkcie na Google Play;
 3. **Zmysluplná výbava:** sekera funguje, ale durability; oštep nemá bojové použitie, lebo boj patrí až do M3.
 4. **Ostrovná progresia:** nemáme Ring 1 ostrovy, odlišné biomy, príliv/odliv a cestovné ciele.
 5. **Loď ako mobilná základňa:** plť ešte nemá plnohodnotné moduly, opravu/poškodenie, vlečnú sieť a následnú skutočnú Tier 2 plachetnicu.
-6. **Príbeh a orientácia:** landmarky sú základ, ale chýba plnohodnotná mapa ostrovov, zápisník/úlohy a zmysluplné značky cieľov.
-7. **Crafting progresia:** chýbajú pracovné stanice, koža/batoh, sušenie/údenie, rybolov, potápanie a technologické stupne.
-8. **Android UX:** súčasné ovládacie prvky sú miestami menšie než odporúčaných 48 dp; horný panel a päťslotový hotbar potrebujú čitateľnejšie škálovanie a bezpečné okraje.
+6. **Príbeh a orientácia:** štartovací ostrov má mapu s polohou hráča a objavenými landmarkmi; plnohodnotná mapa súostrovia, zápisník/úlohy a značky vzdialených cieľov ešte chýbajú.
+7. **Crafting progresia:** prvý crafting má samostatnú obrazovku, kategórie a čitateľné náklady receptov; stále chýbajú pracovné stanice, koža/batoh, sušenie/údenie, rybolov, potápanie a technologické stupne.
+8. **Android UX:** nový responzívny HUD a samostatný crafting panel sú implementované s minimálnymi rozmermi hlavných ovládacích cieľov; skutočná čitateľnosť, bezpečné okraje a ergonomika zostávajú otvorené do fyzického Android testu.
 9. **Vizuálna jednota:** renderer je zatiaľ jednoduchý greybox/štýlový placeholder. Potrebujeme jednotné izometrické proporcie, materiály, tiene, siluety, animácie a čitateľnosť interakčných objektov.
 10. **Save a menu:** tri save sloty, export/import a robustný návrat po lifecycle zmenách ešte nie sú hotové.
 
@@ -61,7 +61,7 @@ Rozsah: verejne dostupné Android hry a ich deklarované funkcie na Google Play;
 - Materiály: konzistentné svetlo z jedného smeru, jemné ambientné tiene, kontaktný tieň pod objektom, materiálové variácie a mierne opotrebovanie.
 - Interakcie: objekt má jemný svetelný/obrysový stav pri dosahu; world-space ikona len pri relevantnej vzdialenosti; žiadne trvalé veľké menovky nad všetkým.
 - Animácie: voda, palmy, oheň, zber, nástroj a zvieratá musia mať krátke, čitateľné pohyby; žiadne dekoratívne animácie, ktoré znižujú FPS.
-- Paleta: prírodné ostrovné farby, sýtosť kontrolovaná; UI používa tmavé priesvitné panely a jednu akcentovú farbu. Výstrahy majú samostatnú významovú farbu.
+- Paleta: prírodné ostrovné farby s kontrolovanou sýtosťou; UI používa tmavú morskú zelenomodrú, pieskový/zlatistý akcent a tlmenú listovú zelenú. Výstrahy majú samostatné významové farby a musia zostať čitateľné na dennom aj nočnom pozadí.
 - UI sa nesmie kresliť ako súčasť terénnej textúry; HUD je oddelená vrstva.
 
 ### Dotykové pravidlá
@@ -136,3 +136,22 @@ Rozsah: verejne dostupné Android hry a ich deklarované funkcie na Google Play;
 - **Last Day on Earth: Survival:** oficiálny popis rozhrania jasne rozlišuje minimapu, editáciu základne, rýchle sloty, útok, interakciu, stealth, inventár a joystick. Pre náš HUD z toho vyplýva oddelenie pohybu, kontextovej akcie a rýchlej výbavy, nie kopírovanie množstva ikon a obrazoviek.
 - **Naše rozhodnutie:** landscape je primárny gameplay layout a musí byť kompaktnejší; portrait dostane väčšie palcové ovládanie a vertikálne survival indikátory. HUD nesmie zabrať stred herného sveta.
 - Zdroje: DYSMANTLE Google Play https://play.google.com/store/apps/details?id=com.the10tons.dysmantle ; Last Day on Earth UI help https://kefirgames.helpshift.com/hc/en/5-last-day-on-earth/faq/355-game-interface/ ; Last Day on Earth Google Play https://play.google.com/store/apps/details?id=zombie.survival.craft.z
+
+
+## 9. Nadväzujúci audit craftingu, mapy a farebnosti (2026-12-16)
+
+### Referencie a princípy
+- **Last Day on Earth:** oddeliť rýchle herné akcie, hotbar, interakciu, stealth a vstup do stavby; crafting má byť dostupný bez miešania s každou inventárnou akciou. Oficiálny popis rozhrania: https://kefirgames.helpshift.com/hc/en/5-last-day-on-earth/faq/355-game-interface/
+- **TEGRA: Zombie survival island:** rozlišovať minimapu a veľkú mapu; veľká mapa má zobrazovať celý preskúmaný priestor, umožniť vlastné značky a filtre. Zdroj: https://play.google.com/store/apps/details?id=com.avegagames.magic.craft.survival
+- **Artika: Pixel Survival RPG:** mobilné ovládanie a HUD sa majú prispôsobovať portrait/landscape, veľkosti tlačidiel a používateľským preferenciám; mapa používa fog-of-war. Zdroj: https://play.google.com/store/apps/details?id=com.MaarcoDev.Artika
+
+### Rozhodnutia pre Archipelago Survival
+- Crafting je samostatná obrazovka, nie dlhý zoznam na spodku inventára. Kategórie sú Všetko, Nástroje, Zbrane, Prežitie a Plavidlá.
+- Recepty zobrazujú ikonu výsledku, názov, jednotlivé náklady a vlastnené množstvo; dostupné recepty sú vizuálne zvýraznené. Chýbajúce suroviny a plná nosnosť musia byť zrozumiteľné ešte pred stlačením.
+- Mapa štartovacieho ostrova používa námorný atlasový vizuál: hlboká voda, jemné hĺbkové kružnice, prirodzené odtiene terénu, svetlá pobrežná linka, poloha hráča a objavené miesta. Skryté landmarky sa nikdy nezobrazujú pred objavením; mapová stopa je samostatný stav.
+- Farebný systém HUD-u: tmavá morská zelenomodrá ako základ, piesková/zlatistá ako orientačný akcent, listová zelená pre dostupné/pozitívne stavy a samostatné významové farby pre nebezpečenstvo.
+- Aktívna ikona stavby musí mať stabilný vizuálny stav a prístupné `aria-pressed`; prepínanie nesmie prepísať SVG obsah tlačidla.
+- Teplota sa v Dynamic Pill zobrazuje v °C. Aktuálne ide o mapovanie existujúcej tepelnej hodnoty 0–100 do zobrazovacieho rozsahu −5 až 35 °C; skutočná okolité teplota, počasie a ich gameplay dôsledky patria do neskoršieho survival/počasového systému.
+
+### Akceptačné pravidlo
+Automatické testy overujú výpočty a stavové prepínače; farby, čitateľnosť, mapové proporcie, craft panel, portrait/landscape a dotykové ovládanie sa odškrtávajú až po fyzickom teste na Androide.
