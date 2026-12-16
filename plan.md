@@ -189,7 +189,7 @@ Pravidlo progresie: predchádzajúci stupeň plavidla sa prestavuje na ďalší;
 - [x] Viewport culling v renderer-i.
 - [ ] Offscreen Canvas cache terénu.
 - [x] Samostatný `src/engine/lighting.js`: prechod deň/noc, nočné lokálne osvetlenie okolo hráča a opakovateľný FOV výpočet pre entity. AI/prekážky zatiaľ nie sú súčasťou M1.
-- [x] Save/load v1 normalizuje poškodené polia a odmieta poškodený alebo nepodporovaný JSON formát; automatické ukladanie každých 15 sekúnd, pri skrytí stránky a pri opustení stránky.
+- [x] Save/load v2 normalizuje poškodené polia, odmieta nepodporovaný JSON a zachováva kompatibilitu so starými save v1; ukladá aj predmety položené na zemi. Automatické ukladanie každých 15 sekúnd, pri skrytí stránky a pri opustení stránky.
 - [ ] Cieľ výkonu 60 FPS na mobilných zariadeniach; merať výkon na reálnom Androide.
 - [x] GitHub Actions automatické M1 testy používajú Node.js 24.
 - [x] GitHub Pages deployment je nakonfigurovaný; úspešné nasadenie bolo potvrdené na commite 3407f5a.
@@ -307,6 +307,9 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Nový blok One-Tap Smart Inventory: 50/50 UI, karty okolia a batohu, vyzdvihnutie/položenie jedným ťuknutím, hromadné zobrať užitočné; položené predmety sú viditeľné vo svete a ukladajú sa do Save v2 s kompatibilitou Save v1.
 - GitHub Actions `M1 core checks` na commite `8e29fb2`: úspešné, 29 testov / 29 pass / 0 fail, Node.js 24.22.3 (run `49712736994`).
 - GitHub Pages deploy na commite `8e29fb2`: úspešný (run `49712737079`).
+- Commit `f975077`: One-Tap Smart Inventory 50/50, presun predmetov jedným ťuknutím, položenie a vyzdvihnutie predmetov zo zeme; save v2 s migráciou v1.
+- Commit `2616989`: oprava obnovenia poradového ID položených predmetov po načítaní save.
+- GitHub Actions na commite `2616989`: M1 core checks úspešné, 42/42 testov (run `49713826238`); GitHub Pages deploy úspešný (run `49713826347`).
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ### Najbližšie presné úlohy
