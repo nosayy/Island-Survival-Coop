@@ -11,7 +11,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/s
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
-import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, expandRaft, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
+import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
 import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
@@ -1179,4 +1179,33 @@ test("expanding an occupied raft keeps the player centered on the larger deck", 
   assert.equal(expandRaft(state, raft).ok, true);
   assert.equal(state.player.x, 4.5);
   assert.equal(state.player.y, 4.5);
+});
+
+
+test("raft anchor toggles nearby or aboard and blocks paddling until released", () => {
+  const raft = { id: "placed-90", type: "raft", size: 2, x: 2, y: 2 };
+  const state = {
+    player: { x: 3, y: 3, facing: { x: 0, y: 1 } },
+    island: { size: 10, landKeys: new Set() },
+    placedObjects: [raft], activeRaftId: raft.id
+  };
+  assert.deepEqual(setRaftAnchored(state, raft), { ok: true, raft, anchored: true });
+  assert.equal(moveRaft(state, raft, 0.5, 0).reason, "anchored");
+  assert.deepEqual({ x: raft.x, y: raft.y }, { x: 2, y: 2 });
+  assert.equal(disembarkRaft(state).ok, true);
+  assert.equal(raft.anchored, true);
+  assert.equal(setRaftAnchored(state, raft).ok, true);
+  assert.equal(raft.anchored, false);
+  assert.equal(boardRaft(state, raft).ok, true);
+  assert.equal(moveRaft(state, raft, 0.5, 0).ok, true);
+});
+
+test("raft cannot be anchored from outside interaction range", () => {
+  const raft = { id: "placed-91", type: "raft", x: 2, y: 2 };
+  const state = {
+    player: { x: 8, y: 8 }, island: { size: 12, landKeys: new Set() },
+    placedObjects: [raft], activeRaftId: null
+  };
+  assert.equal(setRaftAnchored(state, raft).reason, "too_far");
+  assert.equal(raft.anchored, undefined);
 });
