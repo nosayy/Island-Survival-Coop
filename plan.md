@@ -180,3 +180,4 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Hotfix hotbaru: doplnený chýbajúci obslužný kód kliknutia na tlačidlá Slot 1–4. Priradenie volá `assignHotbarItem`, aktualizuje aktívny slot, UI a Save; predchádzajúci HTML mal tlačidlá, ale kliknutie nebolo spracované.
 
 - Oprava M1.3 krabiej pasce: po craftingu sa pasca automaticky označí v inventári, takže sa hneď zobrazí tlačidlo „Umiestniť pascu“; doplnené testy pobrežného umiestnenia a odmietnutia vnútrozemia.
+- Hotfix úvodnej fázy: po dokončení všetkých štyroch tutoriálových receptov sa informačný panel skryje úplne; dokončený stav zostáva uložený a ochrana sa nevzťahuje na ďalšiu hru.
