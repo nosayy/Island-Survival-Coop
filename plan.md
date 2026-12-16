@@ -45,7 +45,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [~] Save/load: automatické testy existujú; treba potvrdiť obnovenie po reload a úplnom zatvorení prehliadača.
 - [ ] Inventárne karty ešte nemajú finálne ikony, čerstvosť/trvanlivosť ani kontextovú akčnú lištu (jesť/návnada/presun).
 - [ ] Otvorený inventár blokuje pohyb hráča, ale herný čas a potreby zatiaľ pokračujú.
-- [ ] Skrytie/minimalizácia stránky uloží hru, ale singleplayer nie je explicitne pozastavený; požiadavka „okamžitá pauza + save“ nie je splnená.
+- [~] Pauza pri skrytí stránky je implementovaná a automaticky pokrytá nepriamymi lifecycle hookmi; fyzické prepnutie aplikácie na Android zariadení ešte treba overiť.
 - [ ] Kontextové tlačidlo má zatiaľ statický text „ZOBRAŤ“, nie situačne meniace sa akcie.
 - [ ] Hotbar má štyri vizuálne sloty, ale sloty zatiaľ neovládajú použitie predmetov.
 - [ ] Základné survival bary zatiaľ nereprezentujú plnohodnotný systém úpalu, podchladenia, zranení, otravy a stamina.
@@ -53,7 +53,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 
 ## Aktuálne priority — poradie sa nemení bez dôvodu
 1. **M1 stabilizácia a mobilné overenie.** Overiť pohyb, kolízie, zber, inventár a save/load na Androide; opraviť iba potvrdené chyby.
-2. **M1 povinné chýbajúce nástroje/UX.** Skrytý Debug/God-Mode panel (suroviny, deň/noc, heal, teleport), skutočná pauza pri skrytí stránky a situačné kontextové tlačidlo. Pridať testy.
+2. **M1 situačné kontextové tlačidlo.** Nahradiť statický text akciou podľa najbližšieho objektu a aktuálnej výbavy; pridať testy.
 3. **M1 dokončenie hernej slučky.** Oštep a jeho recept, jasný krátky tutoriál, prvá plť a podmienka ukončenia ochrany; vizuálny zvukový radar podľa rozsahu M1.
 4. **M1 One-Tap UX dokončenie.** Kontextové akcie karty, ikony a príprava polí pre trvanlivosť; neimplementovať kazenie jedla skôr než existujú jedlá a časové pravidlá.
 5. **M2 – stavba a plavba.** Ghost Placement, steny/dvere/truhlice, priehľadnosť interiéru, pohyblivá modulárna plť, more a ďalšie ostrovy, príliv/odliv; potom Tier 2 plachetnica.
