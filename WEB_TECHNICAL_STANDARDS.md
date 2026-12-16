@@ -75,7 +75,7 @@ This document records the web-platform practices that should guide implementatio
 - Use localStorage only for small preferences or tiny state. Consider IndexedDB for larger structured saves, multiple save slots, asset metadata, or future world data; migrate only with tests and a clear rollback plan.
 - Keep save writes atomic where possible: prepare and validate the new snapshot before replacing the previous valid save.
 - Provide export/import for player-controlled backups and validate imported JSON before applying it.
-- A service worker may cache the static shell and versioned assets for offline launch. Never cache mutable multiplayer/session responses as if they were immutable game assets.
+- A service worker may cache the static shell and versioned assets for offline launch. Service workers require a secure context (HTTPS, with localhost for development) and have no DOM access. Never cache mutable multiplayer/session responses as if they were immutable game assets.
 - Handle quota errors, unavailable storage, corrupted saves, and interrupted writes without silently destroying a valid save.
 
 ## 8. Audio and visibility lifecycle
@@ -132,6 +132,8 @@ Primary and authoritative references consulted:
 - [MDN Page Visibility API](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API)
 - [MDN IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
 - [MDN PWA caching](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching)
+- [MDN Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
+- [MDN Web Audio best practices](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices)
 - [MDN WebRTC data channels for games](https://developer.mozilla.org/en-US/docs/Games/Techniques/WebRTC_data_channels)
 - [OWASP JavaScript and TypeScript security cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/JavaScript_and_TypeScript_Security_Cheat_Sheet.html)
 
