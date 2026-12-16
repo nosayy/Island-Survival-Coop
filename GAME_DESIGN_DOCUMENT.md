@@ -45,8 +45,8 @@ Hráč sa zobudí ako stroskotanec na malom opustenom ostrove bez výbavy. Cieľ
   * *Zlomenina / Podvrtnutie:* Zákaz šprintu, -50 % rýchlosť. Liečba: **Dlaha** (palice + povraz).
   * *Otrava jedlom/vodou:* Zvracanie, dehydratácia. Liečba: **Živočíšne uhlie** z ohniska + čistá voda.
 * **Váha a Nosnosť:**
-  * Bez batohu (len vrecká): **8 kg**.
-  * Kožený batoh (Tier 1): **18 kg** | Zosilnený batoh (Tier 2): **28 kg** | Exo-rám (Tier 3): **45 kg**.
+  * Začiatočná nosnosť bez batohu: **16 kg**.
+  * Kožený batoh (Tier 1): **26 kg** | Zosilnený batoh (Tier 2): **36 kg** | Exo-rám (Tier 3): **45 kg**.
   * Preťaženie spomaľuje chôdzu a bráni v úskoku.
 * **Kazenie jedla a Konzervovanie:**
   * Surové mäso sa pokazí za 1 deň -> **Udiareň** (vydrží 7 dní) alebo **Solenie** (trvanlivé).
@@ -404,10 +404,10 @@ Cieľ: približne 85 % displeja ponechať pre hru; ovládanie musí byť palcov�
 ### 12.6 Cieľový crafting strom
 
 - **Tier 1 — pláž a základné prežitie:** kamenná sekera, kamenný krompáč, pazúrikový nôž, drevená lopata; drevený oštep, prak a projektily, fakľa; listový klobúk, vláknový obväz, dlaha, krabia pasca a prútiková udica.
-- **Tier 2 — lov, koža a železo:** batoh +10 kg (cieľ 18 kg celkom), zosilnený batoh +20 kg (28 kg celkom), kožená ochrana a plášť; luk, šípy, mačeta, čeľusťová pasca a harpúna; údené mäso (7 dní), solené ryby, bylinná masť, živočíšne uhlie a rybí olej.
+- **Tier 2 — lov, koža a železo:** batoh +10 kg (cieľ 26 kg celkom), zosilnený batoh +20 kg (36 kg celkom), kožená ochrana a plášť; luk, šípy, mačeta, čeľusťová pasca a harpúna; údené mäso (7 dní), solené ryby, bylinná masť, živočíšne uhlie a rybí olej.
 - **Tier 3 — Tech a elektronika:** kladková kuša, EMP šípy/granáty, šokový oštep a svetlica; exoskeletový rám (45 kg celkom), potápačská maska a kyslík, termovízia a páčidlo; Tech-pes (+6 slotov), solárne články, batériový blok a elektrické pasce.
 - **Tier 4 — námorné a hlbinné stroje:** motor, elektrický navijak, svetlomet a harpúnová veža; mini-ponorka pre dvoch, sonar, podvodný rezák a EMP torpéda/harpúny.
-- Nosnosť bez batohu 8 kg; cieľové stupne 18/28/45 kg. Zmeny nosnosti musia rešpektovať existujúce uložené inventáre a bezpečnú migráciu.
+- Začiatočná nosnosť bez batohu 16 kg; cieľové stupne 26/36/45 kg. Zmeny nosnosti musia rešpektovať existujúce uložené inventáre a bezpečnú migráciu.
 
 ### 12.7 Survival, ekosystém a taktika
 
