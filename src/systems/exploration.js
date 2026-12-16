@@ -28,7 +28,8 @@ export function findNearbyLandmark(state, range = INTERACTION_RANGE) {
   let nearest = null;
   let nearestDistance = range;
   for (const landmark of state.island.landmarks) {
-    if (!landmark || !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y)) continue;
+    if (!landmark || landmark.type !== "wreck" ||
+        !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y)) continue;
     const distance = Math.hypot(landmark.x - state.player.x, landmark.y - state.player.y);
     if (distance <= nearestDistance) {
       nearest = landmark;
