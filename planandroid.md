@@ -1174,4 +1174,4 @@ Tieto body sú zatiaľ automaticky/zdrojovo overované, nie fyzicky potvrdené n
 - [ ] CI testy pokryjú šablóny, spotrebu z truhlíc, demoláciu a Save/Load.
 
 ### Známe zatiaľ neimplementované karty
-Sušiak na kožu, zberač vody, posteľ, samostatné kormidlo a plachta sú označené ČOSKORO. Nie sú pripravené na Android test, kým nedostanú recepty, dátový model a skutočnú funkciu.
+Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo, plachta a samostatná kotva sú označené ČOSKORO. Nie sú pripravené na Android test, kým nedostanú recepty, dátový model a skutočnú funkciu.
