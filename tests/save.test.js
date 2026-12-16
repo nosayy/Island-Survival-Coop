@@ -103,7 +103,7 @@ test("save/load migrates version 2 data and initializes tutorial progress", () =
     seed: 1847, collected: [], worldTime: 0, groundItems: []
   }));
   const loaded = loadGame();
-  assert.equal(loaded.version, 9);
+  assert.equal(loaded.version, 10);
   assert.deepEqual(loaded.tutorial, { crafted: [] });
 });
 
@@ -191,7 +191,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 9);
+  assert.equal(loaded.version, 10);
   assert.deepEqual(loaded.placedObjects, state.placedObjects);
 
   installStorage(JSON.stringify({
@@ -218,7 +218,7 @@ test("save/load preserves building pieces and filters malformed structure record
   };
   assert.equal(saveGame(state), true);
   assert.deepEqual(loadGame().buildings, [
-    ...state.buildings.slice(0, 3),
+    ...state.buildings.slice(0, 2).map((piece) => ({ ...piece, upgradeLevel: 1 })),\n    state.buildings[2],
     { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: {
       wood: 3, stone: 2, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0,
       spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
@@ -250,7 +250,7 @@ test("save/load preserves chest contents and clamps storage capacity", () => {
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 9);
+  assert.equal(loaded.version, 10);
   assert.deepEqual(loaded.buildings[0].storage, {
     wood: 30, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0,
     spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
@@ -280,7 +280,7 @@ test("save/load preserves active raft boarding state and raft heading", () => {
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 9);
+  assert.equal(loaded.version, 10);
   assert.equal(loaded.activeRaftId, raft.id);
   assert.deepEqual(loaded.placedObjects[0].heading, { x: 0, y: -1 });
 });
