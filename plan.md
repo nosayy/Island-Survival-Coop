@@ -637,3 +637,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Vizuálne hodnotenie hernej scény sa vykoná až po otvorení vytvorených obrázkov; headless Chromium emuluje rozmery/touch, nie skutočný Android GPU ani fyzické zariadenie.
 
 - Prvý CI beh screenshotov (`49885080957`) zlyhal počas inštalácie Playwright/Chromium; zatiaľ nevznikli screenshoty. Inštalácia bola rozdelená na samostatné kroky a odstránené automatické doinštalovanie systémových balíkov, aby sa presne odhalil prípadný ďalší problém.
+
+
+### Vizuálny blok 2 — oprava survival HUD v landscape (2026-12-16)
+
+- [x] Automatické screenshoty prvýkrát úspešne vytvorené cez Playwright v pripravenom Chromium kontajneri; artifact run `49885513271`.
+- [x] Pri kontrole landscape screenshotu potvrdené prekrývanie názvov a hodnôt potrieb. Príčina: desktop/landscape HUD používal príliš úzke kruhové stĺpce, pričom textové štítky pretekali do susedných položiek.
+- [x] `style.css`: v landscape od šírky 601 px sú potreby v kompaktnej karte 2×2; názov/hodnota a horizontálny meter sú v samostatných riadkoch. Portrait pravidlá a herná logika sa nemenili.
+- [ ] Nový screenshot po oprave ešte čaká na dokončenie Actions run `49886060941`; vizuálny výsledok sa nesmie označiť ako potvrdený, kým sa nový artifact neotvorí.
+- Kódový commit: `ce0dd9e5af0b4091204caffe57a8e04a33dc57d1`. CI, deploy a screenshot run sa ešte vykonávajú.
