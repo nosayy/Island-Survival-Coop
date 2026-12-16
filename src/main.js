@@ -14,7 +14,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
+import { getBuildingPreview, getOffsetBuildPosition, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { getPinchZoom, clampCameraZoom } from "./engine/camera.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
@@ -754,8 +754,9 @@ function setBuildMode(enabled) {
   document.querySelector("#build-toggle").classList.toggle("selected", buildMode);
   document.querySelector("#build-toggle").textContent = buildMode ? "Zavrieť stavbu" : "Stavať";
   if (buildMode) {
-    updateBuildingPreview(state.player.x, state.player.y);
-    toast("Stavebný režim: vyber diel a ťukni na miesto v dosahu.");
+    const target = getOffsetBuildPosition(state.player, 2);
+    updateBuildingPreview(target.x, target.y);
+    toast("Stavebný režim: náhľad je dve dlaždice pred tebou. Ťukni na miesto v dosahu.");
   } else {
     buildPreview = null;
     state.buildPreview = null;
