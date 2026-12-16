@@ -83,6 +83,21 @@ export function createIsland(seed = 1847, size = 38) {
     });
   }
 
+  const cacheSite = tiles
+    .filter((tile) => tile.type === "grass" && Math.hypot(tile.x - center, tile.y - center) >= 4)
+    .filter((tile) => landmarks.every((point) => Math.hypot(tile.x - point.x, tile.y - point.y) >= 4))
+    .sort((a, b) =>
+      Math.abs(Math.hypot(a.x - center, a.y - center) - 7) -
+      Math.abs(Math.hypot(b.x - center, b.y - center) - 7) ||
+      a.y - b.y || a.x - b.x
+    )[0];
+  if (cacheSite) {
+    landmarks.push({
+      id: "cache-1", type: "cache", x: cacheSite.x, y: cacheSite.y,
+      name: "Zakopaná skrýša", requiresDiscovery: "lookout-1"
+    });
+  }
+
   return { seed, size, tiles, resources, landKeys, landmarks };
 }
 
