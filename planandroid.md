@@ -320,3 +320,9 @@ Príprava: spusti hru, vyrob plť a priblíž sa k nej; ovládanie kotvy je v in
 - [ ] Staré uloženia s plťou 2×2 alebo 3×3 zostanú nezmenené.
 
 Poznámka: bežná hra zatiaľ nevyrába Tier 2. Test obdĺžnikového trupu je technická príprava; neobchádzaj chýbajúce materiálové a crafting závislosti.
+
+
+### M2.6 — automatické overenie
+- CI run 49802626182: **117/117 testov úspešných**.
+- GitHub Pages deployment run 49802626889: úspešný.
+- Android položky vyššie zostávajú nezaškrtnuté až do osobného testu.
