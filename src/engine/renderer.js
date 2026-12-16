@@ -127,6 +127,71 @@ function drawTerrainTile(ctx, x, y, tile) {
   ctx.restore();
 }
 
+
+function drawOceanBackground(ctx, width, height) {
+  const gradient = ctx.createRadialGradient(
+    width * 0.48, height * 0.42, Math.min(width, height) * 0.08,
+    width * 0.5, height * 0.5, Math.max(width, height) * 0.78
+  );
+  gradient.addColorStop(0, "#5799a3");
+  gradient.addColorStop(0.52, "#397f91");
+  gradient.addColorStop(1, "#245969");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+
+  // Quiet, screen-space water texture: restrained enough to keep gameplay readable.
+  ctx.save();
+  ctx.globalAlpha = 0.13;
+  ctx.strokeStyle = "#b8d9d2";
+  ctx.lineWidth = 1;
+  const spacing = 46;
+  const offset = 23;
+  for (let y = -spacing; y < height + spacing; y += spacing) {
+    for (let x = -spacing; x < width + spacing; x += spacing) {
+      const waveX = x + ((Math.floor(y / spacing) % 2) * offset);
+      ctx.beginPath();
+      ctx.moveTo(waveX - 8, y + 3);
+      ctx.quadraticCurveTo(waveX, y - 2, waveX + 9, y + 2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawShoreline(ctx, x, y, tile, landKeys) {
+  if (tile.type !== "sand") return;
+  const edges = [
+    { dx: 1, dy: 0, a: [TILE_W / 2 - 1, 1], b: [-1, TILE_H / 2 - 1] },
+    { dx: -1, dy: 0, a: [-TILE_W / 2 + 1, -1], b: [1, -TILE_H / 2 + 1] },
+    { dx: 0, dy: 1, a: [1, TILE_H / 2 - 1], b: [-TILE_W / 2 + 1, 1] },
+    { dx: 0, dy: -1, a: [-1, -TILE_H / 2 + 1], b: [TILE_W / 2 - 1, -1] }
+  ];
+  ctx.save();
+  for (const edge of edges) {
+    if (landKeys.has(`${tile.x + edge.dx},${tile.y + edge.dy}`)) continue;
+    const [ax, ay] = edge.a;
+    const [bx, by] = edge.b;
+    ctx.strokeStyle = "rgba(224, 242, 226, 0.48)";
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x + ax, y + ay);
+    ctx.lineTo(x + bx, y + by);
+    ctx.stroke();
+
+    // Small broken foam glints soften the hard tile-to-water boundary.
+    ctx.strokeStyle = "rgba(188, 226, 218, 0.42)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + ax * 0.72 + bx * 0.28, y + ay * 0.72 + by * 0.28);
+    ctx.lineTo(x + ax * 0.58 + bx * 0.42, y + ay * 0.58 + by * 0.42);
+    ctx.moveTo(x + ax * 0.28 + bx * 0.72, y + ay * 0.28 + by * 0.72);
+    ctx.lineTo(x + ax * 0.14 + bx * 0.86, y + ay * 0.14 + by * 0.86);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function render(ctx, canvas, state) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const width = canvas.clientWidth;
@@ -161,6 +226,7 @@ export function render(ctx, canvas, state) {
     const screenY = point.y + offsetY;
     if (screenX < viewLeft - TILE_W || screenY < viewTop - TILE_H || screenX > viewRight + TILE_W || screenY > viewBottom + TILE_H) continue;
     drawTerrainTile(ctx, screenX, screenY, tile);
+    drawShoreline(ctx, screenX, screenY, tile, state.island.landKeys);
   }
 
   for (const landmark of state.island.landmarks || []) {
