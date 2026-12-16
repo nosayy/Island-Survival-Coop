@@ -5,7 +5,9 @@ const INTERACTION_RANGE = 1.55;
 const LANDMARK_REWARDS = {
   wreck: { wood: 2, fiber: 2, coconut: 1 },
   camp: { stone: 2, fiber: 3, coconut: 1 },
-  cache: { stone_axe: 1, fiber: 2 }
+  cache: { stone_axe: 1, fiber: 2 },
+  cave: { stone: 2, fiber: 2 },
+  suitcase: { wood: 1, coconut: 2, fiber: 1 }
 };
 
 export function discoverNearbyLandmarks(state, range = DISCOVERY_RANGE) {
@@ -33,7 +35,7 @@ export function findNearbyLandmark(state, range = INTERACTION_RANGE) {
   let nearest = null;
   let nearestDistance = range;
   for (const landmark of state.island.landmarks) {
-    if (!landmark || !Object.hasOwn(LANDMARK_REWARDS, landmark.type) ||
+    if (!landmark || !(Object.hasOwn(LANDMARK_REWARDS, landmark.type) || landmark.type === "map_bottle") ||
         !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y) ||
         !state.discoveredLandmarks?.has(landmark.id) ||
         (landmark.requiresDiscovery && !state.discoveredLandmarks.has(landmark.requiresDiscovery))) continue;
@@ -47,13 +49,17 @@ export function findNearbyLandmark(state, range = INTERACTION_RANGE) {
 }
 
 export function searchLandmark(state, landmark) {
-  const reward = LANDMARK_REWARDS[landmark?.type];
-  if (!state?.inventory || !state?.island?.landmarks?.includes(landmark) ||
-      !reward || typeof landmark.id !== "string" ||
-      !(state.lootedLandmarks instanceof Set)) {
-    return { ok: false, reason: "invalid_landmark" };
-  }
+  if (!state?.island?.landmarks?.includes(landmark) ||
+      typeof landmark?.id !== "string" ||
+      !(state.lootedLandmarks instanceof Set)) return { ok: false, reason: "invalid_landmark" };
   if (state.lootedLandmarks.has(landmark.id)) return { ok: false, reason: "already_looted" };
+  if (landmark.type === "map_bottle") {
+    state.mapClue = true;
+    state.lootedLandmarks.add(landmark.id);
+    return { ok: true, reward: {}, mapClue: true };
+  }
+  const reward = LANDMARK_REWARDS[landmark.type];
+  if (!state?.inventory || !reward) return { ok: false, reason: "invalid_landmark" };
 
   const rewardWeight = Object.entries(reward).reduce(
     (total, [id, amount]) => total + ITEM_DATA[id].weight * amount, 0
