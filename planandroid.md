@@ -113,7 +113,11 @@ Príprava: zapni debug režim cez `?debug=1`, pridaj suroviny a zatvor debug pan
 - [ ] Pri nedostatku dreva sa stavba neumiestni a nič sa nespotrebuje.
 - [ ] Postavená stena blokuje pohyb cez svoju hranu.
 - [ ] Pri stene sa dá kĺzať pozdĺž voľnej hrany.
-- [ ] Dverný otvor zostáva priechodný (do doplnenia otvárania/zatvárania dverí).
+- [ ] Zatvorené dvere blokujú prechod cez svoju hranu.
+- [ ] Kontextové tlačidlo v dosahu zobrazí OTVORIŤ DVERE / ZATVORIŤ DVERE.
+- [ ] Otvorené dvere umožnia prechod cez hranu.
+- [ ] Po zatvorení dvere opäť blokujú prechod.
+- [ ] Stav otvorených/zatvorených dverí zostane zachovaný po reload-e.
 - [ ] Strecha je zvonka nepriehľadná.
 - [ ] Keď hráč vstúpi na dlaždicu pod strechou, strecha spriehľadnie a odhalí interiér.
 - [ ] Po odchode hráča sa strecha vráti do normálnej viditeľnosti.
@@ -178,8 +182,16 @@ Pri každej chybe doplň:
 - [ ] Zelený/červený náhľad a validácia dosahu, terénu, podlahy a materiálov.
 - [ ] Ukladanie stavieb v Save v7.
 - [ ] Izometrické vykreslenie stavebných dielov.
-- [ ] Kolízie hráča so stenami a priechod dverami.
+- [ ] Kolízie hráča so stenami a dverami; otvorenie/zatvorenie dverí.
 - [ ] Spriehľadnenie strechy pri vstupe hráča do interiéru.
 
 ### Pravidlo aktualizácie tohto súboru
 Každú novú hernú zmenu pridaj do histórie zmien a do príslušnej testovacej sekcie ako nezaškrtnutý krok. Zaškrtni ju až po potvrdení na reálnom Androide. Automatické testy zapisuj oddelene v `plan.md`.
+
+
+### M2.1 — interaktívne dvere (nová zmena)
+- [ ] Dvere sa po postavení začínajú ako zatvorené.
+- [ ] Zatvorené dvere blokujú pohyb.
+- [ ] Kontextová akcia dvere otvorí a umožní prechod.
+- [ ] Kontextová akcia dvere zatvorí a znovu zablokuje prechod.
+- [ ] Stav dverí sa uloží a obnoví po reload-e.
