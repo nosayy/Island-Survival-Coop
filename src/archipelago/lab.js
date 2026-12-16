@@ -68,8 +68,6 @@ function resize() {
 function drawDebugOverlay(width, height, bounds) {
   const ctx = renderer.context;
   const zoom = camera.zoom;
-  const tileWidth = renderer.tileWidth * zoom;
-  const tileHeight = renderer.tileHeight * zoom;
   const minX = Math.max(0, Math.floor(bounds.minX) - 1);
   const maxX = Math.min(scene.island.width - 1, Math.ceil(bounds.maxX) + 1);
   const minY = Math.max(0, Math.floor(bounds.minY) - 1);
@@ -149,8 +147,8 @@ function drawDebugOverlay(width, height, bounds) {
       });
       ctx.closePath();
     } else {
-      const radiusX = (entity.collisionRadius ?? 0.2) * renderer.tileWidth * zoom;
-      const radiusY = (entity.collisionRadius ?? 0.2) * renderer.tileHeight * zoom;
+      const radiusX = (entity.collisionRadius ?? 0.2) * renderer.tileWidth * zoom / Math.SQRT2;
+      const radiusY = (entity.collisionRadius ?? 0.2) * renderer.tileHeight * zoom / Math.SQRT2;
       ctx.ellipse(pivot.x, pivot.y, radiusX, radiusY, 0, 0, Math.PI * 2);
     }
     ctx.stroke();
