@@ -4,6 +4,7 @@ import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { toggleHudVisibility } from "./ui/hud.js";
 import { getActiveMoodles } from "./ui/moodles.js";
+import { drawIslandMap } from "./ui/islandMap.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
 import { findNearbyItem, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
 import { getMovementIntent, getMovementSpeed, getDodgeStep } from "./systems/movement.js";
@@ -415,7 +416,28 @@ function updateClockUI() {
   const day = Math.floor(state.worldTime / 1200) + 1;
   document.querySelector("#daytime").textContent =
     "DEŇ " + day + " · " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+  document.querySelector("#pill-temperature").textContent =
+    "TEP " + Math.round(state.player.temperature) + "°";
 }
+
+function updateIslandMap() {
+  const mapCanvas = document.querySelector("#island-map");
+  const mapContext = mapCanvas.getContext("2d");
+  drawIslandMap(mapContext, state.island, state.player, state.discoveredLandmarks);
+  document.querySelector("#map-clue-status").textContent = state.mapClue
+    ? "Vo fľaši si našiel orientačnú mapovú stopu."
+    : "Preskúmaj ostrov a objav jeho zákutia.";
+}
+
+const mapPanel = document.querySelector("#island-map-panel");
+const mapToggle = document.querySelector("#dynamic-pill-toggle");
+function setMapOpen(open) {
+  mapPanel.hidden = !open;
+  mapToggle.setAttribute("aria-expanded", String(open));
+  if (open) updateIslandMap();
+}
+mapToggle.addEventListener("click", () => setMapOpen(mapPanel.hidden));
+document.querySelector("#map-close").addEventListener("click", () => setMapOpen(false));
 
 document.querySelectorAll("[data-recipe]").forEach((button) => {
   button.addEventListener("click", () => {
