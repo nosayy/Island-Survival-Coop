@@ -802,3 +802,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridané testy deterministickej mapy, materiálov, výšok a scény.
 - [ ] Vizuálne screenshoty a Android touch/performance zatiaľ čakajú na CI a fyzické zariadenie.
 - [ ] Nasleduje oprava/prípadné doplnenie testov podľa CI a porovnanie rendererov.
+
+
+### Archipelago Engine E2.1 — výškové steny a úsporné prekresľovanie (2026-12-16)
+- [x] Canvas baseline renderer kreslí bočné steny vyvýšených dlaždíc na odkrytých hranách; horná plocha a steny používajú rovnakú 2:1 geometriu.
+- [x] Laboratórium odvodzuje odkryté hrany z výšky susedných dlaždíc; kolízna vrstva ostáva samostatná a nezmenená.
+- [x] Render slučka prekresľuje scénu iba pri zmene alebo aktualizácii FPS štatistiky, nie pri každom frame; doplnený kolieskový zoom pre desktop testy.
+- [x] Pridané headless testy geometrie výškových stien (rovina, dve odkryté hrany, sused bez výškového rozdielu).
+- [ ] Screenshot laboratória po deployi skontrolovať na Androide; automatické screenshoty nie sú fyzický Android test.
+- [ ] Následne zaviesť súvislé útesové hrany a svahy ako samostatnú geometriu, nie ako farebnú zmenu povrchu.

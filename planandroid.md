@@ -1290,3 +1290,15 @@ Tento blok pridáva iba izolované jadro enginu a nemení aktuálnu hru.
 - [ ] Overiť potiahnutie kamery, pinch zoom a tlačidlá zoomu.
 - [ ] Skontrolovať FPS a plynulosť pri priblížení/oddialení; výsledok zaznamenať s modelom zariadenia a orientáciou obrazovky.
 - [ ] Toto je experimentálna Canvas 2D scéna, nie produkčný renderer ani hotový herný svet.
+
+
+## Archipelago Engine Lab — E2.1 (nová testovacia stránka)
+Táto stránka je izolovaný technický prototyp, nie súčasť bežného herného postupu.
+- [ ] Otvorí sa stránka Engine Lab na Androide.
+- [ ] Vyvýšené kamenné bunky zobrazujú bočné steny, nie iba posunutú hornú plochu.
+- [ ] Pobrežie a rovné dlaždice nevytvárajú nechcené zvislé steny.
+- [ ] Potiahnutím jedným prstom sa pohybuje kamera.
+- [ ] Pinch dvoma prstami mení zoom bez skokov.
+- [ ] Tlačidlá Zoom +, Zoom − a Reset kamera reagujú.
+- [ ] Po prepnutí aplikácie na pozadie sa animácia pozastaví a po návrate pokračuje.
+- [ ] Scéna zostáva plynulá pri približovaní a posúvaní.
