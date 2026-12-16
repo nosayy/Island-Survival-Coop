@@ -96,8 +96,8 @@ export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set
   }
 
   if (Number.isFinite(player?.x) && Number.isFinite(player?.y)) {
-    const x = offsetX + (player.x + .5) * cell;
-    const y = offsetY + (player.y + .5) * cell;
+    const x = offsetX + player.x * cell;
+    const y = offsetY + player.y * cell;
     const radius = Math.max(4, cell * .38);
     ctx.fillStyle = "#f7f2dc";
     ctx.strokeStyle = "#173b43";
