@@ -428,6 +428,9 @@ body.hud-hidden .dynamic-pill { display: none !important; }
 @media (max-width: 480px) and (orientation: landscape) {
   #craft-toggle { display: none; }
 }
+@media (max-width: 360px) and (orientation: landscape) {
+  #save-button { display: none; }
+}
 @media (max-width: 390px) and (orientation: landscape) {
   #pill-temperature, .pill-divider { display: none; }
   #dynamic-pill-toggle { gap: 5px; padding: 0 8px; font-size: 8px; }
