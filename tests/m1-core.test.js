@@ -11,7 +11,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/s
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
-import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
+import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
 import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
@@ -1208,4 +1208,35 @@ test("raft cannot be anchored from outside interaction range", () => {
   };
   assert.equal(setRaftAnchored(state, raft).reason, "too_far");
   assert.equal(raft.anchored, undefined);
+});
+
+
+test("rectangular 3x4 hull uses all twelve water cells and keeps the player at its center", () => {
+  const raft = { id: "placed-92", type: "raft", x: 2, y: 2, width: 3, height: 4, size: 3 };
+  const state = {
+    player: { x: 3.5, y: 4, facing: { x: 0, y: 1 } },
+    island: { size: 10, landKeys: new Set(["4,5"]) },
+    placedObjects: [raft], activeRaftId: raft.id
+  };
+  assert.deepEqual(getRaftDimensions(raft), { width: 3, height: 4 });
+  assert.equal(moveRaft(state, raft, 0.5, 0).reason, "blocked");
+  assert.deepEqual({ x: raft.x, y: raft.y }, { x: 2, y: 2 });
+  state.island.landKeys.clear();
+  assert.equal(moveRaft(state, raft, 0.5, 0).ok, true);
+  assert.equal(state.player.x, 4);
+  assert.equal(state.player.y, 4);
+});
+
+test("rectangular 3x4 hull disembarks from its full perimeter", () => {
+  const raft = { id: "placed-93", type: "raft", x: 2, y: 2, width: 3, height: 4 };
+  const state = {
+    player: { x: 3.5, y: 4, facing: { x: -1, y: 0 } },
+    island: { size: 10, landKeys: new Set(["1,2"]) },
+    placedObjects: [raft], activeRaftId: raft.id
+  };
+  assert.deepEqual(getRaftDimensions(raft), { width: 3, height: 4 });
+  const result = disembarkRaft(state);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.position, { x: 1, y: 2 });
+  assert.equal(state.activeRaftId, null);
 });
