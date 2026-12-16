@@ -3,22 +3,17 @@ export function intersectsViewportRect(x, y, halfWidth, halfHeight, viewportWidt
     y + halfHeight >= 0 && y - halfHeight <= viewportHeight;
 }
 
-export function getTerrainCullVerticalBounds(baseY, tileHeight, elevationStep, zoom, cornerElevations, sideDrop = 0) {
-  const maxCornerElevation = Array.isArray(cornerElevations) && cornerElevations.length
-    ? Math.max(0, ...cornerElevations.filter(Number.isFinite))
-    : 0;
-  const halfTileHeight = tileHeight * zoom / 2;
-  const topExtent = halfTileHeight + maxCornerElevation * elevationStep * zoom + 2;
-  const bottomExtent = halfTileHeight + Math.max(0, sideDrop) * elevationStep * zoom + 2;
-  return {
-    centerY: baseY + (bottomExtent - topExtent) / 2,
-    halfHeight: (topExtent + bottomExtent) / 2
-  };
+export function getTerrainCullVerticalBounds(baseY, tileHeight, elevationStep, zoom, corners, sideDrop = 0) {
+  return getTerrainCullVerticalBoundsInto({},baseY,tileHeight,elevationStep,zoom,corners,sideDrop);
+}
+export function getTerrainCullVerticalBoundsInto(out,baseY,tileHeight,elevationStep,zoom,corners,sideDrop=0) {
+  let maxCorner=0;
+  if(corners)for(let i=0;i<4;i++){const v=corners[i];if(Number.isFinite(v)&&v>maxCorner)maxCorner=v}
+  const half=tileHeight*zoom/2,top=half+maxCorner*elevationStep*zoom+2,bottom=half+Math.max(0,sideDrop)*elevationStep*zoom+2;
+  out.centerY=baseY+(bottom-top)/2;out.halfHeight=(top+bottom)/2;return out
 }
 
-const MATERIALS = Object.freeze({
-  water: "#285f70", sand: "#bba778", grass: "#557d54", rock: "#777d7a"
-});
+const MATERIALS = Object.freeze({water:"#285f70",shallow:"#2b9b9b",sand:"#bba778",grass:"#557d54",rock:"#777d7a"});
 
 export function buildElevationFaces(
   x, baseY, tileWidth, tileHeight, elevation, eastDrop = 0, southDrop = 0, cornerElevations = null, elevationStep = 7
@@ -56,13 +51,17 @@ export class Canvas2DRenderer {
     this.dpr = 1;
     this.zoom = 1;
     this.lastDrawCount = 0;
+    this.renderScale = 1.5;
+    this.sprites = null;
   }
 
-  resize(cssWidth, cssHeight, dpr = 1) {
+  setSpriteCache(cache) { this.sprites=cache; }
+  setRenderScale(scale) { if(![1,1.5,2].includes(scale))throw new RangeError("Render scale must be 1x, 1.5x or 2x");this.renderScale=scale; }
+  resize(cssWidth, cssHeight, dpr = this.renderScale) {
     if (![cssWidth, cssHeight, dpr].every(Number.isFinite) || cssWidth <= 0 || cssHeight <= 0 || dpr <= 0) {
       throw new RangeError("Invalid renderer dimensions or device pixel ratio");
     }
-    this.dpr = Math.min(dpr, 2);
+    this.dpr = dpr;
     this.canvas.width = Math.round(cssWidth * this.dpr);
     this.canvas.height = Math.round(cssHeight * this.dpr);
     this.canvas.style.width = cssWidth + "px";
@@ -105,79 +104,23 @@ export class Canvas2DRenderer {
     this.lastDrawCount += 1;
   }
 
-  drawTile(x, baseY, material, elevation = 0, eastDrop = 0, southDrop = 0, cornerElevations = null) {
-    const ctx = this.context;
-    const zoom = this.zoom;
-    const tileWidth = this.tileWidth * zoom;
-    const tileHeight = this.tileHeight * zoom;
-    const step = this.elevationStep * zoom;
-    const faces = buildElevationFaces(
-      x, baseY, tileWidth, tileHeight, elevation, eastDrop, southDrop, cornerElevations, step
-    );
-    for (const face of faces) {
-      ctx.beginPath();
-      face.points.forEach(([px, py], index) => {
-        const sx = this.snap(px), sy = this.snap(py);
-        if (index) ctx.lineTo(sx, sy);
-        else ctx.moveTo(sx, sy);
-      });
-      ctx.closePath();
-      ctx.fillStyle = face.side === "east" ? "#4c514d" : "#62675e";
-      ctx.fill();
-      this.lastDrawCount += 1;
-    }
-
-    const corners = Array.isArray(cornerElevations) && cornerElevations.length === 4
-      ? cornerElevations.map(value => Math.max(0, Number.isFinite(value) ? value : elevation))
-      : [elevation, elevation, elevation, elevation];
-    const halfW = tileWidth / 2;
-    const halfH = tileHeight / 2;
-    const points = [
-      [x, baseY - halfH - corners[0] * step],
-      [x + halfW, baseY - corners[1] * step],
-      [x, baseY + halfH - corners[2] * step],
-      [x - halfW, baseY - corners[3] * step]
-    ].map(([px, py]) => [this.snap(px), this.snap(py)]);
-
-    const centerX = points.reduce((sum, point) => sum + point[0], 0) / 4;
-    const centerY = points.reduce((sum, point) => sum + point[1], 0) / 4;
-    const coverage = 0.6;
-    ctx.beginPath();
-    points.forEach(([px, py], index) => {
-      const dx = px - centerX, dy = py - centerY;
-      const length = Math.hypot(dx, dy) || 1;
-      const sx = px + dx / length * coverage;
-      const sy = py + dy / length * coverage;
-      const snappedX = this.snap(sx);
-      const snappedY = this.snap(sy);
-      if (index) ctx.lineTo(snappedX, snappedY);
-      else ctx.moveTo(snappedX, snappedY);
-    });
-    ctx.closePath();
-    ctx.fillStyle = MATERIALS[material] ?? MATERIALS.grass;
-    ctx.fill();
-    this.lastDrawCount += 1;
+  drawTile(x,baseY,material,elevation=0,eastDrop=0,southDrop=0,corners=null){
+    const c=this.context,z=this.zoom,hw=this.tileWidth*z*.5,hh=this.tileHeight*z*.5,step=this.elevationStep*z;
+    const c0=corners?corners[0]:elevation,c1=corners?corners[1]:elevation,c2=corners?corners[2]:elevation,c3=corners?corners[3]:elevation;
+    const nx=this.snap(x),ny=this.snap(baseY-hh-c0*step),ex=this.snap(x+hw),ey=this.snap(baseY-c1*step),sx=this.snap(x),sy=this.snap(baseY+hh-c2*step),wx=this.snap(x-hw),wy=this.snap(baseY-c3*step);
+    if(eastDrop>.65){const d=eastDrop*step;c.beginPath();c.moveTo(ex,ey);c.lineTo(sx,sy);c.lineTo(sx,sy+d);c.lineTo(ex,ey+d);c.closePath();c.fillStyle="#4c514d";c.fill();this.lastDrawCount++}
+    if(southDrop>.65){const d=southDrop*step;c.beginPath();c.moveTo(sx,sy);c.lineTo(wx,wy);c.lineTo(wx,wy+d);c.lineTo(sx,sy+d);c.closePath();c.fillStyle="#62675e";c.fill();this.lastDrawCount++}
+    const cx=(nx+ex+sx+wx)*.25,cy=(ny+ey+sy+wy)*.25,cover=.6;
+    let dx=nx-cx,dy=ny-cy,l=Math.hypot(dx,dy)||1;const ax=this.snap(nx+dx/l*cover),ay=this.snap(ny+dy/l*cover);
+    dx=ex-cx;dy=ey-cy;l=Math.hypot(dx,dy)||1;const bx=this.snap(ex+dx/l*cover),by=this.snap(ey+dy/l*cover);
+    dx=sx-cx;dy=sy-cy;l=Math.hypot(dx,dy)||1;const cx2=this.snap(sx+dx/l*cover),cy2=this.snap(sy+dy/l*cover);
+    dx=wx-cx;dy=wy-cy;l=Math.hypot(dx,dy)||1;const dx2=this.snap(wx+dx/l*cover),dy2=this.snap(wy+dy/l*cover);
+    c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.lineTo(dx2,dy2);c.closePath();c.fillStyle=MATERIALS[material]??MATERIALS.grass;c.fill();this.lastDrawCount++
   }
 
-  drawTree(x, y, scale = 1) {
-    const ctx = this.context;
-    const size = scale * this.zoom;
-    ctx.fillStyle = "rgba(0,0,0,.24)";
-    ctx.beginPath();
-    ctx.ellipse(x + 4 * size, y + 3 * size, 10 * size, 4 * size, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#654c37";
-    ctx.fillRect(x - 2 * size, y - 19 * size, 4 * size, 20 * size);
-    ctx.fillStyle = "#285a43";
-    ctx.beginPath();
-    ctx.ellipse(x, y - 23 * size, 11 * size, 16 * size, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#477a51";
-    ctx.beginPath();
-    ctx.ellipse(x - 4 * size, y - 28 * size, 7 * size, 10 * size, 0, 0, Math.PI * 2);
-    ctx.fill();
-    this.lastDrawCount += 1;
-  }
+  drawTree(x,y,scale=1){const sprite=this.sprites?.get("tree");if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-24*n,y-58*n,48*n,64*n)}this.lastDrawCount++}
+  drawRock(x,y,scale=1){const sprite=this.sprites?.get("rock");if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-20*n,y-24*n,40*n,28*n)}this.lastDrawCount++}
+  drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
 
   drawWall(x, y) {
     const ctx = this.context;
@@ -205,13 +148,14 @@ export class Canvas2DRenderer {
     this.lastDrawCount += 1;
   }
 
-  drawPlayer(x, y) {
+  drawPlayer(x, y, terrain = "grass", rippleTime = 0) {
     const ctx = this.context;
     const size = this.zoom;
     ctx.fillStyle = "rgba(0,0,0,.25)";
     ctx.beginPath();
     ctx.ellipse(x, y + 2 * size, 6 * size, 3 * size, 0, 0, Math.PI * 2);
     ctx.fill();
+    if (terrain === "shallow") { const pulse=(rippleTime*2.4)%1;ctx.strokeStyle="rgba(160,245,245,.75)";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+size,(8+pulse*8)*size,(3+pulse*3)*size,0,0,Math.PI*2);ctx.stroke(); }
     ctx.fillStyle = "#d8e1e4";
     ctx.beginPath();
     ctx.arc(x, y - 11 * size, 5 * size, 0, Math.PI * 2);

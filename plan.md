@@ -890,3 +890,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 ### Engine Lab — presnejšie výškové viewport bounds
 - [x] Screen-space culling používa asymetrické horné/dolné hranice podľa štyroch rohov terénu a odkrytých bočných stien; ploché bunky už nedostávajú zbytočne veľký vertikálny padding.
 - [x] Doplnený test presných culling hraníc pre rovný terén a svah.
+
+
+## Engine Lab — fyzika, stress-test a mobilný výkon (2026-12-16)
+- [x] Spatial Hash Grid 4×4 s aktualizáciou, odstránením a dotazom na 3×3 bunky okolo entity.
+- [x] Kruhové hitboxy, AABB pre steny a sklz pri šikmom náraze; pravidlá povrchov: pevnina 100 %, plytčina 65 %, hlboká voda neprechodná.
+- [x] Testovacia scéna má hráča s pohybom a samostatný collision/world model; plytčina dostala tyrkysový materiál.
+- [x] Stress-test vytvorí 300 statických prekážok a 200 dynamických kolíznych entít.
+- [x] Statické stromy/skaly používajú OffscreenCanvas/Canvas sprite cache a drawImage; bez shadowBlur/filter/radialGradient v hlavnej render slučke.
+- [x] Render scale 1.0×/1.5×/2.0× (predvolené 1.5×), samostatné Update/Render meranie.
+- [ ] Fyzické Android FPS, ovládanie a kvalita obrazu čakajú na používateľa; 60 FPS nie je garantované.

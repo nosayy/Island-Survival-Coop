@@ -1353,3 +1353,9 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] V portrait nesmie renderer kresliť všetkých 4096 buniek, ak sú mimo obrazovky; porovnať Tiles/Draw ops s landscape.
 
 - [ ] Porovnať počet vykreslených dlaždíc v portrait po presnejšom výškovom screen-space cullingu.
+
+## Engine Lab — fyzika a stress-test
+- [ ] Otestovať pohyb hráča po tráve/piesku, sklz pri stene/skale a zastavenie na hlbokej vode.
+- [ ] Otestovať plytčinu: 65 % rýchlosť a vlnky pri nohách.
+- [ ] Spustiť 500 entít a porovnať FPS + Update/Render ms pri 1.0×, 1.5× a 2.0×.
+- [ ] Skontrolovať Spatial Hash overlay a bunky 3×3 okolo hráča.

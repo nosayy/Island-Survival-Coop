@@ -1,5 +1,7 @@
 import { createTestIsland } from "../world/createTestIsland.js";
 import { worldToScreen } from "../math/isometric.js";
+import { SpatialGrid } from "../engine/spatialGrid.js";
+import { Player } from "../entities/player.js";
 
 export function getTileCornerHeights(island, x, y) {
   const cornerHeight = (cornerX, cornerY) => {
@@ -71,11 +73,10 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     }
   }
 
-  const player = {
-    x: width / 2, y: height / 2,
-    elevation: island.getTile(width / 2, height / 2)?.elevation ?? 0,
-    velocityX: 0, velocityY: 0
-  };
+  let playerX=width/2,playerY=height/2;
+  while(island.getTile(playerX,playerY)?.material==="water"&&playerX>2)playerX-=1;
+  const player=new Player(playerX,playerY,island.getTile(playerX,playerY)?.elevation??0);
+  const spatialGrid=new SpatialGrid({cellSize:4}),staticEntities=[],dynamicEntities=[];
   const renderables = objects.map(object => ({
     type: "tree",
     pivotWorldX: object.x,
@@ -84,7 +85,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     sortDepth: object.x + object.y,
     collisionShape: "circle",
     collisionRadius: 0.28 * object.scale,
-    scale: object.scale
+    scale: object.scale, solid:true
   }));
   if (wall) {
     renderables.push({
@@ -95,7 +96,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       sortDepth: wall.x + wall.y,
       collisionShape: "box",
       collisionWidth: 0.9,
-      collisionHeight: 0.22
+      collisionHeight: 0.22, solid:true
     });
   }
   renderables.push({
@@ -105,14 +106,28 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     elevation: player.elevation,
     sortDepth: player.x + player.y,
     collisionShape: "circle",
-    collisionRadius: 0.2
+    collisionRadius: player.collisionRadius
   });
   renderables.sort((a, b) =>
     a.sortDepth - b.sortDepth || a.pivotWorldX - b.pivotWorldX || a.pivotWorldY - b.pivotWorldY
   );
 
+  renderables.sort((a,b)=>a.sortDepth-b.sortDepth||a.pivotWorldX-b.pivotWorldX||a.pivotWorldY-b.pivotWorldY);
+  for(const e of renderables){e.x=e.pivotWorldX;e.y=e.pivotWorldY;if(e.solid){staticEntities.push(e);spatialGrid.insert(e)}}
+  const playerRenderable=renderables.find(e=>e.type==="player");
+  function createStressTest(){
+    for(const e of dynamicEntities)spatialGrid.remove(e);
+    for(let i=renderables.length-1;i>=0;i--)if(renderables[i].stressEntity)renderables.splice(i,1);
+    for(let i=staticEntities.length-1;i>=objects.length;i--){spatialGrid.remove(staticEntities[i]);staticEntities.splice(i,1)}
+    dynamicEntities.length=0;const land=[];
+    for(let y=3;y<height-3;y++)for(let x=3;x<width-3;x++){const t=island.getTile(x,y);if(t&&t.material!=="water"&&t.material!=="shallow")land.push(t)}
+    for(let i=0;i<300;i++){const t=land[(i*37+19)%land.length],e={type:i%3===0?"rock":"tree",x:t.x+.15,y:t.y+.15,pivotWorldX:t.x+.15,pivotWorldY:t.y+.15,elevation:t.elevation,sortDepth:t.x+t.y,collisionShape:"circle",collisionRadius:i%3===0?.28:.24,scale:.75+(i%4)*.1,solid:true,stressEntity:true};staticEntities.push(e);renderables.push(e);spatialGrid.insert(e)}
+    for(let i=0;i<200;i++){const t=land[(i*53+7)%land.length],e={type:"test-entity",x:t.x,y:t.y,pivotWorldX:t.x,pivotWorldY:t.y,elevation:t.elevation,sortDepth:t.x+t.y,collisionShape:"circle",collisionRadius:.17,solid:true,stressEntity:true,phase:i*.37,directionX:Math.cos(i*.73),directionY:Math.sin(i*.73),speed:.8+(i%5)*.16};dynamicEntities.push(e);renderables.push(e);spatialGrid.insert(e)}
+    return 500;
+  }
   return {
-    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables,
+    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables, spatialGrid, staticEntities, dynamicEntities, playerRenderable, stressEnabled:false,
+    createStressTest(){const n=createStressTest();this.stressEnabled=true;return n},
     project(x, y, elevation = 0, options = {}) {
       return worldToScreen(x, y, { ...options, elevation, tileWidth, tileHeight, elevationStep: 7 });
     }

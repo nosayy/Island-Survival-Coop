@@ -1,12 +1,16 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { Canvas2DRenderer, getTerrainCullVerticalBounds, intersectsViewportRect } from "./render/Canvas2DRenderer.js";
 import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngineLabScene.js";
+import { SpriteCache } from "./engine/spriteCache.js";
+import { moveWithSliding } from "./engine/physics.js";
 
 const canvas = document.querySelector("#lab");
 const stats = document.querySelector("#stats");
 const debugButton = document.querySelector("#debug-toggle");
 const followButton = document.querySelector("#follow-toggle");
+const stressButton = document.querySelector("#stress-toggle");
 const renderer = new Canvas2DRenderer(canvas);
+renderer.setSpriteCache(new SpriteCache());
 const scene = createEngineLabScene();
 const camera = new Camera2D({
   x: 0, y: (scene.island.width + scene.island.height) * 6,
@@ -23,6 +27,10 @@ let fps = 0;
 let fpsLastFrameTime = 0;
 let lastFrameTime = 0;
 let lastDrawMs = 0;
+let lastUpdateMs = 0;
+let renderScale = 1.5;
+let inputX = 0, inputY = 0;
+const collisionCandidates = [];
 let visibleTileCount = 0;
 let visibleEntityCount = 0;
 let visibleChunkCount = 0;
@@ -45,14 +53,35 @@ function updateButtons() {
 
 function drawFrame(timestamp) {
   frameHandle = 0;
-  if (!dirty && !followEnabled && pointers.size === 0) return;
+  if (!dirty && !followEnabled && pointers.size === 0 && !scene.stressEnabled && !inputX && !inputY) return;
+  const updateStarted = performance.now();
+  const dt = lastFrameTime ? Math.min((timestamp-lastFrameTime)/1000,0.033) : 1/60;
+  if (inputX || inputY) scene.player.update(inputX,inputY,dt,scene.island,scene.spatialGrid,collisionCandidates);
+  const playerDraw = scene.playerRenderable;
+  playerDraw.x=scene.player.x;playerDraw.y=scene.player.y;playerDraw.pivotWorldX=scene.player.x;playerDraw.pivotWorldY=scene.player.y;
+  playerDraw.sortDepth=scene.player.x+scene.player.y;playerDraw.elevation=scene.player.elevation;
+  if(scene.stressEnabled){
+    for(const entity of scene.dynamicEntities){
+      entity.phase+=dt*2;
+      const steer=Math.sin(entity.phase*.7);
+      const dx=(entity.directionX*entity.speed+steer*.18)*dt;
+      const dy=(entity.directionY*entity.speed-steer*.18)*dt;
+      const moved=moveWithSliding(entity,dx,dy,scene.island,scene.spatialGrid,collisionCandidates,{radius:entity.collisionRadius});
+      if(!moved){entity.directionX=-entity.directionX;entity.directionY=-entity.directionY}
+      scene.spatialGrid.update(entity);
+      entity.pivotWorldX=entity.x;entity.pivotWorldY=entity.y;entity.sortDepth=entity.x+entity.y;
+      entity.elevation=scene.island.getTile(entity.x,entity.y)?.elevation??0;
+    }
+  }
+  if(scene.stressEnabled||inputX||inputY)scene.renderables.sort((a,b)=>a.sortDepth-b.sortDepth);
+  lastUpdateMs=performance.now()-updateStarted;
   if (followEnabled) {
     const deltaSeconds = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 1000, 0.1) : 1 / 60;
     camera.updateFollow(scene.player, deltaSeconds, { smoothing: 8, lookAhead: 0.4 });
   }
   lastFrameTime = timestamp;
   draw(timestamp);
-  if ((followEnabled || pointers.size > 0) && !document.hidden) {
+  if ((followEnabled || pointers.size > 0 || scene.stressEnabled || inputX || inputY) && !document.hidden) {
     frameHandle = requestAnimationFrame(drawFrame);
   }
 }
@@ -61,7 +90,7 @@ function resize() {
   const width = window.innerWidth;
   const height = window.innerHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  renderer.resize(width, height, dpr);
+  renderer.resize(width, height, renderScale);
   camera.resize(width, height);
   requestDraw();
 }
@@ -142,7 +171,7 @@ function drawDebugOverlay(width, height, bounds) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const pivot = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
-    const visualPad = entity.type === "tree" ? 42 * (entity.scale ?? 1) * zoom : 20 * zoom;
+    const visualPad = entity.type === "tree" || entity.type === "rock" ? 42 * (entity.scale ?? 1) * zoom : 20 * zoom;
     if (!intersectsViewportRect(pivot.x, pivot.y, visualPad, visualPad, width, height)) continue;
     ctx.strokeStyle = "rgba(80,240,130,.95)";
     ctx.lineWidth = 1.4;
@@ -267,15 +296,17 @@ function draw(timestamp) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const screen = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
-    const visualPad = entity.type === "tree" ? 42 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
+    const visualPad = entity.type === "tree" || entity.type === "rock" ? 42 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
     if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
+    else if (entity.type === "rock") renderer.drawRock(screen.x, screen.y, entity.scale);
+    else if (entity.type === "test-entity") renderer.drawTestEntity(screen.x, screen.y, entity.phase);
     else if (entity.type === "wall") renderer.drawWall(screen.x, screen.y);
-    else if (entity.type === "player") renderer.drawPlayer(screen.x, screen.y);
+    else if (entity.type === "player") renderer.drawPlayer(screen.x, screen.y, scene.player.terrain, scene.player.rippleTime);
     visibleEntityCount += 1;
   }
 
-  if (debugEnabled) drawDebugOverlay(width, height, bounds);
+  if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
   const center = camera.getCenterWorld();
   let pointerTile = "—";
   if (lastPointer) {
@@ -293,12 +324,33 @@ function draw(timestamp) {
   fpsLastFrameTime = isAnimating ? timestamp : 0;
   lastDrawMs = performance.now() - drawStarted;
   stats.textContent =
-    "FPS pri pohybe: " + (fps ? fps.toFixed(0) : "—") + " · Render: " + lastDrawMs.toFixed(1) + " ms\n" +
-    "Draw ops: " + renderer.lastDrawCount + " (Canvas draw calls)" + " · Entity: " + visibleEntityCount + "/" + scene.renderables.length +
+    "FPS: " + (fps ? fps.toFixed(0) : "—") + " · Update: " + lastUpdateMs.toFixed(2) + " ms · Render: " + lastDrawMs.toFixed(2) + " ms\n" +
+    "Draw ops: " + renderer.lastDrawCount + " (Canvas draw calls)" + " · Entity: " + visibleEntityCount + "/" + scene.renderables.length + " · Grid: " + scene.spatialGrid.count + " · Scale: " + renderScale.toFixed(1) + "×" +
     " · Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + "\n" +
     "Zoom: " + camera.zoom.toFixed(2) + "× · Camera: [" + center.x.toFixed(1) + ", " + center.y.toFixed(1) +
     "] · Tile: " + pointerTile;
   dirty = false;
+}
+
+function drawSpatialGridOverlay() {
+  const ctx=renderer.context,size=scene.spatialGrid.cellSize;
+  const bounds=camera.getVisibleWorldBounds(0);
+  const minX=Math.floor(bounds.minX/size),maxX=Math.floor(bounds.maxX/size);
+  const minY=Math.floor(bounds.minY/size),maxY=Math.floor(bounds.maxY/size);
+  ctx.save();ctx.lineWidth=1;ctx.strokeStyle="rgba(255,185,65,.4)";
+  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+    const p0=camera.worldToScreen(x*size,y*size),p1=camera.worldToScreen((x+1)*size,y*size);
+    const p2=camera.worldToScreen((x+1)*size,(y+1)*size),p3=camera.worldToScreen(x*size,(y+1)*size);
+    ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.closePath();ctx.stroke();
+  }
+  const px=Math.floor(scene.player.x/size),py=Math.floor(scene.player.y/size);
+  ctx.fillStyle="rgba(255,80,65,.2)";ctx.strokeStyle="rgba(255,90,75,.95)";
+  for(let y=py-1;y<=py+1;y++)for(let x=px-1;x<=px+1;x++){
+    const p0=camera.worldToScreen(x*size,y*size),p1=camera.worldToScreen((x+1)*size,y*size);
+    const p2=camera.worldToScreen((x+1)*size,(y+1)*size),p3=camera.worldToScreen(x*size,(y+1)*size);
+    ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function localPointer(event) {
@@ -368,6 +420,18 @@ function pointerUp(event) {
   requestDraw();
 }
 
+function stopMove(){inputX=0;inputY=0;requestDraw()}
+for(const button of document.querySelectorAll("[data-move]")){
+  const values=button.dataset.move.split(",");const x=Number(values[0]),y=Number(values[1]);
+  button.addEventListener("pointerdown",e=>{e.preventDefault();inputX=x;inputY=y;button.setPointerCapture(e.pointerId);requestDraw()});
+  button.addEventListener("pointerup",stopMove);button.addEventListener("pointercancel",stopMove);button.addEventListener("lostpointercapture",stopMove);
+}
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k==="w"||k==="arrowup")inputY=-1;else if(k==="s"||k==="arrowdown")inputY=1;else if(k==="a"||k==="arrowleft")inputX=-1;else if(k==="d"||k==="arrowright")inputX=1;else return;requestDraw()});
+window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="w"||k==="arrowup"||k==="s"||k==="arrowdown")inputY=0;if(k==="a"||k==="arrowleft"||k==="d"||k==="arrowright")inputX=0;requestDraw()});
+stressButton.addEventListener("click",()=>{const n=scene.createStressTest();stressButton.textContent="STRESS TEST AKTÍVNY · "+n;stressButton.setAttribute("aria-pressed","true");requestDraw()});
+for(const [id,scale] of [["scale-1",1],["scale-15",1.5],["scale-2",2]]){
+  document.querySelector("#"+id).addEventListener("click",()=>{renderScale=scale;renderer.setRenderScale(scale);resize();for(const b of ["scale-1","scale-15","scale-2"])document.querySelector("#"+b).setAttribute("aria-pressed",String(b===id))});
+}
 canvas.addEventListener("pointerdown", pointerDown);
 canvas.addEventListener("pointermove", pointerMove);
 canvas.addEventListener("pointerup", pointerUp);

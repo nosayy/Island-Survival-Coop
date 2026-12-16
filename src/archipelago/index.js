@@ -11,3 +11,8 @@ export {
   screenToWorld,
   worldToTile
 } from "./math/isometric.js";
+
+export { SpatialGrid } from "./engine/spatialGrid.js";
+export { moveWithSliding, stepEntity, terrainSpeedMultiplier } from "./engine/physics.js";
+export { Player } from "./entities/player.js";
+export { SpriteCache } from "./engine/spriteCache.js";

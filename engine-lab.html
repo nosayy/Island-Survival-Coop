@@ -31,9 +31,12 @@
       <button id="reset" type="button">Reset</button>
       <button id="follow-toggle" type="button" aria-pressed="false">Sledovať hráča: OFF</button>
       <button id="debug-toggle" type="button" aria-pressed="false">Debug overlay: OFF</button>
+      <button id="stress-toggle" type="button">STRESS TEST: 500 ENTÍT</button>
+      <button id="scale-1" type="button">Render 1.0×</button><button id="scale-15" type="button" aria-pressed="true">Render 1.5×</button><button id="scale-2" type="button">Render 2.0×</button>
+      <button data-move="0,-1" type="button">↑</button><button data-move="-1,0" type="button">←</button><button data-move="0,1" type="button">↓</button><button data-move="1,0" type="button">→</button>
     </div>
   </section>
-  <div id="hint">1 prst: voľný pohyb kamery · 2 prsty: pinch zoom okolo stredu · Debug: mriežka, chunky, pivoty a hitboxy</div>
+  <div id="hint">WASD/šípky alebo smerové tlačidlá: pohyb · 1 prst: kamera · 2 prsty: pinch · Stress: 300 prekážok + 200 entít</div>
   <script type="module" src="./src/archipelago/lab.js"></script>
 </body>
 </html>
