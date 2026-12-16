@@ -1996,3 +1996,20 @@ test("build plans can consume materials from storage chests and demolition refun
   assert.equal(result.ok, true);
   assert.deepEqual(result.refund, { wood: 2 });
 });
+
+
+test("campfire build card creates a saved placed world object after material validation", () => {
+  const island = createIsland(1847);
+  const inventory = createInventory();
+  inventory.campfire = 1;
+  const state = {
+    island, player: { x: 18, y: 18 }, inventory,
+    buildings: [], placedObjects: [], nextBuildingId: 1, nextPlacedObjectId: 1
+  };
+  const plan = { kind: "item", itemType: "campfire", tiles: [{ x: 18, y: 18 }], pieces: [], costs: { campfire: 1 } };
+  assert.equal(getBuildPlanPreview(state, plan).valid, true);
+  assert.equal(placeBuildPlan(state, plan).ok, true);
+  assert.equal(state.placedObjects.length, 1);
+  assert.equal(state.placedObjects[0].type, "campfire");
+  assert.equal(inventory.campfire, 0);
+});
