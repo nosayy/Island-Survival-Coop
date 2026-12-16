@@ -621,3 +621,9 @@ body.hud-hidden .message {
   #island-map { max-height:46vh; }
 }
 body.hud-hidden .dynamic-pill { display:none; }
+
+
+/* M2.1: explicit placement confirmation prevents accidental touch placement */
+#build-place{min-height:48px;padding:8px 14px;border:1px solid #b4efc7;border-radius:8px;background:#39785c;color:#f4fff7;font-size:11px;font-weight:900;touch-action:manipulation}
+#build-place:disabled{opacity:.42;filter:saturate(.45)}
+.build-footer{flex-wrap:wrap}
