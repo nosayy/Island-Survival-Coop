@@ -11,7 +11,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece, resolveBuildingMovement } from "./systems/building.js";
+import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
@@ -84,11 +84,13 @@ const ITEM_ICONS = {
 
 function updateContextActionUI() {
   const trap = findNearbyCrabTrap(state);
-  const landmark = trap ? null : findNearbyLandmark(state);
-  const target = trap || landmark ? null : findNearbyItem(state);
+  const door = trap ? null : findNearbyDoor(state);
+  const landmark = trap || door ? null : findNearbyLandmark(state);
+  const target = trap || door || landmark ? null : findNearbyItem(state);
   const landmarkLooted = landmark && state.lootedLandmarks.has(landmark.id);
   const key = trap
     ? "trap:" + trap.id + ":" + (Number.isFinite(trap.readyAt) ? "baited" : "empty")
+    : door ? "door:" + door.id + ":" + (door.open === true ? "open" : "closed")
     : landmark ? "landmark:" + landmark.id + ":" + (landmarkLooted ? "looted" : "ready")
     : target?.key ?? "";
   if (key === lastContextTargetKey) return;
@@ -96,11 +98,13 @@ function updateContextActionUI() {
   const button = document.querySelector("#action");
   button.textContent = trap
     ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
+    : door ? (door.open === true ? "ZATVORIŤ DVERE" : "OTVORIŤ DVERE")
     : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : landmark.type === "cache" ? "VYKOPAŤ SKRÝŠU" : "PREHĽADAŤ VRAK")
     : target ? "ZOBRAŤ" : "HĽADAŤ";
-  button.classList.toggle("has-target", Boolean(target || trap || (landmark && !landmarkLooted)));
+  button.classList.toggle("has-target", Boolean(target || trap || door || (landmark && !landmarkLooted)));
   button.setAttribute("aria-label", trap
     ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
+    : door ? (door.open === true ? "Zatvoriť dvere" : "Otvoriť dvere")
     : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : landmark.type === "cache" ? "Vykopať skrytú zásobnú skrýšu" : "Prehľadať vrak")
     : target ? "Zobrať: " + ITEM_DATA[target.type].name : "Hľadať predmety v okolí");
 }
@@ -121,6 +125,19 @@ function interact() {
     else toast(messages[result.reason] || "S pascou sa nepodarilo pracovať.");
     updateInventoryUI();
     saveSafely();
+    lastContextTargetKey = null;
+    updateContextActionUI();
+    return;
+  }
+  const door = findNearbyDoor(state);
+  if (door) {
+    const result = toggleBuildingDoor(state, door);
+    if (result.ok) {
+      toast(result.open ? "Dvere otvorené." : "Dvere zatvorené.");
+      saveSafely();
+    } else {
+      toast("S dverami sa nepodarilo pracovať.");
+    }
     lastContextTargetKey = null;
     updateContextActionUI();
     return;
