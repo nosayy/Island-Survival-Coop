@@ -43,6 +43,23 @@ function drawGroundShadow(ctx, x, y, radiusX, radiusY, alpha = 0.3) {
   ctx.restore();
 }
 
+function drawPickupGround(ctx, radiusX = 10) {
+  drawGroundShadow(ctx, 0, 4, radiusX, 3.5, 0.32);
+  ctx.save();
+  ctx.strokeStyle = "rgba(224, 232, 207, 0.2)";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.ellipse(0, 3.5, radiusX, 3.2, -0.12, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(244, 230, 184, 0.18)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-radiusX * 0.55, 2.8);
+  ctx.lineTo(-radiusX * 0.2, 2.3);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawTerrainTile(ctx, x, y, tile) {
   const palette = getTerrainPalette(tile);
   const gradient = ctx.createLinearGradient(x - TILE_W / 2, y - TILE_H / 2, x + TILE_W / 2, y + TILE_H / 2);
@@ -298,7 +315,7 @@ export function render(ctx, canvas, state) {
 
     ctx.save();
     ctx.translate(x, y);
-    drawGroundShadow(ctx, 0, 4, resource.type === "wood" && resource.requiresTool === "stone_axe" ? 14 : 10, 3.5, 0.28);
+    drawPickupGround(ctx, resource.type === "wood" && resource.requiresTool === "stone_axe" ? 14 : 10);
     if (resource.type === "wood" && resource.requiresTool === "stone_axe") {
 
       const trunkGradient = ctx.createLinearGradient(-3, -18, 4, 2);
