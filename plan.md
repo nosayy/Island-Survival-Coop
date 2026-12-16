@@ -495,3 +495,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Opakované spevnenie nespotrebuje suroviny; dvere, strechy a truhlice sa nedajú spevniť.
 - [ ] Po reload-e zostane úroveň spevnenia zachovaná.
 \n\n### M1-B — časové meranie úvodnej slučky (Android)\n- [ ] Spustiť novú hru s `?debug=1` a nechať panel otvorený počas úvodnej fázy.\n- [ ] Zaznamenať čas výroby sekery, oštepu, ohniska a plte.\n- [ ] Zaznamenať čas spustenia plte pri brehu.\n- [ ] Overiť, že čas sa nezvyšuje pri skrytej/pozastavenej aplikácii a prežije Save/Load.\n- [ ] Poslať namerané časy; až potom upraviť náklady alebo dostupnosť surovín.\n
+
+### M1-D — kompletný redizajn Android HUD (2026-12-16)
+- [x] Odstránené vrstvené konfliktné HUD CSS predošlých iterácií; štýly sú zjednotené do jedného responzívneho systému.
+- [x] Landscape používa kompaktnejšie rohové ovládanie a samostatný stredový hotbar; portrait má väčšie palcové ovládače a vertikálny pás survival kruhov.
+- [x] Horné akcie sú ikonové tlačidlá Batoh/Stavba/Uložiť/Skryť HUD; Dynamic Pill zostáva samostatný v strede.
+- [x] Doplnené štvrté pravé palcové tlačidlo Rýchle akcie s funkčným menu Batoh/Stavba/Mapa/Uložiť a Escape/outside-close.
+- [x] Survival ukazovatele majú kruhové farebné prstence a krátke symboly; Moodles zostávajú podmienené varovaniami.
+- [x] Zachovaný 5-slotový hotbar, swipe-up použitie a pôvodné herné vstupy; bez zmeny simulácie/save schémy.
+- [ ] Fyzicky overiť Android portrait, landscape a tablet landscape; CSS layout nie je považovaný za potvrdený bez zariadenia.
