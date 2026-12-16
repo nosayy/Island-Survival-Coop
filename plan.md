@@ -294,6 +294,10 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [x] Rozšírenie je atomické: vyžaduje voľnú vodnú plochu 3×3 a materiály sa spotrebujú až pri úspechu.
 - [x] Fyzika plte, stred hráča, kolízie, obchádzanie brehu a vykreslenie používajú veľkosť 2×2 alebo 3×3.
 - [x] Save uchováva veľkosť plte; staršie uložené plte bez poľa `size` sa načítajú ako 2×2.
-- [x] Pridané automatické testy generovania surovín, upgradu, nedostatku materiálov, blokovanej vody a migrácie Save.
+- [x] Pridané automatické testy generovania surovín, upgradu, nedostatku materiálov, blokovanej vody, migrácie Save a vystredenia hráča pri upgradu na palube.
+- [x] CI: **111/111 testov úspešných**, run `49775569300`.
+- [x] GitHub Pages deployment: úspešný, run `49775569442`.
 - [~] Dotykové UX upgradu a reálna plavba 3×3 čakajú na Android overenie.
-- Ďalší krok: overiť CI a doplniť vizuálne odlišné brvná a stabilitu väčšej plte pri plavbe; následne dokončiť M2.4 a pokračovať kotvením plavidla.
+- Ďalší krok: doplniť vizuálne odlišné brvná a stabilitu väčšej plte pri plavbe; následne dokončiť M2.4 a pokračovať kotvením plavidla.
+
+- Súvisiace M2.4 commity: `802107d` (nové suroviny), `36b23b9` (generátor), `2e8afb1` (upgrade/fyzika), `ae51bc9` (UI), `46119f0` (umiestnenie), `d23feb6` (Save), `cc28e0e` a `6430398` (renderer), `ed364b4`, `072d1ad`, `3dde0c6` (testy).
