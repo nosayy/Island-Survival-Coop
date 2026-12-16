@@ -55,7 +55,7 @@ function normalizePlacedObjects(value) {
   if (!Array.isArray(value)) return [];
   return value.filter((object) =>
     object && typeof object === "object" &&
-    typeof object.id === "string" && /^placed-\\d+$/.test(object.id) &&
+    typeof object.id === "string" && /^placed-\d+$/.test(object.id) &&
     ["campfire", "raft"].includes(object.type) &&
     Number.isFinite(object.x) && object.x >= 0 && object.x <= 10000 &&
     Number.isFinite(object.y) && object.y >= 0 && object.y <= 10000
