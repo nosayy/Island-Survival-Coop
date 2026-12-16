@@ -564,3 +564,37 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Zdroje nevyzerajú ako ploché emoji alebo náhodné ikony položené na mape.
 - [ ] Zdroje sa vizuálne neprekrývajú s kontextovým tlačidlom a ich hitboxy sa nezmenili.
 - [ ] Pri pohybe kamery zostáva tieň priamo pod objektom.
+
+
+## 12. M1 doplnenie — päťslotový hotbar a nové landmarky (2026-12-16)
+
+Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie uvedené body sú výhradne fyzické Android overenie; nič sa neoznačuje ako hotové, kým ich používateľ osobne nevyskúša.
+
+### Päťslotový Smart Hotbar
+- [ ] Zobrazuje sa všetkých 5 slotov vrátane piateho.
+- [ ] Predmet sa dá priradiť do Slotu 5.
+- [ ] Priradenie predmetu do iného slotu odstráni jeho predchádzajúcu duplicitu.
+- [ ] Krátke ťuknutie vyberie slot bez použitia predmetu.
+- [ ] Potiahnutie nahor na slote použije kokos a obnoví potreby podľa pravidiel.
+- [ ] Potiahnutie nahor na slote použije krabie mäso.
+- [ ] Potiahnutie na prázdnom/nepoužiteľnom slote nič nespotrebuje.
+- [ ] Päť slotov a priradenia prežijú reload a obnovenie hry.
+- [ ] Hotbar sa neprekrýva s joystickom, kontextovým tlačidlom ani bezpečnými okrajmi displeja v portrait aj landscape.
+
+### Jaskyňa, mapová fľaša a kufor
+- [ ] Jaskynný vchod je na ostrove viditeľný a dá sa nájsť.
+- [ ] Preskúmanie jaskyne poskytne jednorazovú odmenu.
+- [ ] Pri plnom batohu zostane jaskynná odmena dostupná.
+- [ ] Fľaša s mapou je viditeľná na pobreží a dá sa otvoriť dotykom.
+- [ ] Po prečítaní mapy sa zobrazí zrozumiteľná spätná väzba a orientačný marker skrýše.
+- [ ] Mapová stopa a stav fľaše prežijú Save/Load.
+- [ ] Zabudnutý kufor je viditeľný a dá sa otvoriť.
+- [ ] Kufor poskytne jednorazovú korisť; pri plnom batohu sa obsah nestratí.
+- [ ] Všetky landmarky sú od seba vizuálne odlíšené a dajú sa nájsť v portrait aj landscape.
+
+### Úvodná slučka — časovanie
+- [ ] Od čistého štartu po dokončenie tutoriálu uplynú približne 2–3 minúty.
+- [ ] Prvá plť je pri bežnom hraní vyrobiteľná približne za 5–8 minút.
+- [ ] Zaznamenať skutočný čas, seed sveta a prípadné miesta, kde hráč nevie nájsť potrebné suroviny.
+
+**Stav:** všetky body v tejto sekcii čakajú na fyzické potvrdenie používateľom na Androide. CI úspech nie je Android akceptácia.
