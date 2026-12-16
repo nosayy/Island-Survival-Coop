@@ -262,3 +262,21 @@ Príprava: vyrob plť, postav sa na pláž pri vode, vyber plť v inventári a p
 
 - [ ] Pri diagonálnom pádlovaní popri pobreží plť zastaví iba blokovanú os a pokračuje pozdĺž voľnej osi.
 - [ ] Pri zablokovaní oboch osí sa plť bezpečne zastaví bez preniknutia do súše.
+
+
+### M2.4 — rozšírenie plte Tier 1 z 2×2 na 3×3 (nová zmena)
+Príprava: nazbieraj 4 naplavené drevá, 3 liany a 2 vlákna. Priblíž sa k plti, otvor batoh a použi panel Vylepšenie plte.
+
+- [ ] Naplavené drevo sa dá nájsť a pozbierať na pláži.
+- [ ] Liana sa dá nájsť a pozbierať vo vnútrozemí.
+- [ ] Staré uložené hry sa načítajú bez chyby a nové suroviny začínajú na nule.
+- [ ] Pri plti 2×2 sa v batohu zobrazí panel Vylepšenie plte.
+- [ ] Bez 4 naplavených driev, 3 lián a 2 vlákien je tlačidlo upgradu vypnuté.
+- [ ] Po úspešnom rozšírení sa spotrebujú presne 4 naplavené drevá, 3 liany a 2 vlákna.
+- [ ] Plť sa rozšíri na 3×3 na tom istom mieste bez resetovania polohy a smeru.
+- [ ] Ak je v rozšírenej ploche súš alebo iná plť, upgrade sa odmietne a materiály zostanú.
+- [ ] Po rozšírení zostáva hráč na palube v strede plte, ak upgrade vykoná z paluby.
+- [ ] Väčšia plť má viditeľne väčší trup a správne vykreslenie.
+- [ ] Plť 3×3 kontroluje všetkých 9 buniek pri plavbe a zastaví sa pred súšou.
+- [ ] Vystupovanie z plte 3×3 funguje na bezpečný breh po jej obvode.
+- [ ] Po Save/Load zostane veľkosť plte 3×3, poloha a smer zachované.
