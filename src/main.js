@@ -5,7 +5,7 @@ import { setupControls } from "./ui/mobileControls.js";
 import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius, isGameplayInputBlocked } from "./ui/hud.js";
 import { getActiveMoodles } from "./ui/moodles.js";
 import { drawIslandMap } from "./ui/islandMap.js";
-import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
+import { createInventory, weightOf, ITEM_DATA, setDebugInfiniteInventory } from "./systems/inventory.js";
 import { findNearbyItem, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
 import { getMovementIntent, getMovementSpeed, getDodgeStep } from "./systems/movement.js";
 import { craft, RECIPES } from "./systems/crafting.js";
@@ -69,6 +69,7 @@ let autosaveElapsed = 0;
 let gamePaused = document.visibilityState === "hidden";
 let startingNewGame = false;
 const debugEnabled = new URLSearchParams(window.location.search).get("debug") === "1";
+let debugInfiniteInventory = false;
 
 const toast = (message) => {
   const element = document.querySelector("#toast");
@@ -368,7 +369,7 @@ function updateInventoryUI() {
     document.querySelector("#item-action-drop").hidden = placeable;
     document.querySelector("#item-action-drop").textContent = "Položiť 1";
   }
-  document.querySelector("#weight").textContent = weightOf(inventory).toFixed(1) + " / " + inventory.capacity + " kg";
+  document.querySelector("#weight").textContent = weightOf(inventory).toFixed(1) + " / " + (debugInfiniteInventory ? "∞" : inventory.capacity) + " kg";
   document.querySelector("#nearby-count").textContent = nearby.length + " predmetov";
   updateHotbarUI();
   updateRaftUpgradeUI();
@@ -865,8 +866,22 @@ debugPanel.addEventListener("click", (event) => {
   if (!action || !debugEnabled) return;
   let message = "Debug akcia sa nepodarila.";
   if (action === "resources" && grantDebugResources(state.inventory)) {
-    message = "Debug: pridané základné suroviny.";
+    message = "Debug: pridané všetky suroviny.";
     updateInventoryUI();
+  } else if (action === "infinite-inventory") {
+    const nextEnabled = !debugInfiniteInventory;
+    if (setDebugInfiniteInventory(state.inventory, nextEnabled)) {
+      debugInfiniteInventory = nextEnabled;
+      const button = debugPanel.querySelector('[data-debug-action="infinite-inventory"]');
+      button.textContent = "Nekonečný inventár: " + (debugInfiniteInventory ? "ZAP" : "VYP");
+      button.setAttribute("aria-pressed", String(debugInfiniteInventory));
+      message = debugInfiniteInventory
+        ? "Debug: kapacitný limit batohu vypnutý."
+        : "Debug: obnovený limit batohu " + state.inventory.capacity + " kg.";
+      updateInventoryUI();
+    } else {
+      message = "Nekonečný inventár sa nepodarilo prepnúť.";
+    }
   } else if (action === "time" && toggleDebugTime(state)) {
     message = "Debug: čas prepnutý na " + (state.worldTime % 1200 < 600 ? "deň." : "noc.");
   } else if (action === "heal" && healDebugPlayer(state.player)) {
