@@ -710,40 +710,41 @@ export function render(ctx, canvas, state) {
     ctx.restore();
   }
 
-  if (state.buildPreview) {
-    const preview = state.buildPreview;
+  const buildPreviews = Array.isArray(state.buildLinePreview) && state.buildLinePreview.length
+    ? state.buildLinePreview
+    : state.buildPreview ? [state.buildPreview] : [];
+  for (const preview of buildPreviews) {
     const point = toScreen(preview.x, preview.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
-    if (x > -55 && y > -55 && x < width + 55 && y < height + 55) {
-      ctx.save();
-      const color = preview.valid ? "rgba(110, 235, 155, 0.62)" : "rgba(235, 90, 75, 0.62)";
-      const corners = [
-        [x, y - TILE_H / 2], [x + TILE_W / 2, y],
-        [x, y + TILE_H / 2], [x - TILE_W / 2, y]
-      ];
-      if (preview.type === "foundation" || preview.type === "roof" || preview.type === "chest") {
-        ctx.fillStyle = color;
-        ctx.strokeStyle = preview.valid ? "#c8ffd7" : "#ffd0c9";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(...corners[0]);
-        for (let i = 1; i < corners.length; i += 1) ctx.lineTo(...corners[i]);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        const a = corners[preview.rotation];
-        const b = corners[(preview.rotation + 1) % 4];
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(a[0], a[1] - 18);
-        ctx.lineTo(b[0], b[1] - 18);
-        ctx.stroke();
-      }
-      ctx.restore();
+    if (x <= -55 || y <= -55 || x >= width + 55 || y >= height + 55) continue;
+    ctx.save();
+    const color = preview.valid ? "rgba(110, 235, 155, 0.62)" : "rgba(235, 90, 75, 0.62)";
+    const corners = [
+      [x, y - TILE_H / 2], [x + TILE_W / 2, y],
+      [x, y + TILE_H / 2], [x - TILE_W / 2, y]
+    ];
+    if (preview.type === "foundation" || preview.type === "roof" || preview.type === "chest") {
+      ctx.fillStyle = color;
+      ctx.strokeStyle = preview.valid ? "#c8ffd7" : "#ffd0c9";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(...corners[0]);
+      for (let i = 1; i < corners.length; i += 1) ctx.lineTo(...corners[i]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      const a = corners[preview.rotation];
+      const b = corners[(preview.rotation + 1) % 4];
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1] - 18);
+      ctx.lineTo(b[0], b[1] - 18);
+      ctx.stroke();
     }
+    ctx.restore();
   }
 
   ctx.save();
