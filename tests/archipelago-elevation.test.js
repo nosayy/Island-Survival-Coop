@@ -15,3 +15,34 @@ test("raised tile creates only the exposed east and south faces", () => {
 test("neighbor at same or higher elevation creates no exposed wall", () => {
   assert.deepEqual(buildElevationFaces(0, 0, 48, 24, 2, 0, 0), []);
 });
+
+
+test("terrain top geometry supports four independently interpolated corner heights", () => {
+  const renderer = Object.create(Canvas2DRenderer.prototype);
+  renderer.tileWidth = 48;
+  renderer.tileHeight = 24;
+  renderer.lastDrawCount = 0;
+  const calls = [];
+  const ctx = {
+    beginPath() {}, moveTo(x, y) { calls.push([x, y]); }, lineTo(x, y) { calls.push([x, y]); },
+    closePath() {}, fill() {}, stroke() {}, set fillStyle(value) {}, set strokeStyle(value) {},
+    set lineWidth(value) {}
+  };
+  renderer.context = ctx;
+  renderer.drawTile(100, 200, "grass", 1, 0, 0, [0, 1, 2, 3]);
+  assert.deepEqual(calls.slice(-4), [[100, 176], [124, 193], [100, 198], [76, 179]]);
+  assert.equal(renderer.lastDrawCount, 1);
+});
+
+test("generated island contains gradual fractional elevation transitions", async () => {
+  const { createTestIsland } = await import("../src/archipelago/world/createTestIsland.js");
+  const island = createTestIsland({ seed: 1847, width: 64, height: 64 });
+  const elevations = [];
+  for (let y = 0; y < island.height; y++) for (let x = 0; x < island.width; x++) {
+    const tile = island.getTile(x, y);
+    if (tile?.material !== "water") elevations.push(tile.elevation);
+  }
+  assert.ok(elevations.some(value => value > 0 && value < 1));
+  assert.ok(elevations.some(value => value > 1 && value < 2));
+  assert.ok(elevations.some(value => value > 2));
+});

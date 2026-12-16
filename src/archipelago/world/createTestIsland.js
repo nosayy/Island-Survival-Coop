@@ -54,9 +54,11 @@ export function createTestIsland({
 
           if (isLand) {
             const coast = distance > 0.76 + coastNoise;
-            const highland = detail > 0.88 && distance < 0.55;
-            material = coast ? "sand" : highland ? "rock" : "grass";
-            elevation = highland ? 2 : (!coast && detail > 0.72 ? 1 : 0);
+            const hillA = Math.exp(-(((nx + 0.18) ** 2) / 0.075 + ((ny - 0.08) ** 2) / 0.12)) * 2.55;
+            const hillB = Math.exp(-(((nx - 0.27) ** 2) / 0.055 + ((ny + 0.24) ** 2) / 0.085)) * 1.85;
+            const ridgeNoise = (detail - 0.5) * 0.18 + (hash2D(x - 43, y + 71, seed ^ 0x2f6e2b1) - 0.5) * 0.12;
+            elevation = coast ? 0 : Math.max(0, Math.min(3.2, (hillA + hillB + ridgeNoise) * smoothstep(0.82, 0.98, islandMask)));
+            material = coast ? "sand" : elevation > 1.45 ? "rock" : "grass";
           }
 
           const tile = { x, y, material, elevation };

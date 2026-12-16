@@ -38,12 +38,22 @@ function draw() {
     const south = scene.island.getTile(x, y + 1);
     const isoX = (x - y) * tileW / 2, isoY = (x + y) * tileH / 2;
     const screen = camera.worldToScreen(isoX, isoY);
-    tiles.push({ tile, x: screen.x, y: screen.y, depth: x + y,
+    const west = scene.island.getTile(x - 1, y);
+    const north = scene.island.getTile(x, y - 1);
+    const northWest = scene.island.getTile(x - 1, y - 1);
+    const cornerAverage = (...values) => values.reduce((sum, value) => sum + (value?.elevation ?? 0), 0) / values.length;
+    const corners = [
+      cornerAverage(tile, west, north, northWest),
+      cornerAverage(tile, east, north, scene.island.getTile(x + 1, y - 1)),
+      cornerAverage(tile, east, south, scene.island.getTile(x + 1, y + 1)),
+      cornerAverage(tile, west, south, scene.island.getTile(x - 1, y + 1))
+    ];
+    tiles.push({ tile, x: screen.x, y: screen.y, depth: x + y, corners,
       eastDrop: Math.max(0, tile.elevation - (east?.elevation ?? 0)),
       southDrop: Math.max(0, tile.elevation - (south?.elevation ?? 0)) });
   }
   tiles.sort((a, b) => a.depth - b.depth);
-  for (const item of tiles) renderer.drawTile(item.x, item.y, item.tile.material, item.tile.elevation, item.eastDrop, item.southDrop);
+  for (const item of tiles) renderer.drawTile(item.x, item.y, item.tile.material, item.tile.elevation, item.eastDrop, item.southDrop, item.corners);
   const drawables = scene.objects.map(object => {
     const isoX = (object.x - object.y) * tileW / 2, isoY = (object.x + object.y) * tileH / 2 - object.elevation * 7;
     return { object, screen: camera.worldToScreen(isoX, isoY), depth: object.x + object.y };

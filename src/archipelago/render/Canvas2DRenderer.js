@@ -57,7 +57,7 @@ export class Canvas2DRenderer {
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.7; ctx.stroke(); }
     this.lastDrawCount += 1;
   }
-  drawTile(x, baseY, material, elevation = 0, eastDrop = 0, southDrop = 0) {
+  drawTile(x, baseY, material, elevation = 0, eastDrop = 0, southDrop = 0, cornerElevations = null) {
     const palette = { water: "#285f70", sand: "#bba778", grass: "#557d54", rock: "#777d7a" };
     const ctx = this.context;
     const faces = buildElevationFaces(x, baseY, this.tileWidth, this.tileHeight, elevation, eastDrop, southDrop);
@@ -72,7 +72,25 @@ export class Canvas2DRenderer {
       ctx.stroke();
       this.lastDrawCount += 1;
     }
-    this.drawDiamond(x, baseY - Math.max(0, elevation) * 7, palette[material] ?? palette.grass, "rgba(12,30,30,.16)");
+    const corners = Array.isArray(cornerElevations) && cornerElevations.length === 4
+      ? cornerElevations.map(value => Math.max(0, Number.isFinite(value) ? value : elevation))
+      : [elevation, elevation, elevation, elevation];
+    const halfW = this.tileWidth / 2, halfH = this.tileHeight / 2, step = 7;
+    const points = [
+      [x, baseY - halfH - corners[0] * step],
+      [x + halfW, baseY - corners[1] * step],
+      [x, baseY + halfH - corners[2] * step],
+      [x - halfW, baseY - corners[3] * step]
+    ];
+    ctx.beginPath();
+    points.forEach(([px, py], index) => index ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+    ctx.closePath();
+    ctx.fillStyle = palette[material] ?? palette.grass;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(12,30,30,.16)";
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+    this.lastDrawCount += 1;
   }
   drawTree(x, y, scale = 1) {
     const ctx = this.context;

@@ -1302,3 +1302,11 @@ Táto stránka je izolovaný technický prototyp, nie súčasť bežného herné
 - [ ] Tlačidlá Zoom +, Zoom − a Reset kamera reagujú.
 - [ ] Po prepnutí aplikácie na pozadie sa animácia pozastaví a po návrate pokračuje.
 - [ ] Scéna zostáva plynulá pri približovaní a posúvaní.
+
+
+## Archipelago Engine Lab — E2.2 súvislé svahy
+- [ ] Ostrov zobrazuje plynulé výškové prechody medzi nížinou a kopcami bez ostrých schodov na každej bunke.
+- [ ] Výškové prechody medzi susednými bunkami nevytvárajú trhliny ani blikajúce prekrytia.
+- [ ] Bočné steny útesov majú správnu výšku a nevznikajú na rovnakej výške.
+- [ ] Skontrolovať rovnakú geometriu pri rôznych úrovniach zoomu a po posune kamery.
+- [ ] Fyzický Android výkon a dotykové ovládanie ešte neboli potvrdené.

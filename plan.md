@@ -811,3 +811,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridané headless testy geometrie výškových stien (rovina, dve odkryté hrany, sused bez výškového rozdielu).
 - [ ] Screenshot laboratória po deployi skontrolovať na Androide; automatické screenshoty nie sú fyzický Android test.
 - [ ] Následne zaviesť súvislé útesové hrany a svahy ako samostatnú geometriu, nie ako farebnú zmenu povrchu.
+
+
+### Archipelago Engine E2.2 — súvislé svahy a výškový povrch (2026-12-16)
+- [x] Procedurálny ostrov používa plynulé desatinné výšky s dvoma deterministickými kopcovými masívmi a jemnou terénnou variáciou; povrch rozlišuje piesok, trávu a skalu podľa výšky.
+- [x] Canvas prototyp vykresľuje hornú plochu ako štvorbodový terénny polygon s individuálnou výškou každého vrcholu, takže susedné bunky vytvárajú súvislé svahy namiesto schodov z jednofarebných dlaždíc.
+- [x] Engine Lab počíta výšky spoločných vrcholov zo susedných buniek; renderovacia vrstva zostáva oddelená od kolízií.
+- [x] Doplnené regresné testy interpolovaných vrcholov a deterministických frakčných výšok.
+- [ ] Vizuálne skontrolovať svahy/útesy v automatických screenshotoch a na fyzickom Androide; zatiaľ ide o experimentálny Canvas renderer.
+- [ ] Ďalší krok: korektné bočné steny s premenlivou výškou, kontinuita hraníc medzi chunkmi a samostatný model priechodnosti svahov.
