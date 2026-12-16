@@ -169,7 +169,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Najbližší konkrétny krok
 
-**M2.3 – dokončiť vodnú navigáciu plte Tier 1 a následne Android akceptačné overenie.** Plť má fyzický pôdorys 2×2, štyri bunky kolíznej plochy, bezpečné nastupovanie/vystupovanie po obvode, izometrické vykreslenie a animáciu pádla. Automatické CI: **106/106 testov úspešných**, run `49774424764`; GitHub Pages deployment: úspešný, run `49774424790`. Android runtime ešte nie je potvrdený; kontrolný zoznam zostáva nezaškrtnutý v `planandroid.md`.
+**M2.3 – dokončiť vodnú navigáciu plte Tier 1 a následne Android akceptačné overenie.** Plť má fyzický pôdorys 2×2, štyri bunky kolíznej plochy, bezpečné nastupovanie/vystupovanie po obvode, izometrické vykreslenie a animáciu pádla. Automatické CI: **107/107 testov úspešných**, run `49774657744`; GitHub Pages deployment: úspešný, run `49774657923`. Android runtime ešte nie je potvrdený; kontrolný zoznam zostáva nezaškrtnutý v `planandroid.md`.
 
 **Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa aj hromadné presúvanie sú implementované. M2.3 fyzický trup 2×2 a kolízie sú implementované a automaticky otestované; ďalší krok je doladiť vodnú navigáciu a potom overiť Android.
 
@@ -265,8 +265,8 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [x] Nastupovanie presúva hráča do stredu plošiny; vystupovanie hľadá bezpečnú pevninu po jej obvode.
 - [x] Pohyb kontroluje všetky štyri bunky trupu, hranice mapy a prekrytie s inou plťou.
 - [x] Doplnená animácia pádla a pohupovanie trupu.
-- [x] CI: **106/106 testov úspešných**, run `49774424764`.
-- [x] GitHub Pages deployment: úspešný, run `49774424790`.
+- [x] CI: **107/107 testov úspešných**, run `49774657744`.
+- [x] GitHub Pages deployment: úspešný, run `49774657923`.
 - [~] Android runtime testy plte zostávajú nezaškrtnuté a sú odložené na používateľa.
 - Ďalší presný krok: doladiť vodnú navigáciu podľa izometrických osí a otestovať prechod okolo pobrežia; potom dokončiť M2.3 a začať M2.4 — rozšírenie plte 2×2 na 3×3.
 - Súvisiace commity: `9f7581e` (fyzika 2×2 a nastupovanie/vystupovanie), `f76fb2b` (umiestnenie na 2×2 vode), `6e57aec` (render a pádlo), `871beba` a `5173481` (regresné testy), `f4e76d5` (zarovnanie izometrického stredu trupu), `0c87c59` (pracovný plán), `75fbd08` (Android testovací plán).
@@ -277,3 +277,11 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [x] Prioritu osi volí podľa väčšej zložky vstupu; pri blokovaní oboch osí zostane stáť.
 - [x] Automatický regresný test overuje diagonálny náraz do ostrova a pokračovanie pozdĺž voľnej osi.
 - [~] Dotykové ovládanie a reálne obchádzanie pobrežia čaká na Android test.
+
+
+## Povinný pracovný protokol — trvalé pravidlo
+- Po každom pracovnom bloku aktualizovať tento `plan.md`: zapísať vykonané zmeny, výsledky testov/CI, aktuálny stav míľnika a jeden presný ďalší krok.
+- Hotové a automaticky overené úlohy označiť `[x]`; implementované, ale čakajúce na Android/runtime potvrdenie označiť `[~]`; nedokončené úlohy nechať `[ ]`.
+- Po každej zmene hry aktualizovať aj `planandroid.md`: pridať konkrétne nové testovacie body. Android položky zostávajú nezaškrtnuté, kým ich používateľ osobne nevyskúša na zariadení.
+- Zachovať celú existujúcu projektovú pamäť a históriu; nové pravidlá a výsledky iba dopĺňať, neprepisovať staršie rozhodnutia.
+- Commity robiť priamo do `main`; pred hlásením úspechu overiť výsledok CI a nasadenie.
