@@ -13,6 +13,17 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 - Dátum testu: doplň dátum
 - Výsledok: **PASS** = funguje, **FAIL** = chyba, **N/T** = netestované
 
+## Vizuálna kontrola — oceán a pobrežie
+
+Táto kontrola je určená až po nasadení a zobrazení novej vykresľovacej úpravy. Neoznačuj nič bez fyzického zobrazenia na zariadení.
+
+- [ ] Oceán má jemný farebný prechod a nie je rušivý pri hraní.
+- [ ] Textúra vody nepôsobí ako opakujúca sa mriežka a neznižuje čitateľnosť.
+- [ ] Pobrežná pena sedí na hranách piesku pri vode zo všetkých smerov.
+- [ ] Pena sa nekreslí medzi susednými pevninskými dlaždicami.
+- [ ] Pobrežie nebliká pri pohybe kamery ani zmene zoomu.
+- [ ] Vizuálna úprava nespôsobuje citeľné spomalenie na Androide.
+
 ## 1. Spustenie a základné ovládanie
 
 - [ ] Hra sa otvorí bez čiernej obrazovky alebo nekonečného načítania.
