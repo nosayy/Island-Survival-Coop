@@ -3,7 +3,7 @@ import { createInventory, ITEM_DATA } from "./inventory.js";
 import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 5;
+const SAVE_VERSION = 6;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -67,6 +67,12 @@ function normalizePlacedObjects(value) {
   }));
 }
 
+function normalizeLandmarkIds(value) {
+  return Array.isArray(value)
+    ? [...new Set(value.filter((id) => typeof id === "string" && /^wreck-\\d+$/.test(id)))].slice(0, 100)
+    : [];
+}
+
 function normalizeTutorial(value) {
   const valid = ["stone_axe", "spear", "campfire", "raft"];
   const crafted = Array.isArray(value?.crafted)
@@ -86,6 +92,8 @@ export function saveGame(state) {
       collected: Array.from(state.collected || []).filter(Number.isSafeInteger),
       groundItems: normalizeGroundItems(state.groundItems),
       placedObjects: normalizePlacedObjects(state.placedObjects),
+      discoveredLandmarks: normalizeLandmarkIds(Array.from(state.discoveredLandmarks || [])),
+      lootedLandmarks: normalizeLandmarkIds(Array.from(state.lootedLandmarks || [])),
       tutorial: normalizeTutorial(state.tutorial),
       worldTime: finiteNumber(state.worldTime, 0)
     };
@@ -102,7 +110,7 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, 3, 4, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, 4, 5, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
@@ -113,6 +121,8 @@ export function loadGame() {
       collected: Array.isArray(data.collected) ? data.collected.filter(Number.isSafeInteger) : [],
       groundItems: normalizeGroundItems(data.groundItems),
       placedObjects: normalizePlacedObjects(data.placedObjects),
+      discoveredLandmarks: normalizeLandmarkIds(data.discoveredLandmarks),
+      lootedLandmarks: normalizeLandmarkIds(data.lootedLandmarks),
       tutorial: normalizeTutorial(data.tutorial),
       worldTime: finiteNumber(data.worldTime, 0)
     };
