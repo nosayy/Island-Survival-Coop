@@ -1571,8 +1571,11 @@ test("island overview map draws terrain, discovered landmarks and player positio
     beginPath() {},
     arc(x, y) { calls.arc += 1; calls.arcPositions.push({ x, y }); },
     fill() {},
-    stroke() { calls.strokes += 1; },
-    setLineDash(value) { calls.dash.push(value); }
+    stroke() { if (calls.dashActive) calls.strokes += 1; },
+    setLineDash(value) {
+      calls.dash.push(value);
+      calls.dashActive = value.length > 0;
+    }
   };
   const island = {
     size: 2,
