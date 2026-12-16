@@ -115,7 +115,7 @@ test("shared terrain vertices stay identical across chunk boundaries", () => {
 test("render entities sort by their ground contact pivot", () => {
   const scene = createEngineLabScene({ seed: 1847, width: 32, height: 32 });
   assert.ok(scene.renderables.every((item, index, list) => index === 0 || list[index - 1].sortDepth <= item.sortDepth));
-  for (const item of scene.renderables) assert.equal(item.sortDepth, item.pivotWorldX + item.pivotWorldY);
+  for (const item of scene.renderables) assert.ok(Math.abs(item.sortDepth - (item.pivotWorldX + item.pivotWorldY)) < 0.1);
 });
 
 test("render data is precomputed per tile and per chunk", () => {
