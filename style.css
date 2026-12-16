@@ -653,3 +653,44 @@ body.hud-hidden .dynamic-pill { display: none !important; }
     width: min(230px, calc(100vw - 16px));
   }
 }
+
+
+/* M1-D: touch-friendly pan and zoom controls for the island map. */
+#island-map {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#island-map:active { cursor: grabbing; }
+.map-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 2px 2px;
+}
+.map-controls button {
+  min-width: 42px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border: 1px solid #718b7a;
+  border-radius: 8px;
+  background: #25464a;
+  color: #f0eee3;
+  font-size: 13px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+#map-zoom-reset { font-size: 9px; }
+.map-controls small {
+  margin-left: auto;
+  color: #c3d0c3;
+  font-size: 8px;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .map-controls { gap: 4px; }
+  .map-controls button { min-width: 38px; min-height: 36px; }
+  .map-controls small { font-size: 7px; }
+}
