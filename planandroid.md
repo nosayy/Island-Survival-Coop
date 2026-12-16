@@ -1405,3 +1405,5 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] Prejsť oboma dvernými otvormi; overiť kolízie stien a nábytku.
 - [ ] Vypnúť/zapnúť budovu a porovnať Render ms/Draw ops.
 - [ ] Skopírovať diagnostiku a poslať JSON.
+
+- [ ] Po úspešnom čistom deployi otestovať nový ostrov, miestnosti a X-ray; fyzické Android potvrdenie ešte nebolo vykonané.

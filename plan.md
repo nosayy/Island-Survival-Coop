@@ -963,3 +963,9 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] CI a screenshot automatizácia pre nový commit sa ešte musia potvrdiť; Android vizuál/FPS čaká na fyzický test.
 
 - [x] Doplnené samostatné cached sprite detaily: kamienky, mušle, trsy trávy a korene; dekorácie neblokujú pohyb.
+
+### CI stav po E3.3 — 2026-12-16
+- M1 core checks pre commitom `705b26b` úspešné (226 testov, 0 zlyhaní).
+- Automatické screenshoty pre tento commit ešte bežia.
+- GitHub Pages deploy zlyhal kvôli duplicitnému `github-pages` artefaktu po opakovanom pokuse, nie kvôli chybe buildu; čistý deploy sa spustí novým workflow behom.
+- Android vizuál a FPS nie sú potvrdené.
