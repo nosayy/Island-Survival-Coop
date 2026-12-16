@@ -642,3 +642,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Swipe-up z hotbaru naďalej použije vybraný predmet; skryté tlačidlo použitia nie je potrebné.
 - [ ] Ukazovatele potrieb a debug tlačidlo zostávajú prístupné a neprekrývajú sa s horným panelom.
 - [ ] Testovať pri safe-area insetoch a systémových gestách Androidu.
+
+
+### M1-D — kontextová akcia a pravé ovládanie (Android)
+- [ ] Dlhé názvy akcií (napr. nastúpenie na plť, otvorenie truhlice, vyzdvihnutie zásob) sa zmestia do kruhového tlačidla a zostanú čitateľné.
+- [ ] Kontextové tlačidlo sa dá stlačiť bez zásahu do plíženia alebo úskoku.
+- [ ] Pri šírke 320 px a landscape výške 380–500 px zostávajú všetky tri pravé tlačidlá celé na obrazovke.
+- [ ] Opakované dotyky na kontextové tlačidlo nevytvoria nechcený pohyb hráča ani neaktivujú susedné tlačidlo.
+- [ ] Otestovať akcie pri plti, truhlici, dverách, pasci a zberateľnom predmete.
