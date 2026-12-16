@@ -1,5 +1,5 @@
 import test from "node:test";
-import { toggleHudVisibility } from "../src/ui/hud.js";
+import { toggleHudVisibility, setRadialMenuOpen } from "../src/ui/hud.js";
 import { getActiveMoodles } from "../src/ui/moodles.js";
 import { drawIslandMap } from "../src/ui/islandMap.js";
 import { createPointerLatch } from "../src/ui/mobileControls.js";
@@ -1622,6 +1622,18 @@ test("mobile press controls ignore secondary pointers and release only their own
   dodge.reset();
   assert.equal(input.dodge, false);
   assert.equal(dodge.release(21), false);
+});
+
+test("radial quick-action menu updates visibility and accessible expanded state", () => {
+  const attributes = {};
+  const menu = { hidden: true };
+  const button = { setAttribute(name, value) { attributes[name] = value; } };
+  assert.equal(setRadialMenuOpen(menu, button, true), true);
+  assert.equal(menu.hidden, false);
+  assert.equal(attributes["aria-expanded"], "true");
+  assert.equal(setRadialMenuOpen(menu, button, false), false);
+  assert.equal(menu.hidden, true);
+  assert.equal(attributes["aria-expanded"], "false");
 });
 
 test("HUD visibility toggle hides and restores the game interface accessibly", () => {
