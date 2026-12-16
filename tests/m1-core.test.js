@@ -10,6 +10,7 @@ import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
+import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
 import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
@@ -1239,4 +1240,59 @@ test("rectangular 3x4 hull disembarks from its full perimeter", () => {
   assert.equal(result.ok, true);
   assert.deepEqual(result.position, { x: 1, y: 2 });
   assert.equal(state.activeRaftId, null);
+});
+
+
+test("line of sight is blocked by a closed door or wall edge", () => {
+  const observer = { x: 1, y: 1, facing: { x: 1, y: 0 } };
+  const target = { x: 3, y: 1 };
+  const wall = { type: "wall", x: 1, y: 1, rotation: 1 };
+  const closedDoor = { type: "door", x: 1, y: 1, rotation: 1, open: false };
+  assert.equal(hasLineOfSight(observer, target), true);
+  assert.equal(hasLineOfSight(observer, target, { buildings: [wall] }), false);
+  assert.equal(hasLineOfSight(observer, target, { buildings: [closedDoor] }), false);
+  assert.equal(hasLineOfSight(observer, target, {
+    buildings: [{ ...closedDoor, open: true }]
+  }), true);
+});
+
+test("field of view combines direction, range and line of sight", () => {
+  const observer = { x: 1, y: 1, facing: { x: 1, y: 0 } };
+  assert.equal(canSee(observer, { x: 3, y: 1 }), true);
+  assert.equal(canSee(observer, { x: 3, y: 1 }, {
+    buildings: [{ type: "wall", x: 1, y: 1, rotation: 1 }]
+  }), false);
+  assert.equal(canSee(observer, { x: 0, y: 1 }), false);
+});
+
+test("hearing range responds to intensity and closed barriers", () => {
+  const source = { x: 1, y: 1 };
+  const listener = { x: 5, y: 1 };
+  assert.equal(canHear(source, listener, { range: 6, intensity: 1 }), true);
+  assert.equal(canHear(source, listener, { range: 6, intensity: 0.4 }), false);
+  assert.equal(canHear(source, listener, {
+    range: 6,
+    intensity: 1,
+    buildings: [{ type: "wall", x: 1, y: 1, rotation: 1 }]
+  }), false);
+});
+
+test("wind direction is deterministic and changes gradually over time", () => {
+  const first = getWindVector(120, 1847);
+  const second = getWindVector(120, 1847);
+  const later = getWindVector(240, 1847);
+  assert.deepEqual(first, second);
+  assert.notDeepEqual(first, later);
+  assert.ok(first.strength >= 0.2 && first.strength <= 1);
+});
+
+test("smell travels downwind and is reduced by weak scent or wind", () => {
+  const source = { x: 2, y: 2 };
+  const downwindObserver = { x: 7, y: 2 };
+  const upwindObserver = { x: 0, y: 2 };
+  const wind = { x: 1, y: 0, strength: 1 };
+  assert.equal(canSmell(downwindObserver, source, wind), true);
+  assert.equal(canSmell(upwindObserver, source, wind), false);
+  assert.equal(canSmell(downwindObserver, source, { ...wind, strength: 0 }), false);
+  assert.equal(canSmell(downwindObserver, source, wind, { scentStrength: 0.2 }), false);
 });
