@@ -42,3 +42,118 @@
 .hotbar-use:disabled{opacity:.42}
 @media(max-width:420px){.item-actions{gap:4px;padding:6px}.item-actions button{font-size:9px;padding:4px 2px}.hotbar-use{min-width:68px}}
 @media(max-height:500px){.hotbar-use{bottom:60px}}
+
+
+/* M1.4: portrait-first layout keeps HUD, controls and inventory in separate zones. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .topbar {
+    top: env(safe-area-inset-top, 6px);
+    left: 8px;
+    right: 8px;
+    justify-content: flex-end;
+  }
+  .brand { display: none; }
+  .status {
+    width: 100%;
+    min-height: 36px;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+  .status .small-button { padding: 6px 7px; font-size: 9px; }
+  .needs {
+    top: calc(46px + env(safe-area-inset-top, 0px));
+    left: 8px;
+    width: 148px;
+    padding: 6px 7px;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 7px;
+    transform: none;
+  }
+  .needs div { grid-template-columns: 35px 1fr; gap: 3px; }
+  .needs label { font-size: 8px; }
+  progress { height: 6px; }
+  .debug-toggle {
+    top: calc(49px + env(safe-area-inset-top, 0px));
+    right: 8px;
+    width: 32px;
+    height: 32px;
+  }
+  .debug-panel {
+    top: calc(87px + env(safe-area-inset-top, 0px));
+    right: 8px;
+  }
+  .mobile-controls {
+    left: 9px;
+    right: 9px;
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    align-items: flex-end;
+  }
+  .joystick { width: 92px; height: 92px; }
+  .stick { left: 25px; top: 25px; }
+  .right-controls { gap: 5px; }
+  .control-button { width: 50px; height: 50px; font-size: 8px; }
+  .action-button { width: 66px; height: 66px; font-size: 9px; }
+  .hotbar {
+    bottom: calc(7px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+    padding: 4px;
+  }
+  .slot { width: min(21vw, 48px); height: 43px; }
+  .hotbar-use {
+    bottom: calc(57px + env(safe-area-inset-bottom, 0px));
+    height: 28px;
+  }
+  .message {
+    left: 8px;
+    right: 8px;
+    bottom: calc(174px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    width: auto;
+    max-height: 42px;
+    overflow: hidden;
+    font-size: 9px;
+    padding: 6px 8px;
+  }
+  .inventory-screen {
+    align-items: stretch;
+    padding: calc(5px + env(safe-area-inset-top, 0px)) 6px calc(5px + env(safe-area-inset-bottom, 0px));
+  }
+  .inventory-window {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 10px;
+  }
+  .inventory-header { flex: 0 0 auto; padding: 8px 9px; }
+  .inventory-columns {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+  }
+  .inventory-column {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 8px;
+  }
+  .nearby-column {
+    border-right: 0;
+    border-bottom: 1px solid #45616a;
+  }
+  .bag-column { padding-bottom: 14px; }
+  .item-card { min-height: 54px; }
+  .item-actions { position: sticky; bottom: 0; z-index: 1; }
+  .craft-row { padding-bottom: 4px; }
+}
+
+@media (max-width: 360px) and (orientation: portrait) {
+  .status { gap: 3px; font-size: 8px; }
+  .status .small-button { padding: 5px 5px; font-size: 8px; }
+  .needs { width: 138px; }
+  .control-button { width: 46px; height: 46px; }
+  .action-button { width: 60px; height: 60px; }
+  .right-controls { gap: 4px; }
+}
