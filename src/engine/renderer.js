@@ -139,8 +139,7 @@ function drawOceanBackground(ctx, width, height) {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);
 
-  // Keep the ocean gradient clean until water detail can be anchored in world space.
-  ctx.restore();
+  // Water detail will be added only when it can be anchored in world space.
 }
 
 function drawShoreline(ctx, x, y, tile, landKeys) {
