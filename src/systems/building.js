@@ -130,14 +130,14 @@ export function getBuildingUpgradePreview(state, pieceId) {
   if (level !== 1) return { valid: false, reason: "invalid_level", piece };
   if (Math.hypot(piece.x - state.player.x, piece.y - state.player.y) > BUILD_RANGE) return { valid: false, reason: "out_of_reach", piece };
   const cost = BUILDING_UPGRADE_COSTS[piece.type];
-  if (!hasItems(state.inventory, cost)) return { valid: false, reason: "missing_materials", piece, cost };
+  if (!hasBuildMaterials(state, cost)) return { valid: false, reason: "missing_materials", piece, cost };
   return { valid: true, reason: null, piece, cost };
 }
 
 export function upgradeBuildingPiece(state, pieceId) {
   const preview = getBuildingUpgradePreview(state, pieceId);
   if (!preview.valid) return { ok: false, reason: preview.reason, preview };
-  if (!spendItems(state.inventory, preview.cost)) return { ok: false, reason: "missing_materials", preview };
+  if (!spendBuildMaterials(state, preview.cost)) return { ok: false, reason: "missing_materials", preview };
   preview.piece.upgradeLevel = 2;
   return { ok: true, piece: preview.piece, cost: preview.cost };
 }
@@ -535,20 +535,65 @@ export function getBuildPlanPreview(state, plan) {
   return { valid: true, reason: null, cost: plan.costs, plan };
 }
 
+function refundToStorageOrWorld(state, id, amount, x, y) {
+  let remaining = amount;
+  for (const chest of state.buildings || []) {
+    if (remaining <= 0) break;
+    if (chest.type !== "chest" || !chest.storage) continue;
+    const free = Math.max(0, STORAGE_CAPACITY - storageCount(chest.storage));
+    const stored = Math.min(free, remaining);
+    if (stored > 0) {
+      chest.storage[id] = (chest.storage[id] || 0) + stored;
+      remaining -= stored;
+    }
+  }
+  if (remaining > 0 && addItem(state.inventory, id, remaining)) return;
+  if (remaining > 0) {
+    if (!Array.isArray(state.groundItems)) state.groundItems = [];
+    if (!Number.isSafeInteger(state.nextGroundItemId)) state.nextGroundItemId = 1;
+    state.groundItems.push({ id: "drop-" + state.nextGroundItemId++, type: id, amount: remaining, x: Math.round(x), y: Math.round(y) });
+  }
+}
+
 export function demolishBuildingPiece(state, pieceId) {
   if (!state || !Array.isArray(state.buildings)) return { ok: false, reason: "invalid_state" };
   const index = state.buildings.findIndex((piece) => piece.id === pieceId);
   if (index < 0) return { ok: false, reason: "not_found" };
   const [piece] = state.buildings.splice(index, 1);
-  const original = BUILDING_COSTS[piece.type] || {};
-  const refund = Object.fromEntries(Object.entries(original).map(([id, amount]) => [id, Math.floor(amount * 0.5)]).filter(([, amount]) => amount > 0));
-  for (const [id, amount] of Object.entries(refund)) {
-    const stored = state.buildings.find((item) => item.type === "chest" && item.storage);
-    if (stored) stored.storage[id] = (stored.storage[id] || 0) + amount;
-    else addItem(state.inventory, id, amount);
+  const original = { ...(BUILDING_COSTS[piece.type] || {}) };
+  if (piece.upgradeLevel === 2) {
+    for (const [id, amount] of Object.entries(BUILDING_UPGRADE_COSTS[piece.type] || {})) {
+      original[id] = (original[id] || 0) + amount;
+    }
   }
+  const refund = Object.fromEntries(Object.entries(original)
+    .map(([id, amount]) => [id, Math.floor(amount * 0.5)])
+    .filter(([, amount]) => amount > 0));
+  for (const [id, amount] of Object.entries(refund)) refundToStorageOrWorld(state, id, amount, piece.x, piece.y);
   return { ok: true, piece, refund };
 }
+
+const PLACED_OBJECT_COSTS = Object.freeze({
+  campfire: Object.freeze({ wood: 4, stone: 2 }),
+  crab_trap: Object.freeze({ wood: 3, fiber: 3 }),
+  raft: Object.freeze({ driftwood: 5, liana: 3, fiber: 4 })
+});
+
+export function demolishPlacedObject(state, objectId) {
+  if (!state || !Array.isArray(state.placedObjects)) return { ok: false, reason: "invalid_state" };
+  const index = state.placedObjects.findIndex((object) => object.id === objectId);
+  if (index < 0) return { ok: false, reason: "not_found" };
+  const object = state.placedObjects[index];
+  if (object.type === "raft" && state.activeRaftId === object.id) return { ok: false, reason: "raft_occupied" };
+  state.placedObjects.splice(index, 1);
+  if (state.activeRaftId === object.id) state.activeRaftId = null;
+  const refund = Object.fromEntries(Object.entries(PLACED_OBJECT_COSTS[object.type] || {})
+    .map(([id, amount]) => [id, Math.floor(amount * 0.5)])
+    .filter(([, amount]) => amount > 0));
+  for (const [id, amount] of Object.entries(refund)) refundToStorageOrWorld(state, id, amount, object.x, object.y);
+  return { ok: true, object, refund };
+}
+
 
 
 export function placeBuildPlan(state, plan) {
