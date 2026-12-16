@@ -623,3 +623,5 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Každý z piatich slotov má dotykovú plochu aspoň 48×48 px v landscape aj portrait.
 - [ ] Na šírke 320 px sa všetkých päť slotov zmestí bez horizontálneho orezania.
 - [ ] Pri výške displeja do 500 px sa hotbar neprekrýva s joystickom ani pravými akčnými tlačidlami.
+- [ ] V portrait režime na šírke 320–375 px sa čas, počasie a všetky horné tlačidlá zobrazia bez horizontálneho orezania.
+- [ ] Pri zalomení horného panelu sa HUD neprekrýva s ukazovateľmi potrieb ani debug tlačidlom.
