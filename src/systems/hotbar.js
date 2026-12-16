@@ -63,6 +63,7 @@ export function useHotbarItem(state, hotbar, slot) {
   }
   const itemId = hotbar[slot];
   if (!itemId || !Object.hasOwn(ITEM_DATA, itemId)) return { ok: false, reason: "empty_slot" };
-  if (itemId === "coconut") return consumeCoconut(state);\n  if (itemId === "crab_meat") return consumeCrabMeat(state);
+  if (itemId === "coconut") return consumeCoconut(state);
+  if (itemId === "crab_meat") return consumeCrabMeat(state);
   return { ok: false, reason: "not_usable" };
 }
