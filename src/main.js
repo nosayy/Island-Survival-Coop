@@ -720,13 +720,14 @@ let pinchStartDistance = 0;
 let pinchStartZoom = 1;
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (buildMode || event.pointerType !== "touch") return;
+  if (buildMode || event.pointerType !== "touch" || pinchPointers.size >= 2) return;
   pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
   if (pinchPointers.size === 2) {
     const points = [...pinchPointers.values()];
     pinchStartDistance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
     pinchStartZoom = clampCameraZoom(state.cameraZoom);
+    event.preventDefault();
   }
 });
 
