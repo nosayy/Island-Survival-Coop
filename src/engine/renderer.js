@@ -361,21 +361,30 @@ export function render(ctx, canvas, state) {
       ctx.strokeStyle = piece.type === "door" ? "#b88a55" : "#9c7048";
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(start[0], start[1] - height);
-      ctx.lineTo(end[0], end[1] - height);
+      if (piece.type === "door" && piece.open === true) {
+        ctx.moveTo(start[0], start[1] - height);
+        ctx.lineTo(x, y - height);
+      } else {
+        ctx.moveTo(start[0], start[1] - height);
+        ctx.lineTo(end[0], end[1] - height);
+      }
       ctx.stroke();
       ctx.strokeStyle = "#d4ad78";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(start[0], start[1]);
       ctx.lineTo(start[0], start[1] - height);
-      ctx.moveTo(end[0], end[1]);
-      ctx.lineTo(end[0], end[1] - height);
+      if (piece.type !== "door" || piece.open !== true) {
+        ctx.moveTo(end[0], end[1]);
+        ctx.lineTo(end[0], end[1] - height);
+      }
       ctx.stroke();
       if (piece.type === "door") {
         ctx.fillStyle = "#e0c18c";
         ctx.beginPath();
-        ctx.arc((start[0] + end[0]) / 2, (start[1] + end[1]) / 2 - height / 2, 2, 0, Math.PI * 2);
+        ctx.arc(piece.open === true ? x : (start[0] + end[0]) / 2,
+          piece.open === true ? y - height / 2 : (start[1] + end[1]) / 2 - height / 2,
+          2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
