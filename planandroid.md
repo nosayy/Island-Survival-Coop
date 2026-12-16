@@ -347,3 +347,12 @@ Poznámka: táto etapa zatiaľ pridáva testované logické základy. Kým sa ne
 - Logické testy zmyslov: **122/122 úspešných** (run `49803553541`).
 - Zatiaľ nejde o Android runtime test; všetky položky M3.1 vyššie zostávajú nezaškrtnuté, kým nebudú pridané a viditeľné zvieratá.
 - GitHub Pages deploy run `49803553048` zlyhal pri opakovanom pokuse pre duplicitný artefakt `github-pages`; nasadenie tejto verzie preto zatiaľ nie je potvrdené.
+
+
+### Technické štandardy webovej hry — nové pravidlá
+- Referenčný dokument: [`WEB_TECHNICAL_STANDARDS.md`](https://github.com/nosayy/Island-Survival-Coop/blob/main/WEB_TECHNICAL_STANDARDS.md).
+- [ ] Otestovať dotykové ovládanie po každej zmene Pointer Events / `touch-action` na fyzickom Androide.
+- [ ] Skontrolovať HUD v portrait/landscape, pri systémových výrezoch a pri rôznych DPR.
+- [ ] Overiť, že modálne okná blokujú vstup do sveta a správne vracajú fokus.
+- [ ] Zmerať FPS a frame-time na fyzickom zariadení po zmenách renderera; automatické testy nenahrádzajú Android test.
+- [ ] Overiť pozastavenie a obnovenie hry po skrytí/vrátení aplikácie bez skoku herného času.
