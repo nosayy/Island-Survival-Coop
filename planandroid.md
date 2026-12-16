@@ -805,3 +805,18 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Ikona CRAFT otvorí inventár priamo pri receptoch; po zatvorení a opätovnom otvorení sa inventár správa normálne.
 
 - Automatická kontrola HUD commitu `c3ce9f3`: 156/156 CI testov úspešných na Node.js 24; GitHub Pages deployment úspešný. Nasledujúce položky sú stále manuálne Android akceptačné testy a nesmú sa automaticky odškrtnúť.
+
+
+## M1-D — doladenie HUD, crafting a mapy (2026-12-16)
+- [ ] Overiť, že ikona STAVBA má odlišný, zrozumiteľný aktívny stav pri otvorenom paneli.
+- [ ] Zavrieť stavbu cez tlačidlo Hotovo a overiť návrat ikony do pôvodného vzhľadu; následne znovu otvoriť.
+- [ ] Crafting sa otvára ako samostatná obrazovka, nezobrazí inventár pod ním a zavrie sa vlastným tlačidlom.
+- [ ] Kategórie craftingu filtrujú správne recepty: Všetko, Nástroje, Zbrane, Prežitie, Plavidlá.
+- [ ] Dostupné recepty sú vizuálne zvýraznené; chýbajúce suroviny sú zreteľne označené a počet vlastníctva sa aktualizuje po výrobe.
+- [ ] Výroba stále spotrebuje presné množstvo surovín iba po úspešnom potvrdení; pri nedostatku alebo plnom batohu sa nič nestratí.
+- [ ] Mapa je čitateľná v portrait aj landscape; pobrežie, voda, terén, hráč a objavené landmarky sa dajú rozlíšiť.
+- [ ] Skryté landmarky sa na mape neodhalia pred objavením; stopa skrýše sa zobrazí iba po získaní mapovej indície.
+- [ ] Teplota sa zobrazuje v °C a nezobrazuje pôvodnú hodnotu tepelného ukazovateľa 0–100.
+- [ ] Farby HUD-u majú dostatočný kontrast na svetlom aj tmavom pozadí hry.
+- [ ] Otvorenie a zatvorenie craftingu, mapy, stavby a inventára nespôsobí zaseknutie pohybu ani prekrývanie ovládania.
+
