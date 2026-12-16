@@ -758,3 +758,9 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Zúžená vzdialenosť aktivácie strechy pri otvorených dverách z 2,5 na 1,35 dlaždice, aby sa interiér neodhaľoval pri obyčajnom obchádzaní stavby.
 - [ ] Overiť všetky štyri strany, rotácie stien, dvere a viacero miestností na reálnych screenshotoch a Androide.
 - Zmena: `src/engine/renderer.js`; kolízna a stavebná logika nedotknutá.
+
+
+### Screenshot QA — skutočne postavená chatrč (2026-12-16)
+- [x] Automatizácia najprv doplní materiály mimo Build Mode, vyberie voľnú plochu v blízkosti hráča a umiestni kompletnú šablónu 2×2.
+- [x] Po umiestnení zavrie Build Mode a screenshot zachytí normálnu hernú scénu bez stavebného ghostu a katalógu; kamera sa vráti k hráčovi.
+- [ ] Vizuálne skontrolovať novú gameplay snímku po dokončení workflow; predchádzajúci artifact 105 zobrazoval stav ešte v Build Mode a nebol vhodný na finálne posúdenie strechy ani X-ray.
