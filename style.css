@@ -492,3 +492,76 @@ body.hud-hidden .dynamic-pill { display: none !important; }
   .action-button { flex-basis: 82px; width: 82px; min-width: 82px; height: 82px; min-height: 82px; }
   .slot { flex-basis: 56px; width: 56px; min-width: 56px; height: 56px; min-height: 56px; }
 }
+
+/* Refined archipelago palette and separate thumb-friendly crafting screen. */
+:root {
+  --hud-bg: rgba(13, 31, 39, .94); --hud-bg-strong: rgba(9, 25, 33, .98);
+  --hud-border: rgba(177, 190, 160, .52); --hud-text: #f0eee3; --hud-accent: #d6bd82;
+  --sea-deep: #102b38; --sea-panel: #193b45; --sea-raised: #234b4d;
+  --sand-accent: #d7bd83; --leaf-accent: #9abf91; --rust-accent: #d58e68;
+}
+.hud-icon-button { border-color: rgba(191,190,157,.48); background: linear-gradient(160deg,rgba(29,57,62,.96),rgba(12,31,38,.96)); }
+.hud-icon-button:active, .hud-icon-button.selected { background: linear-gradient(160deg,#526b51,#294c48); border-color: var(--sand-accent); color: #fff7df; }
+#dynamic-pill-toggle { border-color: rgba(215,189,131,.58); background: linear-gradient(180deg,rgba(31,60,67,.98),rgba(11,30,39,.98)); }
+.slot { background: linear-gradient(160deg,#28494a,#18353c); border-color: rgba(184,190,158,.45); }
+.slot.active { background: linear-gradient(160deg,#526d52,#2d5048); border-color: var(--sand-accent); }
+.control-button { background: linear-gradient(160deg,rgba(39,70,72,.96),rgba(16,39,47,.96)); border-color: rgba(198,190,153,.65); }
+.action-button { background: linear-gradient(160deg,#587653,#31594d); border-color: #e0c88f; }
+.build-panel, .debug-panel { background: rgba(12,31,39,.97); border-color: rgba(215,189,131,.72); }
+.build-panel button, .debug-panel button { background: #25464a; border-color: #718b7a; }
+.build-panel button.selected, #build-toggle.selected { background: linear-gradient(145deg,#60794f,#315a4b); border-color: #e0c88f; }
+.island-map-panel {
+  top: calc(60px + var(--hud-safe-top)); width: min(440px,calc(100vw - 16px)); padding: 12px;
+  border: 1px solid rgba(220,199,147,.72); border-radius: 17px;
+  background: linear-gradient(155deg,rgba(27,57,63,.99),rgba(9,27,36,.99));
+  box-shadow: 0 18px 48px #000c; color: #f0eee3;
+}
+.map-header { gap: 10px; margin-bottom: 10px; }
+.map-header>div { display: grid; gap: 3px; flex: 1; }
+.map-header b { font-size: 11px; letter-spacing: 1.2px; color: #e7d5a5; }
+.map-header small { font-size: 9px; color: #b7c8bb; letter-spacing: .2px; }
+.map-compass { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #d6bd82; border-radius: 50%; color: #f0d79a; font-size: 11px; font-weight: 900; }
+#island-map { width: 100%; max-height: min(56vh,390px); border: 1px solid #9a987b; border-radius: 12px; background: #102f40; image-rendering: auto; box-shadow: inset 0 0 0 4px #0b2630,0 5px 16px #0005; }
+.map-legend { justify-content: flex-start; gap: 10px 14px; padding: 11px 3px 2px; color: #e4e6d8; font-size: 9px; }
+.map-player-dot { background: #f7f2dc; border: 2px solid #315d61; }
+.map-landmark-dot { background: #e5c27b; box-shadow: 0 0 0 2px #183c3d; }
+.map-clue-dot { border: 2px dashed #f5d47f; background: transparent; }
+#map-clue-status { padding: 8px 10px; border: 1px solid #496b67; border-radius: 9px; background: #122f38; color: #d6d8c6; font-size: 10px; line-height: 1.4; }
+.craft-screen { position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center; padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(4,15,21,.84); backdrop-filter: blur(7px); }
+.craft-screen[hidden] { display: none; }
+.craft-window { width: min(760px,100%); height: min(88%,680px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(215,189,131,.72); border-radius: 16px; background: linear-gradient(155deg,#1d4149,#102b36 65%); box-shadow: 0 18px 52px #000c; }
+.craft-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; border-bottom: 1px solid #496b67; }
+.craft-header>div { display: grid; gap: 4px; min-width: 0; }
+.craft-header b { color: #f0dfb2; font-size: 13px; letter-spacing: 1px; }
+.craft-header small { color: #bdcfc2; font-size: 9px; line-height: 1.35; }
+.craft-filters { display: flex; gap: 6px; padding: 9px 10px; overflow-x: auto; border-bottom: 1px solid #496b67; background: #102c37; scrollbar-width: none; }
+.craft-filters button { flex: 0 0 auto; min-height: 42px; padding: 0 12px; border: 1px solid #5e7b73; border-radius: 22px; background: #1d4148; color: #e7e9dc; font-size: 10px; font-weight: 800; touch-action: manipulation; }
+.craft-filters button[aria-pressed="true"] { border-color: #e2c98e; background: #52694e; color: #fff5d8; }
+.craft-content { min-height: 0; flex: 1; overflow-y: auto; padding: 11px; overscroll-behavior: contain; }
+.craft-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 9px; color: #f0dfb2; font-size: 11px; }
+.craft-section-heading span { color: #b6c8b9; font-size: 9px; }
+.craft-recipes { display: grid; gap: 8px; }
+.craft-recipe { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 76px; padding: 9px; border: 1px solid #526d68; border-radius: 12px; background: linear-gradient(135deg,#254a4d,#183943); color: #f0eee3; text-align: left; touch-action: manipulation; }
+.craft-recipe.ready { border-color: #9abf91; background: linear-gradient(135deg,#315746,#1a4143); }
+.craft-recipe:disabled { opacity: .76; }
+.craft-recipe-icon { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; border: 1px solid #82927b; border-radius: 11px; background: #122f38; font-size: 25px; }
+.craft-recipe-main { display: grid; gap: 6px; min-width: 0; flex: 1; }
+.craft-recipe-main>b, .craft-recipe-main b { font-size: 12px; }
+.craft-recipe-main small { display: flex; flex-wrap: wrap; gap: 5px; font-size: 9px; }
+.craft-material { padding: 3px 5px; border-radius: 5px; background: #493d31; color: #f0c4a0; }
+.craft-material.enough { background: #2b5945; color: #d8f0ce; }
+.craft-recipe-status { max-width: 88px; color: #d4c79e; font-size: 8px; font-weight: 900; text-align: right; line-height: 1.35; }
+.craft-recipe.ready .craft-recipe-status { color: #c8e6b9; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .craft-screen { padding: calc(5px + env(safe-area-inset-top)) 5px calc(5px + env(safe-area-inset-bottom)); }
+  .craft-window { width: 100%; height: 100%; border-radius: 12px; }
+  .craft-header { padding: 10px; }
+  .craft-recipe { min-height: 72px; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  .craft-window { height: 98%; }
+  .craft-header { padding: 7px 10px; }
+  .craft-filters { padding: 5px 8px; }
+  .craft-filters button { min-height: 38px; }
+  .craft-recipe { min-height: 62px; padding: 6px; }
+}
