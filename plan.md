@@ -178,7 +178,7 @@ Kanonické číslovanie M2 sa obnovuje podľa schváleného dizajnu. Predchádza
 - [~] Portrétne rozloženie HUD-u a inventára upravené v M1.4; čaká na opakované Android overenie.
 - [~] Pauza pri skrytí stránky je implementovaná a automaticky pokrytá nepriamymi lifecycle hookmi; fyzické prepnutie aplikácie na Android zariadení ešte treba overiť.
 - [x] Kontextové tlačidlo v M1 prepína „ZOBRAŤ“/„HĽADAŤ“ podľa najbližšieho predmetu; zber podporuje prírodné zdroje aj položené predmety. Ostatné kontexty (zbrane, kormidlo, potápanie) čakajú na príslušné systémy.
-- [~] Hotbar má štyri priraditeľné a ukladateľné sloty; kokos sa dá použiť z inventára aj hotbaru. Sekera a oštep sú zatiaľ iba vybaviteľné položky bez bojových/ťažobných akcií.
+- [~] Hotbar má päť priraditeľných a ukladateľných slotov; staršie štvorslotové uloženia migrujú a podporované jedlo sa používa swipe-up alebo tlačidlom. Sekera a oštep sú zatiaľ iba vybaviteľné položky bez bojových/ťažobných akcií.
 - [ ] Základné survival bary zatiaľ nereprezentujú plnohodnotný systém úpalu, podchladenia, zranení, otravy a stamina.
 - [ ] FOV je iba geometrická utilita; chýba kužeľ vnímania napojený na zvieratá a prekážky.
 
@@ -304,3 +304,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Nové typy landmarkov sú zahrnuté do validácie ID pri Save/Load.
 - [x] Automatické testy doplnené pre deterministické rozmiestnenie, odmeny, plný batoh a mapovú stopu.
 - Android vizuálna a dotyková kontrola zostáva otvorená; M1-C sa nepovažuje za fyzicky potvrdený.
+
+
+## Android konkurenčný audit — nový záväzný UX/art smer
+- Výskum hier, porovnávacia matica a zoznam medzier: [ANDROID_SURVIVAL_RESEARCH.md](https://github.com/nosayy/Island-Survival-Coop/blob/main/ANDROID_SURVIVAL_RESEARCH.md).
+- [x] Výskum Android survival hier a definovanie jednotného izometrického art smeru.
+- [x] Zjednotenie dokumentácie s aktuálnym päťslotovým hotbarom a jeho migráciou.
+- [~] CSS Android UX pass: hlavné akčné tlačidlo 84 px, hotbar sloty minimálne 48 px, väčšie dotykové ciele pre menu/akcie. CI a reálne Android rozloženie treba ešte potvrdiť.
+- [ ] Po používateľskom teste upraviť rozmery/rozloženie podľa skutočných prekrytí na mobile aj tablete.
+- Záväzné pravidlo: každá nová funkcia musí mať izometrický world-space vizuál, rovnakú materiálovú a svetelnú logiku, minimálne 48×48 px/dp dotykový cieľ, landscape/portrait/tablet layout a test Save/Load, ak mení stav sveta.
