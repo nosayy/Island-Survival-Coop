@@ -60,6 +60,9 @@ Posledný implementačný blok: kamenná sekera rúbe stromy a získava 2 drevá
 - [~] Pinch zoom: spevnené spracovanie dotykov ignoruje tretí prst a canvas blokuje systémové gestá. Renderer aplikuje zoom iba na herný svet, nočné stmavenie zostáva v súradniciach obrazovky a culling terénu, zdrojov, položených predmetov, stavieb aj landmarkov rešpektuje viewport podľa zoomu. Nočné obrysy landmarkov sa kreslia v rovnakej zoom transformácii. Opravené aj orezávanie značky mapovej fľaše. Automatické testy viewport bounds a načítania renderer modulu; Android overenie čaká.
 - [ ] Sound radar sa zatiaľ neimplementuje ako izolovaná dekorácia: jeho podkladové zvukové udalosti a Web Audio patria do M4.4. V M1 sa overí iba existujúci FOV a stealth UI; sound radar zostáva plánovanou funkciou M4.4.
 
+
+- [x] Android HUD oprava: štyri potreby majú samostatné textové názvy, živé percentá (teplota v °C), čitateľné vodorovné indikátory a oddelené oblasti pre moodles. Automatické overenie: kontrola syntaxe a regresné testy projektu; fyzické Android rozloženie čaká.
+
 **M1 akceptácia**
 - [ ] Automatické testy prejdú.
 - [ ] Čistý štart a celá úvodná slučka prejdú.
