@@ -55,28 +55,77 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [ ] Základné survival bary zatiaľ nereprezentujú plnohodnotný systém úpalu, podchladenia, zranení, otravy a stamina.
 - [ ] FOV je iba geometrická utilita; chýba kužeľ vnímania napojený na zvieratá a prekážky.
 
-## Aktuálne priority — poradie sa nemení bez dôvodu
-1. **M1 stabilizácia a mobilné overenie.** Overiť pohyb, kolízie, zber, inventár a save/load na Androide; opraviť iba potvrdené chyby.
-2. **M1 One-Tap UX dokončenie.** Kontextové akcie karty, ikony a príprava polí pre trvanlivosť; neimplementovať kazenie jedla skôr než existujú jedlá a časové pravidlá.
-3. **M2 – stavba a plavba.** Ghost Placement, steny/dvere/truhlice, priehľadnosť interiéru, pohyblivá modulárna plť, more a ďalšie ostrovy, príliv/odliv; potom Tier 2 plachetnica.
-4. **M3 – fauna a RPG.** Zvieratá a AI zmysly (FOV/sluch/čuch/vietor), lov/koža/sušiak/batoh, zranenia, traits a skilly; potom Vsuvka A.
-5. **M4 – rybolov, potápanie, počasie a zvuk.** Plytké vraky, elektrický úhor, dynamické počasie a procedurálne Web Audio (`audio/synth.js`).
-6. **M5 – Tech-ostrovy.** Scan-Hound, Iron-Boar, Stalker-Raptor, technické suroviny a crafting; potom Vsuvka B (Volt-Weaver, Flare-Owl, Mimic-Turret, Tech-pes).
-7. **M6 – ponorka a hlbočina.** Tier 3 expedičná loď s kajutou/dokom/žeriavom, mini-ponorka, sonar, reflektory, rameno, podmorské komplexy a veža; potom Vsuvka C (dynamické vraky a Abyssal Leviathan).
-8. **M7 – online co-op a finálna optimalizácia.** PeerJS, autoritatívny host, 20 tickov/s, interpolácia, spoločná loď/ponorka, revive a obnova spojenia.
+## Poradie vývoja — záväzná postupnosť
 
-## Míľniky a akceptačné podmienky
-- **M1 — Štartovací ostrov:** základný pohyb, zber, crafting, survival, noc, inventár, save, mobilné UI, debug a základné tutoriálové zakončenie. Hotový až po automatických testoch, bezchybnom štarte a fyzickom Android overení.
-- **M2 — Stavba a more:** hráč postaví a upraví základňu, uloží predmety do truhlíc, nastúpi na plť, plaví sa a bezpečne pristane na ďalšom ostrove; príliv mení pobrežie.
-- **M3 — Živý ekosystém:** zvieratá reagujú na dohľad, zvuk, vietor a pach; lov a spracovanie kože vedú k batohu; zranenia a skilly fungujú.
-- **Vsuvka A:** Goliath-Krab, Tieňový Leopard, hádzanie kameňov a pachové maskovanie.
-- **M4 — Voda a počasie:** rybolov, potápanie, vraky, úhor, počasie a procedurálny zvuk.
-- **M5 — Tech ostrovy:** tri základné tech-monštrá, dropy a pokročilý crafting.
-- **Vsuvka B:** tri rozšírené tech-hrozby a robotický nosič.
-- **M6 — Podmorská kapitola:** ponorka a všetky jej systémy, hlbočina, boss/finálna veža a sandbox.
-- **Vsuvka C:** dynamické vraky po búrke a Abyssal Leviathan.
-- **M7 — Co-op:** dve zariadenia cez internet, zdieľaný svet, stabilná synchronizácia a test výpadku/pripojenia.
+Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr, než sú splnené jeho závislosti. Vsuvky A/B/C sa robia až po základnom míľniku, ku ktorému patria.
 
+1. **M1 — Štartovací ostrov a základné prežitie**
+   - M1.1 Stabilizácia jadra: pohyb, kolízie, hranice ostrova, zber, inventár a Save/Load.
+   - M1.2 Dokončenie mobilného HUD a One-Tap inventára: ikony, kontextová akčná lišta a použitie predmetov z hotbaru.
+   - M1.3 Dokončenie úvodnej slučky: tutoriál, krabia pasca, orientačné body a odmeny z vrakov/kufrov; oštep dostane použiteľnú funkciu až spolu s bojovým systémom.
+   - M1.4 Mobilné a vizuálne overenie: portrait/landscape, noc, lifecycle pauza, uloženie po návrate.
+   - **Výstup:** hráč vie začať, prežiť, vyrobiť základnú výbavu a plť; celý štartovací ostrov funguje na Androide.
+2. **M2 — Základňa, plť a súostrovie**
+   - M2.1 Základ stavby: ghost placement, validácia miesta, steny/dvere, strecha a priehľadnosť interiéru.
+   - M2.2 Úložiská a základňa: truhlice, presun koristi, interakcie a uloženie postavených objektov.
+   - M2.3 More a plť Tier 1: pohyb po vode, nastupovanie/vystupovanie, kotvenie, poškodenie a rozšírenie 2×2 → 3×3.
+   - M2.4 Svet súostrovia: procedurálne tematické ostrovy (džungľa, útesy, mangrovy), pobrežia, Ring 1 a príliv/odliv.
+   - M2.5 Živé hlavné menu: Pokračovať, Nová hra/Co-op vstupná obrazovka, Nastavenia, 3 save sloty a JSON záloha; zatiaľ môže používať jednoduchú scénu.
+   - M2.6 Tier 2 plachetnica/katamarán 3×4 až po funkčnej Tier 1 plti.
+   - **Výstup:** hráč postaví základňu, uloží korisť, vypláva a bezpečne preskúma ďalší ostrov.
+3. **M3 — Prírodný ekosystém, lov a RPG**
+   - M3.1 Zvieracie AI a zmysly: FOV s prekážkami, sluch, čuch a vietor.
+   - M3.2 Plachá, teritoriálna a predátorská fauna; lov, pasce, zber mäsa/kože a spracovanie.
+   - M3.3 Sušiak, kožený batoh, nosnosť a progresívne zručnosti.
+   - M3.4 Zranenia, liečba, traits a skilly 0–10; až tu sa aktivuje plnohodnotný boj a použitie oštepu.
+   - **Vsuvka A:** Goliath-Krab, Tieňový Leopard, hádzanie kameňov a pachové maskovanie.
+   - **Výstup:** zvieratá reagujú na hráča a prostredie; lov, obrana, zranenia a RPG progres fungujú.
+4. **M4 — Voda, rybolov, počasie a zvuk**
+   - M4.1 Rybolov z brehu/plte, pasce a spracovanie úlovku.
+   - M4.2 Plytké potápanie, kyslík a prieskum vrakov; elektrický úhor.
+   - M4.3 Vietor, dážď, búrky a napojenie počasia na more/príliv.
+   - M4.4 Procedurálne Web Audio a vizuálny zvukový radar; zvukové udalosti musia vychádzať z reálnych herných akcií.
+   - M4.5 Grafické profily, zoom/pinch, Touch Customizer a haptika podľa možností zariadenia.
+   - **Výstup:** fungujú prvé vodné aktivity a počasie a hráč vie čítať zvukové hrozby aj bez slúchadiel.
+5. **M5 — Tech-ostrovy a pokročilá technológia**
+   - M5.1 Tech-ostrovy, zamknuté ruiny, loot a nové suroviny.
+   - M5.2 Scan-Hound, Iron-Boar a Stalker-Raptor vrátane čitateľných slabín a dropov.
+   - M5.3 Elektrina, solárne panely, batérie, senzory a EMP výbava.
+   - M5.4 Tier 3 expedičná loď 4×6 s motorom, kajutou, respawn posteľou a zadným dokom/žeriavom.
+   - **Vsuvka B:** Volt-Weaver, Flare-Owl, Mimic-Turret a preprogramovaný Tech-pes.
+   - **Výstup:** hráč dokáže získať technické komponenty, poraziť základné tech-hrozby a pripraviť expedíciu do hlbočiny.
+6. **M6 — Ponorka, Abyssal Zone a finále**
+   - M6.1 Mini-ponorka a žeriav/dok na expedičnej lodi.
+   - M6.2 Podmorská navigácia: kyslík, batéria, sonar, reflektory a mechanické rameno.
+   - M6.3 Zatopené komplexy, hlbokomorské kryštály a dátové disky.
+   - M6.4 Finálny boss a oprava komunikačnej veže; po dokončení možnosť pokračovať v sandboxe.
+   - **Vsuvka C:** dynamické vraky po búrke a Abyssal Leviathan ako plnohodnotný boss encounter.
+   - **Výstup:** podmorská kapitola má kompletnú hernú slučku a jasné zakončenie.
+7. **M7 — Online co-op a finálna optimalizácia**
+   - M7.1 PeerJS spojenie, vytvorenie/pripojenie miestnosti a bezpečné obnovenie spojenia.
+   - M7.2 Autoritatívny host, synchronizácia sveta 20 tickov/s a interpolácia.
+   - M7.3 Spoločná základňa, plavidlo a ponorka; inventáre, loot a stav sveta bez duplicitných akcií.
+   - M7.4 Oživovanie, Radial Wheel pingy, výpadky siete a test dvoch Android zariadení.
+   - M7.5 Optimalizácia výkonu, pamäte, renderingu a finálne release testy.
+   - **Výstup:** dvaja hráči môžu stabilne hrať v jednom uloženom svete cez internet.
+
+## Pravidlá prechodu medzi etapami
+- Najprv greybox a funkčná interakcia, potom grafika, animácie a efekty.
+- Každá etapa musí mať testovateľný výsledok; CI úspech sám osebe nenahrádza Android runtime test.
+- Nezačínať závislý systém pred jeho základom: zvieratá pred zmyslami, zvukový radar pred zvukovými udalosťami, ponorku pred Tier 3 loďou a co-op až po stabilnom singleplayeri.
+- Ak sa chyba po dvoch cielených opravách opakuje, zvoliť jednoduchý fallback a pokračovať bez nekonečného ladenia.
+- Míľnik je hotový až po automatických testoch, čistom štarte a reálnom ovládaní na Androide.
+## Akceptačné brány míľnikov
+- **M1:** štartovací ostrov, tutoriál, základné prežitie, zber, crafting, inventár a save/load fungujú; Android test potvrdí ovládanie a obnovenie hry.
+- **M2:** hráč postaví a uloží základňu, nastúpi na plť, preplaví sa a pristane na ďalšom ostrove; príliv mení pobrežie.
+- **M3:** zvieratá reagujú na dohľad/zvuk/vietor/pach; lov, koža, batoh, zranenia a skilly fungujú.
+- **Vsuvka A:** štyri taktické prvky sú integrované do M3 a majú testovateľné herné použitie.
+- **M4:** rybolov, potápanie, vraky, úhor, počasie, zvuk a mobilné nastavenia fungujú v jednej slučke.
+- **M5:** tech-ostrovy, tri základné tech-monštrá, dropy, pokročilý crafting a Tier 3 loď fungujú.
+- **Vsuvka B:** rozšírené tech-hrozby a Tech-pes sú hrateľné a vyvážené voči Tier 3 výbave.
+- **M6:** ponorka, hlbočina, boss a finálna veža tvoria dokončiteľnú kapitolu; sandbox pokračuje po finále.
+- **Vsuvka C:** dynamické vraky a Leviathan sú súčasťou funkčnej udalosti/boss encounteru.
+- **M7:** dve samostatné zariadenia dokážu cez internet zdieľať svet, stavbu, loď a ponorku; výpadok spojenia nespôsobí duplikáciu alebo stratu dát.
 ## Dizajnové požiadavky, ktoré zostávajú záväzné
 - Survival: hlad/smäd, teplota, krvácanie, zlomeniny/podvrtnutie, otrava, stamina, váha a batohy 8/18/28/45 kg, kazenie a konzervovanie jedla.
 - RPG: 2 pozitívne + 2 negatívne traits; Foraging, Hunting, Carpentry, Engineering a First Aid úrovne 0–10; smrť a 60-sekundové oživenie v co-op.
@@ -99,11 +148,12 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Po každom bloku: testy → kontrola runtime → commit do `main` → kontrola CI a Pages. Nový chat po míľniku je odporúčaná záloha/handoff, nie dôvod stratiť históriu.
 
 ## Posledná overená GitHub revízia
-- Kódová revízia tutoriálu: `53981c092eb5cb9be1ea2ba371a36aa52b0276b5` (oštep, tutoriál, Save v3, mobilné zalamovanie a opravené texty).
-- CI M1 core checks na revízii `1290656`: success, 55/55 testov (run `49716246996`).
-- GitHub Pages deploy na revízii `1290656`: success (run `49716246979`).
+- Posledná kódová revízia M1: `53981c092eb5cb9be1ea2ba371a36aa52b0276b5` (oštep, tutoriál a Save v3).
+- Posledné zaznamenané CI: 55/55 testov, success (run `49716246996`, revízia `1290656`).
+- Posledný zaznamenaný Pages deploy: success (run `49716246979`, revízia `1290656`).
+- Neskoršie commity upravovali iba dokumentáciu; ďalšie CI/deploy overenie patrí k tejto reorganizácii plánu.
 - Fyzické Android overenie tutoriálu, ovládania a Save/Load ešte nie je potvrdené.
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ## Najbližší konkrétny krok
-**M1-4: One-Tap UX dokončenie** — doplniť kontextové akcie kariet, čitateľné ikony a dátové polia pre trvanlivosť bez predčasného kazenia jedla. Pred označením M1 ako hotového zostáva fyzické Android overenie pohybu, zberu, tutoriálu, plte, inventára a save/load.
+**M1.1/M1.2 – stabilizácia a dokončenie mobilného inventára:** najprv skontrolovať aktuálny tok kariet a hotbaru, doplniť chýbajúcu kontextovú akčnú lištu a použitie predmetov bez rozbitia existujúceho presunu a Save v3. Súbežne zachovať otvorené Android overenie ako povinnú akceptačnú bránu M1. Až po uzavretí týchto bodov pokračovať v obsahu štartovacieho ostrova (krabia pasca, orientačné body a vraky).

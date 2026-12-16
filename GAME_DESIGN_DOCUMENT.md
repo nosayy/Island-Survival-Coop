@@ -150,17 +150,72 @@ Zvieratá majú **zorný uhol (kužeľ dohľadu), sluchový kruh a čuch (reaguj
 
 ---
 
-## 9. Plán Vývoja po Míľnikoch (Roadmap)
+## 9. Záväzná Roadmapa vývoja
 
-* **Míľnik 1 (MVP Ostrov & Ovládanie):** Izometrický štartovací ostrov, mobilný joystick + akčné tlačidlá, kužeľ dohľadu, zber naplaveného dreva/kameňov/kokosov, hlad/smäd/teplota, inventár s váhou a crafting sekery, ohniska a prvej plte 2×2.
-* **Míľnik 2 (Stavanie & Plavba):** Stavba stien, dverí a truhlíc na ostrove (s priehľadnosťou striech), ovládanie plte na mori, príliv/odliv a generovanie susedných ostrovov.
-* **Míľnik 3 (Živé zvieratá, Lov & Skilly):** Implementácia AI zvierat (kraby, srny, diviaky, vlci), vietor a stealth, sťahovanie zvierat, sušiak na kožu -> výroba batohu, zranenia (krvácanie, zlomeniny) a RPG skilly.
-* **Míľnik 4 (Rybolov, Plytké potápanie & Tech-ostrovy):** Udica, potápanie pri vrakoch, Tech-ostrovy s mecha-zvieratami (*Scan-Hound, Iron-Boar, Stalker-Raptor*) a pokročilý crafting (elektrina, EMP zbrane).
-* **Míľnik 5 (Ponorka & Podmorský svet):** Stavba ponorky, hlbinná mapa so sonarom a reflektormi, podmorské kryštály, Leviatani a finálny komunikačný maják.
-* **Míľnik 6 (Online Co-op & Optimalizácia):** Prepojenie 2 hráčov cez PeerJS, synchronizácia plte a ponorky, finálne ladenie výkonu na mobile.
+Poradie je zámerne nastavené podľa závislostí systémov. Každý míľnik sa najprv vytvorí v greybox podobe, potom sa doplní grafika a efekty. Vsuvky sa implementujú až po základnom míľniku, ku ktorému patria.
 
----
+### M1 — Štartovací ostrov a základné prežitie
+1. Stabilizácia jadra: pohyb, kolízie, hranice ostrova, zber, inventár a Save/Load.
+2. Mobilný HUD a One-Tap inventár: čitateľné karty, kontextové akcie, hotbar a použitie predmetov.
+3. Úvodná slučka: sekera, oštep, ohnisko, krabia pasca, orientačné body, vraky/kufre a plť 2×2.
+4. Mobilné a vizuálne overenie: portrait/landscape, noc, lifecycle pauza a obnova uloženia.
+**Hotovo, keď:** hráč dokáže na Androide začať, prežiť, vyrobiť výbavu a plť a bezpečne pokračovať po opätovnom otvorení hry.
 
+### M2 — Základňa, plť a súostrovie
+1. Ghost Placement, steny, dvere, strechy a priehľadnosť interiéru.
+2. Truhlice, ukladanie koristi a interakcie so základňou.
+3. Funkčná plť Tier 1: pohyb po vode, nastupovanie/vystupovanie, kotvenie a rozšírenie 2×2 až 3×3.
+4. Tematické ostrovy, Ring 1, procedurálne pobrežia a príliv/odliv.
+5. Živé ostrovné hlavné menu, Pokračovať/Nová hra/Nastavenia, tri save sloty a JSON import/export.
+6. Tier 2 plachetnica/katamarán 3×4 ako upgrade existujúcej plte.
+**Hotovo, keď:** hráč postaví základňu, uloží korisť, preplaví sa na ďalší ostrov a bezpečne pristane.
+
+### M3 — Prírodný ekosystém, lov a RPG
+1. AI zmysly: FOV s prekážkami, sluch, čuch a vietor.
+2. Plachá, teritoriálna a predátorská fauna; lov, pasce, mäso a koža.
+3. Sušiak, kožený batoh a rozšírenie nosnosti.
+4. Zranenia, liečba, traits a skilly 0–10; plnohodnotné použitie oštepu a boj.
+**Vsuvka A:** Goliath-Krab, Tieňový Leopard, hádzanie kameňov a pachové maskovanie.
+**Hotovo, keď:** zvieratá vierohodne reagujú na hráča a prostredie a celý cyklus lovu, spracovania a RPG progresu funguje.
+
+### M4 — Rybolov, potápanie, počasie a zvuk
+1. Rybolov z brehu/plte, pasce a spracovanie úlovku.
+2. Plytké potápanie, kyslík, vraky a elektrický úhor.
+3. Vietor, dážď, búrky a ich vplyv na more a príliv.
+4. Procedurálne Web Audio a vizuálny zvukový radar napojený na herné udalosti.
+5. Grafické profily, zoom/pinch, Touch Customizer a haptika.
+**Hotovo, keď:** hráč dokáže loviť ryby, bezpečne preskúmať plytkú vodu a reagovať na počasie a zvukové hrozby.
+
+### M5 — Tech-ostrovy a pokročilá technológia
+1. Tech-ostrovy, ruiny, zamknuté kontajnery a nové suroviny.
+2. Scan-Hound, Iron-Boar a Stalker-Raptor so slabinami a dropmi.
+3. Elektrina, solárne panely, batérie, senzory a EMP výbava.
+4. Tier 3 expedičná loď 4×6 s motorom, kajutou, respawn posteľou a zadným dokom/žeriavom.
+**Vsuvka B:** Volt-Weaver, Flare-Owl, Mimic-Turret a preprogramovaný Tech-pes.
+**Hotovo, keď:** hráč dokáže získať technologické komponenty, zvládnuť základné tech-hrozby a pripraviť loď na hlbokú expedíciu.
+
+### M6 — Ponorka, Abyssal Zone a finále
+1. Mini-ponorka a funkčné spúšťanie cez žeriav expedičnej lode.
+2. Podmorská navigácia: kyslík, batéria, sonar, reflektory a mechanické rameno.
+3. Zatopené komplexy, kryštály a dátové disky.
+4. Finálny boss, oprava komunikačnej veže a pokračovanie v sandboxe.
+**Vsuvka C:** dynamické vraky po búrke a Abyssal Leviathan.
+**Hotovo, keď:** podmorská kapitola má kompletnú hrateľnú slučku a jasné zakončenie.
+
+### M7 — Online co-op a finálna optimalizácia
+1. PeerJS miestnosti, pripájanie a obnovenie spojenia.
+2. Autoritatívny host, synchronizácia 20 tickov/s a interpolácia.
+3. Spoločný svet, základňa, plavidlá, inventáre a loot bez duplicitných akcií.
+4. Oživovanie, Radial Wheel pingy a testy výpadku siete na dvoch Android zariadeniach.
+5. Finálna optimalizácia výkonu, pamäte, renderingu a release testy.
+**Hotovo, keď:** dvaja hráči stabilne hrajú v jednom zdieľanom svete cez internet.
+
+### Závislosti, ktoré sa nesmú preskočiť
+- Zvieratá a vizuálny zvukový radar potrebujú najprv reálne herné udalosti hluku a systém zmyslov.
+- Plachetnica Tier 2 potrebuje funkčnú plť Tier 1 a more.
+- Tier 3 loď a tech crafting musia predchádzať mini-ponorke.
+- Co-op sa začína až po stabilnom singleplayeri, ukladaní a synchronizovateľnom stave sveta.
+- Grafické profily a efekty sa dolaďujú až po stabilnej funkčnej geometrii a mobilnom výkone.
 ## 10. Doplnenie dizajnu: Evolúcia plavidla a detailné mobilné UI
 
 Toto doplnenie spresňuje postupný vývoj jedného plavidla. Plť sa pri postupe nezahadzuje, ale rozširuje a spevňuje na vode alebo v lodenici.
