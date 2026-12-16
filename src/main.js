@@ -431,6 +431,8 @@ function updateIslandMap() {
 
 const mapPanel = document.querySelector("#island-map-panel");
 const mapToggle = document.querySelector("#dynamic-pill-toggle");
+let mapRefreshElapsed = 0;
+const MAP_REFRESH_INTERVAL = 0.15;
 function setMapOpen(open) {
   mapPanel.hidden = !open;
   mapToggle.setAttribute("aria-expanded", String(open));
@@ -913,6 +915,14 @@ function frame(now) {
   if (discoveries.length) {
     for (const landmark of discoveries) toast("Objavil si orientačný bod: " + landmark.name + ".");
     saveSafely();
+  }
+
+  if (!mapPanel.hidden) {
+    mapRefreshElapsed += dt;
+    if (mapRefreshElapsed >= MAP_REFRESH_INTERVAL || discoveries.length > 0) {
+      updateIslandMap();
+      mapRefreshElapsed = 0;
+    }
   }
 
   updateNeeds(state.player, dt);
