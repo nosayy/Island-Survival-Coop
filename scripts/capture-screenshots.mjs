@@ -50,6 +50,14 @@ try {
     await page.evaluate(() => document.fonts?.ready);
     await page.waitForTimeout(1800);
 
+    if (scenario.hut) {
+      // Debug controls are hidden during Build Mode, so grant materials first.
+      await page.locator("#debug-toggle").click();
+      for (let grant = 0; grant < 5; grant += 1) {
+        await page.locator("#debug-panel [data-debug-action=\"resources\"]").click();
+      }
+      await page.locator("#debug-close").click();
+    }
     if (scenario.build) {
       await page.locator("#build-toggle").click();
       await page.waitForFunction(() =>
@@ -99,12 +107,7 @@ try {
         errors.push("Build templates category did not render the hut template.");
       }
       if (scenario.hut) {
-        // Grant enough wood through the visible debug action, then capture an actual placed hut.
-        await page.locator("#debug-toggle").click();
-        for (let grant = 0; grant < 5; grant += 1) {
-          await page.locator('#debug-panel [data-debug-action="resources"]').click();
-        }
-        await page.locator("#debug-close").click();
+        // Capture an actual placed hut, not only its catalog card.
         await page.locator("#build-categories [data-build-category='templates']").click();
         await page.locator("#build-cards [data-build-select='hut_2x2']").click();
         await page.locator("#world").click({ position: { x: Math.round(scenario.width / 2), y: Math.round((scenario.height - 155) / 2) } });
