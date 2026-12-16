@@ -723,3 +723,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Kruh je odlíšiteľný od markerov už objavených miest a neprekrýva značku hráča.
 - [ ] Po objavení skrýše sa prerušovaný kruh zmení na bežný marker landmarku.
 - [ ] Text pod mapou jasne vysvetľuje význam mapovej stopy.
+
+
+### M1-D — mapa a legenda indície (nové)
+- [ ] Bez mapovej fľaše sa nezobrazuje legenda „Stopa skrýše“.
+- [ ] Po otvorení mapovej fľaše sa zobrazí prerušovaná značka aj legenda „Stopa skrýše“.
+- [ ] Po objavení skrýše prerušovaná značka aj legenda zmiznú; skrýša sa zobrazí ako objavené miesto.
+- [ ] Tlačidlo zatvorenia mapy sa dá pohodlne stlačiť (minimálne 44×44 px).
+- [ ] Legenda sa zmestí v portrait aj landscape bez prekrytia mapy a ovládania.
