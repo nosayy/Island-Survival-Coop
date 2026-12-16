@@ -1605,11 +1605,11 @@ test("island overview map draws terrain, discovered landmarks and player positio
   assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1", "cache-1"]), true), true);
   assert.equal(calls.strokes, 1, "a discovered cache must no longer show the hidden-cache clue");
   assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1"]), true), true);
-  assert.equal(calls.strokes, 1);
+  assert.equal(calls.strokes, 2, "each redraw with an active clue draws its dashed marker");
   assert.deepEqual(calls.arcPositions.at(-2), { x: 75, y: 75 });
   assert.deepEqual(calls.dash.at(-1), []);
   assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1", "cache-1"]), true), true);
-  assert.equal(calls.strokes, 1);
+  assert.equal(calls.strokes, 2, "a discovered cache must no longer add a dashed marker");
   assert.equal(calls.clear, 4);
   assert.equal(drawIslandMap(ctx, null, null), false);
 });
