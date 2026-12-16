@@ -329,3 +329,21 @@ test("save/load preserves raft anchor state and defaults legacy rafts to unancho
   }));
   assert.equal(loadGame().placedObjects[0].anchored, false);
 });
+
+test("save v10 preserves reinforced levels and migrates older building pieces", () => {
+  const state = { player: createPlayer(), inventory: createInventory(), island: { seed: 1847 }, collected: new Set(), buildings: [
+    { id: "building-1", type: "foundation", x: 18, y: 18, rotation: 0, upgradeLevel: 2 },
+    { id: "building-2", type: "wall", x: 18, y: 18, rotation: 1, upgradeLevel: 1 },
+    { id: "building-3", type: "door", x: 18, y: 18, rotation: 2, open: true },
+    { id: "building-4", type: "foundation", x: 19, y: 18, rotation: 0, upgradeLevel: 99 }
+  ] };
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.equal(loaded.version, 10);
+  assert.deepEqual(loaded.buildings.slice(0, 2).map((piece) => piece.upgradeLevel), [2, 1]);
+  assert.equal(loaded.buildings[2].open, true);
+  assert.equal(loaded.buildings[3].upgradeLevel, 1);
+  installStorage(JSON.stringify({ version: 9, player: createPlayer(), inventory: createInventory(), seed: 1847,
+    buildings: [{ id: "building-9", type: "foundation", x: 2, y: 2, rotation: 0 }] }));
+  assert.equal(loadGame().buildings[0].upgradeLevel, 1);
+});
