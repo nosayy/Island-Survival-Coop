@@ -21,6 +21,7 @@ const controls = setupControls();
 let last = performance.now();
 let toastTimer = 0;
 let actionLatch = false;
+let autosaveElapsed = 0;
 
 const toast = (message) => {
   const element = document.querySelector("#toast");
@@ -86,9 +87,14 @@ document.querySelectorAll("[data-recipe]").forEach((button) => {
 });
 
 document.querySelector("#save-button").addEventListener("click", () => {
-  saveGame(state);
-  toast("Hra uložená v tomto zariadení.");
+  toast(saveGame(state) ? "Hra uložená v tomto zariadení." : "Uloženie zlyhalo. Skontroluj úložisko prehliadača.");
 });
+
+const saveSafely = () => saveGame(state);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") saveSafely();
+});
+window.addEventListener("pagehide", saveSafely);
 
 document.addEventListener("toggle-stealth", () => {
   state.player.stealth = !state.player.stealth;
@@ -107,6 +113,7 @@ function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   state.worldTime += dt;
+  autosaveElapsed += dt;
 
   const { input, keys } = controls;
   let x = input.x
@@ -136,6 +143,11 @@ function frame(now) {
     actionLatch = true;
   }
   if (!input.action) actionLatch = false;
+
+  if (autosaveElapsed >= 15) {
+    saveSafely();
+    autosaveElapsed = 0;
+  }
 
   render(ctx, canvas, state);
   updateClockUI();
