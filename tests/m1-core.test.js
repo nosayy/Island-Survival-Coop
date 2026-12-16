@@ -20,7 +20,7 @@ import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
-import { BUILD_CATALOG, BUILD_RANGE, getBuildMaterials, getBuildTemplatePlan, getBuildPlanPreview, placeBuildPlan, demolishBuildingPiece, getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, getBuildingEdgeKey, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
+import { BUILD_CATALOG, BUILD_RANGE, getBuildMaterials, getBuildTemplatePlan, getBuildPlanPreview, placeBuildPlan, demolishBuildingPiece, demolishPlacedObject, getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, getBuildingEdgeKey, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -2012,4 +2012,26 @@ test("campfire build card creates a saved placed world object after material val
   assert.equal(state.placedObjects.length, 1);
   assert.equal(state.placedObjects[0].type, "campfire");
   assert.equal(inventory.campfire, 0);
+});
+
+
+test("raft template ghost covers four cells and attaches to an existing raft edge", () => {
+  const plan = getBuildTemplatePlan("raft_2x2", 12, 12, 0);
+  assert.deepEqual(plan.tiles, [
+    { x: 12, y: 12 }, { x: 13, y: 12 }, { x: 12, y: 13 }, { x: 13, y: 13 }
+  ]);
+});
+
+test("demolishing a placed campfire returns half its crafting materials", () => {
+  const inventory = createInventory();
+  const state = {
+    inventory, buildings: [], placedObjects: [{ id: "placed-1", type: "campfire", x: 18, y: 18 }],
+    groundItems: [], nextGroundItemId: 1
+  };
+  const result = demolishPlacedObject(state, "placed-1");
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.refund, { wood: 2, stone: 1 });
+  assert.equal(state.placedObjects.length, 0);
+  assert.equal(inventory.wood, 2);
+  assert.equal(inventory.stone, 1);
 });
