@@ -267,3 +267,27 @@ test("save/load migrates version 7 saves and initializes empty chest storage", (
     storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 }
   }]);
 });
+
+
+test("save/load preserves active raft boarding state and raft heading", () => {
+  const raft = { id: "placed-5", type: "raft", x: 20.25, y: 18.5, heading: { x: 0, y: -1 } };
+  const state = {
+    player: createPlayer(), inventory: createInventory(),
+    island: { seed: 1847 }, collected: new Set(), placedObjects: [raft],
+    activeRaftId: raft.id, worldTime: 30
+  };
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.equal(loaded.version, 9);
+  assert.equal(loaded.activeRaftId, raft.id);
+  assert.deepEqual(loaded.placedObjects[0].heading, { x: 0, y: -1 });
+});
+
+test("save/load clears invalid active raft references", () => {
+  installStorage(JSON.stringify({
+    version: 8, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, placedObjects: [{ id: "placed-1", type: "campfire", x: 2, y: 2 }],
+    activeRaftId: "placed-1"
+  }));
+  assert.equal(loadGame().activeRaftId, null);
+});
