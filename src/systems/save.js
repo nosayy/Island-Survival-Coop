@@ -72,7 +72,7 @@ function normalizeBuildings(value) {
   const validTypes = ["foundation", "wall", "door", "roof"];
   return value.filter((piece) =>
     piece && typeof piece === "object" &&
-    typeof piece.id === "string" && /^building-\\d+$/.test(piece.id) &&
+    typeof piece.id === "string" && /^building-\d+$/.test(piece.id) &&
     validTypes.includes(piece.type) &&
     Number.isFinite(piece.x) && piece.x >= 0 && piece.x <= 10000 &&
     Number.isFinite(piece.y) && piece.y >= 0 && piece.y <= 10000 &&
