@@ -5,3 +5,10 @@ export function toggleHudVisibility(root, button) {
   button.title = hidden ? "Zobraziť herné rozhranie" : "Skryť herné rozhranie";
   return hidden;
 }
+
+export function setRadialMenuOpen(menu, button, open) {
+  const isOpen = Boolean(open);
+  menu.hidden = !isOpen;
+  button.setAttribute("aria-expanded", String(isOpen));
+  return isOpen;
+}
