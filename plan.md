@@ -344,3 +344,42 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [x] Opravený starý Save test fixture tak, aby zohľadňoval normalizované rozmery 2×2.
 - [~] Android kontrola renderu a ovládania zostáva otvorená.
 - Implementačný základ: obdĺžnikový footprint; Tier 2 zatiaľ nie je craftiteľný ani odomykateľný.
+
+
+## Vývojové štandardy — web.dev Learn (2026-12-16)
+Používať tieto tri kurzy ako priebežnú technickú referenciu pri každej zmene HTML/CSS/JavaScriptu. Neznamená to prepisovať existujúce moduly naraz; štandardy aplikovať postupne pri konkrétnych úlohách a bez regresií.
+
+### JavaScript
+- [x] Prejdený obsah kurzu a základné kapitoly o riadení toku, funkciách a objektoch.
+- Používať ES modules a jasné hranice zodpovednosti; malé funkcie s jedným účelom.
+- Uprednostňovať const, let iba pri opätovnom priradení; porovnávať hodnoty striktne (===).
+- Používať čitateľné bloky pre podmienky, bezpečné cykly a vhodnú iteráciu kolekcií.
+- Validovať vstupy a okrajové prípady; oddeliť logiku hry od DOM/UI a renderovania.
+- Vyhýbať sa globálnemu stavu, skrytým vedľajším účinkom a zbytočnej duplicite.
+
+### CSS
+- [x] Prejdené základy box modelu, kaskády, layoutu a custom properties.
+- Zjednotiť box sizing (border-box) a rozmery navrhovať cez flexibilné jednotky.
+- Používať CSS custom properties pre opakované farby, rozostupy, vrstvy a rozmery.
+- Layout riešiť vhodne cez Flexbox/Grid; vyhnúť sa náhodným absolútnym pozíciám.
+- Udržiavať nízku a predvídateľnú špecificitu; obmedziť konfliktné prepisovanie selektorov.
+- Navrhovať mobile-first, bezpečné oblasti displeja, dotykové ciele a stavy focus/hover/disabled.
+- Animovať prednostne transform/opacity a rešpektovať reduced-motion.
+
+### HTML
+- [x] Prejdené základy štruktúry dokumentu, sémantiky a formulárov.
+- Používať sémantické elementy a správnu hierarchiu nadpisov.
+- Tlačidlá musia mať správny type, prístupné názvy a jasné stavy.
+- Formulárové prvky prepájať s label; pri ikonových tlačidlách nastaviť prístupný názov.
+- Zachovať ovládanie klávesnicou, logické poradie fokusu a vhodné ARIA iba tam, kde natívna sémantika nestačí.
+- Dekoratívny obsah odlíšiť od informačného; obrázky s významom majú alternatívny text.
+
+### Kontrola pri každej zmene
+- Skontrolovať HTML štruktúru a sémantiku, CSS kaskádu/responzivitu a JS logiku.
+- Spustiť relevantné automatické testy; otestovať aspoň mobilný viewport a neprehlásiť Android kontrolu bez reálneho testu.
+- Nevykonávať veľký refaktor len kvôli štýlu; opravovať po malých overiteľných krokoch.
+
+Referencie:
+- https://web.dev/learn/javascript
+- https://web.dev/learn/css
+- https://web.dev/learn/html
