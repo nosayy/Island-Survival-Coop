@@ -214,3 +214,13 @@ Príprava: postav podlahu, nazbieraj 5 dreva a v režime Stavať vyber Truhlica.
 - [ ] Obsah truhlice a jej pozícia zostanú zachované po reload-e.
 - [ ] Otvorené úložné okno zablokuje pohyb hráča.
 - [ ] Zavretie úložného okna obnoví pohyb.
+
+
+### M2.2 — hromadný presun truhlice (nová zmena)
+- [ ] Tlačidlo „Uložiť všetko“ prenesie všetky dostupné predmety z batohu.
+- [ ] Ak je truhlica takmer plná, uloží iba toľko kusov, koľko sa zmestí; zvyšok ostane v batohu.
+- [ ] Tlačidlo „Vybrať všetko“ prenesie dostupné predmety do batohu.
+- [ ] Ak by vybratie prekročilo hmotnostný limit 8 kg, prenesie iba toľko kusov, koľko sa zmestí.
+- [ ] Predmety, ktoré sa nezmestia do truhlice alebo batohu, sa nestratia.
+- [ ] Po hromadnom presune sa správne aktualizujú počty, kapacita a hmotnosť.
+- [ ] Po hromadnom presune a reload-e zostanú obsahy batohu a truhlice zachované.
