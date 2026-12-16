@@ -599,22 +599,23 @@ export function render(ctx, canvas, state) {
     ctx.save();
 
     if (piece.type === "foundation") {
-      const depth = 7;
+      const reinforced = piece.upgradeLevel === 2;
+      const depth = reinforced ? 9 : 7;
       const bottom = corners.map(([cx, cy]) => [cx, cy + depth]);
       // Dark, visible side faces give the floor a solid timber thickness.
-      ctx.fillStyle = "#493729";
+      ctx.fillStyle = reinforced ? "#343d43" : "#493729";
       ctx.beginPath();
       ctx.moveTo(...corners[1]); ctx.lineTo(...corners[2]);
       ctx.lineTo(...bottom[2]); ctx.lineTo(...bottom[1]); ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#5b402c";
+      ctx.fillStyle = reinforced ? "#414b51" : "#5b402c";
       ctx.beginPath();
       ctx.moveTo(...corners[2]); ctx.lineTo(...corners[3]);
       ctx.lineTo(...bottom[3]); ctx.lineTo(...bottom[2]); ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = "#896344";
-      ctx.strokeStyle = "#d1a477";
+      ctx.fillStyle = reinforced ? "#77838a" : "#896344";
+      ctx.strokeStyle = reinforced ? "#c4d0d5" : "#d1a477";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(...corners[0]);
@@ -629,7 +630,7 @@ export function render(ctx, canvas, state) {
         [[x + 12, y - 7], [x + 21, y - 2], [x + 21, y + 13], [x + 12, y + 8]]
       ];
       for (let i = 0; i < boards.length; i += 1) {
-        ctx.fillStyle = i % 2 ? "#a77a4e" : "#986b43";
+        ctx.fillStyle = reinforced ? (i % 2 ? "#8d999e" : "#69777e") : (i % 2 ? "#a77a4e" : "#986b43");
         ctx.strokeStyle = "#62452f";
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -714,16 +715,17 @@ export function render(ctx, canvas, state) {
       const start = corners[edge];
       const end = corners[(edge + 1) % 4];
       const isDoor = piece.type === "door";
+      const reinforced = !isDoor && piece.upgradeLevel === 2;
       const height = isDoor ? 19 : 25;
       const midX = (start[0] + end[0]) / 2;
       const midY = (start[1] + end[1]) / 2;
 
       // Heavy lower sill and upright posts.
       ctx.lineCap = "round";
-      ctx.strokeStyle = "#493326";
+      ctx.strokeStyle = reinforced ? "#303b42" : "#493326";
       ctx.lineWidth = 10;
       ctx.beginPath(); ctx.moveTo(start[0], start[1]); ctx.lineTo(end[0], end[1]); ctx.stroke();
-      ctx.strokeStyle = "#b17d4d";
+      ctx.strokeStyle = reinforced ? "#87959c" : "#b17d4d";
       ctx.lineWidth = 6;
       ctx.beginPath(); ctx.moveTo(start[0], start[1] - height); ctx.lineTo(end[0], end[1] - height); ctx.stroke();
       ctx.strokeStyle = "#d1a477";
@@ -760,7 +762,7 @@ export function render(ctx, canvas, state) {
         // Three timber courses with small end-grain highlights.
         for (let row = 1; row <= 3; row += 1) {
           const offset = (height / 4) * row;
-          ctx.strokeStyle = row % 2 ? "#9a6d43" : "#aa7b4e";
+          ctx.strokeStyle = reinforced ? (row % 2 ? "#68777f" : "#87959c") : (row % 2 ? "#9a6d43" : "#aa7b4e");
           ctx.lineWidth = 4;
           ctx.beginPath();
           ctx.moveTo(start[0] + 2, start[1] - offset);
@@ -784,6 +786,12 @@ export function render(ctx, canvas, state) {
     ctx.restore();
   }
 
+  if (state.buildUpgradePreview) {
+    const point = toScreen(state.buildUpgradePreview.x, state.buildUpgradePreview.y);
+    ctx.save(); ctx.strokeStyle = state.buildUpgradePreview.valid ? "#8ff0b2" : "#f28d7e";
+    ctx.lineWidth = 3; ctx.setLineDash([5, 3]); ctx.beginPath();
+    ctx.ellipse(point.x + offsetX, point.y + offsetY, 26, 13, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
   const buildPreviews = Array.isArray(state.buildLinePreview) && state.buildLinePreview.length
     ? state.buildLinePreview
     : state.buildPreview ? [state.buildPreview] : [];
