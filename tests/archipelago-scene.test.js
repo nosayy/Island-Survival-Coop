@@ -71,3 +71,20 @@ test("engine lab rejects invalid stress entity counts", () => {
   assert.throws(() => scene.createStressTest({ staticCount: -1, dynamicCount: 2 }), RangeError);
   assert.throws(() => scene.createStressTest({ staticCount: 1.5, dynamicCount: 2 }), RangeError);
 });
+
+
+test("engine lab builds a dense deterministic island decoration layer", () => {
+  const a = createEngineLabScene({ seed: 1847, width: 64, height: 64 });
+  const b = createEngineLabScene({ seed: 1847, width: 64, height: 64 });
+  const counts = (scene) => scene.objects.reduce((out, item) => {
+    out[item.type] = (out[item.type] ?? 0) + 1;
+    return out;
+  }, {});
+  assert.deepEqual(counts(a), counts(b));
+  assert.ok(a.objects.length >= 100, "the sample island should have substantial visible decoration");
+  for (const type of ["tree", "palm", "rock", "bush", "fern"]) {
+    assert.ok(a.objects.some(item => item.type === type), "missing island decoration: " + type);
+  }
+  assert.ok(a.renderables.some(item => item.type === "palm"));
+  assert.ok(a.renderables.some(item => item.type === "bush"));
+});

@@ -921,3 +921,14 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Automatizácia screenshotov spúšťa oba režimy a kontroluje naplnenie Spatial Grid, metriky a stav aktívneho tlačidla.
 - [ ] CI, screenshot artifact a deploy tohto rozšírenia musia prejsť; Android výkon sa overí až fyzickým testom používateľa.
 - [ ] 60 FPS pri 2 000 entitách nie je garantované; cieľom testu je odhaliť limity zariadenia a jednotlivých častí pipeline.
+
+
+## Archipelago Engine Lab — E3 prvý environment art pass (2026-12-16)
+
+- [x] Procedurálne dekorácie ostrova sú deterministické podľa seedu a oddelené od terénnych/kolíznych dát.
+- [x] Hustota vegetácie zvýšená: palmy, vysoké tropické stromy, kríky, paprade; skalnaté oblasti a piesočné pobrežie dostávajú samostatné balvany.
+- [x] SpriteCache predgeneruje statické Canvas sprity mimo hlavného render loopu; renderer používa zdieľané drawSprite volania a zachováva ground pivot.
+- [x] Renderovanie dekorácií rešpektuje viewport culling a izometrické depth sortovanie existujúcich renderables.
+- [ ] Automatické screenshoty po deployi vizuálne skontrolovať na celom ostrove; fyzický Android vzhľad a výkon čaká na používateľa.
+- [ ] Ďalší environment pass: výraznejšie horské siluety/skalné steny, hustejšie pobrežné detaily, vodopádové a hmlové efekty až po vizuálnej kontrole základnej scény.
+- Poznámka: tento blok pridáva prvú čitateľnú vrstvu prírodných objektov, nie finálny schválený vizuál hry. Engine Lab zostáva technickým prototypom.

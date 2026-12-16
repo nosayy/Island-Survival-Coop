@@ -333,7 +333,7 @@ function draw(timestamp) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const screen = camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
-    const visualPad = entity.type === "tree" || entity.type === "rock" ? 42 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
+    const visualPad = ["tree","palm","rock","bush","fern"].includes(entity.type) ? 48 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
     if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
     else if (entity.type === "rock") renderer.drawRock(screen.x, screen.y, entity.scale);

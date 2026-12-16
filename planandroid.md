@@ -1372,3 +1372,12 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] Počas 2 000-entitového testu skopírovať diagnostiku a vložiť ju do chatu.
 - [ ] Overiť prepnutie späť na STRESS 500; počet entít v diagnostike a Spatial Grid sa musí znížiť bez duplikovania.
 - Poznámka: automatický Chromium test overí vytvorenie entít a runtime stabilitu, nie fyzický výkon Android GPU.
+
+
+## Engine Lab — E3 environment art pass
+- [ ] Po úspešnom deployi resetovať kameru a prezrieť celý ostrov pri bežnom zoome.
+- [ ] Potvrdiť, že palmy, stromy, kríky, paprade a balvany sú viditeľné a majú správny kontakt so zemou.
+- [ ] Priblížiť/oddialiť a potiahnuť kameru: dekorácie nesmú odskakovať, plávať nad terénom ani sa rozchádzať na hraniciach chunkov.
+- [ ] Skontrolovať FPS pri vypnutom stress teste; nový vizuál sa musí posudzovať oddelene od 2 000 pohyblivých entít.
+- [ ] Až po tomto teste znovu spustiť 500 a 2 000 stress scenáre.
+- Poznámka: fyzické Android potvrdenie zostáva nezaškrtnuté, automatické screenshoty sú len Chromium.

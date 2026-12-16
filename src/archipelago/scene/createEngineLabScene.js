@@ -19,7 +19,7 @@ export function getTileCornerHeights(island, x, y) {
   ];
 }
 
-function seededShuffle(items, seed) {
+function hashDecoration(x,y,seed){let n=Math.imul(x^seed,0x45d9f3b);n=Math.imul(n^y,0x45d9f3b);n^=n>>>16;return (n>>>0)/4294967295}\n\nfunction seededShuffle(items, seed) {
   let state = seed >>> 0;
   for (let i = items.length - 1; i > 0; i -= 1) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -32,14 +32,23 @@ function seededShuffle(items, seed) {
 export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = {}) {
   const island = createTestIsland({ seed, width, height });
   const objects = [];
-  for (let y = 5; y < height - 5; y += 1) {
-    for (let x = 5; x < width - 5; x += 1) {
+  const decorationGrid = [];
+  for (let y = 4; y < height - 4; y += 1) {
+    for (let x = 4; x < width - 4; x += 1) {
       const tile = island.getTile(x, y);
-      if (tile?.material === "grass" && ((x * 17 + y * 31 + seed) % 97 === 0)) {
-        objects.push({
-          type: "tree", x: x + 0.5, y: y + 0.5, elevation: tile.elevation,
-          scale: 0.8 + ((x + y) % 4) * 0.12
-        });
+      if (!tile) continue;
+      const roll = hashDecoration(x, y, seed);
+      const nearCoast = tile.material === "sand" || tile.material === "shallow";
+      if (tile.material === "grass" && roll < 0.075) {
+        const palm = roll < 0.012;
+        objects.push({ type: palm ? "palm" : "tree", x:x+.5, y:y+.5, elevation:tile.elevation,
+          scale: palm ? 0.9 + (roll * 8) : 0.72 + (roll * 4.2) });
+      } else if (tile.material === "grass" && roll >= 0.075 && roll < 0.16) {
+        objects.push({ type: roll < 0.11 ? "bush" : "fern", x:x+.5, y:y+.5, elevation:tile.elevation,
+          scale:0.72 + ((x*3+y*5)%5)*0.1 });
+      } else if ((tile.material === "rock" && roll < 0.13) || (nearCoast && tile.material === "sand" && roll < 0.025)) {
+        objects.push({ type:"rock", x:x+.5, y:y+.5, elevation:tile.elevation,
+          scale:0.7 + ((x+y)%5)*0.12 });
       }
     }
   }
@@ -95,7 +104,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     elevation: object.elevation,
     sortDepth: object.x + object.y,
     collisionShape: "circle",
-    collisionRadius: 0.28 * object.scale,
+    collisionRadius: (object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" ? 0.28 : 0.18) * object.scale,
     scale: object.scale, solid: true
   }));
   if (wall) {
