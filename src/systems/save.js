@@ -108,7 +108,7 @@ function normalizeBuildings(value) {
 
 function normalizeLandmarkIds(value) {
   return Array.isArray(value)
-    ? [...new Set(value.filter((id) => typeof id === "string" && /^(wreck|lookout|camp|cache)-\d+$/.test(id)))].slice(0, 100)
+    ? [...new Set(value.filter((id) => typeof id === "string" && /^(wreck|lookout|camp|cache|cave|map|suitcase)-\d+$/.test(id)))].slice(0, 100)
     : [];
 }
 
@@ -137,6 +137,7 @@ export function saveGame(state) {
       buildings: normalizeBuildings(state.buildings),
       discoveredLandmarks: normalizeLandmarkIds(Array.from(state.discoveredLandmarks || [])),
       lootedLandmarks: normalizeLandmarkIds(Array.from(state.lootedLandmarks || [])),
+      mapClue: state.mapClue === true,
       tutorial: normalizeTutorial(state.tutorial),
       worldTime: finiteNumber(state.worldTime, 0)
     };
@@ -170,6 +171,7 @@ export function loadGame() {
       buildings: normalizeBuildings(data.buildings),
       discoveredLandmarks: normalizeLandmarkIds(data.discoveredLandmarks),
       lootedLandmarks: normalizeLandmarkIds(data.lootedLandmarks),
+      mapClue: data.mapClue === true,
       tutorial: normalizeTutorial(data.tutorial),
       worldTime: finiteNumber(data.worldTime, 0)
     };
