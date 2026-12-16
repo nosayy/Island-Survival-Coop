@@ -125,6 +125,24 @@ export function render(ctx, canvas, state) {
       ctx.quadraticCurveTo(x + 5, y - 4, x, y - 1);
       ctx.quadraticCurveTo(x - 4, y - 5, x, y - 12);
       ctx.fill();
+    } else if (object.type === "crab_trap") {
+      ctx.fillStyle = "#493a2b";
+      ctx.strokeStyle = "#c49a62";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 13, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y - 5);
+      ctx.lineTo(x + 10, y + 5);
+      ctx.moveTo(x - 10, y + 5);
+      ctx.lineTo(x + 10, y - 5);
+      ctx.stroke();
+      ctx.fillStyle = Number.isFinite(object.readyAt) && state.worldTime >= object.readyAt ? "#e7a64e" : "#7c9a83";
+      ctx.beginPath();
+      ctx.arc(x, y - 2, 3, 0, Math.PI * 2);
+      ctx.fill();
     } else if (object.type === "raft") {
       ctx.fillStyle = "#172d31";
       ctx.beginPath();
