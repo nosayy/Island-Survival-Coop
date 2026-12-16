@@ -336,3 +336,11 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [ ] Tier 2 zatiaľ nie je odomykateľný ani vyrábateľný: chýbajú plnohodnotné zdroje tvrdého dreva, železných klincov a plachtoviny/kože. Nezavádzať náhradný crafting.
 - [~] Android vizuálne a dotykové overenie obdĺžnikového renderu čaká na používateľa.
 - Ďalší presný krok: dokončiť M3 závislosti pre získavanie kože a spracovanie materiálov; potom doplniť zdroje tvrdého dreva/železa a až následne aktivovať prestavbu Tier 2 na 3×4.
+
+
+### M2.6 — automatické overenie
+- [x] CI run 49802626182: **117/117 testov úspešných**, 0 zlyhaní.
+- [x] GitHub Pages deployment run 49802626889: úspešný.
+- [x] Opravený starý Save test fixture tak, aby zohľadňoval normalizované rozmery 2×2.
+- [~] Android kontrola renderu a ovládania zostáva otvorená.
+- Implementačný základ: obdĺžnikový footprint; Tier 2 zatiaľ nie je craftiteľný ani odomykateľný.
