@@ -276,13 +276,16 @@ export function render(ctx, canvas, state) {
       ctx.arc(x, y - 2, 3, 0, Math.PI * 2);
       ctx.fill();
     } else if (object.type === "raft") {
+      const raftSize = object.size === 3 ? 3 : 2;
+      const raftScale = raftSize / 2;
       const bob = Math.sin(state.worldTime * 2.4 + object.x + object.y) * 1.5;
       const heading = object.heading || { x: 1, y: 0 };
       const screenX = heading.x - heading.y;
       const screenY = heading.x + heading.y;
       const angle = Math.atan2(screenY, screenX);
-      ctx.translate(x, y + TILE_H + bob);
+      ctx.translate(x, y + TILE_H * raftSize / 2 + bob);
       ctx.rotate(angle);
+      ctx.scale(raftScale, raftScale);
       ctx.fillStyle = "rgba(10, 34, 39, 0.38)";
       ctx.beginPath();
       ctx.ellipse(0, 8, 67, 25, 0, 0, Math.PI * 2);
