@@ -157,6 +157,8 @@ Príprava: zapni debug režim cez `?debug=1`, pridaj suroviny a zatvor debug pan
 - [ ] Stavebný panel neprekrýva survival bary ani dôležité ovládanie.
 - [ ] Drevo, kamene, kokos a vlákno majú na rôznych typoch terénu čitateľný tieň a jemný okraj; nezlievajú sa s podkladom.
 - [ ] Vrak, tábor, vyhliadka, skrýša, jaskyňa, mapová fľaša a kufor majú čitateľný jednotný podklad a stále rozpoznateľné siluety.
+- [ ] Objavené landmarky zostávajú v noci rozoznateľné, ale skryté landmarky sa neodhaľujú svetelným obrysom.
+- [ ] Overiť priblíženie/oddialenie mapy dotykom; aktuálna implementácia pinch zoom zatiaľ chýba.
 - [ ] Hra zostáva plynulá pri pohybe a otáčaní zariadenia.
 - [ ] V debug režime nie sú opakované chyby v konzole/paneli.
 
