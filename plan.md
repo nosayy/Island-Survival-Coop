@@ -33,10 +33,10 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Herný čas 10/10 minút a základný prechod deň/noc.
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
 - [x] Mobilné vstupy: pointer capture, sprint pri dvojitom ťuknutí a podržaní, stealth prepínač a úskok s cooldownom.
-- [~] Štyri sloty hotbaru sú priraditeľné a ukladateľné; kokos sa používa tlačidlom. Potiahnutie slotu nahor ani nástroje s hernými akciami ešte nie sú hotové.
+- [~] Štyri sloty hotbaru majú priame priradenie z inventára cez Slot 1–4; priradenie sa ukladá a kokos sa používa tlačidlom. Android dotykové overenie ešte čaká. Potiahnutie slotu nahor ani nástroje s hernými akciami ešte nie sú hotové.
 - [x] One-Tap inventár – základ: rozdelenie Okolie/Batoh 50/50, karty, presun jedným ťuknutím, zobrať užitočné a položiť jeden kus na zem.
 - [x] Voľné predmety sa vykreslia vo svete a ukladajú sa. Ohnisko sa umiestňuje na súši a plť sa spúšťa na vodu pri brehu; oba typy majú samostatné vykreslenie a Save v5.
-- [x] Save v4 s migráciou Save v1/v2/v3, normalizáciou poškodených dát, položených predmetov, postupu tutoriálu a hotbaru.
+- [x] Save v5 s migráciou Save v1–v4, normalizáciou poškodených dát, položených predmetov, postupu tutoriálu a hotbaru.
 - [x] Autosave každých 15 sekúnd, pri skrytí stránky a pri pagehide.
 - [x] GitHub Actions používa Node.js 24; automatické testy a GitHub Pages deployment sú nakonfigurované.
 
@@ -174,3 +174,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Follow-up M1.4: nové umiestňovanie ohniska na súši a spúšťanie plte na vodu pri brehu; objekty sa vykresľujú a ukladajú v Save v5 s migráciou v1–v4.
 - Nasledujúce Android overenie: priradiť štyri rôzne predmety do štyroch slotov; umiestniť ohnisko na súš; postaviť sa na pobrežie a spustiť plť; reload a potvrdiť, že objekty zostanú na mieste.
 - Portrait UI hotfix: tlačidlo `Použiť` presunuté nad pravý riadok ovládania, aby sa neprekrývalo s `Plíženie`, kontextovou akciou ani úskokom.
+
+- Hotfix hotbaru: doplnený chýbajúci obslužný kód kliknutia na tlačidlá Slot 1–4. Priradenie volá `assignHotbarItem`, aktualizuje aktívny slot, UI a Save; predchádzajúci HTML mal tlačidlá, ale kliknutie nebolo spracované.
