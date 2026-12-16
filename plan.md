@@ -383,3 +383,16 @@ Referencie:
 - https://web.dev/learn/javascript
 - https://web.dev/learn/css
 - https://web.dev/learn/html
+
+
+## M3.1 — základy zmyslov pre budúcu faunu (prvá implementačná etapa, 2026-12-16)
+- [x] Pridaný samostatný modul `src/systems/senses.js`; zmysly sú oddelené od DOM, UI a renderer-a.
+- [x] Zorné pole kombinuje existujúci kužeľ/range s kontrolou priechodnosti pohľadu.
+- [x] Steny a zatvorené dvere blokujú priamu viditeľnosť; otvorené dvere ju obnovia. Logika rešpektuje existujúce orientácie hrán zo stavebného systému.
+- [x] Sluch používa vzdialenosť a intenzitu udalosti; pevná prekážka znižuje dosah.
+- [x] Vietor má deterministický smer a silu odvodené od herného času a seedu; nevyžaduje samostatný Save stav.
+- [x] Čuch vyhodnocuje smer vetra, vzdialenosť, silu pachu a silu vetra; pach sa šíri po vetre.
+- [x] Pridaných 5 regresných testov pre prekážky, FOV, sluch, vietor a čuch.
+- [ ] Zmysly zatiaľ nie sú napojené na živé zvieracie entity; M3.1 preto nie je dokončený a zatiaľ nemení herné správanie.
+- [~] Android runtime kontrola čaká na neskoršie napojenie zvierat; položky sú v `planandroid.md`.
+- Ďalší presný krok: doplniť deterministické zvieracie entity a jednoduchý update AI, ktorý používa tieto zmysly bez zatiaľ spúšťania lovu/bojového systému M3.2/M3.4.
