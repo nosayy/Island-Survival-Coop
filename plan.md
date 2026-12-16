@@ -571,3 +571,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridaný regresný test izometrického poradia.
 - [x] Zahrnuté v CI Node.js 24: 168/168 úspešných (run `49877890924`).
 - [ ] Vizuálne potvrdiť na Androide, že susedné podlahy, steny a rohy sa už neprekrývajú nesprávnym smerom; fyzická kontrola čaká.
+
+
+### Debug režim — kompletné suroviny a nekonečný inventár (2026-12-16)
+- [x] Debug balík teraz pridáva všetky zberateľné suroviny: drevo, kameň, kokos, vlákno, naplavené drevo, lianu a krabie mäso.
+- [x] Pridaný prepínač Nekonečný inventár priamo do debug panelu; pri zapnutí zber ignoruje hmotnostný limit a HUD zobrazuje `∞`.
+- [x] Vypnutie prepínača okamžite obnoví bežný limit 16 kg; už získané predmety sa nemažú.
+- [x] Režim nekonečného inventára je iba runtime vlastnosť a neukladá sa do save; po reload-e sa vráti normálny limit.
+- [x] Regresné testy overujú kompletný balík surovín, zapnutie/vypnutie limitu a neukladanie debug príznaku.
+- [x] CI Node.js 24: **169/169 testov úspešných**, 0 zlyhaní (run `49878243140`).
+- [ ] Android test debug pridávania a zberu nad 16 kg zostáva otvorený.
