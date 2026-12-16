@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createPointerLatch } from "../src/ui/mobileControls.js";
 import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
 import { createInventory, addItem, weightOf, hasItems, spendItems } from "../src/systems/inventory.js";
@@ -1494,4 +1495,23 @@ test("pinch distance scales camera zoom proportionally and respects limits", () 
   assert.equal(getPinchZoom(1.2, 100, 50), 0.75);
   assert.equal(getPinchZoom(1.5, 100, 200), MAX_CAMERA_ZOOM);
   assert.equal(getPinchZoom(1.1, 0, 100), 1.1);
+});
+
+test("mobile press controls ignore secondary pointers and release only their owner", () => {
+  const input = { action: false, dodge: false };
+  const action = createPointerLatch(input, "action");
+
+  assert.equal(action.press(11), true);
+  assert.equal(input.action, true);
+  assert.equal(action.press(12), false);
+  assert.equal(action.release(12), false);
+  assert.equal(input.action, true);
+  assert.equal(action.release(11), true);
+  assert.equal(input.action, false);
+
+  const dodge = createPointerLatch(input, "dodge");
+  assert.equal(dodge.press(21), true);
+  dodge.reset();
+  assert.equal(input.dodge, false);
+  assert.equal(dodge.release(21), false);
 });
