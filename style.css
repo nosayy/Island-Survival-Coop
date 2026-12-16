@@ -842,3 +842,11 @@ body.hud-hidden .dynamic-pill { display: none !important; }
   .needs progress::-moz-progress-bar { background: var(--meter-color, var(--hud-accent)); border-radius: 5px; }
   .needs div::before { display: none; }
 }
+
+
+/* Portrait HUD: separate the survival card from the centered Dynamic Pill. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .needs {
+    top: calc(110px + var(--hud-safe-top));
+  }
+}
