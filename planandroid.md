@@ -195,3 +195,22 @@ Každú novú hernú zmenu pridaj do histórie zmien a do príslušnej testovace
 - [ ] Kontextová akcia dvere otvorí a umožní prechod.
 - [ ] Kontextová akcia dvere zatvorí a znovu zablokuje prechod.
 - [ ] Stav dverí sa uloží a obnoví po reload-e.
+
+
+### M2.2 — drevená truhlica (nová zmena)
+Príprava: postav podlahu, nazbieraj 5 dreva a v režime Stavať vyber Truhlica.
+
+- [ ] Truhlicu možno postaviť iba na existujúcej podlahe.
+- [ ] Druhá truhlica na rovnakej podlahe sa odmietne.
+- [ ] Truhlica stojí 5 dreva a pri neplatnom umiestnení sa drevo nespotrebuje.
+- [ ] Truhlica je na mape viditeľná ako drevená debna.
+- [ ] Kontextové tlačidlo v dosahu zobrazí OTVORIŤ TRUHLICU.
+- [ ] Otvorenie truhlice zobrazí samostatné úložné okno.
+- [ ] Tlačidlo Uložiť 1 presunie jeden kus z batohu do truhlice.
+- [ ] Tlačidlo Vybrať 1 presunie jeden kus z truhlice do batohu.
+- [ ] Batoh si zachová limit 8 kg a pri nedostatku miesta sa predmet nevyberie.
+- [ ] Truhlica prijme najviac 30 kusov spolu.
+- [ ] Pri plnej truhlici sa predmet v batohu nestratí.
+- [ ] Obsah truhlice a jej pozícia zostanú zachované po reload-e.
+- [ ] Otvorené úložné okno zablokuje pohyb hráča.
+- [ ] Zavretie úložného okna obnoví pohyb.
