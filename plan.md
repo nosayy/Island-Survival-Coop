@@ -303,3 +303,14 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - Súvisiace M2.4 commity: `802107d` (nové suroviny), `36b23b9` (generátor), `2e8afb1` (upgrade/fyzika), `ae51bc9` (UI), `46119f0` (umiestnenie), `d23feb6` (Save), `cc28e0e` a `6430398` (renderer), `ed364b4`, `072d1ad`, `3dde0c6` (testy).
 
 - Finálne M2.4 overenie po doplnení testu vystredenia: **112/112**, CI run `49775807353`, deployment `49775807181`, aktuálny commit `4b56e121f8582346fa5d56a08c99f05c6cea0c89`.
+
+
+## M2.5 — kotvenie plte (implementácia)
+- [x] Pridaný stav kotvy pre plte 2×2 aj 3×3; staršie uloženia sa bezpečne načítajú ako odkotvené.
+- [x] Kotvu možno zapnúť/vypnúť z paluby alebo z interakčnej vzdialenosti pri plti.
+- [x] Zakotvená plť odmieta pohyb; po odkotvení sa pádlovanie obnoví.
+- [x] Vystupovanie na breh zostáva povolené aj pri zakotvenej plti.
+- [x] Renderer zobrazuje reťaz a kotvu; pridaný samostatný dotykový ovládač v inventári.
+- [x] Pridané automatické testy kotvenia, zákazu pádlovania, vystúpenia, dosahu a Save/Load migrácie.
+- [~] Android overenie dotykového ovládača, vizuálu kotvy a plavby po odkotvení čaká na používateľa.
+- Ďalší presný krok po CI: M2.6 — doplniť kotvu do systémov interakcie/UX a rozpracovať Tier 2 plavidlo podľa roadmapy; predtým vyhodnotiť Android testy M2.3–M2.5.
