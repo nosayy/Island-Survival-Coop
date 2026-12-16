@@ -63,6 +63,27 @@ export function createIsland(seed = 1847, size = 38) {
     });
   }
 
+  for (const tile of starterWoodSites.slice(0, 3)) {
+    occupiedResourceTiles.add(tileKey(tile.x, tile.y));
+  }
+  const starterStoneSites = tiles
+    .filter((tile) => tile.type === "rock")
+    .filter((tile) => {
+      const distance = Math.hypot(tile.x - spawnX, tile.y - spawnY);
+      return distance >= 2 && distance <= 6 &&
+        !occupiedResourceTiles.has(tileKey(tile.x, tile.y));
+    })
+    .sort((a, b) =>
+      hash(a.x - 157, a.y + 89, seed) - hash(b.x - 157, b.y + 89, seed) ||
+      a.y - b.y || a.x - b.x
+    );
+  for (const tile of starterStoneSites.slice(0, 2)) {
+    resources.push({
+      id: resources.length, x: tile.x, y: tile.y,
+      type: "stone", amount: 1, starterSupply: true
+    });
+  }
+
   const shorelineTiles = tiles.filter((tile) =>
     tile.type === "sand" &&
     [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
