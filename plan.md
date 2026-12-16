@@ -169,9 +169,9 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Najbližší konkrétny krok
 
-**M2.2 – Android akceptačné overenie truhlice a hromadného presunu.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **98/98 úspešných** (run `49770007544`). GitHub Pages deployment: úspešný (run `49770007925`). Reálna Android kontrola zatiaľ nie je potvrdená.
+**M2.3 – Android akceptačné overenie plte Tier 1.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **98/98 úspešných** (run `49770007544`). GitHub Pages deployment: úspešný (run `49770007925`). Reálna Android kontrola zatiaľ nie je potvrdená.
 
-**Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa aj hromadné presúvanie sú implementované; po Android kontrole pokračovať M2.3 – funkčná plť Tier 1.
+**Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa aj hromadné presúvanie sú implementované. M2.3 prvá etapa kódu je zapojená; po Android kontrole pokračovať kolíziou plte a plnohodnotným 2×2 trupom.
 
 
 
@@ -230,3 +230,13 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - Hromadné vybratie rešpektuje hmotnostný limit batohu; nevyzdvihnuté kusy ostávajú v truhlici.
 - Automatické testy dopĺňajú čiastočné uloženie pri takmer plnej truhlici a čiastočné vybratie pri obmedzenej nosnosti.
 - Android kontrola je povinná podľa nových nezaškrtnutých bodov v `planandroid.md`; CI testy samy osebe nepotvrdzujú mobilné UX.
+
+
+## M2.3 — plť Tier 1, prvá funkčná etapa
+- Pridaný modul `src/systems/vehicles.js` pre nastupovanie, vystupovanie a riadenie plte.
+- Kontextová akcia pri plti sa mení na „NASTÚPIŤ NA PLŤ“; počas plavby na „VYSTÚPIŤ“.
+- Joystick/WASD pohybuje plťou rýchlosťou 2,15 dlaždice/s; hráč zostáva synchronizovaný s trupom.
+- Plť sa zastaví pred súšou, okrajom mapy a ďalšou plťou; vystúpenie je možné iba na bezpečnú susednú pevninu.
+- Save v9 uchováva polohu, smer plte a informáciu, či hráč zostal na palube; staršie verzie 1–8 sa migrujú.
+- Automatické testy pokrývajú nastúpenie, vystúpenie, riadenie, kolízie vody/súše a Save/Load.
+- Zatiaľ nejde o hotový systém plavidiel: chýba 2×2 fyzický trup, animácia pádlovania, vlny/búrky, Tier 2 upgrade a Android runtime potvrdenie.
