@@ -490,10 +490,28 @@ function updateClockUI() {
     temperatureIndexToCelsius(state.player.temperature) + " °C";
 }
 
+const mapPanel = document.querySelector("#island-map-panel");
+const mapToggle = document.querySelector("#dynamic-pill-toggle");
+const mapCanvas = document.querySelector("#island-map");
+const mapView = { zoom: 1, panX: 0, panY: 0 };
+let mapDrag = null;
+let mapRefreshElapsed = 0;
+const MAP_REFRESH_INTERVAL = 0.15;
+
+function clampMapView() {
+  const zoom = Math.max(1, Math.min(2.4, mapView.zoom));
+  mapView.zoom = zoom;
+  const scaledSize = Math.min(mapCanvas.width, mapCanvas.height) / state.island.size * zoom * state.island.size;
+  const maxPanX = Math.max(mapCanvas.width * .25, (scaledSize - mapCanvas.width) / 2);
+  const maxPanY = Math.max(mapCanvas.height * .25, (scaledSize - mapCanvas.height) / 2);
+  mapView.panX = Math.max(-maxPanX, Math.min(maxPanX, mapView.panX));
+  mapView.panY = Math.max(-maxPanY, Math.min(maxPanY, mapView.panY));
+}
+
 function updateIslandMap() {
-  const mapCanvas = document.querySelector("#island-map");
   const mapContext = mapCanvas.getContext("2d");
-  drawIslandMap(mapContext, state.island, state.player, state.discoveredLandmarks, state.mapClue);
+  clampMapView();
+  drawIslandMap(mapContext, state.island, state.player, state.discoveredLandmarks, state.mapClue, mapView);
   const cache = state.island.landmarks.find((landmark) => landmark.type === "cache");
   const clueActive = state.mapClue && cache && !state.discoveredLandmarks.has(cache.id);
   document.querySelector("#map-clue-legend").hidden = !clueActive;
@@ -501,13 +519,9 @@ function updateIslandMap() {
     ? "Prerušovaná značka ukazuje približnú polohu skrytej zásobnej skrýše."
     : state.mapClue
       ? "Skrýša už bola objavená. Preskúmaj ju a vyzdvihni zásoby."
-      : "Preskúmaj ostrov a objav jeho zákutia."
+      : "Preskúmaj ostrov a objav jeho zákutia.";
 }
 
-const mapPanel = document.querySelector("#island-map-panel");
-const mapToggle = document.querySelector("#dynamic-pill-toggle");
-let mapRefreshElapsed = 0;
-const MAP_REFRESH_INTERVAL = 0.15;
 function setMapOpen(open) {
   mapPanel.hidden = !open;
   mapToggle.setAttribute("aria-expanded", String(open));
@@ -515,6 +529,50 @@ function setMapOpen(open) {
 }
 mapToggle.addEventListener("click", () => setMapOpen(mapPanel.hidden));
 document.querySelector("#map-close").addEventListener("click", () => setMapOpen(false));
+
+mapCanvas.addEventListener("pointerdown", (event) => {
+  if (mapPanel.hidden || mapDrag || (event.pointerType === "mouse" && event.button !== 0)) return;
+  mapDrag = { pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY };
+  if (typeof mapCanvas.setPointerCapture === "function") mapCanvas.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+mapCanvas.addEventListener("pointermove", (event) => {
+  if (!mapDrag || mapDrag.pointerId !== event.pointerId) return;
+  const rect = mapCanvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  mapView.panX += (event.clientX - mapDrag.clientX) * mapCanvas.width / rect.width;
+  mapView.panY += (event.clientY - mapDrag.clientY) * mapCanvas.height / rect.height;
+  mapDrag.clientX = event.clientX;
+  mapDrag.clientY = event.clientY;
+  updateIslandMap();
+  event.preventDefault();
+});
+const stopMapDrag = (event) => {
+  if (!mapDrag || mapDrag.pointerId !== event.pointerId) return;
+  mapDrag = null;
+  if (typeof mapCanvas.hasPointerCapture === "function" &&
+      mapCanvas.hasPointerCapture(event.pointerId) &&
+      typeof mapCanvas.releasePointerCapture === "function") {
+    mapCanvas.releasePointerCapture(event.pointerId);
+  }
+};
+mapCanvas.addEventListener("pointerup", stopMapDrag);
+mapCanvas.addEventListener("pointercancel", stopMapDrag);
+
+document.querySelector("#map-zoom-in").addEventListener("click", () => {
+  mapView.zoom = Math.min(2.4, mapView.zoom + .2);
+  updateIslandMap();
+});
+document.querySelector("#map-zoom-out").addEventListener("click", () => {
+  mapView.zoom = Math.max(1, mapView.zoom - .2);
+  updateIslandMap();
+});
+document.querySelector("#map-zoom-reset").addEventListener("click", () => {
+  mapView.zoom = 1;
+  mapView.panX = 0;
+  mapView.panY = 0;
+  updateIslandMap();
+});
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   if (!craftScreen.hidden) {
