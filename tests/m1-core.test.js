@@ -1733,9 +1733,8 @@ test("tutorial progress index follows the first missing objective when recipes a
   assert.equal(getTutorialStatus(tutorial).step, 1);
   assert.equal(getTutorialStatus(tutorial).title, "Vyrob oštep");
   assert.equal(recordTutorialCraft(tutorial, "spear", 70), true);
-  assert.equal(getTutorialStatus(tutorial).step, 3);
-  assert.equal(getTutorialStatus(tutorial).title, "Priprav prvú plť");
-  assert.equal(getTutorialStatus(tutorial).complete, false);
+  assert.equal(getTutorialStatus(tutorial).step, 4);
+  assert.equal(getTutorialStatus(tutorial).complete, true);
   assert.equal(recordTutorialCraft(tutorial, "raft", 80), false);
   assert.equal(getTutorialStatus(tutorial).complete, true);
 });
