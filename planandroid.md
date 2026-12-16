@@ -43,10 +43,12 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 - [ ] Predmet sa dá priradiť do Slotu 2.
 - [ ] Predmet sa dá priradiť do Slotu 3.
 - [ ] Predmet sa dá priradiť do Slotu 4.
+- [ ] Predmet sa dá priradiť do Slotu 5.
 - [ ] Priradenie jedného predmetu do iného slotu odstráni jeho starú duplicitu.
 - [ ] Ťuknutie na slot ho označí ako aktívny.
 - [ ] Kokos sa dá zjesť cez tlačidlo Použiť.
 - [ ] Krabie mäso sa dá zjesť cez tlačidlo Použiť.
+- [ ] Podporované jedlo sa dá použiť potiahnutím prsta nahor na aktívnom slote.
 - [ ] Po zjedení sa aktualizuje hlad/smäd a počet predmetov.
 - [ ] Po reload-e zostanú priradenia hotbaru zachované.
 
@@ -87,6 +89,9 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 - [ ] Skrýša dá kamennú sekeru a vlákno.
 - [ ] Skrýša sa nedá vylootovať opakovane.
 - [ ] Dá sa nájsť opustený tábor.
+- [ ] Dá sa nájsť a preskúmať jaskynný vchod.
+- [ ] Dá sa nájsť fľaša s mapou a po jej otvorení sa zobrazí orientačný marker skrýše.
+- [ ] Dá sa nájsť a otvoriť zabudnutý kufor.
 - [ ] Tábor poskytne zásoby iba raz.
 - [ ] Pri plnom inventári zostane odmena na mieste.
 - [ ] Objavené a vylootované miesta zostanú uložené po reload-e.
