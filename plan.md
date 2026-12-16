@@ -24,8 +24,8 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 
 ### Vizuálny blok 1 — oceán a pobrežná pena (2026-12-16)
 
-- [~] Renderer dostal viacvrstvový radiálny farebný prechod oceánu namiesto jednej plochej farby.
-- [~] Doplnená jemná statická textúra vodnej hladiny a tenké prerušované penové odlesky na hranách piesočných dlaždíc susediacich s vodou.
+- [x] Renderer dostal viacvrstvový radiálny farebný prechod oceánu namiesto jednej plochej farby; M1 core CI úspešné (run `49884413092`, Node.js 24).
+- [x] Doplnená jemná statická textúra vodnej hladiny a tenké prerušované penové odlesky na hranách piesočných dlaždíc susediacich s vodou; syntax a celý automatický test job prešli.
 - [x] Zmena je výhradne vykresľovacia: nemení `islandGen.js`, `landKeys`, kolízie, pohyb, zdroje, landmarky ani stavebnú logiku.
 - [ ] Vizuálne porovnať pred/po screenshot v skutočnej hernej scéne pri bežnom zoome; skontrolovať všetky štyri orientácie pobrežnej hrany a výkon na Androide. Screenshot zatiaľ nebol vytvorený, preto sa vzhľad nepovažuje za schválený.
 - Zdroj: `src/engine/renderer.js`; commit kódu `079223e650a72b211e28ab6e2604410a51017dfa`.
