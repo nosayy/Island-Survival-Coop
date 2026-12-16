@@ -12,3 +12,10 @@ export function setRadialMenuOpen(menu, button, open) {
   button.setAttribute("aria-expanded", String(isOpen));
   return isOpen;
 }
+
+export function setContextActionLabel(button, label) {
+  const labelNode = button.querySelector("[data-action-label]");
+  if (!labelNode) return false;
+  labelNode.textContent = String(label);
+  return true;
+}
