@@ -564,6 +564,11 @@ document.querySelector("#inventory-open").addEventListener("click", () => {
   updateInventoryUI();
   document.querySelector("#inventory-screen").hidden = false;
 });
+document.querySelector("#craft-toggle").addEventListener("click", () => {
+  updateInventoryUI();
+  document.querySelector("#inventory-screen").hidden = false;
+  document.querySelector(".craft-row").scrollIntoView({ block: "nearest" });
+});
 document.querySelector("#inventory-close").addEventListener("click", () => {
   document.querySelector("#inventory-screen").hidden = true;
 });
@@ -694,6 +699,7 @@ radialMenu.addEventListener("click", (event) => {
   const actions = {
     inventory: () => document.querySelector("#inventory-open").click(),
     build: () => document.querySelector("#build-toggle").click(),
+    craft: () => document.querySelector("#craft-toggle").click(),
     map: () => setMapOpen(mapPanel.hidden),
     save: () => document.querySelector("#save-button").click()
   };
