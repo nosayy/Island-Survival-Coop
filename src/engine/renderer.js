@@ -190,7 +190,8 @@ export function render(ctx, canvas, state) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
-  const camera = toScreen(state.player.x, state.player.y);
+  const cameraTarget = state.cameraTarget && Number.isFinite(state.cameraTarget.x) && Number.isFinite(state.cameraTarget.y) ? state.cameraTarget : state.player;
+  const camera = toScreen(cameraTarget.x, cameraTarget.y);
   const offsetX = width / 2 - camera.x;
   const offsetY = height / 2 - camera.y;
   drawOceanBackground(ctx, width, height);
@@ -851,17 +852,18 @@ export function render(ctx, canvas, state) {
     ? state.buildLinePreview
     : state.buildPreview ? [state.buildPreview] : [];
   for (const preview of buildPreviews) {
-    const point = toScreen(preview.x, preview.y);
-    const x = point.x + offsetX;
-    const y = point.y + offsetY;
-    if (x <= -55 || y <= -55 || x >= width + 55 || y >= height + 55) continue;
-    ctx.save();
-    const color = preview.valid ? "rgba(110, 235, 155, 0.62)" : "rgba(235, 90, 75, 0.62)";
-    const corners = [
-      [x, y - TILE_H / 2], [x + TILE_W / 2, y],
-      [x, y + TILE_H / 2], [x - TILE_W / 2, y]
-    ];
-    if (preview.type === "foundation" || preview.type === "roof" || preview.type === "chest") {
+    const ghostTiles = preview.plan?.tiles?.length ? preview.plan.tiles : [{ x: preview.x, y: preview.y }];
+    for (const tile of ghostTiles) {
+      const point = toScreen(tile.x, tile.y);
+      const x = point.x + offsetX;
+      const y = point.y + offsetY;
+      if (x <= -55 || y <= -55 || x >= width + 55 || y >= height + 55) continue;
+      ctx.save();
+      const color = preview.valid ? "rgba(110, 235, 155, 0.48)" : "rgba(235, 90, 75, 0.48)";
+      const corners = [
+        [x, y - TILE_H / 2], [x + TILE_W / 2, y],
+        [x, y + TILE_H / 2], [x - TILE_W / 2, y]
+      ];
       ctx.fillStyle = color;
       ctx.strokeStyle = preview.valid ? "#c8ffd7" : "#ffd0c9";
       ctx.lineWidth = 2;
@@ -871,21 +873,15 @@ export function render(ctx, canvas, state) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-    } else {
-      const a = corners[preview.rotation];
-      const b = corners[(preview.rotation + 1) % 4];
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.moveTo(a[0], a[1] - 18);
-      ctx.lineTo(b[0], b[1] - 18);
-      ctx.stroke();
+      ctx.restore();
     }
-    ctx.restore();
   }
 
+  const playerPoint = toScreen(state.player.x, state.player.y);
+  const playerScreenX = playerPoint.x + offsetX;
+  const playerScreenY = playerPoint.y + offsetY;
   ctx.save();
-  ctx.translate(width / 2, height / 2);
+  ctx.translate(playerScreenX, playerScreenY);
   ctx.fillStyle = "#0005";
   ctx.beginPath();
   ctx.ellipse(0, 8, 10, 5, 0, 0, Math.PI * 2);
@@ -905,13 +901,13 @@ export function render(ctx, canvas, state) {
     ctx.strokeStyle = "#cce9a0aa";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(width / 2, height / 2, 75, 0, Math.PI * 2);
+    ctx.arc(playerScreenX, playerScreenY, 75, 0, Math.PI * 2);
     ctx.stroke();
   }
 
   ctx.restore();
 
-  drawLightingOverlay(ctx, width, height, width / 2, height / 2, state.worldTime);
+  drawLightingOverlay(ctx, width, height, playerScreenX, playerScreenY, state.worldTime);
   const nightOpacity = getNightOpacity(state.worldTime);
   if (nightOpacity > 0.08) {
     // A restrained post-lighting edge keeps discovered landmarks readable at night
