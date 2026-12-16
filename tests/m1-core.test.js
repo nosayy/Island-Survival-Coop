@@ -1563,13 +1563,13 @@ test("survival moodles appear only when existing needs reach warning thresholds"
 
 
 test("island overview map draws terrain, discovered landmarks and player position", () => {
-  const calls = { clear: 0, rect: 0, arc: 0 };
+  const calls = { clear: 0, rect: 0, arc: 0, arcPositions: [] };
   const ctx = {
     canvas: { width: 100, height: 100 },
     clearRect() { calls.clear += 1; },
     fillRect() { calls.rect += 1; },
     beginPath() {},
-    arc() { calls.arc += 1; },
+    arc(x, y) { calls.arc += 1; calls.arcPositions.push({ x, y }); },
     fill() {},
     stroke() {}
   };
@@ -1590,5 +1590,10 @@ test("island overview map draws terrain, discovered landmarks and player positio
   assert.equal(calls.clear, 1);
   assert.equal(calls.rect, 5);
   assert.equal(calls.arc, 2);
+  const firstPlayerPosition = calls.arcPositions.at(-1);
+  assert.equal(drawIslandMap(ctx, island, { x: 1.5, y: 1.5 }, new Set(["wreck-1"])), true);
+  const movedPlayerPosition = calls.arcPositions.at(-1);
+  assert.notDeepEqual(movedPlayerPosition, firstPlayerPosition);
+  assert.equal(calls.clear, 2);
   assert.equal(drawIslandMap(ctx, null, null), false);
 });
