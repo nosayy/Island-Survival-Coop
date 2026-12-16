@@ -705,3 +705,9 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Čaká automatické screenshotové overenie po commite; zatiaľ nejde o schválený finálny vizuál chatrče.
 - [ ] Ďalší krok: overiť výsledok na reálnom screenshote chatrče 2×2, doladiť proporcie/prekrytie strechy a potom zjednotiť podlahu, rohy a detaily konštrukcie.
 - Zmena: `src/engine/renderer.js`; commit `8e3e3f5616c563c36d786cfc49b5ae6806a6d5a7`.
+
+
+### Vizuál chatrče — screenshot reálnej stavby
+- [x] Rozšírený screenshotový scenár o skutočné postavenie šablóny Chatrč 2×2 v landscape aj portrait Chromium emulácii; scenár používa viditeľné debug pridanie materiálov a bežný Build Mode.
+- [ ] Overiť, že automatický test prejde umiestnením chatrče a vytvorí oba obrázky; potom vizuálne skontrolovať samotnú stavbu, nie iba katalóg.
+- Súbor: `scripts/capture-screenshots.mjs`; commit `342db9f`.
