@@ -313,3 +313,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [~] CSS Android UX pass: hlavné akčné tlačidlo 84 px, hotbar sloty minimálne 48 px, väčšie dotykové ciele pre menu/akcie. CI a reálne Android rozloženie treba ešte potvrdiť.
 - [ ] Po používateľskom teste upraviť rozmery/rozloženie podľa skutočných prekrytí na mobile aj tablete.
 - Záväzné pravidlo: každá nová funkcia musí mať izometrický world-space vizuál, rovnakú materiálovú a svetelnú logiku, minimálne 48×48 px/dp dotykový cieľ, landscape/portrait/tablet layout a test Save/Load, ak mení stav sveta.
+
+
+### M1-D visual consistency — first renderer pass
+- [~] Terrain now uses deterministic biome palettes, subtle directional light, edge shading and coordinate-seeded micro-details instead of flat repeated tile fills.
+- [~] Starter axe-harvestable trees now use an isometric flattened canopy, layered leaf lighting, trunk shading and a consistent ground shadow.
+- [x] Added deterministic palette tests for grass/sand/rock and coordinate stability.
+- [ ] Android visual review still required: verify the terrain does not look like a visible grid, tree scale is readable, and details do not clutter the starter island.
+- Next visual pass: unify landmarks and resource sprites with the same ground-shadow, material-lighting and silhouette rules; do not redesign gameplay or alter object hitboxes in this pass.
