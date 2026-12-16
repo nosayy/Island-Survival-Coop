@@ -157,3 +157,8 @@
   .action-button { width: 60px; height: 60px; }
   .right-controls { gap: 4px; }
 }
+
+
+/* M1.4 follow-up: six inventory actions wrap into two rows on narrow screens. */
+.item-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.item-actions button { min-width: 0; }
