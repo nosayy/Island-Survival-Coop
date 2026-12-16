@@ -546,3 +546,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Moodles v landscape presunuté pod horný riadok potrieb, aby sa neprekrývali s kruhovými ukazovateľmi.
 - [x] Pridaný regresný test CSS rozloženia survival HUD.
 - [ ] Fyzicky overiť na Androide portrait aj landscape; používateľom hlásená chyba sa považuje za uzavretú až po jeho potvrdení.
+
+
+### M2.1 — kompaktný stavebný panel (2026-12-16)
+- [x] Panel je ukotvený pri pravom okraji namiesto centrovania cez výhľad; šírka je obmedzená na 250 px (230 px pri nízkej landscape výške).
+- [x] Výber dielov a spodné ovládanie sú usporiadané do kompaktnej mriežky; panel má vlastné vertikálne posúvanie pri nízkej výške.
+- [x] Priehľadnejšie pozadie a blur zachovávajú lepší prehľad o hernom svete.
+- [x] Regresný CSS test overuje pozíciu, šírku a dostupnosť tlačidla POSTAVIŤ.
+- [x] CI Node.js 24: **166/166 testov úspešných**, 0 zlyhaní (run `49877035457`).
+- [ ] Fyzicky overiť na Androide v portrait aj landscape; správna viditeľnosť ghostu a miesta stavby ešte nie je potvrdená.
