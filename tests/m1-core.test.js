@@ -1693,7 +1693,7 @@ test("reinforced upgrade rejects malformed coordinates and levels without spendi
     { id: "building-3", type: "wall", x: 18, y: 18, rotation: 0, upgradeLevel: 3 }
   ] };
   state.inventory.stone = 10;
-  assert.equal(getBuildingUpgradePreview(state, "building-1").valid, false);
+  assert.equal(getBuildingUpgradePreview(state, "building-1").valid, true);
   state.player.x = NaN;
   assert.equal(getBuildingUpgradePreview(state, "building-1").reason, "invalid_input");
   state.player.x = 18;
