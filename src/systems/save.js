@@ -189,3 +189,13 @@ export function loadGame() {
     return null;
   }
 }
+
+
+export function clearGameSave() {
+  try {
+    localStorage.removeItem(SAVE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
