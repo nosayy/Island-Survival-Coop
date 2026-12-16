@@ -452,3 +452,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Zachovaný je projektový zámer: hráč sa v režime stavby nepohybuje, pohyb kamery a plánovanie stavby ostávajú oddelené.
 - [x] Pridané automatické testy smerov, predvoleného smeru a neplatného vstupu.
 - [ ] Android akceptácia polohy ghostu, dosahu a dotykového presúvania zostáva otvorená.
+
+
+### M2.1 — potvrdenie položenia stavebného dielu
+- [x] Ťuknutie na mapu iba presunie náhľad; stavba sa nevykoná okamžite.
+- [x] Samostatné tlačidlo POSTAVIŤ potvrdí položenie na aktuálnej pozícii náhľadu.
+- [x] Tlačidlo je vypnuté pri neplatnom náhľade a po položení sa náhľad aj validácia obnovia.
+- [x] Zachované sú serverovo nezávislé kontroly materiálov, dosahu, terénu a požadovanej podlahy.
+- [ ] Android akceptácia veľkosti tlačidla, presunu náhľadu a potvrdenia zostáva otvorená.
