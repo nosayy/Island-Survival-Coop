@@ -33,9 +33,9 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Klik na mapu presúva ghost; drag posúva kameru a nikdy priamo nestavia; zrušený pointer gesture nevykoná výber.
 - [x] src/engine/iso.js má spätnú projekciu fromScreen() a ghost footprint primitive; renderer kreslí celý footprint šablóny a hráča na správnej pozícii voľnej kamery.
 - [x] src/systems/building.js má katalóg, validáciu, náklady z batohu aj truhlíc, rotovateľné šablóny, umiestnenie a 50 % rozobratie/vylepšenie.
-- [x] Implementované karty existujúcich funkčných dielov: podlaha, stena, dvere, strecha, truhlica, ohnisko, krabia pasca, plť 2×2.
+- [x] Implementované karty existujúcich funkčných dielov: podlaha, stena, dvere, strecha, truhlica (v Základni aj Prežití), ohnisko, krabia pasca, plť 2×2. Okno a samostatné brvno plte sú vypnuté placeholdery.
 - [x] Mini-šablóny: Chatrč 2×2 (45 dreva), Táborový kútik (9 dreva + 1 ohnisko), Plť 2×2 (1 vyrobená plť); plť sa pri ďalšom umiestnení prichytí k okraju existujúcej plte.
-- [~] Sušiak, zberač vody, posteľ, samostatné kormidlo a plachta sú zatiaľ viditeľné ako vypnuté karty ČOSKORO; recepty, stavebné dáta a ich gameplay funkcie ešte neexistujú. Samostatná kotva zatiaľ nie je stavebný diel, pretože kotvenie už funguje ako funkcia plte.
+- [~] Okno, sušiak, zberač vody, posteľ, samostatné brvno plte, kormidlo, plachta a samostatná kotva sú zatiaľ viditeľné ako vypnuté karty ČOSKORO; recepty, stavebné dáta a ich gameplay funkcie ešte neexistujú. Samostatná kotva zatiaľ nie je stavebný diel, pretože kotvenie už funguje ako funkcia plte.
 - [x] Ukladanie využíva existujúce schémy stavieb/plte; nové šablóny vytvárajú existujúce typy objektov a nevyžadujú migráciu uložených svetov.
 - [ ] Po finálnom CI a automatických screenshot testoch skontrolovať portrait aj landscape Build Mode, dotykový drag/pinch, kategórie, ghost, potvrdenie, otočenie, refund a návrat HUD.
 - [ ] Fyzické Android overenie používateľom; headless Chromium nie je náhrada skutočného dotykového zariadenia.
