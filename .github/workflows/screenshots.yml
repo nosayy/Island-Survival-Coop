@@ -21,10 +21,11 @@ jobs:
         with:
           node-version: 24
 
-      - name: Install Playwright
-        run: |
-          npm install --no-save --no-package-lock playwright@1.58.2
-          npx playwright install --with-deps chromium
+      - name: Install Playwright package
+        run: npm install --no-save --no-package-lock playwright@1.58.2
+
+      - name: Install Chromium browser
+        run: ./node_modules/.bin/playwright install chromium
 
       - name: Start local game server
         run: |
