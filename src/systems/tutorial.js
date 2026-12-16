@@ -1,9 +1,9 @@
 const ORDER = ["stone_axe", "spear", "campfire", "raft"];
 const OBJECTIVES = {
   stone_axe: { title: "Vyrob kamennú sekeru", detail: "Potrebuješ 3 drevá a 2 kamene. Otvor batoh a vyrob sekeru." },
-  spear: { title: "Vyrob oštep", detail: "Potrebuješ 2 drevá, 1 kameň a 1 vlákno. Oštep ti umožní brániť sa." },
+  spear: { title: "Vyrob oštep", detail: "Potrebuješ 2 drevá, 1 kameň a 1 vlákno. Oštep bude neskôr súčasťou obrany; zatiaľ si ho priprav do výbavy." },
   campfire: { title: "Postav ohnisko", detail: "Potrebuješ 4 drevá a 2 kamene. Oheň bude základom prežitia." },
-  raft: { title: "Priprav prvú plť", detail: "Potrebuješ 7 dreva a 4 vlákna. Vyrob plť 2×2 a ukonči úvodnú ochranu." }
+  raft: { title: "Priprav prvú plť", detail: "Potrebuješ 7 dreva a 4 vlákna. Plť váži 8 kg, preto pred výrobou odlož ostatnú výbavu. Jej umiestnenie a plavba prídu v M2." }
 };
 export function createTutorial() { return { crafted: [] }; }
 export function recordTutorialCraft(tutorial, recipeId) {
