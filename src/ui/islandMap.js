@@ -5,7 +5,7 @@ const MAP_COLORS = {
   water: "#244d63"
 };
 
-export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set()) {
+export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set(), mapClue = false) {
   if (!ctx || !island || !Array.isArray(island.tiles) || !Number.isFinite(island.size) || island.size < 1) {
     return false;
   }
@@ -35,6 +35,23 @@ export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set
     ctx.beginPath();
     ctx.arc(x, y, Math.max(2.2, cell * .22), 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  if (mapClue === true) {
+    const cache = (island.landmarks || []).find((landmark) =>
+      landmark.type === "cache" && !discoveredLandmarks.has(landmark.id)
+    );
+    if (cache && Number.isFinite(cache.x) && Number.isFinite(cache.y)) {
+      const x = offsetX + (cache.x + .5) * cell;
+      const y = offsetY + (cache.y + .5) * cell;
+      ctx.strokeStyle = "#f4d28a";
+      ctx.lineWidth = Math.max(1.5, cell * .12);
+      ctx.setLineDash([Math.max(2, cell * .2), Math.max(2, cell * .16)]);
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(4, cell * .42), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
   }
 
   if (Number.isFinite(player?.x) && Number.isFinite(player?.y)) {
