@@ -14,6 +14,14 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Android akceptácia: používateľ testuje fyzicky na Androide; žiadna položka sa neoznačí ako Android overená bez jeho potvrdenia.
 - `planandroid.md` bol zosúladený s aktuálnym M1 obsahom: doplnený piaty slot, swipe-up použitie a testy jaskyne, mapovej fľaše a kufra. Všetky body zostávajú nezaškrtnuté do fyzického Android testu.
 
+## ZÁVÄZNÝ CELOHERNÝ 2.5D VIZUÁLNY ŠTANDARD — 2026-12-16
+
+- Kompletné pravidlá pre mapy, terén, biomy, vegetáciu, suroviny, predmety, stavby, postavy, zvieratá, plavidlá, svetlo, asset pipeline a mobilné vykresľovanie sú v [VISUAL_ART_STANDARD.md](VISUAL_ART_STANDARD.md).
+- Toto je cieľový štandard, nie tvrdenie, že súčasná grafika ho už spĺňa. Súčasný svet a assety potrebujú systematický audit; nedostatky sa budú evidovať a riešiť po prioritách M1/M2.
+- Používateľ chce sám vysvetliť nový stavebný systém. **Do jeho výslovného schválenia sa nesmie meniť stavebná logika, ovládanie, umiestňovanie, validácia ani správanie stavieb.** Možná je iba analýza a dokumentácia nedostatkov.
+- Žiadny Android test sa nesmie žiadať pre neimplementovanú funkciu. Pred testovacou požiadavkou overiť aktuálny kód a uviesť presný rozsah implementácie.
+- Vizuálne zmeny musia prejsť cyklom TEST → SCREENSHOT → OPRAVA → SCREENSHOT; screenshot samostatného assetu nestačí, kontroluje sa aj v hernej scéne a pri bežnom zoome.
+
 ### PRIORITA 0 — M1 uzavretie: štartovací ostrov a základné prežitie
 
 **M1-A — Android baseline a regresie**
