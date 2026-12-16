@@ -539,3 +539,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Tutoriál už nevyžaduje odkladanie výbavy kvôli výrobe 8 kg plte.
 - [x] Automatické testy pokrývajú nosnosť nad pôvodných 8 kg a migráciu starého uloženia.
 - [ ] Android: overiť zber, výrobu a ukladanie pri nosnosti 16 kg.
+
+
+### M1-D — oprava prekrytia survival HUD (2026-12-16)
+- [x] Opravené CSS rozloženie: názvy HP/HLAD/SMÄD/TEPLOTA sú v samostatnom druhom stĺpci, kruhové ukazovatele v prvom; pseudo-ikony už neprekrývajú textové štítky.
+- [x] Moodles v landscape presunuté pod horný riadok potrieb, aby sa neprekrývali s kruhovými ukazovateľmi.
+- [x] Pridaný regresný test CSS rozloženia survival HUD.
+- [ ] Fyzicky overiť na Androide portrait aj landscape; používateľom hlásená chyba sa považuje za uzavretú až po jeho potvrdení.
