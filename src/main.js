@@ -3,6 +3,7 @@ import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { toggleHudVisibility } from "./ui/hud.js";
+import { getActiveMoodles } from "./ui/moodles.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
 import { findNearbyItem, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
 import { getMovementIntent, getMovementSpeed, getDodgeStep } from "./systems/movement.js";
@@ -386,6 +387,17 @@ function updateNeedsUI() {
   for (const key of ["health", "hunger", "thirst", "temperature"]) {
     document.getElementById(key).value = state.player[key];
   }
+  const moodles = document.querySelector("#moodles");
+  const active = getActiveMoodles(state.player);
+  moodles.replaceChildren(...active.map((moodle) => {
+    const indicator = document.createElement("span");
+    indicator.className = "moodle " + moodle.severity;
+    indicator.textContent = moodle.icon + " " + moodle.label;
+    indicator.setAttribute("role", "img");
+    indicator.setAttribute("aria-label", moodle.label);
+    return indicator;
+  }));
+  moodles.hidden = active.length === 0;
 }
 
 function updateClockUI() {
