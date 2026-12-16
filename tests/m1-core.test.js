@@ -535,3 +535,38 @@ test("hotbar use only activates a supported consumable and safely rejects empty 
   assert.equal(useHotbarItem(state, hotbar, 0).reason, "not_usable");
   assert.equal(useHotbarItem(state, hotbar, 2).reason, "empty_slot");
 });
+
+
+test("debug crafting can use debug-granted resources above normal carry capacity", () => {
+  const inventory = createInventory();
+  inventory.wood = 10;
+  inventory.stone = 10;
+  inventory.coconut = 10;
+  inventory.fiber = 10;
+  assert.ok(weightOf(inventory) > inventory.capacity);
+  const normalAttempt = craft(inventory, "stone_axe");
+  assert.equal(normalAttempt.ok, false);
+  assert.equal(inventory.wood, 10);
+  assert.equal(inventory.stone, 10);
+
+  const debugAttempt = craft(inventory, "stone_axe", { ignoreCapacity: true });
+  assert.deepEqual(debugAttempt, { ok: true, item: "stone_axe" });
+  assert.equal(inventory.wood, 7);
+  assert.equal(inventory.stone, 8);
+  assert.equal(inventory.stone_axe, 1);
+});
+
+test("debug crafting still requires ingredients and rejects unsafe output counts", () => {
+  const inventory = createInventory();
+  inventory.wood = 2;
+  inventory.stone = 1;
+  const before = { ...inventory };
+  assert.equal(craft(inventory, "stone_axe", { ignoreCapacity: true }).ok, false);
+  assert.deepEqual(inventory, before);
+  inventory.wood = 3;
+  inventory.stone = 2;
+  inventory.stone_axe = Number.MAX_SAFE_INTEGER;
+  const overflowBefore = { ...inventory };
+  assert.equal(craft(inventory, "stone_axe", { ignoreCapacity: true }).ok, false);
+  assert.deepEqual(inventory, overflowBefore);
+});
