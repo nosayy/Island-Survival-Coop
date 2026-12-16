@@ -396,3 +396,11 @@ Referencie:
 - [ ] Zmysly zatiaľ nie sú napojené na živé zvieracie entity; M3.1 preto nie je dokončený a zatiaľ nemení herné správanie.
 - [~] Android runtime kontrola čaká na neskoršie napojenie zvierat; položky sú v `planandroid.md`.
 - Ďalší presný krok: doplniť deterministické zvieracie entity a jednoduchý update AI, ktorý používa tieto zmysly bez zatiaľ spúšťania lovu/bojového systému M3.2/M3.4.
+
+
+### M3.1 — overenie prvej etapy
+- [x] CI na kóde zmyslov: **122/122 testov úspešných**, 0 zlyhaní; run `49803553541` (aktuálny docs commit `38034ebe6aec9439dbdbfb854cf2c86e3be4d5d8`).
+- [x] Päť nových testov zmyslov prešlo: LOS cez steny/dvere, FOV + LOS, hlasitosť zvuku a bariéry, deterministický vietor a šírenie pachu po vetre.
+- [ ] GitHub Pages deployment zatiaľ nepotvrdený: run `49803553048` zlyhal pri opakovanom deploy pokuse, pretože po retry existovali dva artefakty `github-pages`. Samotné nahratie statického artefaktu prešlo; chyba nastala pri výbere artefaktu v deploy akcii. Nový commit vytvorí čistý workflow run bez duplicitného artefaktu.
+- [~] Android runtime kontrola čaká na neskoršie napojenie zvierat; žiadne Android položky neboli odškrtnuté.
+- Ďalší presný krok: vytvoriť deterministické zvieracie entity a jednoduchý AI update využívajúci `canSee`, `canHear`, `canSmell` a vietor; zatiaľ bez lovu a bojového systému.
