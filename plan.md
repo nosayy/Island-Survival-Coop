@@ -321,3 +321,6 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Added deterministic palette tests for grass/sand/rock and coordinate stability.
 - [ ] Android visual review still required: verify the terrain does not look like a visible grid, tree scale is readable, and details do not clutter the starter island.
 - Next visual pass: unify landmarks and resource sprites with the same ground-shadow, material-lighting and silhouette rules; do not redesign gameplay or alter object hitboxes in this pass.
+
+
+- [~] Druhý renderer pass: jednotný mäkký kontaktový tieň pre všetky zberateľné zdroje; drevo, kameň a kokos majú materiálové gradienty a jemné svetelné hrany. Android vizuál a čitateľnosť ešte čakajú.
