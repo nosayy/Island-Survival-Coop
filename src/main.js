@@ -461,6 +461,10 @@ function updateNeedsUI() {
     const value = Math.max(0, Math.min(100, Number(state.player[key]) || 0));
     meter.value = value;
     meter.style.setProperty("--fill", String(value));
+    const output = document.getElementById(key + "-value");
+    if (output) output.textContent = key === "temperature"
+      ? temperatureIndexToCelsius(value) + " °C"
+      : Math.round(value) + "%";
   }
   const moodles = document.querySelector("#moodles");
   const active = getActiveMoodles(state.player);
