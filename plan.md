@@ -154,7 +154,7 @@ Kanonické číslovanie M2 sa obnovuje podľa schváleného dizajnu. Predchádza
 - Progresia: štartovací ostrov → lesné/skalisté ostrovy → Tech-ostrovy → Abyssal Zone → komunikačná veža/sandbox.
 - Plavidlo je jedno postupne vylepšované: Tier 1 plť 2×2–3×3 → Tier 2 plachetnica/katamarán 3×4 → Tier 3 expedičná loď 4×6 s kajutou a dokom pre ponorku.
 - Herný deň trvá 20 reálnych minút: 10 min deň + 10 min noc. Príliv/odliv sa mení každých 12 herných hodín.
-- Aktuálne UI má 4-slotový hotbar; cieľový dizajn vyžaduje 5-slotový Smart Hotbar so swipe-up použitím. Migrácia je budúca úloha M1, nie hotová funkcia. Ostatné: plávajúci joystick, šprint, kontextová akcia, stealth, úskok a One-Tap inventár.
+- Aktuálne UI má 5-slotový Smart Hotbar; staršie štvorslotové uloženia sa bezpečne migrujú a podporované jedlo sa používa swipe-up gestom alebo tlačidlom. Android ergonómia ešte čaká na fyzické potvrdenie.
 - Co-op: 2 hráči cez PeerJS/WebRTC, host autorita; implementovať až po stabilnom singleplayer jadre.
 - Používateľ testuje na Android mobile/tablete, bez PC. Priame commity do `main`.
 
@@ -173,7 +173,7 @@ Kanonické číslovanie M2 sa obnovuje podľa schváleného dizajnu. Predchádza
 - [x] Herný čas 10/10 minút a základný prechod deň/noc.
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
 - [x] Mobilné vstupy: pointer capture, sprint pri dvojitom ťuknutí a podržaní, stealth prepínač a úskok s cooldownom.
-- [~] Štyri sloty hotbaru majú priame priradenie z inventára cez Slot 1–4; priradenie sa ukladá a kokos sa používa tlačidlom. Android dotykové overenie ešte čaká. Potiahnutie slotu nahor ani nástroje s hernými akciami ešte nie sú hotové.
+- [~] Päť slotov hotbaru má priame priradenie z inventára cez Slot 1–5; priradenie sa ukladá a podporované jedlo sa používa tlačidlom alebo swipe-up gestom. Android dotykové overenie ešte čaká; sekera a oštep zatiaľ nemajú ťažobné/bojové akcie.
 - [x] One-Tap inventár – základ: rozdelenie Okolie/Batoh 50/50, karty, presun jedným ťuknutím, zobrať užitočné a položiť jeden kus na zem.
 - [x] Voľné predmety sa vykreslia vo svete a ukladajú sa. Ohnisko sa umiestňuje na súši a plť sa spúšťa na vodu pri brehu; oba typy majú samostatné vykreslenie a Save v5.
 - [x] Save v5 s migráciou Save v1–v4, normalizáciou poškodených dát, položených predmetov, postupu tutoriálu a hotbaru.
@@ -183,7 +183,7 @@ Kanonické číslovanie M2 sa obnovuje podľa schváleného dizajnu. Predchádza
 ## Implementované, ale vyžaduje overenie alebo dokončenie
 - [~] Úvodný tutoriál: sekera → oštep → ohnisko → plť; postup sa ukladá v Save v3. Po plti končí úvodná fáza, nie bojová imunita (nepriatelia ešte neexistujú). Oštep je vyrobiteľný predmet bez bojového systému. Plť váži 8 kg; umiestnenie a plavba patria do M2. Android hranie ešte nebolo overené.
 - [~] Pohyb, kolízie, hranice ostrova a blokovanie vody: logické testy existujú, fyzický Android test chýba.
-- [~] Dotykový joystick, sprint, stealth, úskok a 4-slotový HUD: runtime/ergonómia na Androide neoverené.
+- [~] Dotykový joystick, sprint, stealth, úskok a 5-slotový HUD: runtime/ergonómia na Androide neoverené.
 - [~] One-Tap inventár: základný tok je implementovaný; Android dotyk, orientácia a reálna použiteľnosť neoverené.
 - [~] Nočné osvetlenie: automatické/logické overenie existuje, vizuálny výsledok na Androide neoverený.
 - [~] Save/load: automatické testy existujú; treba potvrdiť obnovenie po reload a úplnom zatvorení prehliadača.
@@ -275,7 +275,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Taktika: hádzanie kameňov, svetlice, bahno/popol na pach, blueprinty a dynamické udalosti po búrke.
 - Lode: Tier 1 plť; Tier 2 katamarán/plachetnica 3×4; Tier 3 motorová loď 4×6 s kajutou, respawn posteľou, pracovným stolom, chladničkou, nabíjačkou, zadným žeriavom a pulznými cievkami.
 - Ponorka: sonar, reflektory, mechanické rameno, EMP harpúny; posádka má oddelené pilotné a obslužné úlohy.
-- Mobilné UX: moodles len pri probléme, Dynamic Pill s kompasom/vetrom/deň-noc, cieľový 5-slotový Smart Hotbar (aktuálne 4), vizuálny zvukový radar, voliteľná haptika, Smart Crafting, Offset Ghost a tlačidlo skrytia HUD.
+- Mobilné UX: moodles len pri probléme, Dynamic Pill s dňom/časom a zobrazením teploty v °C, aktuálny 5-slotový Smart Hotbar, vizuálny zvukový radar (plán M4), voliteľná haptika, samostatná obrazovka craftingu, Offset Ghost a tlačidlo skrytia HUD.
 - Vývojárske nástroje: Debug/God-Mode panel od M1; procedurálny Web Audio bez externých MP3.
 
 ## Technická architektúra a pravidlá práce
@@ -420,7 +420,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 
 ### M1-D — Dynamic Pill a mapa ostrova (2026-12-16)
-- [x] Horný samostatný stavový pás zjednotený do Dynamic Pill s herným dňom/časom a aktuálnou hodnotou teploty postavy.
+- [x] Horný samostatný stavový pás zjednotený do Dynamic Pill s herným dňom/časom a teplotou zobrazenou v °C (prepočítanou z existujúcej tepelnej hodnoty 0–100).
 - [x] Odstránený statický text počasia „JASNO“; reálny systém počasia/vetra zatiaľ neexistuje, preto sa nevykresľujú vymyslené údaje.
 - [x] Dynamic Pill otvára/zatvára prehľadovú mapu ostrova; mapa kreslí terén, hráčovu aktuálnu polohu a iba objavené landmarky.
 - [x] Mapová stopa z fľaše sa zobrazuje v informačnom texte mapy; zatiaľ nejde o navigačnú trasu ani odkrytie neobjavených landmarkov.
