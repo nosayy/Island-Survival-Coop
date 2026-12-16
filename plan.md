@@ -646,3 +646,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] `style.css`: v landscape od šírky 601 px sú potreby v kompaktnej karte 2×2; názov/hodnota a horizontálny meter sú v samostatných riadkoch. Portrait pravidlá a herná logika sa nemenili.
 - [ ] Nový screenshot po oprave ešte čaká na dokončenie Actions run `49886060941`; vizuálny výsledok sa nesmie označiť ako potvrdený, kým sa nový artifact neotvorí.
 - Kódový commit: `ce0dd9e5af0b4091204caffe57a8e04a33dc57d1`. CI, deploy a screenshot run sa ešte vykonávajú.
+
+
+### Vizuálna oprava portrait HUD — 2026-12-16
+
+- [x] Stiahnutý a vizuálne skontrolovaný automatický artifact `island-survival-screenshots-10` (run `49886133438`): 4 zábery, landscape/portrait a debug/non-debug; report obsahuje 0 JavaScript/chybných konzolových hlásení.
+- [x] Landscape potreby sú v karte 2×2; screenshot ukazuje, že karta neprekrýva horné ovládanie ani Dynamic Pill.
+- [x] Odhalený tesný kontakt portrait karty potrieb s Dynamic Pill pri šírke 375 px. Oprava posúva kartu potrieb nižšie na `110px + safe-area` bez zásahu do hry alebo hernej logiky.
+- [ ] Nový screenshot po portrait oprave vizuálne skontrolovať; neoznačiť za schválené, kým nový artifact nebude otvorený.
+- Screenshot emulácie Chromium nie je fyzické Android potvrdenie.
