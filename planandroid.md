@@ -762,3 +762,10 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Skontroluj stĺpiky, vrstvené dosky stien a či dvere správne ukazujú otvorený/zatvorený stav.
 - [ ] Skontroluj strechu z viacerých uhlov a jej spriehľadnenie pri postave.
 - [ ] Skontroluj prekrytie podlahy, stien, truhlice a strechy pri chôdzi okolo stavby.
+
+
+### M2.1 — spoločné hrany konštrukcie (Android)
+- [ ] Postav dve susedné podlahy a skús osadiť tú istú spoločnú hranu z oboch strán.
+- [ ] Druhý pokus musí byť odmietnutý bez odpočítania dreva.
+- [ ] Skontroluj, že dve rôzne susedné hrany sa môžu stretnúť v rohu a nevznikne medzera.
+- [ ] Over otvorenie/zatvorenie dverí na hrane medzi dvoma podlahami.
