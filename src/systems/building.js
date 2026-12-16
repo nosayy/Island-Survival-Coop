@@ -487,11 +487,21 @@ export function getBuildPlanPreview(state, plan) {
   }
   if (plan.kind === "item") {\n    const tile = plan.tiles[0];\n    if (!isLand(state.island, tile.x, tile.y)) return { valid: false, reason: "not_land" };\n    if (plan.itemType === "crab_trap") {\n      const shoreline = !isLand(state.island, tile.x - 1, tile.y) || !isLand(state.island, tile.x + 1, tile.y) || !isLand(state.island, tile.x, tile.y - 1) || !isLand(state.island, tile.x, tile.y + 1);\n      if (!shoreline) return { valid: false, reason: "not_shoreline" };\n    }\n    if ((state.placedObjects || []).some((object) => object.type === plan.itemType && object.x === tile.x && object.y === tile.y)) return { valid: false, reason: "occupied" };\n    return hasBuildMaterials(state, plan.costs) ? { valid: true, reason: null, cost: plan.costs, plan } : { valid: false, reason: "missing_materials", cost: plan.costs };\n  }\n  if (plan.kind === "raft") {
     const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => [plan.tiles[0].x + dx, plan.tiles[0].y + dy]);
-    if (cells.some(([x, y]) => isLand(state.island, x, y))) return { valid: false, reason: "not_water" };
+    if (cells.some(([x, y]) => x < 0 || y < 0 || x >= state.island.size || y >= state.island.size || isLand(state.island, x, y))) return { valid: false, reason: "not_water" };
     const touchesShore = cells.some(([x, y]) =>
       isLand(state.island, x - 1, y) || isLand(state.island, x + 1, y) ||
       isLand(state.island, x, y - 1) || isLand(state.island, x, y + 1));
-    if (!touchesShore) return { valid: false, reason: "raft_requires_shore" };
+    const touchesRaft = (state.placedObjects || []).some((raft) => {
+      if (raft.type !== "raft") return false;
+      const width = raft.width || raft.size || 2;
+      const height = raft.height || raft.size || 2;
+      return cells.some(([x, y]) =>
+        (x === raft.x - 1 && y >= raft.y && y < raft.y + height) ||
+        (x === raft.x + width && y >= raft.y && y < raft.y + height) ||
+        (y === raft.y - 1 && x >= raft.x && x < raft.x + width) ||
+        (y === raft.y + height && x >= raft.x && x < raft.x + width));
+    });
+    if (!touchesShore && !touchesRaft) return { valid: false, reason: "raft_requires_shore" };
     return hasBuildMaterials(state, plan.costs)
       ? { valid: true, reason: null, cost: plan.costs, plan }
       : { valid: false, reason: "missing_materials", cost: plan.costs };
