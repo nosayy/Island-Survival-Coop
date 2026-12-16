@@ -658,3 +658,10 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Podržať úskok; po uvoľnení prsta sa úskok korektne ukončí.
 - [ ] Prerušiť dotyk zrušením alebo prepnutím aplikácie; žiadna akcia nesmie zostať zaseknutá.
 - [ ] Otestovať kombináciu joystick + kontextová akcia a joystick + úskok.
+
+
+### M1-D — skrytie HUD (Android)
+- [ ] Ťuknutie na HUD skryje stavové panely, potreby, hotbar, joystick a akčné tlačidlá bez skrytia herného sveta.
+- [ ] Plávajúce tlačidlo HUD zostane dostupné a obnoví celé rozhranie jedným ťuknutím.
+- [ ] Overiť tlačidlo pri bezpečných okrajoch v portrait aj landscape vrátane nízkej výšky.
+- [ ] Overiť, že skrytie HUD neblokuje inventár, ukladanie ani návrat z otvorených okien.
