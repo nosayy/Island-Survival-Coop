@@ -1,5 +1,5 @@
 import test from "node:test";
-import { toggleHudVisibility, setRadialMenuOpen } from "../src/ui/hud.js";
+import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel } from "../src/ui/hud.js";
 import { getActiveMoodles } from "../src/ui/moodles.js";
 import { drawIslandMap } from "../src/ui/islandMap.js";
 import { createPointerLatch } from "../src/ui/mobileControls.js";
@@ -1622,6 +1622,17 @@ test("mobile press controls ignore secondary pointers and release only their own
   dodge.reset();
   assert.equal(input.dodge, false);
   assert.equal(dodge.release(21), false);
+});
+
+test("context action label updates without replacing its icon or button contents", () => {
+  const labelNode = { textContent: "ZOBRAŤ" };
+  const button = { querySelector(selector) {
+    assert.equal(selector, "[data-action-label]");
+    return labelNode;
+  } };
+  assert.equal(setContextActionLabel(button, "OTVORIŤ TRUHLICU"), true);
+  assert.equal(labelNode.textContent, "OTVORIŤ TRUHLICU");
+  assert.equal(setContextActionLabel({ querySelector: () => null }, "ZOBRAŤ"), false);
 });
 
 test("radial quick-action menu updates visibility and accessible expanded state", () => {
