@@ -7,7 +7,7 @@ export const ITEM_DATA = {
 };
 
 export function createInventory() {
-  return { wood: 0, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0, capacity: 8 };
+  return { wood: 0, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0, capacity: 16 };
 }
 
 const isValidCount = (value) => Number.isSafeInteger(value) && value >= 0;
