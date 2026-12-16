@@ -195,6 +195,11 @@
 .storage-bulk-button:disabled{opacity:.35}
 @media(max-width:420px){.storage-window .inventory-header{gap:5px}.storage-bulk-button{flex:1;min-width:calc(50% - 5px);min-height:40px}.storage-window #storage-close{min-height:40px}}
 
+/* M2.5: raft anchoring */
+.raft-anchor-panel{border-color:#8aa5b4;background:#203943}
+.raft-anchor-panel b{color:#e0edf3}
+.raft-anchor-panel button{border-color:#b7d2df;background:#315565;color:#f2fbff}
+
 /* M2.4: in-place raft expansion */
 .raft-upgrade-panel{display:grid;gap:6px;padding:9px;margin:0 0 9px;border:1px solid #78ad91;border-radius:9px;background:#1a3b34}
 .raft-upgrade-panel[hidden]{display:none}
