@@ -374,3 +374,25 @@ Poznámka: táto etapa zatiaľ pridáva testované logické základy. Kým sa ne
 - [ ] Overiť výkon pri súčasnom vykreslení hráča, zvierat, vegetácie a efektov počasia.
 - [ ] Overiť, že uloženie/načítanie zachová stav zvierat a ich deterministické správanie po implementácii AI.
 - Poznámka: Výskum nepridáva nové herné funkcie. Všetky Android testy zostávajú nezaškrtnuté, kým ich používateľ fyzicky nevyskúša.
+
+
+## M1–M2 gap audit — doplňujúce Android akceptačné body
+Nasledujúce funkcie ešte nie sú potvrdené ako implementované. Položky sú prípravou na budúce fyzické testy; neodškrtávať, kým nebudú implementované a osobne otestované.
+### M1 — chýbajúce alebo neoverené požiadavky
+- [ ] Dokončiť M1 test v portrait aj landscape vrátane štartu novej hry a obnovenia uloženia.
+- [ ] Overiť, že úvodný tutoriál trvá približne 2–3 minúty a prvá plť je dosiahnuteľná približne za 5–8 minút.
+- [ ] Overiť 5-slotový Smart Hotbar a swipe-up použitie po jeho implementácii.
+- [ ] Overiť reálne používanie sekery pri zbere/ťažbe po implementácii.
+- [ ] Overiť oštep až po rozhodnutí, či jeho bojová funkcia patrí do M1 alebo neskoršieho míľnika.
+- [ ] Otestovať jaskyňu, mapovú fľašu a kufor po ich implementácii.
+- [ ] Overiť vizuálny zvukový radar a jeho čitateľnosť na malom displeji.
+### M2 — chýbajúce alebo neoverené požiadavky
+- [ ] Otestovať Offset Ghost približne 2 dlaždice pred hráčom a pohyb hráča počas polohovania.
+- [ ] Otestovať In-Place Upgrade bez odstránenia a opätovného kladenia objektu.
+- [ ] Preplaviť sa na Ring 1 ostrov, preskúmať ho a bezpečne sa vrátiť.
+- [ ] Overiť zmenu prílivu/odlivu a odkrytie/zaplavenie pobrežných miest.
+- [ ] Otestovať vlečnú sieť, jej zber a vyzdvihnutie úlovku.
+- [ ] Otestovať poškodenie a opravu plte.
+- [ ] Otestovať živé hlavné menu, tri samostatné save sloty a JSON export/import.
+- [ ] Otestovať skutočnú Tier 2 plachetnicu 3×4 vrátane plachty a ovládania podľa vetra.
+- Poznámka: M1/M2 zostávajú otvorené. Automatické testy nenahrádzajú fyzickú Android akceptáciu.
