@@ -504,3 +504,4 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Survival ukazovatele majú kruhové farebné prstence a krátke symboly; Moodles zostávajú podmienené varovaniami.
 - [x] Zachovaný 5-slotový hotbar, swipe-up použitie a pôvodné herné vstupy; bez zmeny simulácie/save schémy.
 - [ ] Fyzicky overiť Android portrait, landscape a tablet landscape; CSS layout nie je považovaný za potvrdený bez zariadenia.
+- [x] Oddelený priamy vstup do craftingu: ikonové tlačidlo otvorí batoh a presunie pohľad na recepty; dostupné aj z rýchleho menu.
