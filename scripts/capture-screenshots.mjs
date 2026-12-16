@@ -218,18 +218,22 @@ try {
     labErrors.push("Engine Lab performance and camera metrics are missing.");
   }
   await labPage.screenshot({ path: `${outputDir}/engine-lab-landscape.png`, animations: "disabled" });
+  const beforeDebugFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
   await labPage.locator("#debug-toggle").click();
   await labPage.waitForTimeout(80);
   if (await labPage.locator("#debug-toggle").getAttribute("aria-pressed") !== "true") {
     labErrors.push("Engine Lab debug overlay did not turn on.");
   }
   const debugFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
-  if (debugFrame === zoomedFrame) labErrors.push("Engine Lab debug overlay did not change the canvas.");
+  if (debugFrame === beforeDebugFrame) labErrors.push("Engine Lab debug overlay did not change the canvas.");
   await labPage.screenshot({ path: `${outputDir}/engine-lab-debug-landscape.png`, animations: "disabled" });
   await labPage.locator("#debug-toggle").click();
+  await labPage.waitForTimeout(80);
   if (await labPage.locator("#debug-toggle").getAttribute("aria-pressed") !== "false") {
     labErrors.push("Engine Lab debug overlay did not turn off.");
   }
+  const overlayOffFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
+  if (overlayOffFrame === debugFrame) labErrors.push("Engine Lab debug overlay remained visible after turning it off.");
   await labPage.setViewportSize({ width: 375, height: 812 });
   await labPage.waitForTimeout(100);
   await labPage.screenshot({ path: `${outputDir}/engine-lab-portrait.png`, animations: "disabled" });
