@@ -331,3 +331,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 
 - [~] Druhý renderer pass: jednotný mäkký kontaktový tieň pre všetky zberateľné zdroje; drevo, kameň a kokos majú materiálové gradienty a jemné svetelné hrany. Android vizuál a čitateľnosť ešte čakajú.
+
+
+### M1-D — portrait HUD stabilizácia (2026-12-16)
+- [x] Horný stavový panel používa na portrait mobile pevné šesťstĺpcové rozloženie; čas zaberá dve bunky a počasie/tlačidlá samostatné bunky.
+- [x] Ukazovatele potrieb a debug ovládanie sú posunuté pod horný panel, aby sa neprekrývali s jeho zalomením.
+- [x] Pridané úzke pravidlá pre displeje do 360 px.
+- Automatické overenie: čaká na CI aktuálneho commitu.
+- Android vizuálna a dotyková akceptácia: čaká na fyzický test používateľa.
