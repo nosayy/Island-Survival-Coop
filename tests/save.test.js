@@ -189,7 +189,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 8);
+  assert.equal(loaded.version, 9);
   assert.deepEqual(loaded.placedObjects, state.placedObjects);
 
   installStorage(JSON.stringify({
@@ -248,7 +248,7 @@ test("save/load preserves chest contents and clamps storage capacity", () => {
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 8);
+  assert.equal(loaded.version, 9);
   assert.deepEqual(loaded.buildings[0].storage, {
     wood: 30, stone: 0, coconut: 0, fiber: 0, stone_axe: 0,
     spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
