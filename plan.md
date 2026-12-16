@@ -33,10 +33,10 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Herný čas 10/10 minút a základný prechod deň/noc.
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
 - [x] Mobilné vstupy: pointer capture, sprint pri dvojitom ťuknutí a podržaní, stealth prepínač a úskok s cooldownom.
-- [x] Štyri sloty hotbaru sú zobrazené; reálne použitie predmetu potiahnutím nahor ani plná správa výbavy zatiaľ nie sú hotové.
+- [~] Štyri sloty hotbaru sú priraditeľné a ukladateľné; kokos sa používa tlačidlom. Potiahnutie slotu nahor ani nástroje s hernými akciami ešte nie sú hotové.
 - [x] One-Tap inventár – základ: rozdelenie Okolie/Batoh 50/50, karty, presun jedným ťuknutím, zobrať užitočné a položiť jeden kus na zem.
 - [x] Položené predmety sa vykreslia vo svete a ukladajú sa.
-- [x] Save v3 s migráciou Save v1/v2, normalizáciou poškodených dát, položených predmetov a postupu tutoriálu.
+- [x] Save v4 s migráciou Save v1/v2/v3, normalizáciou poškodených dát, položených predmetov, postupu tutoriálu a hotbaru.
 - [x] Autosave každých 15 sekúnd, pri skrytí stránky a pri pagehide.
 - [x] GitHub Actions používa Node.js 24; automatické testy a GitHub Pages deployment sú nakonfigurované.
 

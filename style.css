@@ -38,7 +38,7 @@
 .slot .slot-number{position:absolute;left:4px;top:3px;font-size:8px;color:#a8c1b8}
 .slot strong{font-size:15px;line-height:18px}
 .slot small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:7px;color:#c3d4ce}
-.hotbar-use{position:absolute;left:calc(50% - 126px);bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;min-width:72px;height:34px;padding:0 8px;border:1px solid #8bd5b0;border-radius:8px;background:#285443;color:white;font-size:9px;font-weight:900;touch-action:manipulation}
+.hotbar-use{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom));z-index:3;min-width:72px;height:30px;padding:0 8px;border:1px solid #8bd5b0;border-radius:8px;background:#285443;color:white;font-size:9px;font-weight:900;touch-action:manipulation}
 .hotbar-use:disabled{opacity:.42}
-@media(max-width:420px){.item-actions{gap:4px;padding:6px}.item-actions button{font-size:9px;padding:4px 2px}.hotbar-use{left:calc(50% - 124px);bottom:calc(17px + env(safe-area-inset-bottom));min-width:64px}}
-@media(max-height:500px){.hotbar-use{bottom:8px}}
+@media(max-width:420px){.item-actions{gap:4px;padding:6px}.item-actions button{font-size:9px;padding:4px 2px}.hotbar-use{min-width:68px}}
+@media(max-height:500px){.hotbar-use{bottom:60px}}

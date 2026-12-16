@@ -37,7 +37,9 @@ export function assignHotbarItem(hotbar, slot, itemId, inventory) {
 }
 
 export function consumeCoconut(state) {
-  if (!state?.inventory || !state?.player || !removeItem(state.inventory, "coconut", 1)) {
+  if (!state?.inventory || !state?.player ||
+      !Number.isSafeInteger(state.inventory.coconut) || state.inventory.coconut < 1 ||
+      !removeItem(state.inventory, "coconut", 1)) {
     return { ok: false, reason: "missing_item" };
   }
   state.player.hunger = Math.min(100, Math.max(0, state.player.hunger) + 14);
