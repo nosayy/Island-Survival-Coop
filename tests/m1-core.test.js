@@ -383,9 +383,9 @@ test("debug resource grant rejects invalid amounts and corrupted inventories ato
 test("debug time toggle switches day and night without changing the current day", () => {
   const state = { worldTime: 1234 };
   assert.equal(toggleDebugTime(state), true);
-  assert.equal(state.worldTime, 1500);
+  assert.equal(state.worldTime, 2100);
   assert.equal(toggleDebugTime(state), true);
-  assert.equal(state.worldTime, 900);
+  assert.equal(state.worldTime, 1500);
 });
 
 test("debug healing restores health and survival needs", () => {
