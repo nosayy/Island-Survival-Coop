@@ -3,7 +3,7 @@ const OBJECTIVES = {
   stone_axe: { title: "Vyrob kamennú sekeru", detail: "Potrebuješ 3 drevá a 2 kamene. Otvor batoh a vyrob sekeru." },
   spear: { title: "Vyrob oštep", detail: "Potrebuješ 2 drevá, 1 kameň a 1 vlákno. Oštep bude neskôr súčasťou obrany; zatiaľ si ho priprav do výbavy." },
   campfire: { title: "Postav ohnisko", detail: "Potrebuješ 4 drevá a 2 kamene. Oheň bude základom prežitia." },
-  raft: { title: "Priprav prvú plť", detail: "Potrebuješ 5 kusov naplaveného dreva, 3 liany a 4 vlákna. Plť váži 8 kg, preto pred výrobou odlož ostatnú výbavu. Jej umiestnenie a plavba prídu v M2." }
+  raft: { title: "Priprav prvú plť", detail: "Potrebuješ 5 kusov naplaveného dreva, 3 liany a 4 vlákna. Plť váži 8 kg; s úvodnou nosnosťou 16 kg si ju môžeš pripraviť bez odkladania celej výbavy. Jej umiestnenie a plavba prídu v M2." }
 };
 
 const validTime = (value) => Number.isFinite(value) && value >= 0;
