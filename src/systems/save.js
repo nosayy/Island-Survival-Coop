@@ -3,7 +3,7 @@ import { createInventory, ITEM_DATA } from "./inventory.js";
 import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 6;
+const SAVE_VERSION = 7;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -67,6 +67,21 @@ function normalizePlacedObjects(value) {
   }));
 }
 
+function normalizeBuildings(value) {
+  if (!Array.isArray(value)) return [];
+  const validTypes = ["foundation", "wall", "door", "roof"];
+  return value.filter((piece) =>
+    piece && typeof piece === "object" &&
+    typeof piece.id === "string" && /^building-\\d+$/.test(piece.id) &&
+    validTypes.includes(piece.type) &&
+    Number.isFinite(piece.x) && piece.x >= 0 && piece.x <= 10000 &&
+    Number.isFinite(piece.y) && piece.y >= 0 && piece.y <= 10000 &&
+    Number.isSafeInteger(piece.rotation) && piece.rotation >= 0 && piece.rotation <= 3
+  ).slice(0, 4000).map((piece) => ({
+    id: piece.id, type: piece.type, x: piece.x, y: piece.y, rotation: piece.rotation
+  }));
+}
+
 function normalizeLandmarkIds(value) {
   return Array.isArray(value)
     ? [...new Set(value.filter((id) => typeof id === "string" && /^(wreck|lookout|camp|cache)-\d+$/.test(id)))].slice(0, 100)
@@ -91,7 +106,7 @@ export function saveGame(state) {
       seed: finiteNumber(state.island?.seed, 1847, 0, 2147483647),
       collected: Array.from(state.collected || []).filter(Number.isSafeInteger),
       groundItems: normalizeGroundItems(state.groundItems),
-      placedObjects: normalizePlacedObjects(state.placedObjects),
+      placedObjects: normalizePlacedObjects(state.placedObjects),\n      buildings: normalizeBuildings(state.buildings),
       discoveredLandmarks: normalizeLandmarkIds(Array.from(state.discoveredLandmarks || [])),
       lootedLandmarks: normalizeLandmarkIds(Array.from(state.lootedLandmarks || [])),
       tutorial: normalizeTutorial(state.tutorial),
@@ -110,7 +125,7 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, 3, 4, 5, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, 4, 5, 6, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
@@ -120,7 +135,7 @@ export function loadGame() {
       seed: finiteNumber(data.seed, 1847, 0, 2147483647),
       collected: Array.isArray(data.collected) ? data.collected.filter(Number.isSafeInteger) : [],
       groundItems: normalizeGroundItems(data.groundItems),
-      placedObjects: normalizePlacedObjects(data.placedObjects),
+      placedObjects: normalizePlacedObjects(data.placedObjects),\n      buildings: normalizeBuildings(data.buildings),
       discoveredLandmarks: normalizeLandmarkIds(data.discoveredLandmarks),
       lootedLandmarks: normalizeLandmarkIds(data.lootedLandmarks),
       tutorial: normalizeTutorial(data.tutorial),
