@@ -12,7 +12,6 @@ import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
-import { consumeCrabMeat, useHotbarItem } from "../src/systems/hotbar.js";
 
 test("island generation is deterministic and has a playable spawn tile", () => {
   const first = createIsland(1847);
@@ -483,7 +482,7 @@ test("tutorial rejects unknown milestones and tolerates malformed state", () => 
 
 
 import {
-  createHotbar, normalizeHotbar, assignHotbarItem, consumeCoconut, useHotbarItem
+  createHotbar, normalizeHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem
 } from "../src/systems/hotbar.js";
 
 test("hotbar always normalizes to four unique valid item slots", () => {
