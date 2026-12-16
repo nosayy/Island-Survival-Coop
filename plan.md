@@ -711,3 +711,6 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Rozšírený screenshotový scenár o skutočné postavenie šablóny Chatrč 2×2 v landscape aj portrait Chromium emulácii; scenár používa viditeľné debug pridanie materiálov a bežný Build Mode.
 - [ ] Overiť, že automatický test prejde umiestnením chatrče a vytvorí oba obrázky; potom vizuálne skontrolovať samotnú stavbu, nie iba katalóg.
 - Súbor: `scripts/capture-screenshots.mjs`; commit `342db9f`.
+
+- [x] Opravené poradie screenshotového scenára: testovacie suroviny sa pridajú ešte pred Build Mode, pretože debug panel je počas stavby zámerne skrytý. Commit `b55e64c`.
+- [ ] Čaká na dokončenie GitHub Actions screenshotového behu; až jeho report potvrdí, či sa podarilo postaviť a zachytiť chatrč.
