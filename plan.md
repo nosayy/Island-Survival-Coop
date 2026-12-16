@@ -40,6 +40,7 @@ Posledný implementačný blok: kamenná sekera rúbe stromy a získava 2 drevá
 - [~] Kufor poskytuje jednorazovú korisť; pri plnom batohu zostane dostupný.
 - [~] Nové objavy sú prepojené s deterministickým generovaním, rendererom a Save/Load.
 - [~] Automatické testy pokrývajú rozmiestnenie, odmeny, plný batoh a mapovú stopu; fyzická Android kontrola ešte čaká.
+- [x] Regresný test kontroluje kompletných 7 landmarkov na 100 seedoch, ich umiestnenie na súši a minimálny odstup 4 dlaždice; Android vizuálna kontrola zostáva otvorená.
 
 **M1-D — mobilný HUD**
 - [~] Hotbar rozšírený zo 4 na 5 slotov; staršie štvorslotové uloženia sa doplnia prázdnym piatym slotom.
