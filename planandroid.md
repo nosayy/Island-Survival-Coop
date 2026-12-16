@@ -1106,3 +1106,12 @@ Pri každom vykonanom teste uviesť commit/verziu hry, zariadenie, orientáciu a
 - Výsledky sa ukladajú ako artifact workflowu na 14 dní; Android checklist sa tým automaticky nezaškrtáva.
 
 - Prvý beh screenshot pipeline zlyhal ešte pred spustením hry pri inštalácii prehliadača; žiadny obrázok zatiaľ nie je k dispozícii. Opravený workflow skúša inštaláciu Playwright balíka a Chromium oddelene.
+
+
+## Nová automatická vizuálna kontrola — landscape HUD (2026-12-16)
+
+- [ ] V landscape sa štyri potreby zobrazujú v karte 2×2 bez prekrývania textov.
+- [ ] Hodnoty zdravia, hladu, smädu a teploty sú čitateľné a ich horizontálne metre zodpovedajú hodnotám.
+- [ ] Karta neprekrýva ľavé menu ani Dynamic Pill.
+- [ ] Portrait HUD zostáva nezmenený a čitateľný.
+- [ ] Nový Playwright screenshot po oprave skontrolovaný; automatický Chromium test nie je fyzické Android potvrdenie.
