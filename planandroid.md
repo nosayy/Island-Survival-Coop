@@ -533,6 +533,7 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 
 
 ### M1-C — jaskyňa, fľaša s mapou a kufor (nový Android test)
+- [ ] Ak sú pri sebe už preskúmaný landmark a dostupný landmark, kontextové tlačidlo musí ponúknuť dostupnú korisť.
 - [ ] Jaskynný vchod je na ostrove viditeľný, zrozumiteľný a dá sa k nemu bezpečne prísť.
 - [ ] Jaskyňa sa dá preskúmať kontextovým tlačidlom a dá jednorazové zásoby.
 - [ ] Pri plnom batohu zostane jaskynná korisť dostupná.
