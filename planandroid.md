@@ -953,3 +953,20 @@ Testované na reálnom Android zariadení používateľom. Zaškrtnuté sú iba 
 - [ ] Po zatvorení panelu cez Hotovo sa obnoví pohyb hráča a panel sa nezasekne.
 
 **Implementačný stav:** kompaktné rozloženie a regresný test sú hotové; CI 166/166 úspešných (Node.js 24). Fyzické Android overenie zostáva otvorené.
+
+
+### M1-D — Android opakovaný test posúvania mapy (2026-12-16)
+- [ ] Jedným prstom potiahnuť mapu doľava, doprava, hore a dole; mapa sa musí plynulo posúvať.
+- [ ] Ťuknutie na + priblíži mapu, − ju oddiali a Reset vráti pôvodný pohľad.
+- [ ] Pri priblížení sa dajú preskúmať okraje ostrova; mapa sa nedá odtiahnuť tak, aby úplne zmizla.
+- [ ] Značka hráča, landmarky a stopa skrýše zostávajú správne zarovnané pri posune aj zoome.
+- [ ] Ťahanie mapy nesmie pohybovať hráčom ani aktivovať kontextovú akciu.
+- [ ] Otestovať v portrait aj landscape; zavretie mapy obnoví normálne ovládanie.
+
+### M2.1 — Android vizuálna kontrola zarovnania stavieb po oprave poradia
+- [ ] Susedné podlahy sa vykreslia v správnom izometrickom poradí bez prekrytia nesprávnej hrany.
+- [ ] Steny a dvere sedia na hrane podlahy a ich konce sa stretávajú v rohoch bez medzier.
+- [ ] Pri obchádzaní stavby sa správne mení prekrytie prednej/zadnej steny.
+- [ ] Vizuálne pozície podlahy, stien, dverí, strechy a ich hitboxy sa zhodujú.
+
+**Implementačný stav:** mapové posúvanie/zoom a izometrické poradie stavieb sú implementované; CI 168/168 úspešných. Android vizuálne a dotykové potvrdenie ešte čaká.
