@@ -911,3 +911,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 - [x] Engine Lab má tlačidlo „Kopírovať diagnostiku“: kopíruje JSON s údajmi o zariadení, prehliadači, rozlíšení, FPS, Update/Render ms, draw calls, entitách, Spatial Grid, kamere, zoome, hráčovi, teréne, dotyku a stress-teste.
 - [x] Fallback pre prehliadače, ktoré nepovolia Clipboard API: zobrazí vyberateľný text reportu na ručné kopírovanie.
+
+
+### Engine Lab — rozšírený 2 000-entitový stress test (2026-12-16)
+- [x] Zachovaný štandardný režim 500 entít (300 statických prekážok + 200 pohyblivých objektov).
+- [x] Pridaný ťažký režim 2 000 entít (1 200 statických prekážok + 800 pohyblivých kolíznych objektov).
+- [x] Prepnutie medzi režimami bezpečne odstráni predchádzajúce entity zo Spatial Grid aj render zoznamu; základné objekty ostávajú zachované.
+- [x] Diagnostický JSON obsahuje skutočný počet stress entít, rozdelenie statické/dynamické a identifikáciu režimu.
+- [x] Automatizácia screenshotov spúšťa oba režimy a kontroluje naplnenie Spatial Grid, metriky a stav aktívneho tlačidla.
+- [ ] CI, screenshot artifact a deploy tohto rozšírenia musia prejsť; Android výkon sa overí až fyzickým testom používateľa.
+- [ ] 60 FPS pri 2 000 entitách nie je garantované; cieľom testu je odhaliť limity zariadenia a jednotlivých častí pipeline.

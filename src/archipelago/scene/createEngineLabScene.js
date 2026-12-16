@@ -19,6 +19,16 @@ export function getTileCornerHeights(island, x, y) {
   ];
 }
 
+function seededShuffle(items, seed) {
+  let state = seed >>> 0;
+  for (let i = items.length - 1; i > 0; i -= 1) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = state % (i + 1);
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
 export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = {}) {
   const island = createTestIsland({ seed, width, height });
   const objects = [];
@@ -73,10 +83,11 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     }
   }
 
-  let playerX=width/2,playerY=height/2;
-  while(island.getTile(playerX,playerY)?.material==="water"&&playerX>2)playerX-=1;
-  const player=new Player(playerX,playerY,island.getTile(playerX,playerY)?.elevation??0);
-  const spatialGrid=new SpatialGrid({cellSize:4}),staticEntities=[],dynamicEntities=[];
+  let playerX = width / 2, playerY = height / 2;
+  while (island.getTile(playerX, playerY)?.material === "water" && playerX > 2) playerX -= 1;
+  const player = new Player(playerX, playerY, island.getTile(playerX, playerY)?.elevation ?? 0);
+  const spatialGrid = new SpatialGrid({ cellSize: 4 });
+  const staticEntities = [], dynamicEntities = [], stressStaticEntities = [];
   const renderables = objects.map(object => ({
     type: "tree",
     pivotWorldX: object.x,
@@ -85,7 +96,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     sortDepth: object.x + object.y,
     collisionShape: "circle",
     collisionRadius: 0.28 * object.scale,
-    scale: object.scale, solid:true
+    scale: object.scale, solid: true
   }));
   if (wall) {
     renderables.push({
@@ -96,7 +107,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       sortDepth: wall.x + wall.y,
       collisionShape: "box",
       collisionWidth: 0.9,
-      collisionHeight: 0.22, solid:true
+      collisionHeight: 0.22, solid: true
     });
   }
   renderables.push({
@@ -111,23 +122,105 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   renderables.sort((a, b) =>
     a.sortDepth - b.sortDepth || a.pivotWorldX - b.pivotWorldX || a.pivotWorldY - b.pivotWorldY
   );
-
-  renderables.sort((a,b)=>a.sortDepth-b.sortDepth||a.pivotWorldX-b.pivotWorldX||a.pivotWorldY-b.pivotWorldY);
-  for(const e of renderables){e.x=e.pivotWorldX;e.y=e.pivotWorldY;if(e.solid){staticEntities.push(e);spatialGrid.insert(e)}}
-  const playerRenderable=renderables.find(e=>e.type==="player");
-  function createStressTest(){
-    for(const e of dynamicEntities)spatialGrid.remove(e);
-    for(let i=renderables.length-1;i>=0;i--)if(renderables[i].stressEntity)renderables.splice(i,1);
-    for(let i=staticEntities.length-1;i>=objects.length;i--){spatialGrid.remove(staticEntities[i]);staticEntities.splice(i,1)}
-    dynamicEntities.length=0;const land=[];
-    for(let y=3;y<height-3;y++)for(let x=3;x<width-3;x++){const t=island.getTile(x,y);if(t&&t.material!=="water"&&t.material!=="shallow")land.push(t)}
-    for(let i=0;i<300;i++){const t=land[(i*37+19)%land.length],e={type:i%3===0?"rock":"tree",x:t.x+.15,y:t.y+.15,pivotWorldX:t.x+.15,pivotWorldY:t.y+.15,elevation:t.elevation,sortDepth:t.x+t.y,collisionShape:"circle",collisionRadius:i%3===0?.28:.24,scale:.75+(i%4)*.1,solid:true,stressEntity:true};staticEntities.push(e);renderables.push(e);spatialGrid.insert(e)}
-    for(let i=0;i<200;i++){const t=land[(i*53+7)%land.length],e={type:"test-entity",x:t.x,y:t.y,pivotWorldX:t.x,pivotWorldY:t.y,elevation:t.elevation,sortDepth:t.x+t.y,collisionShape:"circle",collisionRadius:.17,solid:true,stressEntity:true,phase:i*.37,directionX:Math.cos(i*.73),directionY:Math.sin(i*.73),speed:.8+(i%5)*.16};dynamicEntities.push(e);renderables.push(e);spatialGrid.insert(e)}
-    return 500;
+  for (const entity of renderables) {
+    entity.x = entity.pivotWorldX;
+    entity.y = entity.pivotWorldY;
+    if (entity.solid) {
+      staticEntities.push(entity);
+      spatialGrid.insert(entity);
+    }
   }
+  const playerRenderable = renderables.find(entity => entity.type === "player");
+  const baseStaticCount = staticEntities.length;
+  const stressLand = [];
+  for (let y = 3; y < height - 3; y += 1) {
+    for (let x = 3; x < width - 3; x += 1) {
+      const tile = island.getTile(x, y);
+      if (tile && tile.material !== "water" && tile.material !== "shallow") stressLand.push(tile);
+    }
+  }
+  seededShuffle(stressLand, seed ^ 0x2f6e2b1);
+
+  function clearStressTest() {
+    for (const entity of stressStaticEntities) {
+      spatialGrid.remove(entity);
+      const index = renderables.indexOf(entity);
+      if (index >= 0) renderables.splice(index, 1);
+      const staticIndex = staticEntities.indexOf(entity);
+      if (staticIndex >= 0) staticEntities.splice(staticIndex, 1);
+    }
+    for (const entity of dynamicEntities) {
+      spatialGrid.remove(entity);
+      const index = renderables.indexOf(entity);
+      if (index >= 0) renderables.splice(index, 1);
+    }
+    stressStaticEntities.length = 0;
+    dynamicEntities.length = 0;
+    stressEntityCount = 0;
+    stressEnabled = false;
+  }
+
+  let stressEnabled = false;
+  let stressEntityCount = 0;
+  function createStressTest({ staticCount = 300, dynamicCount = 200 } = {}) {
+    if (!Number.isInteger(staticCount) || !Number.isInteger(dynamicCount) ||
+        staticCount < 0 || dynamicCount < 0 || staticCount + dynamicCount < 1) {
+      throw new RangeError("Stress-test entity counts must be non-negative integers with a non-zero total");
+    }
+    if (!stressLand.length) throw new Error("Stress-test island has no walkable land");
+    clearStressTest();
+    const total = staticCount + dynamicCount;
+    for (let i = 0; i < staticCount; i += 1) {
+      const tile = stressLand[i % stressLand.length];
+      const lane = Math.floor(i / stressLand.length);
+      const offsetX = ((lane % 5) - 2) * 0.075;
+      const offsetY = ((Math.floor(lane / 5) % 5) - 2) * 0.075;
+      const entity = {
+        type: i % 4 === 0 ? "rock" : "tree",
+        x: tile.x + 0.5 + offsetX, y: tile.y + 0.5 + offsetY,
+        pivotWorldX: tile.x + 0.5 + offsetX, pivotWorldY: tile.y + 0.5 + offsetY,
+        elevation: tile.elevation, sortDepth: tile.x + tile.y + 1 + offsetX + offsetY,
+        collisionShape: "circle", collisionRadius: i % 4 === 0 ? 0.25 : 0.21,
+        scale: 0.72 + (i % 5) * 0.08, solid: true, stressEntity: true
+      };
+      stressStaticEntities.push(entity);
+      staticEntities.push(entity);
+      renderables.push(entity);
+      spatialGrid.insert(entity);
+    }
+    for (let i = 0; i < dynamicCount; i += 1) {
+      const tile = stressLand[(staticCount + i) % stressLand.length];
+      const lane = Math.floor((staticCount + i) / stressLand.length);
+      const offsetX = ((lane % 5) - 2) * 0.07;
+      const offsetY = ((Math.floor(lane / 5) % 5) - 2) * 0.07;
+      const x = tile.x + 0.5 + offsetX, y = tile.y + 0.5 + offsetY;
+      const entity = {
+        type: "test-entity", x, y, pivotWorldX: x, pivotWorldY: y,
+        elevation: tile.elevation, sortDepth: x + y,
+        collisionShape: "circle", collisionRadius: 0.16, solid: true, stressEntity: true,
+        phase: i * 0.37, directionX: Math.cos(i * 0.73), directionY: Math.sin(i * 0.73),
+        speed: 0.8 + (i % 5) * 0.16
+      };
+      dynamicEntities.push(entity);
+      renderables.push(entity);
+      spatialGrid.insert(entity);
+    }
+    renderables.sort((a, b) =>
+      a.sortDepth - b.sortDepth || a.pivotWorldX - b.pivotWorldX || a.pivotWorldY - b.pivotWorldY
+    );
+    stressEnabled = true;
+    stressEntityCount = total;
+    return total;
+  }
+
   return {
-    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables, spatialGrid, staticEntities, dynamicEntities, playerRenderable, stressEnabled:false,
-    createStressTest(){const n=createStressTest();this.stressEnabled=true;return n},
+    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables,
+    spatialGrid, staticEntities, dynamicEntities, stressStaticEntities, playerRenderable,
+    get stressEnabled() { return stressEnabled; },
+    get stressEntityCount() { return stressEntityCount; },
+    get baseStaticCount() { return baseStaticCount; },
+    createStressTest,
+    clearStressTest,
     project(x, y, elevation = 0, options = {}) {
       return worldToScreen(x, y, { ...options, elevation, tileWidth, tileHeight, elevationStep: 7 });
     }

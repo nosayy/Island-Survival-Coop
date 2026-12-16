@@ -8,7 +8,6 @@ const canvas = document.querySelector("#lab");
 const stats = document.querySelector("#stats");
 const debugButton = document.querySelector("#debug-toggle");
 const followButton = document.querySelector("#follow-toggle");
-const stressButton = document.querySelector("#stress-toggle");
 const copyReportButton=document.querySelector("#copy-report");
 const copyStatus=document.querySelector("#copy-status");
 const renderer = new Canvas2DRenderer(canvas);
@@ -58,7 +57,7 @@ function buildDiagnosticReport(){
     performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
     camera:{zoom:Number(camera.zoom.toFixed(4)),worldCenter:[Number(center.x.toFixed(3)),Number(center.y.toFixed(3))],followEnabled,activePointers:pointers.size,lastPointer:lastPointer?{x:Number(lastPointer.x.toFixed(1)),y:Number(lastPointer.y.toFixed(1))}:null,pointerTile,debugOverlay:debugEnabled},
     player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3))},
-    stressTest:{active:scene.stressEnabled,staticObstacles:scene.staticEntities.length,dynamicEntities:scene.dynamicEntities.length,expectedTotal:scene.stressEnabled?500:0},
+    stressTest:{active:scene.stressEnabled,staticObstacles:scene.stressStaticEntities.length,dynamicEntities:scene.dynamicEntities.length,expectedTotal:scene.stressEntityCount,scenario:scene.stressEntityCount===2000?"heavy":scene.stressEntityCount===500?"standard":"custom"},
     instructions:"Vlož celý tento JSON do ChatGPT. Ak testuješ problém, pridaj jednu vetu čo si práve urobil (napr. rýchly pinch, pohyb pri pobreží, 500 entít)."
   };
   return JSON.stringify(report,null,2);
@@ -364,7 +363,7 @@ function draw(timestamp) {
   stats.textContent =
     "FPS: " + (fps ? fps.toFixed(0) : "—") + " · Update: " + lastUpdateMs.toFixed(2) + " ms · Render: " + lastDrawMs.toFixed(2) + " ms\n" +
     "Draw ops: " + renderer.lastDrawCount + " (Canvas draw calls)" + " · Entity: " + visibleEntityCount + "/" + scene.renderables.length + " · Grid: " + scene.spatialGrid.count + " · Scale: " + renderScale.toFixed(1) + "×" +
-    " · Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + "\n" +
+    " · Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + " · Stress: " + scene.stressEntityCount + "\n" +
     "Zoom: " + camera.zoom.toFixed(2) + "× · Camera: [" + center.x.toFixed(1) + ", " + center.y.toFixed(1) +
     "] · Tile: " + pointerTile;
   dirty = false;
@@ -466,7 +465,16 @@ for(const button of document.querySelectorAll("[data-move]")){
 }
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k==="w"||k==="arrowup")inputY=-1;else if(k==="s"||k==="arrowdown")inputY=1;else if(k==="a"||k==="arrowleft")inputX=-1;else if(k==="d"||k==="arrowright")inputX=1;else return;requestDraw()});
 window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="w"||k==="arrowup"||k==="s"||k==="arrowdown")inputY=0;if(k==="a"||k==="arrowleft"||k==="d"||k==="arrowright")inputX=0;requestDraw()});
-stressButton.addEventListener("click",()=>{const n=scene.createStressTest();stressButton.textContent="STRESS TEST AKTÍVNY · "+n;stressButton.setAttribute("aria-pressed","true");requestDraw()});
+function activateStressTest(staticCount, dynamicCount, button) {
+  scene.createStressTest({ staticCount, dynamicCount });
+  for (const id of ["stress-500", "stress-2000"]) {
+    const control = document.querySelector("#" + id);
+    control.setAttribute("aria-pressed", String(control === button));
+  }
+  requestDraw();
+}
+document.querySelector("#stress-500").addEventListener("click", event => activateStressTest(300, 200, event.currentTarget));
+document.querySelector("#stress-2000").addEventListener("click", event => activateStressTest(1200, 800, event.currentTarget));
 copyReportButton.addEventListener("click",copyDiagnostics);
 for(const [id,scale] of [["scale-1",1],["scale-15",1.5],["scale-2",2]]){
   document.querySelector("#"+id).addEventListener("click",()=>{renderScale=scale;renderer.setRenderScale(scale);resize();for(const b of ["scale-1","scale-15","scale-2"])document.querySelector("#"+b).setAttribute("aria-pressed",String(b===id))});

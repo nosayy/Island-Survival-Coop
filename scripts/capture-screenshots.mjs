@@ -231,15 +231,27 @@ try {
   const debugFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
   if (debugFrame === beforeDebugFrame) labErrors.push("Engine Lab debug overlay did not change the canvas.");
   await labPage.screenshot({ path: `${outputDir}/engine-lab-debug-landscape.png`, animations: "disabled" });
-  await labPage.locator("#stress-toggle").click();
+  await labPage.locator("#stress-500").click();
   await labPage.waitForTimeout(700);
-  const stressStats = await labPage.locator("#stats").textContent();
-  const gridEntities = Number(stressStats.match(/Grid: (\d+)/)?.[1] ?? 0);
-  if (gridEntities < 500 || !stressStats.includes("Entity:") ||
-      !stressStats.includes("Update:") || !stressStats.includes("Render:")) {
+  const standardStressStats = await labPage.locator("#stats").textContent();
+  const standardGridCount = Number(standardStressStats.match(/Grid: (\\d+)/)?.[1] ?? 0);
+  if (standardGridCount < 500 || !standardStressStats.includes("Stress: 500") ||
+      !standardStressStats.includes("Entity:") || !standardStressStats.includes("Update:") ||
+      !standardStressStats.includes("Render:")) {
     labErrors.push("Engine Lab 500-entity stress test did not populate the spatial grid and timing metrics.");
   }
-  await labPage.screenshot({ path: `${outputDir}/engine-lab-stress-landscape.png`, animations: "disabled" });
+  await labPage.screenshot({ path: `${outputDir}/engine-lab-stress-500-landscape.png`, animations: "disabled" });
+  await labPage.locator("#stress-2000").click();
+  await labPage.waitForTimeout(1400);
+  const heavyStressStats = await labPage.locator("#stats").textContent();
+  const heavyGridCount = Number(heavyStressStats.match(/Grid: (\\d+)/)?.[1] ?? 0);
+  if (heavyGridCount < 2000 || !heavyStressStats.includes("Stress: 2000") ||
+      !heavyStressStats.includes("Entity:") || !heavyStressStats.includes("Update:") ||
+      !heavyStressStats.includes("Render:") ||
+      await labPage.locator("#stress-2000").getAttribute("aria-pressed") !== "true") {
+    labErrors.push("Engine Lab 2,000-entity stress test did not populate the spatial grid and timing metrics.");
+  }
+  await labPage.screenshot({ path: `${outputDir}/engine-lab-stress-2000-landscape.png`, animations: "disabled" });
   await labPage.locator("#debug-toggle").click();
   await labPage.waitForTimeout(80);
   if (await labPage.locator("#debug-toggle").getAttribute("aria-pressed") !== "false") {

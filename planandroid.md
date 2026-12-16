@@ -1362,3 +1362,13 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 
 ## Diagnostika bez screenshotov
 - [ ] Počas každého testu stlačiť „Kopírovať diagnostiku“ a vložiť skopírovaný JSON do chatu; dopísať jednou vetou, akú akciu si práve vykonal a čo sa pokazilo.
+
+
+## Engine Lab — stress test 2 000 entít
+- [ ] Otvoriť Engine Lab a spustiť najprv STRESS 500 ako porovnávaciu základňu.
+- [ ] Stlačiť STRESS 2 000; diagnostika musí ukazovať 1 200 statických + 800 dynamických entít a celkový počet 2 000.
+- [ ] Počas pohybu kamery a zoomovania sledovať FPS, Update ms, Render ms, Draw ops a počet viditeľných entít.
+- [ ] Vyskúšať render scale 1.0×, 1.5× a 2.0×; zaznamenať najplynulejšiu a najhoršiu kombináciu.
+- [ ] Počas 2 000-entitového testu skopírovať diagnostiku a vložiť ju do chatu.
+- [ ] Overiť prepnutie späť na STRESS 500; počet entít v diagnostike a Spatial Grid sa musí znížiť bez duplikovania.
+- Poznámka: automatický Chromium test overí vytvorenie entít a runtime stabilitu, nie fyzický výkon Android GPU.

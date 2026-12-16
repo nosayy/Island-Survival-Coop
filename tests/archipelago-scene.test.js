@@ -42,3 +42,32 @@ test("engine lab scene creates depth-sortable objects and player", () => {
   assert.ok(Number.isFinite(scene.player.x));
   assert.ok(scene.project(2, 3).x !== scene.project(2, 3).y);
 });
+
+
+test("engine lab builds and replaces the 2,000-entity stress scenario without leaking grid entries", () => {
+  const scene = createEngineLabScene({ seed: 1847, width: 64, height: 64 });
+  const baseGridCount = scene.spatialGrid.count;
+  assert.equal(scene.createStressTest({ staticCount: 1200, dynamicCount: 800 }), 2000);
+  assert.equal(scene.stressEntityCount, 2000);
+  assert.equal(scene.stressStaticEntities.length, 1200);
+  assert.equal(scene.dynamicEntities.length, 800);
+  assert.equal(scene.spatialGrid.count, baseGridCount + 2000);
+  assert.equal(scene.renderables.filter(entity => entity.stressEntity).length, 2000);
+  assert.ok(scene.dynamicEntities.every(entity => entity.solid && entity.__grid === scene.spatialGrid));
+  scene.createStressTest({ staticCount: 300, dynamicCount: 200 });
+  assert.equal(scene.stressEntityCount, 500);
+  assert.equal(scene.stressStaticEntities.length, 300);
+  assert.equal(scene.dynamicEntities.length, 200);
+  assert.equal(scene.spatialGrid.count, baseGridCount + 500);
+  assert.equal(scene.renderables.filter(entity => entity.stressEntity).length, 500);
+  scene.clearStressTest();
+  assert.equal(scene.stressEnabled, false);
+  assert.equal(scene.spatialGrid.count, baseGridCount);
+  assert.equal(scene.renderables.filter(entity => entity.stressEntity).length, 0);
+});
+
+test("engine lab rejects invalid stress entity counts", () => {
+  const scene = createEngineLabScene();
+  assert.throws(() => scene.createStressTest({ staticCount: -1, dynamicCount: 2 }), RangeError);
+  assert.throws(() => scene.createStressTest({ staticCount: 1.5, dynamicCount: 2 }), RangeError);
+});
