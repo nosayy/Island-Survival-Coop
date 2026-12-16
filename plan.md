@@ -323,3 +323,16 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [~] Reálne Android overenie stále čaká na používateľa.
 - Aktuálny implementačný commit: 4449d891e556fb4efab51bf078681fc6b594e489.
 - Ďalší presný krok: pokračovať M2.6 až po Android overení M2.3–M2.5; najbližšie pripraviť návrh a systém Tier 2 plavidla bez zásahu do stabilnej plte Tier 1.
+
+
+## M2.6 — technický základ obdĺžnikového trupu Tier 2
+- [x] Vozidlo už nepoužíva iba štvorcový rozmer; systém podporuje samostatnú šírku a dĺžku trupu.
+- [x] Kolízie, kontrola vodnej plochy a prekrytie ďalších pltí používajú celý obdĺžnikový footprint.
+- [x] Nastupovanie a vystupovanie počíta so stredom a celým obvodom trupu 3×4.
+- [x] Hráč zostáva pri plavbe na strede paluby aj pri obdĺžnikovom trupe.
+- [x] Renderer vykresľuje obdĺžnikový trup podľa šírky a dĺžky a rozširuje bezpečný okraj viewport cullingu.
+- [x] Save/Load uchováva rozmery 3×4; staršie uloženia sa migrujú podľa pôvodného štvorcového rozmeru.
+- [x] Pridané testy 12 vodných buniek, kolízie, pohybu, vystúpenia a Save/Load.
+- [ ] Tier 2 zatiaľ nie je odomykateľný ani vyrábateľný: chýbajú plnohodnotné zdroje tvrdého dreva, železných klincov a plachtoviny/kože. Nezavádzať náhradný crafting.
+- [~] Android vizuálne a dotykové overenie obdĺžnikového renderu čaká na používateľa.
+- Ďalší presný krok: dokončiť M3 závislosti pre získavanie kože a spracovanie materiálov; potom doplniť zdroje tvrdého dreva/železa a až následne aktivovať prestavbu Tier 2 na 3×4.
