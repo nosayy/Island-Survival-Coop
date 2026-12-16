@@ -6,7 +6,7 @@ import { drawIslandMap } from "../src/ui/islandMap.js";
 import { createPointerLatch } from "../src/ui/mobileControls.js";
 import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
-import { createInventory, addItem, weightOf, hasItems, spendItems } from "../src/systems/inventory.js";
+import { createInventory, addItem, weightOf, hasItems, spendItems, setDebugInfiniteInventory } from "../src/systems/inventory.js";
 import { craft } from "../src/systems/crafting.js";
 import { getMovementIntent, getMovementSpeed, getDodgeStep } from "../src/systems/movement.js";
 import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "../src/systems/foraging.js";
@@ -584,9 +584,21 @@ test("debug resource grant adds a fixed bundle without changing the normal capac
   const inventory = createInventory();
   assert.equal(grantDebugResources(inventory), true);
   assert.deepEqual(
-    [inventory.wood, inventory.stone, inventory.coconut, inventory.fiber, inventory.capacity],
-    [10, 10, 10, 10, 16]
+    [inventory.wood, inventory.stone, inventory.coconut, inventory.fiber, inventory.driftwood, inventory.liana, inventory.crab_meat, inventory.capacity],
+    [10, 10, 10, 10, 10, 10, 10, 16]
   );
+});
+
+test("debug infinite inventory bypasses weight only while enabled and is not saved", () => {
+  const inventory = createInventory();
+  assert.equal(setDebugInfiniteInventory(inventory, true), true);
+  assert.equal(addItem(inventory, "wood", 20), true);
+  assert.equal(weightOf(inventory), 20);
+  assert.equal(JSON.stringify(inventory).includes("debugInfiniteInventory"), false);
+  assert.equal(setDebugInfiniteInventory(inventory, false), true);
+  assert.equal(addItem(inventory, "stone"), false);
+  assert.equal(inventory.wood, 20);
+  assert.equal(inventory.stone, 0);
 });
 
 test("debug resource grant rejects invalid amounts and corrupted inventories atomically", () => {
