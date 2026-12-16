@@ -4,7 +4,8 @@ const DISCOVERY_RANGE = 3.5;
 const INTERACTION_RANGE = 1.55;
 const LANDMARK_REWARDS = {
   wreck: { wood: 2, fiber: 2, coconut: 1 },
-  camp: { stone: 2, fiber: 3, coconut: 1 }
+  camp: { stone: 2, fiber: 3, coconut: 1 },
+  cache: { stone_axe: 1, fiber: 2 }
 };
 
 export function discoverNearbyLandmarks(state, range = DISCOVERY_RANGE) {
@@ -15,7 +16,8 @@ export function discoverNearbyLandmarks(state, range = DISCOVERY_RANGE) {
   for (const landmark of state.island.landmarks) {
     if (!landmark || typeof landmark.id !== "string" ||
         !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y) ||
-        state.discoveredLandmarks.has(landmark.id)) continue;
+        state.discoveredLandmarks.has(landmark.id) ||
+        (landmark.requiresDiscovery && !state.discoveredLandmarks.has(landmark.requiresDiscovery))) continue;
     if (Math.hypot(landmark.x - state.player.x, landmark.y - state.player.y) <= range) {
       state.discoveredLandmarks.add(landmark.id);
       discovered.push(landmark);
@@ -32,7 +34,9 @@ export function findNearbyLandmark(state, range = INTERACTION_RANGE) {
   let nearestDistance = range;
   for (const landmark of state.island.landmarks) {
     if (!landmark || !Object.hasOwn(LANDMARK_REWARDS, landmark.type) ||
-        !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y)) continue;
+        !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y) ||
+        !state.discoveredLandmarks?.has(landmark.id) ||
+        (landmark.requiresDiscovery && !state.discoveredLandmarks.has(landmark.requiresDiscovery))) continue;
     const distance = Math.hypot(landmark.x - state.player.x, landmark.y - state.player.y);
     if (distance <= nearestDistance) {
       nearest = landmark;
