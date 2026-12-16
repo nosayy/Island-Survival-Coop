@@ -743,9 +743,11 @@ function updateBuildingPreview(x, y) {
   const info = document.querySelector("#build-info");
   if (!info) return;
   const cost = result.cost?.wood ?? 0;
-  info.textContent = (result.valid ? "MOŽNO POSTAVIŤ" : BUILDING_ERRORS[result.reason] || "Nedá sa postaviť.")
+  info.textContent = (result.valid ? "NÁHĽAD PRIPRAVENÝ" : BUILDING_ERRORS[result.reason] || "Nedá sa postaviť.")
     + " · Drevo " + state.inventory.wood + "/" + cost
     + " · Smer " + (buildingRotation + 1) + "/4";
+  const placeButton = document.querySelector("#build-place");
+  if (placeButton) placeButton.disabled = !result.valid;
 }
 
 function setBuildMode(enabled) {
@@ -842,14 +844,21 @@ canvas.addEventListener("pointerdown", (event) => {
   if (!buildMode) return;
   event.preventDefault();
   const tile = canvasTileFromPointer(event);
-  const result = placeBuildingPiece(state, selectedBuildingType, tile.x, tile.y, buildingRotation);
+  updateBuildingPreview(tile.x, tile.y);
+});
+
+document.querySelector("#build-place").addEventListener("click", () => {
+  if (!buildMode || !buildPreview?.valid) return;
+  const result = placeBuildingPiece(
+    state, selectedBuildingType, buildPreview.x, buildPreview.y, buildingRotation
+  );
   if (!result.ok) {
     toast(BUILDING_ERRORS[result.reason] || "Stavba sa nepodarila.");
   } else {
     toast(BUILDING_LABELS[result.piece.type] + " postavená.");
     saveSafely();
   }
-  updateBuildingPreview(tile.x, tile.y);
+  updateBuildingPreview(buildPreview.x, buildPreview.y);
 });
 
 function frame(now) {
