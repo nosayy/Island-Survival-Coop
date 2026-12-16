@@ -140,6 +140,14 @@ export function render(ctx, canvas, state) {
   ctx.fillStyle = "#397f91";
   ctx.fillRect(0, 0, width, height);
 
+  const zoom = Number.isFinite(state.cameraZoom) ? Math.min(1.6, Math.max(0.75, state.cameraZoom)) : 1;
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-width / 2, -height / 2);
+
   for (const tile of state.island.tiles) {
     const point = toScreen(tile.x, tile.y);
     const screenX = point.x + offsetX;
