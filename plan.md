@@ -555,3 +555,19 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Regresný CSS test overuje pozíciu, šírku a dostupnosť tlačidla POSTAVIŤ.
 - [x] CI Node.js 24: **166/166 testov úspešných**, 0 zlyhaní (run `49877035457`).
 - [ ] Fyzicky overiť na Androide v portrait aj landscape; správna viditeľnosť ghostu a miesta stavby ešte nie je potvrdená.
+
+
+### M1-D — posúvanie a priblíženie mapy ostrova (2026-12-16)
+- [x] Mapa podporuje potiahnutie prstom/myšou; pohyb sa prepočítava z CSS pixelov do interných súradníc canvasu.
+- [x] Pridané ovládanie priblíženia +/− a Reset; zoom je ohraničený na 1,0× až 2,4×.
+- [x] Posun mapy je ohraničený, aby sa mapa pri ťahaní nestratila mimo plochy.
+- [x] Markery hráča, landmarkov a mapovej stopy používajú rovnaký posun a mierku.
+- [x] Regresný test pokrýva posun, zoom a hraničné hodnoty.
+- [x] CI Node.js 24: **168/168 testov úspešných**, 0 zlyhaní (run `49877890924`).
+- [ ] Android overenie ťahania, zoomu a konfliktu s pohybom hráča zostáva otvorené.
+
+### M2.1 — poradie vykresľovania izometrických stavieb (2026-12-16)
+- [x] Poradie stavebných dielov sa určuje podľa projekčnej hĺbky `x + y` (screen Y), nie podľa samotného grid Y; vrstvy dielov na rovnakej bunke ostávajú v poradí podlaha → stena/dvere → truhlica → strecha.
+- [x] Pridaný regresný test izometrického poradia.
+- [x] Zahrnuté v CI Node.js 24: 168/168 úspešných (run `49877890924`).
+- [ ] Vizuálne potvrdiť na Androide, že susedné podlahy, steny a rohy sa už neprekrývajú nesprávnym smerom; fyzická kontrola čaká.
