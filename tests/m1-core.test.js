@@ -11,6 +11,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/s
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
+import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 
 test("island generation is deterministic and has a playable spawn tile", () => {
   const first = createIsland(1847);
@@ -623,4 +624,46 @@ test("placement rejects invalid terrain and preserves the item", () => {
   assert.equal(placeInventoryObject(state, "campfire").ok, false);
   assert.equal(state.inventory.campfire, 1);
   assert.equal(state.placedObjects.length, 0);
+});
+
+
+test("crab trap crafting consumes wood and fiber and respects inventory capacity", () => {
+  const inventory = createInventory();
+  inventory.wood = 3;
+  inventory.fiber = 3;
+  const result = craft(inventory, "crab_trap");
+  assert.deepEqual(result, { ok: true, item: "crab_trap" });
+  assert.equal(inventory.wood, 0);
+  assert.equal(inventory.fiber, 0);
+  assert.equal(inventory.crab_trap, 1);
+});
+
+test("crab trap requires coconut bait and catches only after 90 world seconds", () => {
+  const trap = { id: "placed-1", type: "crab_trap", x: 4, y: 4 };
+  const state = {
+    player: { x: 4, y: 4 }, inventory: createInventory(),
+    placedObjects: [trap], worldTime: 20
+  };
+  assert.equal(findNearbyCrabTrap(state), trap);
+  assert.equal(baitCrabTrap(state, trap).reason, "no_bait");
+  state.inventory.coconut = 1;
+  assert.equal(baitCrabTrap(state, trap).readyAt, 110);
+  assert.equal(state.inventory.coconut, 0);
+  state.worldTime = 109;
+  assert.equal(collectCrabTrap(state, trap).reason, "not_ready");
+  state.worldTime = 110;
+  assert.equal(collectCrabTrap(state, trap).ok, true);
+  assert.equal(state.inventory.crab_meat, 1);
+  assert.equal(Number.isFinite(trap.readyAt), false);
+});
+
+test("crab trap keeps its catch ready when the inventory is full", () => {
+  const trap = { id: "placed-1", type: "crab_trap", x: 4, y: 4, baitedAt: 0, readyAt: 90 };
+  const inventory = createInventory();
+  inventory.wood = 8;
+  const state = { player: { x: 4, y: 4 }, inventory, placedObjects: [trap], worldTime: 90 };
+  const result = collectCrabTrap(state, trap);
+  assert.equal(result.reason, "inventory_full");
+  assert.equal(trap.readyAt, 90);
+  assert.equal(inventory.wood, 8);
 });
