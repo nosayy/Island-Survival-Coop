@@ -1,5 +1,5 @@
 import { isLand } from "../world/islandGen.js";
-import { spendItems, hasItems, ITEM_DATA, addItem, removeItem } from "./inventory.js";
+import { spendItems, hasItems, ITEM_DATA, addItem, removeItem, weightOf } from "./inventory.js";
 
 export const BUILDING_COSTS = Object.freeze({
   foundation: Object.freeze({ wood: 4 }),
@@ -137,6 +137,73 @@ export function transferFromStorage(state, chest, itemId, amount = 1) {
   chest.storage[itemId] -= amount;
   return { ok: true, item: itemId, amount, count: chest.storage[itemId] };
 }
+
+export function transferAllToStorage(state, chest) {
+  if (!state?.inventory || !Array.isArray(state.buildings) || !chest ||
+      !state.buildings.includes(chest) || chest.type !== "chest") {
+    return { ok: false, reason: "invalid_transfer", moved: {}, total: 0 };
+  }
+  if (!chest.storage || typeof chest.storage !== "object") chest.storage = createStorageInventory();
+
+  let remaining = Math.max(0, STORAGE_CAPACITY - storageCount(chest.storage));
+  const moved = {};
+  let total = 0;
+  for (const id of Object.keys(ITEM_DATA)) {
+    const available = Number.isSafeInteger(state.inventory[id]) && state.inventory[id] > 0
+      ? state.inventory[id] : 0;
+    const amount = Math.min(available, remaining);
+    if (amount < 1 || !removeItem(state.inventory, id, amount)) continue;
+    chest.storage[id] = (Number.isSafeInteger(chest.storage[id]) && chest.storage[id] > 0
+      ? chest.storage[id] : 0) + amount;
+    moved[id] = amount;
+    total += amount;
+    remaining -= amount;
+    if (remaining === 0) break;
+  }
+  return {
+    ok: total > 0,
+    reason: total > 0 ? null : remaining === 0 ? "storage_full" : "no_items",
+    moved,
+    total,
+    remaining
+  };
+}
+
+export function transferAllFromStorage(state, chest) {
+  if (!state?.inventory || !Array.isArray(state.buildings) || !chest ||
+      !state.buildings.includes(chest) || chest.type !== "chest") {
+    return { ok: false, reason: "invalid_transfer", moved: {}, total: 0 };
+  }
+  if (!chest.storage || typeof chest.storage !== "object") chest.storage = createStorageInventory();
+
+  const moved = {};
+  let total = 0;
+  for (const id of Object.keys(ITEM_DATA)) {
+    const stored = Number.isSafeInteger(chest.storage[id]) && chest.storage[id] > 0
+      ? chest.storage[id] : 0;
+    if (stored < 1) continue;
+
+    const item = ITEM_DATA[id];
+    const freeWeight = Math.max(0, state.inventory.capacity - weightOf(state.inventory));
+    const maxByWeight = Math.floor((freeWeight + 1e-9) / item.weight);
+    const amount = Math.min(stored, maxByWeight);
+    if (amount < 1 || !addItem(state.inventory, id, amount)) continue;
+
+    chest.storage[id] -= amount;
+    moved[id] = amount;
+    total += amount;
+  }
+
+  const remaining = storageCount(chest.storage);
+  return {
+    ok: total > 0,
+    reason: total > 0 ? null : remaining === 0 ? "empty_storage" : "inventory_full",
+    moved,
+    total,
+    remaining
+  };
+}
+
 
 const WALL_EDGE_FOR_STEP = Object.freeze({
   "0,-1": 0,
