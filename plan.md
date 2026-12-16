@@ -339,3 +339,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridané úzke pravidlá pre displeje do 360 px.
 - Automatické overenie: čaká na CI aktuálneho commitu.
 - Android vizuálna a dotyková akceptácia: čaká na fyzický test používateľa.
+
+
+### M1-D — landscape HUD pre nízke displeje (2026-12-16)
+- [x] Pridané samostatné rozloženie pre landscape viewporty s výškou do 500 px a šírkou do 900 px.
+- [x] Zmenšené joystick/akčné ovládače bez zníženia dotykovej plochy pod 48 px pre malé tlačidlá.
+- [x] Päťslotový hotbar má v tomto režime pevné sloty 48×48 px a zostáva oddelený od ovládacích tlačidiel.
+- [x] Skryté duplicitné tlačidlo použitia predmetu a správa, ktoré sa v nízkom landscape prekrývali s ovládaním; swipe-up použitie hotbaru zostáva dostupné.
+- [x] Pridaný extra kompaktný variant pre výšku do 380 px.
+- Automatické overenie: čaká na CI aktuálneho commitu.
+- Android portrait/landscape akceptácia: čaká na fyzický test.
