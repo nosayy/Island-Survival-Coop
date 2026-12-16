@@ -506,3 +506,21 @@ Tieto pravidlá sú záväzné pre všetky budúce grafické a technické práce
 7. Až potom považovať asset za pripravený.
 
 **Zakázané skratky:** odhadovať izometrické uhly od oka; miešať rôzne projekcie; skladať podlahy a steny bez spoločného modulu; opravovať zlú geometriu iba tieňmi alebo dekoráciou; označiť vizuál za hotový bez kontroly v scéne.
+
+---
+
+## 13. Záväzný vizuálny a technický štandard 2.5D
+
+Podrobný štandard je vedený v samostatnom dokumente [VISUAL_ART_STANDARD.md](VISUAL_ART_STANDARD.md), aby sa pravidlá pre celý svet dali rozširovať bez rozbíjania herného GDD. Je súčasťou dizajnovej špecifikácie a dopĺňa všetky skoršie pravidlá 2:1 izometrie; nič z predchádzajúcich rozhodnutí sa tým automaticky nemaže.
+
+Rozsah je celý herný svet: mapy a organický terén, biomy a ich prechody, vegetácia, suroviny, zberateľné predmety, dekorácie, stavby, postavy, zvieratá, plavidlá, svetlo, tiene, efekty a UI. Všetko musí používať konzistentnú 2:1 projekciu, mierku, proporcie, pivots/anchors, materiálový jazyk, svetlo a hĺbkové poradie. Grafika sa oddeľuje od kolízií, navigácie a hernej logiky. Assety sa kontrolujú v hernej scéne, pri bežnom zoome a na Android zariadení; screenshot samotného assetu nestačí.
+
+### 13.1 Povinné pravidlá stavieb
+
+Stavby potrebujú presnú geometriu pôdorysu, výšky a hrán, správne napájanie dielov, proporcie striech, kontakt so zemou, oddelené vrstvy a jednotný materiálový/svetelný jazyk.
+
+**Používateľ si vyhradil návrh nového stavebného systému pre seba.** Kým nevysvetlí a neschváli nový spôsob stavania, asistent nesmie meniť existujúcu stavebnú logiku, ovládanie, umiestňovanie, validáciu, kategórie ani správanie. Nesmie sa začať svojvoľný redesign; povolená je len analýza a dokumentácia vizuálnych nedostatkov.
+
+### 13.2 Stav implementácie
+
+Tento dodatok definuje cieľovú kvalitu, nie aktuálnu implementáciu. Aktuálny stav, priority a dôkazy sú v plan.md; fyzické Android testy sú v planandroid.md. Funkcia sa nesmie označiť za implementovanú ani ponúknuť na testovanie bez overenia zdrojového kódu. Vizuálny cyklus je TEST → SCREENSHOT → OPRAVA → SCREENSHOT.
