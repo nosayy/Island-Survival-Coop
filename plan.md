@@ -211,6 +211,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - [x] Izometrický štartovací ostrov a základná Canvas hra.
 - [x] Základný pohyb joystickom/klávesnicou implementovaný.
 - [x] Zber naplavenín: drevo, kameň, kokos, vlákno implementovaný.
+- [x] Zber je oddelený do `src/systems/foraging.js`; najbližší dostupný zdroj sa vyberá v dosahu 1,55 dlaždice a zdroj sa označí ako zozbieraný až po úspešnom pridaní do inventára.
 - [x] Inventár s váhou; základný crafting sekery, ohňa a plte implementovaný.
 - [x] Inventár odmieta nulové/záporné/necelé/neplatné množstvá, neznáme predmety a prekročenie kapacity bez zmeny existujúceho obsahu.
 - [x] Odoberanie surovín validuje všetky náklady pred úpravou inventára; neplatná požiadavka nemení stav.
@@ -221,6 +222,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - [x] Kolízny pohyb rieši osi samostatne: pri blokovanom diagonálnom kroku hráč kĺže popri pobreží namiesto zastavenia oboch osí.
 - [ ] Overiť kolízie, hranice ostrova, zber a plný inventár na Android zariadení.
 - [x] Automatické testy inventára: neplatné množstvá, neznáme predmety, plná kapacita, poškodené počty a atomické odoberanie surovín.
+- [x] Automatické testy zberu: výber najbližšieho zdroja, dosah interakcie, už zozbierané zdroje, plný inventár, množstvo zásobníka a odmietnutie neplatných dát.
 - [x] Ovládanie: zachytenie pointeru pri akčnom tlačidle, korektné uvoľnenie pri zrušení/strate pointer capture a vyčistenie kláves pri strate fokusu.
 - [x] Automatické testy save/load: round-trip pozície, inventára, seed, zozbieraných zdrojov a času; poškodený/nepodporovaný save; normalizácia poškodených polí; zlyhanie úložiska.
 - [ ] Používateľsky overiť save/load po obnovení stránky a zatvorení prehliadača.
@@ -297,6 +299,8 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Commit `1667506779e0c46477f159b96c80560cdb16384f`: bezpečnejšie save/load, automatické ukladanie po 15 sekundách a pri opustení/skrytí stránky, odolnejšie pointer ovládanie a 4 nové testy ukladania.
 - Commit `9e0da64cca3a9a0d97cf78d3610225f103b87d9e`: osovo oddelená kolízna detekcia umožňuje kĺzanie popri pobreží; 4 nové automatické testy pohybu.
 - Nový blok inventára: validácia kladných celých množstiev, kapacity, ID predmetov a atomického odoberania; doplnené regresné testy.
+- Commit `9dcadc1` doplnil špecifikáciu evolúcie plavidla a mobilného UX do oboch dokumentácií.
+- Nový blok zberu: interakcia presunutá do `src/systems/foraging.js`; doplnených 7 regresných testov pre dosah, prioritu najbližšieho zdroja, plný inventár a bezpečné spracovanie množstva.
 - Automatické M1 testy na GitHub Actions: úspešné na commite `ac371f1`; testy kolízneho pohybu v commite `9e0da64` čakajú na nový beh.
 - GitHub Pages deploy na commite `ac371f1`: úspešný.
 - GitHub Pages deploy na tomto commite: úspešný.
@@ -304,7 +308,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 
 ### Najbližšie presné úlohy
 1. Overiť na Androide pohyb, kĺzanie popri pobreží, okraje ostrova a blokovanie vody.
-2. Overiť na Androide zber každého zdroja, dosah akcie a plný inventár.
+2. Overiť na Androide zber každého zdroja a skutočný dosah akcie.
 3. Overiť automatické ukladanie a obnovenie po návrate do hry.
 4. Po výsledkoch CI opraviť iba potvrdené problémy a znovu nasadiť.
 

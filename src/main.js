@@ -2,7 +2,8 @@ import { createIsland, isLand, resolveLandMovement } from "./world/islandGen.js"
 import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
-import { createInventory, addItem, weightOf, ITEM_DATA } from "./systems/inventory.js";
+import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
+import { collectNearbyResource } from "./systems/foraging.js";
 import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
 
@@ -31,24 +32,15 @@ const toast = (message) => {
   toastTimer = setTimeout(() => element.classList.remove("show"), 1500);
 };
 
-const nearResource = () => state.island.resources
-  .filter((resource) => !state.collected.has(resource.id))
-  .map((resource) => ({ ...resource, distance: Math.hypot(resource.x - state.player.x, resource.y - state.player.y) }))
-  .filter((resource) => resource.distance < 1.55)
-  .sort((a, b) => a.distance - b.distance)[0];
-
 function interact() {
-  const resource = nearResource();
-  if (!resource) {
-    toast("V blízkosti nie je nič na zber.");
+  const result = collectNearbyResource(state);
+  if (!result.ok) {
+    toast(result.reason === "none_nearby"
+      ? "V blízkosti nie je nič na zber."
+      : "Inventár je plný alebo predmet nie je možné uložiť.");
     return;
   }
-  if (!addItem(state.inventory, resource.type)) {
-    toast("Inventár je plný.");
-    return;
-  }
-  state.collected.add(resource.id);
-  toast("Získal si: " + ITEM_DATA[resource.type].name);
+  toast("Získal si: " + ITEM_DATA[result.resource.type].name);
   updateInventoryUI();
 }
 

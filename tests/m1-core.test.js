@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
 import { createInventory, addItem, weightOf, hasItems, spendItems } from "../src/systems/inventory.js";
 import { craft } from "../src/systems/crafting.js";
+import { findNearbyResource, collectNearbyResource } from "../src/systems/foraging.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 
 test("island generation is deterministic and has a playable spawn tile", () => {
@@ -129,4 +130,85 @@ test("inventory rejects a count that would overflow the safe integer range", () 
   const before = { ...inventory };
   assert.equal(addItem(inventory, "wood"), false);
   assert.deepEqual(inventory, before);
+});
+
+
+const createForagingState = (resources, inventory = createInventory()) => ({
+  island: { resources },
+  collected: new Set(),
+  player: { x: 10, y: 10 },
+  inventory
+});
+
+test("foraging selects the nearest uncollected resource inside interaction range", () => {
+  const resources = [
+    { id: "far", x: 11.4, y: 10, type: "wood" },
+    { id: "near", x: 10.4, y: 10, type: "stone" }
+  ];
+  const nearest = findNearbyResource(resources, new Set(), { x: 10, y: 10 });
+  assert.equal(nearest.id, "near");
+});
+
+test("foraging ignores collected resources and resources outside the strict range", () => {
+  const resources = [
+    { id: "collected", x: 10.1, y: 10, type: "wood" },
+    { id: "edge", x: 11.55, y: 10, type: "stone" }
+  ];
+  assert.equal(
+    findNearbyResource(resources, new Set(["collected"]), { x: 10, y: 10 }),
+    null
+  );
+});
+
+test("successful gathering adds the resource to inventory and marks it collected", () => {
+  const state = createForagingState([{ id: "wood-1", x: 10.5, y: 10, type: "wood" }]);
+  const result = collectNearbyResource(state);
+  assert.equal(result.ok, true);
+  assert.equal(state.inventory.wood, 1);
+  assert.equal(state.collected.has("wood-1"), true);
+});
+
+test("full inventory does not consume or mark a resource as collected", () => {
+  const inventory = createInventory();
+  inventory.wood = 8;
+  const state = createForagingState(
+    [{ id: "stone-1", x: 10.5, y: 10, type: "stone" }],
+    inventory
+  );
+  const before = { ...inventory };
+  const result = collectNearbyResource(state);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "inventory_rejected");
+  assert.deepEqual(inventory, before);
+  assert.equal(state.collected.has("stone-1"), false);
+});
+
+test("gathering respects resource stack amounts atomically", () => {
+  const state = createForagingState([
+    { id: "fiber-stack", x: 10.25, y: 10, type: "fiber", amount: 3 }
+  ]);
+  const result = collectNearbyResource(state);
+  assert.equal(result.ok, true);
+  assert.equal(result.amount, 3);
+  assert.equal(state.inventory.fiber, 3);
+});
+
+test("gathering defaults missing resource amounts to one", () => {
+  const state = createForagingState([
+    { id: "coconut-1", x: 10.25, y: 10, type: "coconut" }
+  ]);
+  const result = collectNearbyResource(state);
+  assert.equal(result.ok, true);
+  assert.equal(state.inventory.coconut, 1);
+});
+
+test("invalid resource amounts are rejected without losing the resource", () => {
+  const state = createForagingState([
+    { id: "bad-stack", x: 10.25, y: 10, type: "wood", amount: -2 }
+  ]);
+  const before = { ...state.inventory };
+  const result = collectNearbyResource(state);
+  assert.equal(result.ok, false);
+  assert.deepEqual(state.inventory, before);
+  assert.equal(state.collected.has("bad-stack"), false);
 });
