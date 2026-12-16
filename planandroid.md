@@ -85,6 +85,10 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 
 ## 6. Orientačné body ostrova
 
+- [ ] V 3 nových svetoch overiť, že sa objaví všetkých 7 landmarkov: vrak, vyhliadka, tábor, skrýša, jaskyňa, fľaša s mapou a kufor.
+- [ ] Overiť, že landmarky nie sú prekryté, ležia na správnom teréne a sú od seba vizuálne rozlíšiteľné.
+
+
 - [ ] Na pobreží sa dá objaviť vrak.
 - [ ] Vrak sa dá prehľadať a odmena sa pridá do batohu.
 - [ ] Vrak sa nedá vylootovať opakovane.
