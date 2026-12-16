@@ -852,3 +852,83 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Vyrobiť plť s hmotnosťou 8 kg bez nutnosti odložiť celú výbavu.
 - [ ] Uložiť a znovu načítať hru; kapacita zostane 16 kg.
 - [ ] Starší save s kapacitou 8 kg sa po načítaní povýši na 16 kg a zachová obsah batohu.
+
+
+## Android testovanie používateľom — výsledky 2026-12-16
+
+Testované na reálnom Android zariadení používateľom. Zaškrtnuté sú iba výslovne potvrdené položky z odovzdaného testu; neotestované položky zostávajú otvorené.
+
+### Potvrdené funkčné — batoh 16 kg
+- [x] Nová hra začína s kapacitou 16 kg.
+- [x] HUD zobrazuje 0 / 16 kg.
+- [x] Hráč unesie viac ako 8 kg bez zahadzovania predmetov.
+- [x] Pri prekročení 16 kg hra odmietne ďalšie predmety.
+- [ ] Migrácia staršieho uloženia z 8 kg na 16 kg so zachovaním predmetov — **neotestované**.
+
+### Potvrdené funkčné — základné prežitie
+- [x] Pohyb postavy joystickom funguje.
+- [x] Zber dreva, kameňa a vlákna funguje.
+- [x] Nástroje sa dajú vyrobiť a používať.
+- [x] Ukazovatele hladu, smädu a ostatných potrieb sa menia.
+- [x] Oheň sa dá postaviť a používať.
+
+### Potvrdené funkčné — plť a cestovanie
+- [x] Recept prvej plte vyžaduje naplavené drevo, liany a vlákno.
+- [x] Plť sa dá vyrobiť.
+- [x] Na plť sa dá nastúpiť a vystúpiť.
+- [x] Plť sa dá ovládať a zastaviť kotvou.
+- [ ] Rozšírenie plte — **neotestované**.
+
+### Stavanie a skladovanie — zatiaľ nepotvrdené
+- [x] Režim stavania sa dá zapnúť a vypnúť.
+- [ ] Duch stavby ukazuje správne miesto.
+- [ ] Základy, steny, dvere a strecha sa dajú postaviť.
+- [ ] Truhlica sa dá postaviť na základy.
+- [ ] Predmety sa dajú vložiť do truhlice a vybrať.
+- [ ] Obsah truhlice zostane po načítaní uložený.
+
+### Potvrdené funkčné — ovládanie a uloženie
+- [x] Inventár sa správne otvára a zatvára.
+- [x] Výroba sa správne otvára a zatvára.
+- [ ] Mapa sa dá otvoriť, posúvať a zavrieť — **neprešlo celé overenie; používateľ hlási, že mapu nemožno posúvať**.
+- [x] Radiálne menu funguje.
+- [x] Hra sa automaticky ukladá.
+- [x] Nová hra vymaže starý postup až po potvrdení.
+
+### Zistené Android chyby — vyžadujú opravu
+
+1. **Mapa — nefunkčné posúvanie**
+   - Stav: potvrdené používateľom.
+   - Očakávanie: mapa sa dá dotykom posúvať.
+   - Skutočnosť: mapa sa nedá posúvať.
+   - Akceptácia po oprave: posúvanie prstom funguje bez nechceného pohybu hráča alebo konfliktu s ostatnými ovládacími prvkami; otvorenie/zatvorenie mapy zostane funkčné.
+
+2. **Stavebné menu — zakrýva herný výhľad**
+   - Stav: potvrdené používateľom.
+   - Problém: stavebné menu zakrýva veľkú časť obrazovky, takže hráč nevidí miesto, kde chce stavať.
+   - Akceptácia po oprave: panel bude kompaktný/responzívny a náhľad miesta stavby zostane viditeľný; výber dielov a potvrdenie stavby budú stále pohodlne ovládateľné.
+
+3. **Vizuálne zarovnanie konštrukcie**
+   - Stav: potvrdené používateľom.
+   - Problém: podlahy a steny vizuálne nesedia/nie sú správne zarovnané.
+   - Akceptácia po oprave: podlaha, steny, dvere a strecha sa izometricky správne stretávajú na hranách a rohoch; vizuál zodpovedá hitboxom a pozíciám stavieb.
+
+4. **HUD — prekrytie a nesprávne zobrazenie potrieb**
+   - Stav: potvrdené používateľom.
+   - Problém: HP, smäd, hlad a teplota sú v HUD vypísané/zobrazené nesprávne a prekrýva ich iný prvok.
+   - Akceptácia po oprave: všetky štyri ukazovatele sú čitateľné, správne označené a hodnoty zodpovedajú aktuálnemu stavu postavy; nič ich neprekrýva v portrait ani landscape.
+
+5. **Debug — pridávanie surovín**
+   - Stav: potvrdené používateľom.
+   - Problém: debug nástroj nepridáva niektoré suroviny správne.
+   - Akceptácia po oprave: každá podporovaná surovina sa pridá do správneho inventárneho kľúča a jej množstvo sa okamžite prejaví v HUD/inventári; bez straty už existujúcich predmetov.
+
+### Požadovaná úprava debug režimu
+- [ ] Pridať prepínač **Nekonečný inventár** do debug panelu.
+- [ ] Pri zapnutí sa kapacita batohu nebude uplatňovať na zber a hráč bude môcť zbierať predmety aj zo zeme bez obmedzenia hmotnosťou.
+- [ ] Prepínač bude dostupný iba v debug režime a jeho vypnutie vráti bežné pravidlá kapacity.
+- [ ] Overiť, že debug režim nepoškodí ukladanie/načítanie a že bežná hra bez debug režimu naďalej rešpektuje limit 16 kg.
+
+**Priorita opráv:** 1. HUD prekrytie a čitateľnosť, 2. stavebné menu a viditeľnosť miesta stavby, 3. správne zarovnanie stavebných dielov, 4. posúvanie mapy, 5. oprava debug pridávania surovín a nekonečný inventár.
+
+**Pravidlo:** vyššie uvedené chyby sú používateľom hlásené z fyzického Android testu. Po oprave sa príslušné body znovu otestujú na Androide; automatické CI ich samo neodškrtne.
