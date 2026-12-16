@@ -1389,3 +1389,12 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] Obísť stavby postavou a potvrdiť kolízie.
 - [ ] Skontrolovať stavby pri zoomovaní a pohybe kamery.
 - Poznámka: vizuálne prototypy nie sú zatiaľ funkčnými crafting/storage/survival systémami.
+
+## Engine Lab — terén a X-ray budova
+- [ ] Skontrolovať prechod voda → plytčina → mokrý/suchý piesok → tráva/les → skala.
+- [ ] Skontrolovať výškové steny a kontinuitu hrán medzi chunkmi.
+- [ ] Vojdi do každej zo 4 miestností a over, že sa odhalí iba jej strecha a predné steny.
+- [ ] Prejdi dvernými otvormi; vedľajšia miestnosť musí ostať zakrytá.
+- [ ] Obíď nábytok a skontroluj Z-sorting/kolízie.
+- [ ] Skopíruj diagnostiku a skontroluj nové metriky a FPS.
+- [ ] Porovnaj FPS so zapnutou/vypnutou budovou a pri 500/2 000 entitách.

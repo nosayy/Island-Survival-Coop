@@ -147,3 +147,6 @@ test("terrain viewport bounds are tight for flat cells and include elevated edge
   assert.equal(slope.centerY, 93);
   assert.equal(slope.halfHeight, 28);
 });
+
+test("island generator includes wet shoreline and forest biome materials",()=>{const island=createTestIsland({seed:1847,width:64,height:64});const materials=new Set();for(let y=0;y<64;y++)for(let x=0;x<64;x++){const t=island.getTile(x,y);if(t)materials.add(t.material)}assert.ok(materials.has("shallow"));assert.ok(materials.has("wetSand"));assert.ok(materials.has("forest"));assert.ok(materials.has("rock"))});
+test("terrain chunk cache builds one reusable offscreen surface per chunk",async()=>{const {TerrainChunkCache}=await import("../src/archipelago/render/TerrainChunkCache.js");const factory=(w,h)=>({width:w,height:h,getContext:()=>({beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},set fillStyle(v){}})});const scene=createEngineLabScene({seed:1847,width:32,height:32});const cache=new TerrainChunkCache(scene,{canvasFactory:factory});assert.equal(cache.count,scene.renderChunks.size)});

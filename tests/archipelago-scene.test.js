@@ -102,3 +102,5 @@ test("starter camp contains game-relevant structures with collision footprints",
     assert.ok(entity.collisionWidth > 0 && entity.collisionHeight > 0);
   }
 });
+
+test("large building walls are solid collision entities and doors remain open gaps",()=>{const scene=createEngineLabScene({seed:1847,width:64,height:64});const walls=scene.buildingEntities.filter(e=>e.type==="room-wall");assert.ok(walls.length>0);assert.ok(walls.every(e=>e.solid&&e.collisionShape==="box"));assert.ok(walls.some(e=>e.door===false));assert.ok(walls.some(e=>e.door===true))});

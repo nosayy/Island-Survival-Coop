@@ -3,6 +3,7 @@ import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalB
 import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngineLabScene.js";
 import { SpriteCache } from "./engine/spriteCache.js";
 import { moveWithSliding } from "./engine/physics.js";
+import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 
 const canvas = document.querySelector("#lab");
 const stats = document.querySelector("#stats");
@@ -13,6 +14,7 @@ const copyStatus=document.querySelector("#copy-status");
 const renderer = new Canvas2DRenderer(canvas);
 renderer.setSpriteCache(new SpriteCache());
 const scene = createEngineLabScene();
+const terrainCache = new TerrainChunkCache(scene,{tileWidth:renderer.tileWidth,tileHeight:renderer.tileHeight,elevationStep:renderer.elevationStep});
 const camera = new Camera2D({
   x: 0, y: (scene.island.width + scene.island.height) * 6,
   zoom: 0.82, minZoom: 0.5, maxZoom: 2,
@@ -205,7 +207,9 @@ function drawDebugOverlay(width, height, bounds) {
   }
   ctx.setLineDash([]);
 
+  scene.roofCulledCount=0;
   for (const entity of scene.renderables) {
+    if (!scene.buildingVisible && entity.roomId !== undefined) continue;
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const pivot = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
@@ -302,31 +306,15 @@ function draw(timestamp) {
   visibleEntityCount = 0;
   visibleChunkCount = scene.island.chunks.getVisible(bounds, 0).length;
 
-  const minTileX = Math.max(0, Math.floor(bounds.minX));
-  const maxTileX = Math.min(scene.island.width - 1, Math.ceil(bounds.maxX));
-  const minTileY = Math.max(0, Math.floor(bounds.minY));
-  const maxTileY = Math.min(scene.island.height - 1, Math.ceil(bounds.maxY));
-  const minDepth = minTileX + minTileY;
-  const maxDepth = maxTileX + maxTileY;
-  for (let depth = minDepth; depth <= maxDepth; depth += 1) {
-    const firstX = Math.max(minTileX, depth - maxTileY);
-    const lastX = Math.min(maxTileX, depth - minTileY);
-    for (let x = firstX; x <= lastX; x += 1) {
-      const y = depth - x;
-      const item = scene.renderTileGrid[y]?.[x];
-      if (!item) continue;
-      const screen = camera.worldToScreenInto(screenPoint,item.tileX,item.tileY);
-      const halfWidth = renderer.tileWidth * camera.zoom / 2 + 2;
-      const verticalBounds = getTerrainCullVerticalBoundsInto(
-        cullBounds,screen.y,renderer.tileHeight,renderer.elevationStep,camera.zoom,item.corners,Math.max(item.eastDrop,item.southDrop)
-      );
-      if (!intersectsViewportRect(
-        screen.x, verticalBounds.centerY, halfWidth, verticalBounds.halfHeight, width, height
-      )) continue;
-      renderer.drawTile(screen.x, screen.y, item.tile.material, item.tile.elevation,
-        item.eastDrop, item.southDrop, item.corners);
-      visibleTileCount += 1;
-    }
+  const chunks=scene.island.chunks.getVisible(bounds,0).slice().sort((a,b)=>a.x+a.y-b.x-b.y);
+  visibleChunkCount=chunks.length;
+  for(const chunk of chunks)terrainCache.draw(renderer.context,camera,chunk);
+  for(const item of scene.renderTiles){
+    if(item.tile.material!=="shallow"&&item.tile.material!=="wetSand")continue;
+    if(item.tileX<bounds.minX-1||item.tileX>bounds.maxX+1||item.tileY<bounds.minY-1||item.tileY>bounds.maxY+1)continue;
+    const point=camera.worldToScreenInto(screenPoint,item.tileX,item.tileY,item.tile.elevation);
+    if(intersectsViewportRect(point.x,point.y,renderer.tileWidth*camera.zoom/2,renderer.tileHeight*camera.zoom/2,width,height))renderer.drawShoreline(point.x,point.y,item.tile.material,timestamp/1000);
+    visibleTileCount++;
   }
 
   for (const entity of scene.renderables) {
@@ -335,7 +323,11 @@ function draw(timestamp) {
     const screen = camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
     const visualPad = ["tree","palm","rock","bush","fern","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type) ? 58 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
-    if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
+    if(entity.type==="room-floor")renderer.drawRoomFloor(screen.x,screen.y);
+    else if(entity.type==="room-roof"){if(scene.activeRoomId!==entity.roomId)renderer.drawRoomRoof(screen.x,screen.y);else scene.roofCulledCount++}
+    else if(entity.type==="room-wall")renderer.drawRoomWall(screen.x,screen.y,entity.side,scene.activeRoomId===entity.roomId&&entity.isFront ? .25 : 1,entity.windowed,entity.door);
+    else if(entity.type==="room-furniture")renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
+    else if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
     else if (entity.type === "palm") renderer.drawPalm(screen.x, screen.y, entity.scale);
     else if (entity.type === "bush") renderer.drawBush(screen.x, screen.y, entity.scale);
     else if (entity.type === "fern") renderer.drawFern(screen.x, screen.y, entity.scale);
@@ -483,6 +475,9 @@ function activateStressTest(staticCount, dynamicCount, button) {
 document.querySelector("#stress-500").addEventListener("click", event => activateStressTest(300, 200, event.currentTarget));
 document.querySelector("#stress-2000").addEventListener("click", event => activateStressTest(1200, 800, event.currentTarget));
 copyReportButton.addEventListener("click",copyDiagnostics);
+scene.buildingVisible=true;
+const buildingButton=document.querySelector("#building-toggle");
+buildingButton.addEventListener("click",()=>{scene.buildingVisible=!scene.buildingVisible;buildingButton.setAttribute("aria-pressed",String(scene.buildingVisible));buildingButton.textContent=scene.buildingVisible?"Veľká budova: ON":"Veľká budova: OFF";requestDraw()});
 for(const [id,scale] of [["scale-1",1],["scale-15",1.5],["scale-2",2]]){
   document.querySelector("#"+id).addEventListener("click",()=>{renderScale=scale;renderer.setRenderScale(scale);resize();for(const b of ["scale-1","scale-15","scale-2"])document.querySelector("#"+b).setAttribute("aria-pressed",String(b===id))});
 }

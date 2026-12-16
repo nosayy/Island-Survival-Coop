@@ -13,7 +13,7 @@ export function getTerrainCullVerticalBoundsInto(out,baseY,tileHeight,elevationS
   out.centerY=baseY+(bottom-top)/2;out.halfHeight=(top+bottom)/2;return out
 }
 
-const MATERIALS = Object.freeze({water:"#285f70",shallow:"#2b9b9b",sand:"#bba778",grass:"#557d54",rock:"#777d7a"});
+const MATERIALS = Object.freeze({water:"#164b64",shallow:"#37aeb0",wetSand:"#9e946f",sand:"#d0b77f",grass:"#5b8955",forest:"#356b45",rock:"#777d7a"});
 
 export function buildElevationFaces(
   x, baseY, tileWidth, tileHeight, elevation, eastDrop = 0, southDrop = 0, cornerElevations = null, elevationStep = 7
@@ -104,7 +104,7 @@ export class Canvas2DRenderer {
     this.lastDrawCount += 1;
   }
 
-  drawTile(x,baseY,material,elevation=0,eastDrop=0,southDrop=0,corners=null){
+  drawTile(x,baseY,material,elevation=0,eastDrop=0,southDrop=0,corners=null,time=0){
     const c=this.context,z=this.zoom,hw=this.tileWidth*z*.5,hh=this.tileHeight*z*.5,step=this.elevationStep*z;
     const c0=corners?corners[0]:elevation,c1=corners?corners[1]:elevation,c2=corners?corners[2]:elevation,c3=corners?corners[3]:elevation;
     const nx=this.snap(x),ny=this.snap(baseY-hh-c0*step),ex=this.snap(x+hw),ey=this.snap(baseY-c1*step),sx=this.snap(x),sy=this.snap(baseY+hh-c2*step),wx=this.snap(x-hw),wy=this.snap(baseY-c3*step);
@@ -115,7 +115,7 @@ export class Canvas2DRenderer {
     dx=ex-cx;dy=ey-cy;l=Math.hypot(dx,dy)||1;const bx=this.snap(ex+dx/l*cover),by=this.snap(ey+dy/l*cover);
     dx=sx-cx;dy=sy-cy;l=Math.hypot(dx,dy)||1;const cx2=this.snap(sx+dx/l*cover),cy2=this.snap(sy+dy/l*cover);
     dx=wx-cx;dy=wy-cy;l=Math.hypot(dx,dy)||1;const dx2=this.snap(wx+dx/l*cover),dy2=this.snap(wy+dy/l*cover);
-    c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.lineTo(dx2,dy2);c.closePath();c.fillStyle=MATERIALS[material]??MATERIALS.grass;c.fill();this.lastDrawCount++
+    c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.lineTo(dx2,dy2);c.closePath();c.fillStyle=MATERIALS[material]??MATERIALS.grass;c.fill();if(material==="shallow"||material==="wetSand"){const wave=(time*.7+x*.013+baseY*.009)%1;c.strokeStyle=material==="shallow"?"rgba(194,249,239,.22)":"rgba(236,224,184,.22)";c.lineWidth=.8;c.beginPath();c.moveTo(nx+hw*.42,ny+hh*.2);c.quadraticCurveTo(nx,ny+hh*(.55+wave*.15),nx+hw*.78,ny+hh*.34);c.stroke()}if(material==="shallow"){const pulse=(time*1.1+x*.021+baseY*.017)%1;c.strokeStyle="rgba(226,255,246,"+(.18+(1-pulse)*.25)+")";c.beginPath();c.moveTo(nx-hw*.7,ny+hh*.35);c.quadraticCurveTo(nx,ny+hh*(.55+pulse*.15),nx+hw*.72,ny+hh*.38);c.stroke()}this.lastDrawCount++
   }
 
   drawSprite(name,x,y,scale,width,height){const sprite=this.sprites?.get(name);if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-width*n/2,y-height*n,width*n,height*n)}this.lastDrawCount++}

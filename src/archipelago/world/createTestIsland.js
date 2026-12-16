@@ -58,7 +58,7 @@ export function createTestIsland({
             const hillB = Math.exp(-(((nx - 0.27) ** 2) / 0.055 + ((ny + 0.24) ** 2) / 0.085)) * 1.85;
             const ridgeNoise = (detail - 0.5) * 0.18 + (hash2D(x - 43, y + 71, seed ^ 0x2f6e2b1) - 0.5) * 0.12;
             elevation = coast ? 0 : Math.max(0, Math.min(3.2, (hillA + hillB + ridgeNoise) * smoothstep(0.82, 0.98, islandMask)));
-            material = coast ? "sand" : elevation > 1.45 ? "rock" : "grass";
+            material = coast ? "sand" : elevation > 1.45 ? "rock" : detail > 0.78 ? "forest" : "grass";
           }
 
           const tile = { x, y, material, elevation };
@@ -71,7 +71,7 @@ export function createTestIsland({
     }
   }
 
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const tile=tileLookup.get(x+","+y);if(!tile||tile.material!=="water")continue;let near=false;for(let oy=-2;oy<=2&&!near;oy++)for(let ox=-2;ox<=2;ox++){const n=tileLookup.get((x+ox)+","+(y+oy));if(n&&(n.material==="sand"||n.material==="grass"||n.material==="rock")){near=true;break}}if(near){tile.material="shallow";collision.delete(x+","+y)}}
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const tile=tileLookup.get(x+","+y);if(!tile||tile.material!=="water")continue;let near=false;for(let oy=-2;oy<=2&&!near;oy++)for(let ox=-2;ox<=2;ox++){const n=tileLookup.get((x+ox)+","+(y+oy));if(n&&(n.material==="sand"||n.material==="grass"||n.material==="rock")){near=true;break}}if(near){tile.material="shallow";collision.delete(x+","+y)}else if(tile.material==="sand"){tile.material="wetSand"}}
 
   return {
     seed,

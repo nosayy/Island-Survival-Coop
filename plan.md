@@ -942,3 +942,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Stavby majú box collision footprinty a vstupujú do SpatialGrid.
 - [ ] Vizuálne doladiť mierku a rozostupy podľa screenshotov po deployi; fyzické Android potvrdenie čaká.
 - Poznámka: ide o prototypy Engine Lab; zatiaľ nie sú pripojené na crafting, inventár, skladovanie, výrobu vody/jedla ani save/load hlavnej hry.
+
+## Engine Lab — členitý ostrov a veľká budova/X-ray (2026-12-16)
+- [x] Rozšírené povrchy o plytčinu, mokrý piesok a lesný biom; existujúce plynulé výšky a skalnaté jadro zachované.
+- [x] Pridaná časovo menená pobrežná kresba plytčiny a mokrého piesku.
+- [x] Pridaný RoomSystem s Flood-Fill roomId; zmena steny/podlahy prepočíta miestnosti.
+- [x] Testovacia budova 8×8 má podlahy, strechu, priečky, okná, dverné otvory a nábytok.
+- [x] X-ray režim viaže strechu a alpha 0.25 predných stien na aktívne roomId.
+- [x] Diagnostika rozšírená o buildingPiecesCount, activeRoomId, isInsideBuilding a roofCulledCount.
+- [x] Offscreen TerrainChunkCache vytvára statický terén raz na chunk; animovaná pena sa kreslí samostatne.
+- [ ] Fyzické Android FPS/vizuálne potvrdenie.
