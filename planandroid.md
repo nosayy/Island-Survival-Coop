@@ -632,3 +632,13 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Debug tlačidlo je vedľa panelu potrieb, neprekrýva ukazovatele a dá sa pohodlne stlačiť.
 - [ ] Otvorený debug panel neblokuje horné tlačidlá ani panel potrieb.
 - [ ] Safe-area inset hore nemení poradie ani nespôsobuje prekrytie prvkov.
+
+
+### M1-D — landscape HUD pri nízkej výške (nový Android test)
+- [ ] Pri landscape výške 500 px zostávajú joystick a pravé akčné tlačidlá celé viditeľné.
+- [ ] Pri landscape výške 380 px sa ovládanie neoreže a hráč vie pohodlne chodiť, uhýbať a vykonať kontextovú akciu.
+- [ ] Päť slotov hotbaru má minimálne 48×48 px a zmestí sa bez horizontálneho orezania.
+- [ ] Hotbar sa neprekrýva s joystickom ani pravými akčnými tlačidlami.
+- [ ] Swipe-up z hotbaru naďalej použije vybraný predmet; skryté tlačidlo použitia nie je potrebné.
+- [ ] Ukazovatele potrieb a debug tlačidlo zostávajú prístupné a neprekrývajú sa s horným panelom.
+- [ ] Testovať pri safe-area insetoch a systémových gestách Androidu.
