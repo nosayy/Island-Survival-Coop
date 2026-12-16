@@ -26,6 +26,22 @@ test("island generation is deterministic and has a playable spawn tile", () => {
   assert.equal(isLand(first, -1, -1), false);
 });
 
+test("starter island guarantees three nearby wood pickups for the opening axe", () => {
+  for (const seed of [1847, 1, 42, 99, 2026, 7331]) {
+    const island = createIsland(seed);
+    const spawn = { x: 18, y: 18 };
+    const starterWood = island.resources.filter((resource) =>
+      resource.starterSupply === true &&
+      resource.type === "wood" &&
+      resource.amount === 1 &&
+      isLand(island, resource.x, resource.y) &&
+      Math.hypot(resource.x - spawn.x, resource.y - spawn.y) <= 4.5
+    );
+    assert.equal(starterWood.length, 3, `seed ${seed} should have exactly three nearby starter wood pickups`);
+    assert.equal(new Set(starterWood.map((resource) => `${resource.x},${resource.y}`)).size, 3);
+  }
+});
+
 test("starter island generates deterministic axe-harvestable trees on land", () => {
   const first = createIsland(1847);
   const second = createIsland(1847);
