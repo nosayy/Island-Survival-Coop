@@ -1,54 +1,95 @@
-const MAP_COLORS = {
-  grass: "#527c58",
-  sand: "#bca477",
-  rock: "#727c80",
-  water: "#244d63"
+const TERRAIN = {
+  grass: ["#587d58", "#628660", "#4d7352"],
+  sand: ["#d2b982", "#c5a970", "#dfc995"],
+  rock: ["#737f7c", "#87918b", "#66736f"],
+  water: "#173b4b"
 };
 
-export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set(), mapClue = false) {
-  if (!ctx || !island || !Array.isArray(island.tiles) || !Number.isFinite(island.size) || island.size < 1) {
-    return false;
-  }
+function terrainColor(tile) {
+  const palette = TERRAIN[tile.type] || TERRAIN.grass;
+  return typeof palette === "string" ? palette : palette[Math.abs((tile.x * 17 + tile.y * 31) % palette.length)];
+}
 
+export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set(), mapClue = false) {
+  if (!ctx || !island || !Array.isArray(island.tiles) || !Number.isFinite(island.size) || island.size < 1) return false;
   const size = island.size;
   const width = ctx.canvas.width;
   const height = ctx.canvas.height;
   const cell = Math.min(width, height) / size;
   const offsetX = (width - cell * size) / 2;
   const offsetY = (height - cell * size) / 2;
+  const tileByPosition = new Map(island.tiles.map((tile) => [tile.x + "," + tile.y, tile]));
 
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#132b36";
+  ctx.fillStyle = "#102f40";
   ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = "rgba(113,169,174,.13)";
+  ctx.lineWidth = Math.max(1, cell * .035);
+  for (let ring = 1; ring <= 5; ring += 1) {
+    ctx.beginPath();
+    ctx.arc(width / 2, height / 2, cell * size * ring * .105, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   for (const tile of island.tiles) {
     if (!Number.isInteger(tile.x) || !Number.isInteger(tile.y)) continue;
-    ctx.fillStyle = MAP_COLORS[tile.type] || MAP_COLORS.grass;
-    ctx.fillRect(offsetX + tile.x * cell, offsetY + tile.y * cell, Math.ceil(cell), Math.ceil(cell));
+    const x = offsetX + tile.x * cell;
+    const y = offsetY + tile.y * cell;
+    const inset = Math.max(.35, cell * .035);
+    ctx.fillStyle = terrainColor(tile);
+    ctx.fillRect(x + inset, y + inset, Math.max(1, cell - inset * 2), Math.max(1, cell - inset * 2));
+    if (tile.type === "grass" && (tile.x * 7 + tile.y * 11) % 9 === 0) {
+      ctx.fillStyle = "rgba(30,67,48,.28)";
+      ctx.fillRect(x + cell * .34, y + cell * .35, Math.max(1, cell * .12), Math.max(1, cell * .12));
+    } else if (tile.type === "rock" && (tile.x + tile.y) % 4 === 0) {
+      ctx.fillStyle = "rgba(235,235,213,.24)";
+      ctx.fillRect(x + cell * .28, y + cell * .3, Math.max(1, cell * .2), Math.max(1, cell * .08));
+    }
+  }
+
+  // Hand-inked sand outline where land touches the sea.
+  ctx.fillStyle = "#e5d2a4";
+  const edge = Math.max(1, cell * .09);
+  for (const tile of island.tiles) {
+    if (!Number.isInteger(tile.x) || !Number.isInteger(tile.y) || tile.type === "water") continue;
+    const x = offsetX + tile.x * cell;
+    const y = offsetY + tile.y * cell;
+    const neighbors = [[0,-1],[1,0],[0,1],[-1,0]];
+    for (const [dx,dy] of neighbors) {
+      const neighbor = tileByPosition.get((tile.x + dx) + "," + (tile.y + dy));
+      if (neighbor && neighbor.type !== "water") continue;
+      if (dx === 0 && dy === -1) ctx.fillRect(x, y, cell, edge);
+      else if (dx === 1) ctx.fillRect(x + cell - edge, y, edge, cell);
+      else if (dy === 1) ctx.fillRect(x, y + cell - edge, cell, edge);
+      else ctx.fillRect(x, y, edge, cell);
+    }
   }
 
   for (const landmark of island.landmarks || []) {
-    if (!discoveredLandmarks.has(landmark.id)) continue;
+    if (!discoveredLandmarks.has(landmark.id) || !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y)) continue;
     const x = offsetX + (landmark.x + .5) * cell;
     const y = offsetY + (landmark.y + .5) * cell;
-    ctx.fillStyle = "#f4d28a";
+    const color = landmark.type === "wreck" ? "#e5c27b" : landmark.type === "camp" ? "#e99b68" : landmark.type === "lookout" ? "#dce5d2" : "#f1d78e";
+    ctx.fillStyle = "#183c3d";
     ctx.beginPath();
-    ctx.arc(x, y, Math.max(2.2, cell * .22), 0, Math.PI * 2);
+    ctx.arc(x, y, Math.max(3.2, cell * .34), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(2.1, cell * .21), 0, Math.PI * 2);
     ctx.fill();
   }
 
   if (mapClue === true) {
-    const cache = (island.landmarks || []).find((landmark) =>
-      landmark.type === "cache" && !discoveredLandmarks.has(landmark.id)
-    );
+    const cache = (island.landmarks || []).find((landmark) => landmark.type === "cache" && !discoveredLandmarks.has(landmark.id));
     if (cache && Number.isFinite(cache.x) && Number.isFinite(cache.y)) {
       const x = offsetX + (cache.x + .5) * cell;
       const y = offsetY + (cache.y + .5) * cell;
-      ctx.strokeStyle = "#f4d28a";
+      ctx.strokeStyle = "#f5d47f";
       ctx.lineWidth = Math.max(1.5, cell * .12);
       ctx.setLineDash([Math.max(2, cell * .2), Math.max(2, cell * .16)]);
       ctx.beginPath();
-      ctx.arc(x, y, Math.max(4, cell * .42), 0, Math.PI * 2);
+      ctx.arc(x, y, Math.max(5, cell * .48), 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -57,14 +98,18 @@ export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set
   if (Number.isFinite(player?.x) && Number.isFinite(player?.y)) {
     const x = offsetX + (player.x + .5) * cell;
     const y = offsetY + (player.y + .5) * cell;
-    ctx.fillStyle = "#f5fff7";
-    ctx.strokeStyle = "#183d34";
+    const radius = Math.max(4, cell * .38);
+    ctx.fillStyle = "#f7f2dc";
+    ctx.strokeStyle = "#173b43";
     ctx.lineWidth = Math.max(1.5, cell * .12);
     ctx.beginPath();
-    ctx.arc(x, y, Math.max(3, cell * .34), 0, Math.PI * 2);
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = "#315d61";
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(1.5, radius * .36), 0, Math.PI * 2);
+    ctx.fill();
   }
-
   return true;
 }
