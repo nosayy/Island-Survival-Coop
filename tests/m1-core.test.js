@@ -119,9 +119,11 @@ test("starter island has enough materials for the complete first crafting chain"
       (landmarkTypes.has("wreck") ? 2 : 0) +
       (landmarkTypes.has("camp") ? 3 : 0);
 
-    assert.ok(availableWood >= 16, `seed ${seed} needs 16 wood for axe, spear, campfire and raft; found ${availableWood}`);
+    assert.ok(availableWood >= 9, `seed ${seed} needs 9 normal wood for axe, spear and campfire; found ${availableWood}`);
     assert.ok(availableStone >= 5, `seed ${seed} needs 5 stone for axe, spear and campfire; found ${availableStone}`);
     assert.ok(availableFiber >= 5, `seed ${seed} needs 5 fiber for spear and raft; found ${availableFiber}`);
+    assert.ok(total("driftwood") >= 5, `seed ${seed} needs 5 driftwood for the first raft`);
+    assert.ok(total("liana") >= 3, `seed ${seed} needs 3 lianas for the first raft`);
     assert.ok(landmarkTypes.has("wreck"), `seed ${seed} must generate the wreck fiber supply`);
     assert.ok(landmarkTypes.has("camp"), `seed ${seed} must generate the camp fiber supply`);
   }
@@ -165,12 +167,21 @@ test("free diagonal movement advances on both axes", () => {
 
 test("raft crafting respects the 8 kg inventory limit", () => {
   const inventory = createInventory();
-  assert.equal(addItem(inventory, "wood", 7), true);
+  assert.equal(addItem(inventory, "driftwood", 5), true);
+  assert.equal(addItem(inventory, "liana", 3), true);
   assert.equal(addItem(inventory, "fiber", 4), true);
   const result = craft(inventory, "raft");
   assert.equal(result.ok, true);
   assert.equal(inventory.raft, 1);
   assert.equal(weightOf(inventory), 8);
+});
+
+test("first raft requires driftwood, lianas and fiber instead of normal wood", () => {
+  const inventory = createInventory();
+  Object.assign(inventory, { wood: 7, fiber: 4 });
+  const before = { ...inventory };
+  assert.equal(craft(inventory, "raft").ok, false);
+  assert.deepEqual(inventory, before);
 });
 
 test("failed crafting does not consume ingredients", () => {
