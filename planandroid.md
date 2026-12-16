@@ -1168,9 +1168,11 @@ Tieto body sú zatiaľ automaticky/zdrojovo overované, nie fyzicky potvrdené n
 - [ ] Staré uložené svety zachovajú podlahy, steny, dvere, strechy, truhlice, obsah truhlíc a plť.
 
 ### Automatizované Build Mode kontroly
-- [ ] Screenshot pipeline vytvorí build-landscape.png a build-portrait.png.
-- [ ] Browser report neobsahuje runtime chyby.
-- [ ] Build mode test potvrdí skrytý hotbar/bojové tlačidlá, viditeľné HOTOVO a dostupnosť kategórie šablón.
+- [x] Screenshot pipeline vytvorila build-landscape.png a build-portrait.png; oba zábery vizuálne skontrolované.
+- [x] Browser report pre oba Build Mode zábery má prázdne errors.
+- [x] Build mode test potvrdil skrytý hotbar/bojové tlačidlá, viditeľné HOTOVO a dostupnosť kategórie šablón.
+- [x] M1 CI prešlo: 177/177 testov; Pages deployment úspešný.
+- [ ] Dodatočná geometrická kontrola rozostupov panelu/joysticku/akcií stále prebieha.
 - [ ] CI testy pokryjú šablóny, spotrebu z truhlíc, demoláciu a Save/Load.
 
 ### Známe zatiaľ neimplementované karty
