@@ -551,3 +551,71 @@ body.hud-hidden .message {
 @media (max-height: 380px) and (orientation: landscape) and (max-width: 900px) {
   .moodles { top: 40px; }
 }
+
+
+/* M1-D Dynamic Pill and expandable island overview. */
+.dynamic-pill {
+  position: absolute;
+  z-index: 7;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+#dynamic-pill-toggle {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 15px;
+  border: 1px solid #6c9484;
+  border-radius: 24px;
+  background: #102b30ed;
+  color: #eff8f1;
+  box-shadow: 0 5px 18px #0007;
+  backdrop-filter: blur(9px);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .35px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#dynamic-pill-toggle:active { background: #244b43; }
+.pill-divider { width: 1px; height: 17px; background: #63877b; }
+.pill-chevron { color: #a9d8bd; font-size: 16px; line-height: 12px; }
+.island-map-panel {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(330px, calc(100vw - 24px));
+  padding: 11px;
+  border: 1px solid #63877b;
+  border-radius: 14px;
+  background: #10252bf5;
+  box-shadow: 0 12px 35px #000b;
+  backdrop-filter: blur(10px);
+}
+.island-map-panel[hidden] { display: none; }
+.island-map-panel header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:11px; letter-spacing:1px; }
+.island-map-panel header button { width:36px; height:36px; border:1px solid #68887c; border-radius:8px; background:#25433e; color:white; font-size:16px; touch-action:manipulation; }
+#island-map { display:block; width:100%; max-height:min(58vh,300px); aspect-ratio:1; border:1px solid #55746a; border-radius:9px; background:#132b36; image-rendering:pixelated; }
+.map-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:14px; padding-top:9px; font-size:9px; color:#d5e5dc; }
+.map-legend span { display:flex; align-items:center; gap:5px; }
+.map-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; }
+.map-player-dot { background:#f5fff7; border:1px solid #183d34; }
+.map-landmark-dot { background:#f4d28a; }
+#map-clue-status { margin:8px 0 0; color:#a9c5b8; font-size:10px; text-align:center; }
+@media (max-width:600px) and (orientation:portrait) {
+  .dynamic-pill { top:calc(48px + env(safe-area-inset-top, 0px)); }
+  #dynamic-pill-toggle { min-height:40px; padding:0 12px; font-size:10px; }
+  .island-map-panel { top:46px; }
+}
+@media (max-height:500px) and (orientation:landscape) and (max-width:900px) {
+  .dynamic-pill { top:calc(4px + env(safe-area-inset-top, 0px)); }
+  #dynamic-pill-toggle { min-height:36px; }
+  .island-map-panel { top:40px; width:min(270px,calc(100vw - 24px)); }
+  #island-map { max-height:46vh; }
+}
+body.hud-hidden .dynamic-pill { display:none; }
