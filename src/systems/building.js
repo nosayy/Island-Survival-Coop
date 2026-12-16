@@ -569,6 +569,12 @@ export function demolishBuildingPiece(state, pieceId) {
   if (!state || !Array.isArray(state.buildings)) return { ok: false, reason: "invalid_state" };
   const index = state.buildings.findIndex((piece) => piece.id === pieceId);
   if (index < 0) return { ok: false, reason: "not_found" };
+  const target = state.buildings[index];
+  if (target.type === "foundation" && state.buildings.some((piece) =>
+    piece.id !== target.id && piece.x === target.x && piece.y === target.y &&
+    ["wall", "door", "roof", "chest"].includes(piece.type))) {
+    return { ok: false, reason: "has_attached_parts" };
+  }
   const [piece] = state.buildings.splice(index, 1);
   if (piece.type === "chest" && piece.storage) {
     for (const [id, amount] of Object.entries(piece.storage)) {
