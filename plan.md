@@ -628,3 +628,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Regresné testy overujú kompletný balík surovín, zapnutie/vypnutie limitu a neukladanie debug príznaku.
 - [x] CI Node.js 24: **169/169 testov úspešných**, 0 zlyhaní (run `49878243140`).
 - [ ] Android test debug pridávania a zberu nad 16 kg zostáva otvorený.
+
+### Automatizované screenshoty — 2026-12-16
+
+- [x] Pripravený Playwright skript na zachytenie hry v mobilných rozlíšeniach 834×375 a 375×812.
+- [x] Pripravené zábery s debug panelom aj bez neho; screenshoty a JSON report sa ukladajú ako GitHub Actions artifact.
+- [ ] Prvý beh automatizácie musí potvrdiť, že zábery vznikajú a prehliadač nehlási runtime chyby.
+- [ ] Vizuálne hodnotenie hernej scény sa vykoná až po otvorení vytvorených obrázkov; headless Chromium emuluje rozmery/touch, nie skutočný Android GPU ani fyzické zariadenie.
