@@ -1,4 +1,4 @@
-import { TILE_W, TILE_H, toScreen, drawDiamond, compareIsoDepth } from "./iso.js";
+import { TILE_W, TILE_H, toScreen, drawDiamond, drawGhostDiamond, compareIsoDepth } from "./iso.js";
 import { drawLightingOverlay, getNightOpacity } from "./lighting.js";
 import { getCameraViewBounds } from "./camera.js";
 export { getNightOpacity } from "./lighting.js";
@@ -858,22 +858,7 @@ export function render(ctx, canvas, state) {
       const x = point.x + offsetX;
       const y = point.y + offsetY;
       if (x <= -55 || y <= -55 || x >= width + 55 || y >= height + 55) continue;
-      ctx.save();
-      const color = preview.valid ? "rgba(110, 235, 155, 0.48)" : "rgba(235, 90, 75, 0.48)";
-      const corners = [
-        [x, y - TILE_H / 2], [x + TILE_W / 2, y],
-        [x, y + TILE_H / 2], [x - TILE_W / 2, y]
-      ];
-      ctx.fillStyle = color;
-      ctx.strokeStyle = preview.valid ? "#c8ffd7" : "#ffd0c9";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(...corners[0]);
-      for (let i = 1; i < corners.length; i += 1) ctx.lineTo(...corners[i]);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      drawGhostDiamond(ctx, x, y, preview.valid, 0.48);
     }
   }
 
