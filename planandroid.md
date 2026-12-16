@@ -995,3 +995,75 @@ Príprava: otvor hru s `?debug=1`, otvor panel DEBUG / GOD MODE.
 - [ ] Štyri ukazovatele sa neprekrývajú s horným menu ani moodles v portrait.
 - [ ] V landscape sa ukazovatele a moodles neprekrývajú.
 - [ ] Po zmene potrieb sa čísla aj pruhy okamžite aktualizujú.
+
+## Aktualizované výsledky Android testu — 2026-12-16 (novšie potvrdenie používateľa)
+
+Táto sekcia **nahrádza staršie neaktuálne výsledky** v predchádzajúcom Android zázname. Stav je prepísaný podľa posledného používateľského testu.
+
+### Základné prežitie
+- [x] Joystick — pohyb postavy funguje.
+- [x] Zber dreva, kameňa a vláken funguje.
+- [x] Výroba nástrojov funguje.
+- [x] Hlad, smäd a ostatné ukazovatele sa menia.
+- [ ] Oheň sa dá postaviť a používať — **zatiaľ nepotvrdené**.
+
+### Batoh
+- [x] Nová hra začína s kapacitou 16 kg.
+- [x] HUD ukazuje 0 / 16 kg.
+- [x] Hráč unesie viac ako 8 kg.
+- [x] Batoh odmietne predmety nad 16 kg.
+- [x] Staršia uložená hra sa prevedie na 16 kg bez straty predmetov.
+
+### Plť
+- [x] Recept používa naplavené drevo, lianu a vlákna.
+- [x] Plť sa dá vyrobiť.
+- [x] Nastúpenie a vystúpenie funguje.
+- [x] Plť sa dá riadiť a ukotviť.
+- [x] Rozšírenie plte funguje.
+
+### Stavanie a skladovanie — pozastavené do nového návrhu používateľa
+Používateľ výslovne uviedol, že celý systém stavania chce prerobiť podľa vlastného vysvetlenia. **Nerobiť ďalšie úpravy stavebného systému ani neopravovať jeho existujúce správanie, kým používateľ nepredloží nový návrh.** Doterajšie stavebné testy sú preto odložené a nie sú potvrdením funkčnosti:
+- [x] Režim stavania sa zapína a vypína.
+- [x] Náhľad stavby (ghost) je správne umiestnený.
+- [ ] Základy sa dajú postaviť.
+- [ ] Steny sa správne pripájajú k podlahe.
+- [ ] Dvere sa dajú postaviť a fungujú.
+- [ ] Strecha správne sedí na stenách.
+- [ ] Truhlica sa dá postaviť iba na základe.
+- [ ] Ukladanie a vyberanie predmetov z truhlice funguje.
+- [ ] Predmety sa zachovajú po načítaní hry.
+
+### Ovládanie a mapa
+- [x] Inventár sa otvára a zatvára.
+- [x] Výroba sa otvára a zatvára.
+- [x] Mapa sa otvorí.
+- [x] Mapou sa dá posúvať prstom.
+- [x] Mapa sa správne zatvára.
+- [x] Radiálne menu funguje.
+- [x] Automatické ukladanie funguje.
+- [x] Nová hra vymaže starý postup až po potvrdení.
+
+### Nový HUD — po poslednej oprave
+- [x] Zdravie má správny názov a hodnotu v %.
+- [x] Hlad má správny názov a hodnotu v %.
+- [x] Smäd má správny názov a hodnotu v %.
+- [x] Teplota sa zobrazuje v °C.
+- [x] Hodnoty sa menia spolu s farebnými pruhmi.
+- [x] Ukazovatele sa neprekrývajú s horným menu.
+- [x] Moodles sa neprekrývajú s ukazovateľmi.
+- [x] HUD je čitateľný na výšku (portrait).
+- [x] HUD je čitateľný na šírku (landscape).
+
+### Debug režim
+- [x] Debug panel sa správne otvorí.
+- [x] Pridávanie surovín funguje.
+- [x] Pridávanie všetkých druhov predmetov funguje.
+- [x] Nekonečný inventár sa dá zapnúť.
+- [x] Nekonečný inventár dovolí zbierať predmety bez limitu.
+- [x] Nekonečný inventár sa dá vypnúť.
+- [x] Po vypnutí sa normálny limit inventára obnoví.
+
+### Aktuálne otvorený Android test
+- [ ] Oheň — postavenie a používanie ešte potvrdiť.
+
+**Pravidlo pre ďalší vývoj:** stavanie je blokované do dodania používateľovho nového návrhu. Ostatné potvrdené oblasti sa považujú za Androidom otestované; neopakovať ich testy bez dôvodu alebo novej zmeny.
