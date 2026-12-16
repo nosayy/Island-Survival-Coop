@@ -704,10 +704,27 @@ test("island generation creates one deterministic shoreline wreck landmark", () 
   const first = createIsland(1847);
   const second = createIsland(1847);
   assert.deepEqual(first.landmarks, second.landmarks);
-  assert.equal(first.landmarks.length, 1);
+  assert.equal(first.landmarks.length, 2);
   assert.equal(first.landmarks[0].type, "wreck");
   assert.equal(first.landmarks[0].name, "Vrak na pobreží");
-  assert.equal(first.landmarks[0].y >= 0 && first.landmarks[0].x >= 0, true);
+  assert.equal(first.landmarks[1].type, "lookout");
+  assert.equal(first.landmarks[1].name, "Vyhliadka na útesoch");
+  assert.notDeepEqual(
+    [first.landmarks[0].x, first.landmarks[0].y],
+    [first.landmarks[1].x, first.landmarks[1].y]
+  );
+  assert.equal(first.landmarks.every((point) => point.x >= 0 && point.y >= 0), true);
+});
+
+test("lookout is a discoverable landmark but does not expose a wreck loot action", () => {
+  const island = createIsland(1847);
+  const lookout = island.landmarks.find((point) => point.type === "lookout");
+  const state = {
+    island, player: { x: lookout.x, y: lookout.y },
+    discoveredLandmarks: new Set(), lootedLandmarks: new Set()
+  };
+  assert.deepEqual(discoverNearbyLandmarks(state), [lookout]);
+  assert.equal(findNearbyLandmark(state), null);
 });
 
 test("landmark is discovered once when the player approaches", () => {
