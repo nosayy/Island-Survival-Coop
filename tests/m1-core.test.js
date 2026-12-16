@@ -195,7 +195,7 @@ test("first raft requires driftwood, lianas and fiber instead of normal wood", (
 
 test("failed crafting does not consume ingredients", () => {
   const inventory = createInventory();
-  assert.equal(addItem(inventory, "wood", 7), true);
+  assert.equal(addItem(inventory, "wood", 15), true);
   assert.equal(addItem(inventory, "fiber", 4), true);
   assert.equal(addItem(inventory, "stone", 1), false);
   const before = { ...inventory };
@@ -226,7 +226,7 @@ test("inventory rejects zero, negative, fractional and non-finite item amounts",
 
 test("full inventory rejects an item without changing existing resources", () => {
   const inventory = createInventory();
-  assert.equal(addItem(inventory, "wood", 8), true);
+  assert.equal(addItem(inventory, "wood", 16), true);
   const before = { ...inventory };
   assert.equal(addItem(inventory, "stone"), false);
   assert.deepEqual(inventory, before);
@@ -311,7 +311,7 @@ test("successful gathering adds the resource to inventory and marks it collected
 
 test("full inventory does not consume or mark a resource as collected", () => {
   const inventory = createInventory();
-  inventory.wood = 8;
+  inventory.wood = 16;
   const state = createForagingState(
     [{ id: "stone-1", x: 10.5, y: 10, type: "stone" }],
     inventory
@@ -355,7 +355,7 @@ test("stone axe harvests a tree for two wood exactly once", () => {
 test("tree remains available when the backpack cannot hold its wood", () => {
   const inventory = createInventory();
   assert.equal(addItem(inventory, "stone_axe"), true);
-  assert.equal(addItem(inventory, "wood", 6), true);
+  assert.equal(addItem(inventory, "wood", 14), true);
   const state = {
     island: { resources: [{ id: 23, x: 10.5, y: 10, type: "wood", amount: 2, requiresTool: "stone_axe" }] },
     collected: new Set(), groundItems: [], player: { x: 10, y: 10 }, inventory
@@ -507,7 +507,7 @@ test("one-tap pickup transfers a natural resource only after inventory accepts i
 
 test("one-tap pickup leaves a nearby resource untouched when the bag is full", () => {
   const inventory = createInventory();
-  inventory.wood = 8;
+  inventory.wood = 16;
   const state = {
     island: { resources: [{ id: 5, x: 10.5, y: 10, type: "stone", amount: 1 }] },
     collected: new Set(), groundItems: [], player: { x: 10, y: 10 }, inventory
@@ -544,7 +544,7 @@ test("one-tap drop moves exactly one item from the bag to the player's position"
 
 test("bulk take collects useful nearby items and preserves items rejected by capacity", () => {
   const inventory = createInventory();
-  inventory.wood = 7;
+  inventory.wood = 15;
   const state = {
     island: { resources: [
       { id: 8, x: 10.1, y: 10, type: "stone", amount: 1 },
@@ -909,7 +909,7 @@ test("crab trap requires coconut bait and catches only after 90 world seconds", 
 test("crab trap keeps its catch ready when the inventory is full", () => {
   const trap = { id: "placed-1", type: "crab_trap", x: 4, y: 4, baitedAt: 0, readyAt: 90 };
   const inventory = createInventory();
-  inventory.wood = 8;
+  inventory.wood = 16;
   const state = { player: { x: 4, y: 4 }, inventory, placedObjects: [trap], worldTime: 90 };
   const result = collectCrabTrap(state, trap);
   assert.equal(result.reason, "inventory_full");
@@ -987,7 +987,7 @@ test("cave and suitcase rewards are one-time and stay available when backpack is
   const island = createIsland(1847);
   const cave = island.landmarks.find((point) => point.type === "cave");
   const suitcase = island.landmarks.find((point) => point.type === "suitcase");
-  const inventory = createInventory(); inventory.wood = 8;
+  const inventory = createInventory(); inventory.wood = 16;
   const state = { island, player: { x: cave.x, y: cave.y }, inventory,
     discoveredLandmarks: new Set(), lootedLandmarks: new Set() };
   discoverNearbyLandmarks(state);
@@ -997,7 +997,7 @@ test("cave and suitcase rewards are one-time and stay available when backpack is
   assert.deepEqual(searchLandmark(state, cave), { ok: true, reward: { stone: 2, fiber: 2 } });
   assert.equal(searchLandmark(state, cave).reason, "already_looted");
   state.player = { x: suitcase.x, y: suitcase.y }; discoverNearbyLandmarks(state);
-  inventory.wood = 8;
+  inventory.wood = 16;
   assert.equal(searchLandmark(state, suitcase).reason, "inventory_full");
   assert.equal(state.lootedLandmarks.has(suitcase.id), false);
 });
@@ -1077,7 +1077,7 @@ test("camp supply cache remains untouched when the backpack is too full", () => 
   inventory.wood = 12;
   const state = { island, inventory, lootedLandmarks: new Set() };
   assert.equal(searchLandmark(state, camp).reason, "inventory_full");
-  assert.equal(inventory.wood, 5);
+  assert.equal(inventory.wood, 12);
   assert.equal(state.lootedLandmarks.has(camp.id), false);
 });
 
@@ -1117,7 +1117,7 @@ test("wreck keeps its reward when the backpack has less than 3 kg free", () => {
     lootedLandmarks: new Set()
   };
   assert.equal(searchWreck(state, landmark).reason, "inventory_full");
-  assert.equal(inventory.wood, 6);
+  assert.equal(inventory.wood, 14);
   assert.equal(state.lootedLandmarks.has(landmark.id), false);
 });
 
@@ -1333,7 +1333,7 @@ test("bulk withdrawal respects backpack weight and leaves the remainder in chest
   const result = transferAllFromStorage(state, chest);
   assert.equal(result.ok, true);
   assert.equal(result.total, 3);
-  assert.equal(inventory.wood, 6);
+  assert.equal(inventory.wood, 14);
   assert.equal(inventory.stone, 1);
   assert.equal(inventory.fiber, 2);
   assert.equal(chest.storage.stone, 3);
