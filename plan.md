@@ -468,3 +468,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Celý rad sa potvrdí jedným tlačidlom; tlačidlo je aktívne len keď sú všetky diely platné a súčet materiálov postačuje.
 - [x] Renderer zobrazuje zelené/červené náhľady všetkých dielov radu.
 - [ ] Android akceptácia presného ťahania, náhľadu a potvrdenia zostáva otvorená.
+
+
+### M2.1 — materiálový vizuálny pass stavebných dielov
+- [x] Podlahy majú hrúbku, bočné plochy, samostatné dosky, švy a viditeľné klince.
+- [x] Steny majú nosné stĺpiky, spodný prah a vrstvené drevené dosky.
+- [x] Dvere majú čitateľnú výplň, pántovú/otvorenú polohu a kľučku.
+- [x] Strechy majú samostatné vrstvy a zostávajú priesvitné pri hráčovi pod strechou.
+- [x] Vykresľovanie používa stabilné poradie vrstiev podlaha → stena/dvere → truhlica → strecha.
+- [ ] Android vizuálna kontrola materiálov, mierky a prekrytia zostáva otvorená.
