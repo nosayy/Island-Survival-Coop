@@ -28,6 +28,8 @@ export function createIsland(seed = 1847, size = 38) {
 
       if (beach && roll > .91) {
         resources.push({ id: resources.length, x, y, type: roll > .99 ? "coconut" : roll > .96 ? "driftwood" : "wood", amount: 1 });
+      } else if (!beach && roll > .94 && roll <= .965) {
+        resources.push({ id: resources.length, x, y, type: "wood", amount: 2, requiresTool: "stone_axe" });
       } else if (!beach && roll > .965) {
         resources.push({ id: resources.length, x, y, type: "stone", amount: 1 });
       } else if (!beach && roll < .018) {
