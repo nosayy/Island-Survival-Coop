@@ -183,7 +183,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
     island: { seed: 1847 }, collected: new Set(), groundItems: [],
     placedObjects: [
       { id: "placed-1", type: "campfire", x: 18, y: 18 },
-      { id: "placed-2", type: "raft", x: 17, y: 18, heading: { x: 1, y: 0 } }
+      { id: "placed-2", type: "raft", size: 2, x: 17, y: 18, heading: { x: 1, y: 0 } }
     ],
     tutorial: { crafted: [] }, worldTime: 0
   };
@@ -270,7 +270,7 @@ test("save/load migrates version 7 saves and initializes empty chest storage", (
 
 
 test("save/load preserves active raft boarding state and raft heading", () => {
-  const raft = { id: "placed-5", type: "raft", x: 20.25, y: 18.5, heading: { x: 0, y: -1 } };
+  const raft = { id: "placed-5", type: "raft", size: 3, x: 20.25, y: 18.5, heading: { x: 0, y: -1 } };
   const state = {
     player: createPlayer(), inventory: createInventory(),
     island: { seed: 1847 }, collected: new Set(), placedObjects: [raft],
@@ -290,4 +290,20 @@ test("save/load clears invalid active raft references", () => {
     activeRaftId: "placed-1"
   }));
   assert.equal(loadGame().activeRaftId, null);
+});
+
+
+test("save/load preserves 3x3 raft expansion and migrates older rafts as 2x2", () => {
+  const raft = { id: "placed-31", type: "raft", size: 3, x: 10, y: 11, heading: { x: 0, y: 1 } };
+  const state = {
+    player: createPlayer(), inventory: createInventory(),
+    island: { seed: 1847 }, collected: new Set(), placedObjects: [raft]
+  };
+  assert.equal(saveGame(state), true);
+  assert.equal(loadGame().placedObjects[0].size, 3);
+  installStorage(JSON.stringify({
+    version: 9, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, placedObjects: [{ id: "placed-2", type: "raft", x: 10, y: 11 }]
+  }));
+  assert.equal(loadGame().placedObjects[0].size, 2);
 });
