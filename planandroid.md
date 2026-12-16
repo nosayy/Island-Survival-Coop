@@ -1381,3 +1381,11 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] Skontrolovať FPS pri vypnutom stress teste; nový vizuál sa musí posudzovať oddelene od 2 000 pohyblivých entít.
 - [ ] Až po tomto teste znovu spustiť 500 a 2 000 stress scenáre.
 - Poznámka: fyzické Android potvrdenie zostáva nezaškrtnuté, automatické screenshoty sú len Chromium.
+
+
+## Engine Lab — štartovací tábor a herné stavby
+- [ ] Skontrolovať zobrazenie prístrešku, pracovného stola, truhlice, ohniska, zberača vody, sušiaka a plte.
+- [ ] Skontrolovať mierku a rozostupy, aby sa stavby neprekrývali.
+- [ ] Obísť stavby postavou a potvrdiť kolízie.
+- [ ] Skontrolovať stavby pri zoomovaní a pohybe kamery.
+- Poznámka: vizuálne prototypy nie sú zatiaľ funkčnými crafting/storage/survival systémami.

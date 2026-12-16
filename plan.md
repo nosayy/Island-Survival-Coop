@@ -932,3 +932,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Automatické screenshoty po deployi vizuálne skontrolovať na celom ostrove; fyzický Android vzhľad a výkon čaká na používateľa.
 - [ ] Ďalší environment pass: výraznejšie horské siluety/skalné steny, hustejšie pobrežné detaily, vodopádové a hmlové efekty až po vizuálnej kontrole základnej scény.
 - Poznámka: tento blok pridáva prvú čitateľnú vrstvu prírodných objektov, nie finálny schválený vizuál hry. Engine Lab zostáva technickým prototypom.
+
+
+## Engine Lab — E3.2 funkčný tábor a herné stavby (2026-12-16)
+
+- [x] Pridaná vizuálna sada: prístrešok, pracovný stôl, truhlica, ohnisko, zberač dažďovej vody, sušiak a plť.
+- [x] Stavby sa deterministicky umiestňujú do vhodných dlaždíc okolo štartovacieho hráča; plť hľadá piesok/plytčinu, ostatné stavby trávu.
+- [x] Stavby majú samostatné predgenerované Canvas sprity a spoločnú vykresľovaciu cestu.
+- [x] Stavby majú box collision footprinty a vstupujú do SpatialGrid.
+- [ ] Vizuálne doladiť mierku a rozostupy podľa screenshotov po deployi; fyzické Android potvrdenie čaká.
+- Poznámka: ide o prototypy Engine Lab; zatiaľ nie sú pripojené na crafting, inventár, skladovanie, výrobu vody/jedla ani save/load hlavnej hry.

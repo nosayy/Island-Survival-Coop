@@ -120,6 +120,7 @@ export class Canvas2DRenderer {
 
   drawSprite(name,x,y,scale,width,height){const sprite=this.sprites?.get(name);if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-width*n/2,y-height*n,width*n,height*n)}this.lastDrawCount++}
   drawTree(x,y,scale=1){this.drawSprite("tree",x,y,scale,64,78)}
+  drawBuilding(name,x,y,scale=1,width=64,height=56){this.drawSprite(name,x,y,scale,width,height)}
   drawPalm(x,y,scale=1){this.drawSprite("palm",x,y,scale,68,82)}
   drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,52,36)}
   drawFern(x,y,scale=1){this.drawSprite("fern",x,y,scale,42,44)}

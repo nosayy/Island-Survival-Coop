@@ -97,6 +97,27 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   let playerX = width / 2, playerY = height / 2;
   while (island.getTile(playerX, playerY)?.material === "water" && playerX > 2) playerX -= 1;
   const player = new Player(playerX, playerY, island.getTile(playerX, playerY)?.elevation ?? 0);
+  const campSpecs = [
+    ["shelter",playerX-4,playerY-2,1.05,1.65,1.15],["workbench",playerX+2,playerY-3,.9,.95,.55],
+    ["chest",playerX+4,playerY-1,.9,.55,.45],["campfire",playerX-1,playerY+2,.9,.5,.5],
+    ["collector",playerX+4,playerY+3,.9,.75,.75],["drying-rack",playerX-4,playerY+4,.9,1,.45],
+    ["raft",playerX-1,playerY+7,.9,1.8,.9]
+  ];
+  const campObjects=[];
+  for(const [type,targetX,targetY,scale,footprintW,footprintH] of campSpecs){
+    let chosen=null,best=Infinity;
+    for(let radius=0;radius<=5&&!chosen;radius++)for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){
+      if(Math.max(Math.abs(ox),Math.abs(oy))!==radius)continue;
+      const x=Math.round(targetX+ox),y=Math.round(targetY+oy),tile=island.getTile(x,y);
+      if(!tile||(type==="raft"?!["sand","shallow"].includes(tile.material):tile.material!=="grass"))continue;
+      const occupied=objects.some(o=>Math.abs(o.x-(x+.5))<1.1&&Math.abs(o.y-(y+.5))<1.1)||campObjects.some(o=>Math.abs(o.x-(x+.5))<1.6&&Math.abs(o.y-(y+.5))<1.6);
+      if(occupied)continue;
+      const score=Math.hypot(x-targetX,y-targetY);
+      if(score<best){best=score;chosen={type,x:x+.5,y:y+.5,elevation:tile.elevation,scale,footprintW,footprintH}}
+    }
+    if(chosen){campObjects.push(chosen);objects.push(chosen)}
+  }
+
   const spatialGrid = new SpatialGrid({ cellSize: 4 });
   const staticEntities = [], dynamicEntities = [], stressStaticEntities = [];
   const renderables = objects.map(object => ({
@@ -105,7 +126,8 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     pivotWorldY: object.y,
     elevation: object.elevation,
     sortDepth: object.x + object.y,
-    collisionShape: "circle",
+    collisionShape: object.footprintW ? "box" : "circle",
+    collisionWidth: object.footprintW ?? 0, collisionHeight: object.footprintH ?? 0,
     collisionRadius: (object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" ? 0.28 : 0.18) * object.scale,
     scale: object.scale, solid: true
   }));

@@ -333,7 +333,7 @@ function draw(timestamp) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const screen = camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
-    const visualPad = ["tree","palm","rock","bush","fern"].includes(entity.type) ? 48 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
+    const visualPad = ["tree","palm","rock","bush","fern","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type) ? 58 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
     if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
     else if (entity.type === "palm") renderer.drawPalm(screen.x, screen.y, entity.scale);
@@ -341,6 +341,10 @@ function draw(timestamp) {
     else if (entity.type === "fern") renderer.drawFern(screen.x, screen.y, entity.scale);
     else if (entity.type === "rock") renderer.drawRock(screen.x, screen.y, entity.scale);
     else if (entity.type === "test-entity") renderer.drawTestEntity(screen.x, screen.y, entity.phase);
+    else if (["shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)) {
+      const dims={shelter:[112,92],workbench:[64,48],chest:[48,38],campfire:[52,42],collector:[62,66],"drying-rack":[70,58],raft:[96,66]}[entity.type];
+      renderer.drawBuilding(entity.type,screen.x,screen.y,entity.scale,...dims);
+    }
     else if (entity.type === "wall") renderer.drawWall(screen.x, screen.y);
     else if (entity.type === "player") renderer.drawPlayer(screen.x, screen.y, scene.player.terrain, scene.player.rippleTime);
     visibleEntityCount += 1;

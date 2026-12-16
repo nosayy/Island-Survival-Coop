@@ -88,3 +88,17 @@ test("engine lab builds a dense deterministic island decoration layer", () => {
   assert.ok(a.renderables.some(item => item.type === "palm"));
   assert.ok(a.renderables.some(item => item.type === "bush"));
 });
+
+
+test("starter camp contains game-relevant structures with collision footprints", () => {
+  const scene = createEngineLabScene({ seed: 1847, width: 64, height: 64 });
+  const expected = ["shelter","workbench","chest","campfire","collector","drying-rack","raft"];
+  for (const type of expected) {
+    const object = scene.objects.find(item => item.type === type);
+    assert.ok(object, "missing starter-camp structure: " + type);
+    const entity = scene.renderables.find(item => item.type === type);
+    assert.ok(entity?.solid, type + " should participate in collision");
+    assert.equal(entity.collisionShape, "box");
+    assert.ok(entity.collisionWidth > 0 && entity.collisionHeight > 0);
+  }
+});
