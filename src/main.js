@@ -10,7 +10,9 @@ import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
-import { placeInventoryObject } from "./systems/placement.js";\nimport { placeBuildingPiece } from "./systems/building.js";
+import { placeInventoryObject } from "./systems/placement.js";
+import { getBuildingPreview, placeBuildingPiece } from "./systems/building.js";
+import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
 
@@ -25,7 +27,9 @@ const state = {
   hotbar: saved?.hotbar ?? createHotbar(),
   collected: new Set(saved?.collected ?? []),
   groundItems: saved?.groundItems ?? [],
-  placedObjects: saved?.placedObjects ?? [],\n  buildings: saved?.buildings ?? [],\n  nextBuildingId: 1,
+  placedObjects: saved?.placedObjects ?? [],
+  buildings: saved?.buildings ?? [],
+  nextBuildingId: 1,
   discoveredLandmarks: new Set(saved?.discoveredLandmarks ?? []),
   lootedLandmarks: new Set(saved?.lootedLandmarks ?? []),
   nextPlacedObjectId: 1,
@@ -67,7 +71,11 @@ const toast = (message) => {
 
 let lastContextTargetKey = null;
 let selectedInventoryItem = null;
-let activeHotbarSlot = 0;\nlet buildMode = false;\nlet selectedBuildingType = "foundation";\nlet buildingRotation = 0;\nlet buildPreview = null;
+let activeHotbarSlot = 0;
+let buildMode = false;
+let selectedBuildingType = "foundation";
+let buildingRotation = 0;
+let buildPreview = null;
 
 const ITEM_ICONS = {
   wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿",
@@ -429,7 +437,7 @@ const BUILDING_ERRORS = {
 
 function updateBuildingPreview(x, y) {
   const result = getBuildingPreview(state, selectedBuildingType, x, y, buildingRotation);
-  buildPreview = { ...result, type: selectedBuildingType };
+  buildPreview = { ...result, type: selectedBuildingType };\n  state.buildPreview = buildPreview;
   const info = document.querySelector("#build-info");
   if (!info) return;
   const cost = result.cost?.wood ?? 0;
@@ -447,7 +455,7 @@ function setBuildMode(enabled) {
     updateBuildingPreview(state.player.x, state.player.y);
     toast("Stavebný režim: vyber diel a ťukni na miesto v dosahu.");
   } else {
-    buildPreview = null;
+    buildPreview = null;\n    state.buildPreview = null;
   }
 }
 
