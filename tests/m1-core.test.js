@@ -1825,6 +1825,40 @@ test("island overview map draws terrain, discovered landmarks and player positio
   assert.equal(drawIslandMap(ctx, null, null), false);
 });
 
+test("island map view supports touch panning and bounded zoom", () => {
+  const positions = [];
+  const ctx = {
+    canvas: { width: 100, height: 100 },
+    clearRect() {},
+    fillRect() {},
+    beginPath() {},
+    arc(x, y) { positions.push({ x, y }); },
+    fill() {},
+    stroke() {},
+    setLineDash() {}
+  };
+  const island = {
+    size: 2,
+    tiles: [
+      { x: 0, y: 0, type: "grass" },
+      { x: 1, y: 0, type: "sand" },
+      { x: 0, y: 1, type: "rock" },
+      { x: 1, y: 1, type: "water" }
+    ],
+    landmarks: []
+  };
+  assert.equal(drawIslandMap(ctx, island, { x: .5, y: .5 }), true);
+  const centered = positions.at(-1);
+  assert.deepEqual(centered, { x: 25, y: 25 });
+  assert.equal(drawIslandMap(ctx, island, { x: .5, y: .5 }, new Set(), false, { panX: 20, panY: -10 }), true);
+  assert.deepEqual(positions.at(-1), { x: 45, y: 15 });
+  assert.equal(drawIslandMap(ctx, island, { x: .5, y: .5 }, new Set(), false, { zoom: 2 }), true);
+  assert.deepEqual(positions.at(-1), { x: 0, y: 0 });
+  assert.equal(drawIslandMap(ctx, island, { x: .5, y: .5 }, new Set(), false, { zoom: 9, panX: 9999, panY: -9999 }), true);
+  assert.ok(positions.at(-1).x >= -100 && positions.at(-1).x <= 100);
+  assert.ok(positions.at(-1).y >= -100 && positions.at(-1).y <= 100);
+});
+
 test("reinforced building upgrades preserve piece identity and position", () => {
   const state = { island: createIsland(1847), player: { x: 18, y: 18 }, inventory: createInventory(), buildings: [], nextBuildingId: 1 };
   state.inventory.wood = 20;
