@@ -760,107 +760,175 @@ export function render(ctx, canvas, state) {
       ctx.stroke();
       ctx.fillStyle = "#e4c17e";
       ctx.fillRect(x - 2, y - 1, 4, 5);
-    } else if (piece.type === "roof") {
-      const playerInside = Math.round(state.player.x) === piece.x && Math.round(state.player.y) === piece.y;
-      ctx.globalAlpha = playerInside ? 0.18 : 0.86;
-      ctx.fillStyle = "#60452f";
-      ctx.strokeStyle = "#d5b17c";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(...corners[0]);
-      for (let i = 1; i < corners.length; i += 1) ctx.lineTo(...corners[i]);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // Individual thatch/wood courses make the roof read as a built surface.
-      ctx.strokeStyle = "#9c744b";
-      ctx.lineWidth = 3;
-      for (let row = -1; row <= 1; row += 1) {
-        ctx.beginPath();
-        ctx.moveTo(x - 20 + row * 5, y - 8 + row * 5);
-        ctx.lineTo(x + 20 + row * 5, y + 8 + row * 5);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = "#e0bd8e";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(...corners[0]); ctx.lineTo(...corners[2]);
-      ctx.moveTo(...corners[1]); ctx.lineTo(...corners[3]);
-      ctx.stroke();
     } else {
       const edge = piece.rotation;
       const start = corners[edge];
       const end = corners[(edge + 1) % 4];
       const isDoor = piece.type === "door";
       const reinforced = !isDoor && piece.upgradeLevel === 2;
-      const height = isDoor ? 19 : 25;
+      const height = isDoor ? 29 : 34;
+      const topStart = [start[0], start[1] - height];
+      const topEnd = [end[0], end[1] - height];
       const midX = (start[0] + end[0]) / 2;
       const midY = (start[1] + end[1]) / 2;
 
-      // Heavy lower sill and upright posts.
-      ctx.lineCap = "round";
-      ctx.strokeStyle = reinforced ? "#303b42" : "#493326";
-      ctx.lineWidth = 10;
-      ctx.beginPath(); ctx.moveTo(start[0], start[1]); ctx.lineTo(end[0], end[1]); ctx.stroke();
-      ctx.strokeStyle = reinforced ? "#87959c" : "#b17d4d";
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(start[0], start[1] - height); ctx.lineTo(end[0], end[1] - height); ctx.stroke();
-      ctx.strokeStyle = "#d1a477";
+      // A real vertical panel replaces the old thin edge-only wall strokes.
+      ctx.lineJoin = "round";
+      ctx.fillStyle = reinforced ? "#65747a" : "#805333";
+      ctx.strokeStyle = "#3e3027";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(...start); ctx.lineTo(...end);
+      ctx.lineTo(...topEnd); ctx.lineTo(...topStart);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      for (let plank = 1; plank < 5; plank += 1) {
+        const t = plank / 5;
+        const bx = start[0] + (end[0] - start[0]) * t;
+        const by = start[1] + (end[1] - start[1]) * t;
+        ctx.strokeStyle = plank % 2 ? "#b17b49" : "#68452f";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx, by - 2); ctx.lineTo(bx, by - height + 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(232, 190, 132, 0.62)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(bx + 1, by - 5); ctx.lineTo(bx + 1, by - height + 5); ctx.stroke();
+      }
+
+      ctx.strokeStyle = reinforced ? "#aebbc0" : "#d0a06a";
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(start[0], start[1]); ctx.lineTo(start[0], start[1] - height);
-      if (!isDoor || piece.open !== true) {
-        ctx.moveTo(end[0], end[1]); ctx.lineTo(end[0], end[1] - height);
-      }
+      ctx.moveTo(...start); ctx.lineTo(...topStart);
+      ctx.moveTo(...end); ctx.lineTo(...topEnd);
+      ctx.moveTo(...topStart); ctx.lineTo(...topEnd);
       ctx.stroke();
+      ctx.strokeStyle = "#4d3829";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(start[0], start[1] - 8); ctx.lineTo(end[0], end[1] - 8); ctx.stroke();
 
       if (isDoor) {
+        ctx.fillStyle = "#2c2922";
+        ctx.beginPath();
+        ctx.moveTo(start[0] + 5, start[1] - 3);
+        ctx.lineTo(end[0] - 5, end[1] - 3);
+        ctx.lineTo(end[0] - 5, end[1] - height + 4);
+        ctx.lineTo(start[0] + 5, start[1] - height + 4);
+        ctx.closePath(); ctx.fill();
         if (piece.open === true) {
-          ctx.strokeStyle = "#855a37";
-          ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(start[0], start[1] - height); ctx.lineTo(midX - 5, midY - height); ctx.stroke();
-        } else {
-          ctx.fillStyle = "#95683f";
-          ctx.strokeStyle = "#e0bd8e";
-          ctx.lineWidth = 1.5;
+          ctx.fillStyle = "#98663d"; ctx.strokeStyle = "#e0bd8e"; ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.moveTo(start[0] + 3, start[1] - height + 2);
-          ctx.lineTo(end[0] - 3, end[1] - height + 2);
-          ctx.lineTo(end[0] - 3, end[1] - 3);
-          ctx.lineTo(start[0] + 3, start[1] - 3);
+          ctx.moveTo(start[0] + 5, start[1] - height + 4);
+          ctx.lineTo(start[0] + 11, start[1] - height + 4);
+          ctx.lineTo(start[0] + 11, start[1] - 4);
+          ctx.lineTo(start[0] + 5, start[1] - 4);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = "#6d492e";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(midX, midY - height + 3); ctx.lineTo(midX, midY - 3); ctx.stroke();
-          ctx.fillStyle = "#f0d092";
-          ctx.beginPath(); ctx.arc(midX + (edge === 0 || edge === 2 ? 3 : -3), midY - height / 2, 2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = "#98663d"; ctx.strokeStyle = "#e0bd8e"; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(start[0] + 7, start[1] - 5);
+          ctx.lineTo(end[0] - 7, end[1] - 5);
+          ctx.lineTo(end[0] - 7, end[1] - height + 6);
+          ctx.lineTo(start[0] + 7, start[1] - height + 6);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#68452f"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(midX, midY - height + 7); ctx.lineTo(midX, midY - 6); ctx.stroke();
+          ctx.fillStyle = "#f0d092"; ctx.beginPath();
+          ctx.arc(midX + (edge === 0 || edge === 2 ? 3 : -3), midY - height / 2, 2, 0, Math.PI * 2); ctx.fill();
         }
       } else {
-        // Three timber courses with small end-grain highlights.
-        for (let row = 1; row <= 3; row += 1) {
-          const offset = (height / 4) * row;
-          ctx.strokeStyle = reinforced ? (row % 2 ? "#68777f" : "#87959c") : (row % 2 ? "#9a6d43" : "#aa7b4e");
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(start[0] + 2, start[1] - offset);
-          ctx.lineTo(end[0] - 2, end[1] - offset);
-          ctx.stroke();
-          ctx.strokeStyle = "rgba(232, 194, 143, 0.62)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(start[0] + 4, start[1] - offset - 1);
-          ctx.lineTo(end[0] - 4, end[1] - offset - 1);
-          ctx.stroke();
-        }
+        ctx.strokeStyle = "rgba(61, 43, 30, 0.78)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(start[0] + 8, start[1] - 9); ctx.lineTo(end[0] - 8, end[1] - height + 9);
+        ctx.moveTo(start[0] + 8, start[1] - height + 9); ctx.lineTo(end[0] - 8, end[1] - 9);
+        ctx.stroke();
       }
-      ctx.strokeStyle = "#e6c594";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(start[0] + 2, start[1] - height + 2);
-      ctx.lineTo(end[0] - 2, end[1] - height + 2);
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(239, 204, 151, 0.78)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(...topStart); ctx.lineTo(...topEnd); ctx.stroke();
     }
     ctx.restore();
   }
 
+
+  // Render each connected roof footprint as one continuous raised thatch canopy.
+  const roofPieces = orderedBuildings.filter((piece) => piece.type === "roof");
+  const roofByCell = new Map(roofPieces.map((piece) => [piece.x + "," + piece.y, piece]));
+  const visitedRoofCells = new Set();
+  for (const seed of roofPieces) {
+    const seedKey = seed.x + "," + seed.y;
+    if (visitedRoofCells.has(seedKey)) continue;
+    const queue = [seed];
+    const group = [];
+    visitedRoofCells.add(seedKey);
+    while (queue.length) {
+      const current = queue.shift();
+      group.push(current);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const key = (current.x + dx) + "," + (current.y + dy);
+        const next = roofByCell.get(key);
+        if (next && !visitedRoofCells.has(key)) {
+          visitedRoofCells.add(key);
+          queue.push(next);
+        }
+      }
+    }
+    const minX = Math.min(...group.map((p) => p.x));
+    const maxX = Math.max(...group.map((p) => p.x));
+    const minY = Math.min(...group.map((p) => p.y));
+    const maxY = Math.max(...group.map((p) => p.y));
+    const worldCorners = [
+      [minX - 0.5, minY - 0.5], [maxX + 0.5, minY - 0.5],
+      [maxX + 0.5, maxY + 0.5], [minX - 0.5, maxY + 0.5]
+    ];
+    const corners = worldCorners.map(([wx, wy]) => {
+      const p = toScreen(wx, wy); return [p.x + offsetX, p.y + offsetY];
+    });
+    const center = toScreen((minX + maxX) / 2, (minY + maxY) / 2);
+    const cx = center.x + offsetX;
+    const cy = center.y + offsetY;
+    const span = Math.max(maxX - minX + 1, maxY - minY + 1);
+    const peak = [cx, cy - 25 - span * 9];
+    const inside = group.some((p) => Math.round(state.player.x) === p.x && Math.round(state.player.y) === p.y);
+    const alpha = inside ? 0.17 : 0.95;
+    const faceColors = ["#9a6037", "#80502f", "#70452d", "#8b5734"];
+    const thatchColors = ["#c18a50", "#a87543", "#96633a", "#b47d48"];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = "rgba(22, 24, 19, 0.42)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 7;
+    for (let face = 0; face < 4; face += 1) {
+      const a = corners[face];
+      const b = corners[(face + 1) % 4];
+      ctx.fillStyle = faceColors[face];
+      ctx.strokeStyle = "#4e3829";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...peak); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    for (let face = 0; face < 4; face += 1) {
+      const a = corners[face]; const b = corners[(face + 1) % 4];
+      for (let row = 1; row <= 5; row += 1) {
+        const t = row / 6; const inset = 1 - t;
+        ctx.strokeStyle = thatchColors[face];
+        ctx.globalAlpha = alpha * (0.66 - row * 0.05);
+        ctx.lineWidth = Math.max(1.2, 3.2 - row * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(a[0] * inset + peak[0] * t + 2, a[1] * inset + peak[1] * t + 1);
+        ctx.lineTo(b[0] * inset + peak[0] * t - 2, b[1] * inset + peak[1] * t + 1);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = "#493426"; ctx.lineWidth = 5; ctx.lineJoin = "round";
+    ctx.beginPath();
+    corners.forEach(([px, py], index) => index ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+    ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = "#d1a06a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - 3, peak[1] + 2); ctx.lineTo(cx + 3, peak[1] + 2); ctx.stroke();
+    ctx.restore();
+  }
   if (state.buildUpgradePreview) {
     const point = toScreen(state.buildUpgradePreview.x, state.buildUpgradePreview.y);
     ctx.save(); ctx.strokeStyle = state.buildUpgradePreview.valid ? "#8ff0b2" : "#f28d7e";
