@@ -158,12 +158,14 @@ test("save/load preserves hotbar assignments and migrates older saves to four em
 test("save/load preserves discovered and looted landmarks and filters invalid IDs", () => {
   const state = {
     player: createPlayer(), inventory: createInventory(), island: { seed: 1847 },
-    collected: new Set(), groundItems: [], placedObjects: [], worldTime: 20,
-    discoveredLandmarks: new Set(["wreck-1", "lookout-1", "camp-1", "cache-1", "invalid"]), lootedLandmarks: new Set(["wreck-1", "camp-1", "cache-1"])
+    collected: new Set(), groundItems: [], placedObjects: [], worldTime: 20, mapClue: true,
+    discoveredLandmarks: new Set(["wreck-1", "lookout-1", "camp-1", "cache-1", "cave-1", "map-1", "suitcase-1", "invalid"]),
+    lootedLandmarks: new Set(["wreck-1", "camp-1", "cache-1", "map-1", "invalid"])
   };
   assert.equal(saveGame(state), true);
-  assert.deepEqual(loadGame().discoveredLandmarks, ["wreck-1", "lookout-1", "camp-1", "cache-1"]);
-  assert.deepEqual(loadGame().lootedLandmarks, ["wreck-1", "camp-1", "cache-1"]);
+  assert.deepEqual(loadGame().discoveredLandmarks, ["wreck-1", "lookout-1", "camp-1", "cache-1", "cave-1", "map-1", "suitcase-1"]);
+  assert.deepEqual(loadGame().lootedLandmarks, ["wreck-1", "camp-1", "cache-1", "map-1"]);
+  assert.equal(loadGame().mapClue, true);
 });
 
 test("save/load sanitizes invalid and duplicate hotbar assignments", () => {
