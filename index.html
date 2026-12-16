@@ -70,10 +70,10 @@
     </section>
     <div id="moodles" class="moodles" hidden aria-label="Varovania stavu postavy"></div>
     <section class="needs" aria-label="Stav postavy">
-      <div><label for="health">HP</label><progress id="health" max="100" value="100"></progress></div>
-      <div><label for="hunger">HLAD</label><progress id="hunger" max="100" value="100"></progress></div>
-      <div><label for="thirst">SMÄD</label><progress id="thirst" max="100" value="100"></progress></div>
-      <div><label for="temperature">TEPLOTA</label><progress id="temperature" max="100" value="75"></progress></div>
+      <div class="need-health"><label for="health">ZDRAVIE <output id="health-value">100%</output></label><progress id="health" max="100" value="100"></progress></div>
+      <div class="need-hunger"><label for="hunger">HLAD <output id="hunger-value">100%</output></label><progress id="hunger" max="100" value="100"></progress></div>
+      <div class="need-thirst"><label for="thirst">SMÄD <output id="thirst-value">100%</output></label><progress id="thirst" max="100" value="100"></progress></div>
+      <div class="need-temperature"><label for="temperature">TEPLOTA <output id="temperature-value">25 °C</output></label><progress id="temperature" max="100" value="75"></progress></div>
     </section>
     <div id="toast" role="status" aria-live="polite"></div>
     <section id="inventory-screen" class="inventory-screen" hidden aria-label="Inventár">
