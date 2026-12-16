@@ -76,6 +76,23 @@ export function render(ctx, canvas, state) {
     ctx.restore();
   }
 
+  for (const item of state.groundItems || []) {
+    const point = toScreen(item.x, item.y);
+    const x = point.x + offsetX;
+    const y = point.y + offsetY;
+    if (x < -40 || y < -40 || x > width + 40 || y > height + 40) continue;
+    ctx.save();
+    ctx.fillStyle = "#182b30";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 3, 10, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d9c99b";
+    ctx.fillRect(x - 6, y - 9, 12, 10);
+    ctx.fillStyle = "#6b5034";
+    ctx.fillRect(x - 6, y - 9, 12, 3);
+    ctx.restore();
+  }
+
   ctx.save();
   ctx.translate(width / 2, height / 2);
   ctx.fillStyle = "#0005";

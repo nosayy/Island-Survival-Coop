@@ -74,3 +74,39 @@ test("storage failures are reported without crashing the game", () => {
   }), false);
   assert.equal(loadGame(), null);
 });
+
+
+test("save/load preserves dropped ground items and accepts legacy version 1 saves", () => {
+  const read = installStorage();
+  const state = {
+    player: createPlayer(), inventory: createInventory(),
+    island: { seed: 1847 }, collected: new Set(), worldTime: 20,
+    groundItems: [{ id: "drop-3", type: "wood", amount: 2, x: 4.5, y: 6 }]
+  };
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.deepEqual(loaded.groundItems, state.groundItems);
+  assert.equal(JSON.parse(read()).version, 2);
+
+  installStorage(JSON.stringify({
+    version: 1, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], worldTime: 0
+  }));
+  const legacy = loadGame();
+  assert.deepEqual(legacy.groundItems, []);
+});
+
+test("save/load rejects malformed dropped ground item records", () => {
+  installStorage(JSON.stringify({
+    version: 2, groundItems: [
+      { id: "ok", type: "wood", amount: 1, x: 1, y: 1 },
+      { id: "bad-type", type: "unknown", amount: 1, x: 1, y: 1 },
+      { id: "bad-amount", type: "wood", amount: -2, x: 1, y: 1 },
+      { id: "bad-position", type: "wood", amount: 1, x: NaN, y: 1 }
+    ]
+  }));
+  const loaded = loadGame();
+  assert.deepEqual(loaded.groundItems, [
+    { id: "ok", type: "wood", amount: 1, x: 1, y: 1 }
+  ]);
+});

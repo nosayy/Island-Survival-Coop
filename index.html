@@ -16,6 +16,7 @@
       <div class="status">
         <span id="daytime">DEŇ 1 · 08:00</span>
         <span id="weather">JASNO</span>
+        <button id="inventory-open" class="small-button">Batoh</button>
         <button id="save-button" class="small-button">Uložiť</button>
       </div>
     </header>
@@ -26,13 +27,28 @@
       <div><label>TEPLOTA</label><progress id="temperature" max="100" value="75"></progress></div>
     </section>
     <div id="toast" role="status" aria-live="polite"></div>
-    <section class="inventory-panel">
-      <div class="panel-heading"><span>INVENTÁR</span><span id="weight">0 / 8 kg</span></div>
-      <div id="inventory" class="inventory"></div>
-      <div class="craft-row">
-        <button data-recipe="stone_axe">Kamenná sekera</button>
-        <button data-recipe="campfire">Ohnisko</button>
-        <button data-recipe="raft">Plť 2×2</button>
+    <section id="inventory-screen" class="inventory-screen" hidden aria-label="Inventár">
+      <div class="inventory-window">
+        <header class="inventory-header">
+          <div><b>VÝBAVA A OKOLIE</b><small>Predmety presunieš jedným ťuknutím</small></div>
+          <button id="inventory-close" class="small-button" aria-label="Zavrieť inventár">Zavrieť ✕</button>
+        </header>
+        <div class="inventory-columns">
+          <section class="inventory-column nearby-column">
+            <div class="column-heading"><b>OKOLIE</b><span id="nearby-count">0 predmetov</span></div>
+            <button id="take-useful" class="take-useful">Zobrať užitočné</button>
+            <div id="nearby-items" class="item-list"></div>
+          </section>
+          <section class="inventory-column bag-column">
+            <div class="column-heading"><b>MÔJ BATOH</b><span id="weight">0 / 8 kg</span></div>
+            <div id="inventory" class="item-list"></div>
+            <div class="craft-row">
+              <button data-recipe="stone_axe">Vyrobiť: Kamenná sekera</button>
+              <button data-recipe="campfire">Vyrobiť: Ohnisko</button>
+              <button data-recipe="raft">Vyrobiť: Plť 2×2</button>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
     <nav class="hotbar" aria-label="Rýchly panel">

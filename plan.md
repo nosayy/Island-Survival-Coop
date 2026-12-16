@@ -90,7 +90,7 @@ Tento súbor je živý plán implementácie. Obsahuje kompletný rozsah hry, roz
 - [ ] Samostatné tlačidlo Stealth; v stealth režime zobraziť kužele dohľadu a hluku.
 - [x] Tlačidlo Úskok: krátky pohyb v smere joysticku alebo posledného smeru pohľadu s cooldownom.
 - [x] Spodný hotbar má presne 4 veľké sloty; výber slotu je dotykový (použitie potiahnutím nahor zostáva otvorené).
-- [ ] One-Tap Smart Inventory: rozdelenie 50/50, veľké karty, presun jedným ťuknutím, bez povinného drag-and-drop.
+- [x] One-Tap Smart Inventory: rozdelenie 50/50, veľké karty, presun jedným ťuknutím, bez povinného drag-and-drop; vyzdvihnutie, položenie a hromadné „Zobrať užitočné“.
 - [ ] Smart Crafting: 4 kategórie, dostupné recepty navrchu a čerpanie surovín z otvorených truhlíc v dosahu pracovného stola.
 - [ ] Ghost Placement so zeleným/červeným náhľadom stavby a potvrdením jedným ťuknutím.
 - [ ] Vizuálny zvukový radar s farebným rozlíšením predátora, plachej zveri a rýb.
@@ -155,9 +155,9 @@ Pravidlo progresie: predchádzajúci stupeň plavidla sa prestavuje na ďalší;
 - [ ] Haptická odozva pri zásahu, napnutí luku, nebezpečenstve v tme a náraze lode; musí byť voliteľná a rešpektovať podporu zariadenia.
 
 ### One-Tap Smart Inventory
-- [ ] Obrazovka rozdelená 50/50: okolie/truhlica/úlovok a batoh hráča.
+- [x] Obrazovka rozdelená 50/50: okolie a batoh hráča; karty sa aktualizujú po každom presune.
 - [ ] Veľké karty s ikonou, názvom, hmotnosťou a pásikom čerstvosti/trvanlivosti.
-- [ ] Jedno ťuknutie presunie predmet; samostatná akcia „Zobrať užitočné“.
+- [x] Jedno ťuknutie presunie predmet z okolia do batohu alebo položí 1 kus z batohu; samostatná akcia „Zobrať užitočné“.
 - [ ] Po výbere karty kontextová lišta ponúkne relevantné akcie, napr. Zjesť, Položiť ako návnadu, Presunúť.
 - [ ] Žiadny povinný drag-and-drop; všetky operácie musia byť ovládateľné jedným palcom.
 
@@ -304,6 +304,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Nový blok zberu: interakcia presunutá do `src/systems/foraging.js`; doplnených 7 regresných testov pre dosah, prioritu najbližšieho zdroja, plný inventár a bezpečné spracovanie množstva.
 - Nový blok mobilného ovládania: 5-slotový HUD zjednotený na 4 sloty; joystick má analógovú rýchlosť a dvojklikový šprint, pridaný úskok s kolíziami a cooldownom; doplnené 3 testy pohybových výpočtov. Opravená normalizácia smeru joysticku pred škálovaním rýchlosti.
 - Nový blok lighting/FOV: nočné prekrytie nahradené mäkkou lokálnou zónou viditeľnosti okolo hráča; čistá FOV geometria s nastaviteľným dosahom a uhlom; zachovaná kompatibilita exportu `getNightOpacity` z renderer-a; doplnené 4 regresné testy.
+- Nový blok One-Tap Smart Inventory: 50/50 UI, karty okolia a batohu, vyzdvihnutie/položenie jedným ťuknutím, hromadné zobrať užitočné; položené predmety sú viditeľné vo svete a ukladajú sa do Save v2 s kompatibilitou Save v1.
 - GitHub Actions `M1 core checks` na commite `8e29fb2`: úspešné, 29 testov / 29 pass / 0 fail, Node.js 24.22.3 (run `49712736994`).
 - GitHub Pages deploy na commite `8e29fb2`: úspešný (run `49712737079`).
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
@@ -314,10 +315,10 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 3. Overiť automatické ukladanie a obnovenie po návrate do hry.
 4. Po výsledkoch CI opraviť iba potvrdené problémy a znovu nasadiť.
 
-- Doplnený dizajn 2026-12-16: evolúcia plavidla Tier 1–3, One-Tap inventár, Smart Crafting, Ghost Placement, vizuálny zvukový radar a haptika zostávajú požiadavkami bez implementácie. Štyri sloty hotbaru, analógový joystick, šprint a úskok sú implementované, ale čakajú na fyzické Android overenie.
+- Doplnený dizajn 2026-12-16: evolúcia plavidla Tier 1–3, Smart Crafting, Ghost Placement, vizuálny zvukový radar a haptika zostávajú požiadavkami bez implementácie. One-Tap inventár je implementovaný, čaká na fyzické Android overenie. Štyri sloty hotbaru, analógový joystick, šprint a úskok sú implementované, ale čakajú na fyzické Android overenie.
 
 ### Známe obmedzenia, ktoré nesmú byť vydávané za hotové
-- Reálny browser runtime a dotykové ovládanie (vrátane dvojitého ťuknutia, šprintu a úskoku) ešte používateľ nezávisle nepotvrdil. Nočná maska a vizuálny FOV kužeľ potrebujú kontrolu priamo na Androide.
+- Reálny browser runtime a dotykové ovládanie (vrátane dvojitého ťuknutia, šprintu a úskoku) ešte používateľ nezávisle nepotvrdil. Nočná maska a vizuálny FOV kužeľ potrebujú kontrolu priamo na Androide. Nový inventár potrebuje manuálny test dotyku a orientácie na Androide.
 - Kolízie a prechod po okrajoch ostrova treba overiť na zariadení.
 - Offscreen Canvas cache, plnohodnotný FOV, príliv/odliv, počasie, zvieratá, stavba, PeerJS a podmorský svet ešte nie sú implementované ako kompletné systémy.
 - Automatické testy pokrývajú iba logické časti M1; nie celý browser runtime ani fyzickú ergonómiu dotykových tlačidiel.

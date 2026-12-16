@@ -3,7 +3,7 @@ import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
-import { collectNearbyResource } from "./systems/foraging.js";
+import { collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
 import { getMovementSpeed, getDodgeStep } from "./systems/movement.js";
 import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
@@ -17,8 +17,14 @@ const state = {
   player: saved?.player ?? createPlayer(),
   inventory: saved?.inventory ?? createInventory(),
   collected: new Set(saved?.collected ?? []),
+  groundItems: saved?.groundItems ?? [],
+  nextGroundItemId: 1,
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0
 };
+state.nextGroundItemId = state.groundItems.reduce((max, item) => {
+  const match = /^drop-(\\d+)$/.exec(item.id);
+  return match ? Math.max(max, Number(match[1]) + 1) : max;
+}, 1);
 const controls = setupControls();
 let last = performance.now();
 let toastTimer = 0;
@@ -51,11 +57,25 @@ function interact() {
 
 function updateInventoryUI() {
   const inventory = state.inventory;
+  const nearby = listNearbyItems(state);
+  document.querySelector("#nearby-items").innerHTML = nearby.map((entry) =>
+    '<button class="item-card nearby-card" data-pickup="' + entry.key + '">' +
+      '<span class="item-icon">' + (entry.source === "ground" ? "📦" : "✦") + '</span>' +
+      '<span class="item-details"><b>' + ITEM_DATA[entry.type].name + '</b><small>' +
+      entry.amount + ' ks · ' + entry.distance.toFixed(1) + ' m</small></span><span class="card-action">Zobrať</span></button>'
+  ).join("") || '<p class="empty-state">V okolí nie sú žiadne predmety.</p>';
+
   document.querySelector("#inventory").innerHTML = Object.entries(ITEM_DATA)
     .filter(([id]) => inventory[id] > 0)
-    .map(([id, item]) => '<div class="inventory-item"><span>' + item.name + '</span><b>' + inventory[id] + '</b></div>')
-    .join("") || "<small>Zatiaľ prázdny inventár</small>";
+    .map(([id, item]) =>
+      '<button class="item-card bag-card" data-drop="' + id + '">' +
+      '<span class="item-icon">▣</span><span class="item-details"><b>' + item.name + '</b><small>' +
+      inventory[id] + ' ks · ' + (inventory[id] * item.weight).toFixed(1) + ' kg</small></span>' +
+      '<span class="card-action">Položiť 1</span></button>'
+    ).join("") || '<p class="empty-state">Batoh je prázdny.</p>';
+
   document.querySelector("#weight").textContent = weightOf(inventory).toFixed(1) + " / " + inventory.capacity + " kg";
+  document.querySelector("#nearby-count").textContent = nearby.length + " predmetov";
 }
 
 function updateNeedsUI() {
@@ -83,6 +103,31 @@ document.querySelectorAll("[data-recipe]").forEach((button) => {
   });
 });
 
+document.querySelector("#inventory-open").addEventListener("click", () => {
+  updateInventoryUI();
+  document.querySelector("#inventory-screen").hidden = false;
+});
+document.querySelector("#inventory-close").addEventListener("click", () => {
+  document.querySelector("#inventory-screen").hidden = true;
+});
+document.querySelector("#take-useful").addEventListener("click", () => {
+  const taken = takeUsefulNearbyItems(state);
+  toast(taken.length ? "Zobral si " + taken.length + " predmetov." : "Nič sa nezmestilo do batohu alebo nie je nablízku.");
+  updateInventoryUI();
+});
+document.querySelector("#inventory-screen").addEventListener("click", (event) => {
+  const pickup = event.target.closest("[data-pickup]");
+  const drop = event.target.closest("[data-drop]");
+  if (pickup) {
+    const result = collectNearbyItem(state, pickup.dataset.pickup);
+    toast(result.ok ? "Pridané: " + ITEM_DATA[result.item.type].name : "Predmet sa nedá zobrať. Skontroluj dosah a miesto v batohu.");
+    updateInventoryUI();
+  } else if (drop) {
+    const result = dropInventoryItem(state, drop.dataset.drop);
+    toast(result.ok ? "Položené: " + ITEM_DATA[result.item.type].name : "Predmet sa nepodarilo položiť.");
+    updateInventoryUI();
+  }
+});
 document.querySelector("#save-button").addEventListener("click", () => {
   toast(saveGame(state) ? "Hra uložená v tomto zariadení." : "Uloženie zlyhalo. Skontroluj úložisko prehliadača.");
 });
@@ -113,10 +158,11 @@ function frame(now) {
   autosaveElapsed += dt;
 
   const { input, keys } = controls;
-  let x = input.x
+  const inventoryOpen = !document.querySelector("#inventory-screen").hidden;
+  let x = inventoryOpen ? 0 : input.x
     + (keys.has("a") || keys.has("arrowleft") ? -1 : 0)
     + (keys.has("d") || keys.has("arrowright") ? 1 : 0);
-  let y = input.y
+  let y = inventoryOpen ? 0 : input.y
     + (keys.has("w") || keys.has("arrowup") ? -1 : 0)
     + (keys.has("s") || keys.has("arrowdown") ? 1 : 0);
   const length = Math.hypot(x, y);
@@ -161,7 +207,7 @@ function frame(now) {
   if (movementAmount > 0.05) state.player.facing = { x, y };
 
   updateNeeds(state.player, dt);
-  if (input.action && !actionLatch) {
+  if (!inventoryOpen && input.action && !actionLatch) {
     interact();
     actionLatch = true;
   }

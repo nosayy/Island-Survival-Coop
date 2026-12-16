@@ -4,7 +4,8 @@ import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGe
 import { createInventory, addItem, weightOf, hasItems, spendItems } from "../src/systems/inventory.js";
 import { craft } from "../src/systems/crafting.js";
 import { getMovementSpeed, getDodgeStep } from "../src/systems/movement.js";
-import { findNearbyResource, collectNearbyResource } from "../src/systems/foraging.js";
+import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "../src/systems/foraging.js";
+import { removeItem } from "../src/systems/inventory.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 
@@ -263,4 +264,93 @@ test("field of view supports configurable range and angle", () => {
   assert.equal(isWithinFieldOfView(observer, { x: 2, y: 0 }, { halfAngle: Math.PI / 2 }), true);
   assert.equal(isWithinFieldOfView(observer, { x: 2, y: 0 }, { halfAngle: Math.PI / 4 }), false);
   assert.equal(isWithinFieldOfView(observer, { x: 0, y: 3 }, { range: 2 }), false);
+});
+
+
+test("inventory item removal validates amount and never removes more than owned", () => {
+  const inventory = createInventory();
+  inventory.wood = 3;
+  assert.equal(removeItem(inventory, "wood", 2), true);
+  assert.equal(inventory.wood, 1);
+  assert.equal(removeItem(inventory, "wood", 2), false);
+  assert.equal(removeItem(inventory, "wood", 0), false);
+  assert.equal(inventory.wood, 1);
+});
+
+test("one-tap nearby list sorts natural and dropped items by distance", () => {
+  const state = {
+    island: { resources: [
+      { id: 1, x: 12, y: 10, type: "wood", amount: 1 },
+      { id: 2, x: 10.5, y: 10, type: "stone", amount: 1 }
+    ] },
+    collected: new Set(),
+    groundItems: [{ id: "drop-1", type: "fiber", amount: 2, x: 10.2, y: 10 }],
+    player: { x: 10, y: 10 }, inventory: createInventory()
+  };
+  assert.deepEqual(listNearbyItems(state).map((item) => item.key),
+    ["ground:drop-1", "resource:2", "resource:1"]);
+});
+
+test("one-tap pickup transfers a natural resource only after inventory accepts it", () => {
+  const state = {
+    island: { resources: [{ id: 4, x: 11, y: 10, type: "wood", amount: 2 }] },
+    collected: new Set(), groundItems: [], player: { x: 10, y: 10 },
+    inventory: createInventory()
+  };
+  assert.equal(collectNearbyItem(state, "resource:4").ok, true);
+  assert.equal(state.inventory.wood, 2);
+  assert.equal(state.collected.has(4), true);
+});
+
+test("one-tap pickup leaves a nearby resource untouched when the bag is full", () => {
+  const inventory = createInventory();
+  inventory.wood = 8;
+  const state = {
+    island: { resources: [{ id: 5, x: 10.5, y: 10, type: "stone", amount: 1 }] },
+    collected: new Set(), groundItems: [], player: { x: 10, y: 10 }, inventory
+  };
+  assert.equal(collectNearbyItem(state, "resource:5").ok, false);
+  assert.equal(state.collected.has(5), false);
+  assert.equal(inventory.wood, 8);
+});
+
+test("one-tap pickup removes a dropped stack from the ground after transfer", () => {
+  const state = {
+    island: { resources: [] }, collected: new Set(),
+    groundItems: [{ id: "drop-7", type: "fiber", amount: 3, x: 10.1, y: 10 }],
+    player: { x: 10, y: 10 }, inventory: createInventory()
+  };
+  assert.equal(collectNearbyItem(state, "ground:drop-7").ok, true);
+  assert.equal(state.inventory.fiber, 3);
+  assert.equal(state.groundItems.length, 0);
+});
+
+test("one-tap drop moves exactly one item from the bag to the player's position", () => {
+  const state = {
+    player: { x: 12, y: 8 }, inventory: createInventory(),
+    groundItems: [], nextGroundItemId: 1
+  };
+  state.inventory.wood = 3;
+  const result = dropInventoryItem(state, "wood");
+  assert.equal(result.ok, true);
+  assert.equal(state.inventory.wood, 2);
+  assert.deepEqual(state.groundItems[0], {
+    id: "drop-1", type: "wood", amount: 1, x: 12, y: 8
+  });
+});
+
+test("bulk take collects useful nearby items and preserves items rejected by capacity", () => {
+  const inventory = createInventory();
+  inventory.wood = 7;
+  const state = {
+    island: { resources: [
+      { id: 8, x: 10.1, y: 10, type: "stone", amount: 1 },
+      { id: 9, x: 10.2, y: 10, type: "fiber", amount: 2 }
+    ] },
+    collected: new Set(), groundItems: [], player: { x: 10, y: 10 }, inventory
+  };
+  const result = takeUsefulNearbyItems(state);
+  assert.equal(result.length, 1);
+  assert.equal(state.collected.has(8), false);
+  assert.equal(state.collected.has(9), true);
 });
