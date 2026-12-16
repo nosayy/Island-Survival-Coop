@@ -99,10 +99,9 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Po každom bloku: testy → kontrola runtime → commit do `main` → kontrola CI a Pages. Nový chat po míľniku je odporúčaná záloha/handoff, nie dôvod stratiť históriu.
 
 ## Posledná overená GitHub revízia
-- Kódová revízia tutoriálu: `1841d344d7a1b446098298126c178f62a645239b` (oštep, tutoriál, Save v3, mobilné zalamovanie textu).
-- Nadväzujúci plánový commit `37b225071873c417d50be3448a10f485c5cf5df1`.
-- CI M1 core checks na revízii `37b2250`: success, 55/55 testov (run `49716095868`).
-- GitHub Pages deploy na revízii `37b2250`: success (run `49716096055`).
+- Kódová revízia tutoriálu: `53981c092eb5cb9be1ea2ba371a36aa52b0276b5` (oštep, tutoriál, Save v3, mobilné zalamovanie a opravené texty).
+- CI M1 core checks na revízii `1290656`: success, 55/55 testov (run `49716246996`).
+- GitHub Pages deploy na revízii `1290656`: success (run `49716246979`).
 - Fyzické Android overenie tutoriálu, ovládania a Save/Load ešte nie je potvrdené.
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
