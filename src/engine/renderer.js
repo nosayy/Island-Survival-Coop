@@ -93,6 +93,64 @@ export function render(ctx, canvas, state) {
     ctx.restore();
   }
 
+  for (const object of state.placedObjects || []) {
+    const point = toScreen(object.x, object.y);
+    const x = point.x + offsetX;
+    const y = point.y + offsetY;
+    if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
+    ctx.save();
+    if (object.type === "campfire") {
+      ctx.fillStyle = "#263a36";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 5, 15, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#8c9290";
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 6; i += 1) {
+        const angle = i * Math.PI / 3;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(angle) * 7, y + 3 + Math.sin(angle) * 4);
+        ctx.lineTo(x + Math.cos(angle) * 14, y + 3 + Math.sin(angle) * 7);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ffb34e";
+      ctx.beginPath();
+      ctx.moveTo(x, y - 18);
+      ctx.quadraticCurveTo(x + 12, y - 5, x + 2, y + 1);
+      ctx.quadraticCurveTo(x - 9, y - 4, x, y - 18);
+      ctx.fill();
+      ctx.fillStyle = "#fff0a0";
+      ctx.beginPath();
+      ctx.moveTo(x, y - 12);
+      ctx.quadraticCurveTo(x + 5, y - 4, x, y - 1);
+      ctx.quadraticCurveTo(x - 4, y - 5, x, y - 12);
+      ctx.fill();
+    } else if (object.type === "raft") {
+      ctx.fillStyle = "#172d31";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 5, 24, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = -2; i <= 2; i += 1) {
+        ctx.strokeStyle = i % 2 === 0 ? "#9a7045" : "#b88a55";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x - 18, y + i * 4 - 2);
+        ctx.lineTo(x + 18, y + i * 4 - 2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#dfc18a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - 20, y - 10);
+      ctx.lineTo(x + 20, y + 8);
+      ctx.moveTo(x - 20, y + 8);
+      ctx.lineTo(x + 20, y - 10);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   ctx.save();
   ctx.translate(width / 2, height / 2);
   ctx.fillStyle = "#0005";
