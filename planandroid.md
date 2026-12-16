@@ -365,3 +365,12 @@ Poznámka: táto etapa zatiaľ pridáva testované logické základy. Kým sa ne
 - [ ] Otestovať IndexedDB migráciu až po jej prípadnom zavedení; dovtedy sa nemení existujúci save systém.
 - [ ] Otestovať PeerJS/WebRTC medzi dvoma fyzickými Android zariadeniami cez rozdielne siete vrátane reconnectu; tento test patrí do M7.
 - Poznámka: Žiadna z vyššie uvedených budúcich integrácií sa nepovažuje za hotovú ani Androidom overenú.
+
+
+### Výskum survival hier — Android akceptačné zásady
+- [ ] Overiť, že základné herné slučky (zbieranie, výroba, stavanie, návrat na loď) sú pohodlné jedným palcom aj v landscape režime.
+- [ ] Overiť čitateľnosť varovaní pred zvieraťom, nebezpečenstvom prostredia a nočnou hrozbou na fyzickom Android zariadení.
+- [ ] Overiť, že kontextové akcie pri zvieratách a objektoch neprekrývajú joystick ani hotbar.
+- [ ] Overiť výkon pri súčasnom vykreslení hráča, zvierat, vegetácie a efektov počasia.
+- [ ] Overiť, že uloženie/načítanie zachová stav zvierat a ich deterministické správanie po implementácii AI.
+- Poznámka: Výskum nepridáva nové herné funkcie. Všetky Android testy zostávajú nezaškrtnuté, kým ich používateľ fyzicky nevyskúša.
