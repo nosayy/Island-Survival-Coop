@@ -420,3 +420,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Portrait rozloženie upravené, aby sa Dynamic Pill neprekrýval s potrebami, Moodles ani debug tlačidlom.
 - Automatické CI overenie: **141/141 testov úspešných**, 0 zlyhaní, Node.js 24 (run `49842736298`). Pages deploy na tomto pokuse zlyhal pri načítaní metadata artefaktu; ďalší deploy workflow bol spustený a čaká na výsledok.
 - Android vizuálna a dotyková akceptácia: čaká na fyzický test.
+
+
+### M1-D — živá poloha na otvorenej mape (2026-12-16)
+- [x] Mapa sa počas otvorenia obnovuje každých 150 ms, takže značka hráča nezostane stáť na starej pozícii pri pohybe.
+- [x] Po objavení nového landmarku sa mapa obnoví okamžite, bez čakania na ďalší interval.
+- [x] Automatický test overuje, že značka hráča zmení polohu po zmene súradníc.
+- Automatické CI overenie: čaká na aktuálny workflow Node.js 24.
+- Android kontrola plynulosti a spotreby batérie pri otvorenej mape: čaká na fyzický test.
