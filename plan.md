@@ -16,7 +16,7 @@
 ### Zostáva v M1 — podľa priority
 - [ ] Otestovať pohyb a kolízie na reálnom Android zariadení vrátane okrajov ostrova.
 - [ ] Otestovať zber všetkých zdrojov a správanie pri plnom inventári.
-- [x] Crafting počíta výslednú hmotnosť po spotrebovaní surovín; počiatočná kapacita 10 kg umožňuje vyrobiť plť bez batohu.
+- [x] Nosnosť bez batohu ostáva 8 kg podľa GDD; recept plte je upravený tak, aby sa zmestil do limitu a výsledná plť neprekročila nosnosť.
 - [ ] Overiť obnovenie uloženia po obnovení stránky a po zatvorení prehliadača.
 - [ ] Skontrolovať čitateľnosť HUD a ovládania v mobilnom landscape aj portrait.
 
@@ -30,7 +30,7 @@
 
 ## Známe technické obmedzenia
 - Reálny browser runtime a dotykové ovládanie ešte neboli nezávisle overené na zariadení používateľa.
-- Zdrojový strom aktuálnej vetvy main neobsahuje súbor GAME_DESIGN_DOCUMENT.md; pred ďalším rozšírením projektu treba obnoviť pôvodný dokument z používateľovho zdroja, nie ho rekonštruovať odhadom.
+- [x] Pôvodný GAME_DESIGN_DOCUMENT.md bol obnovený priamo z používateľom dodaného dokumentu.
 - Kolízie momentálne kontrolujú prítomnosť dlaždice podľa zaokrúhlených súradníc; správanie na hranách ostrova potrebuje mobilný test.
 
 ## Posledná aktualizácia

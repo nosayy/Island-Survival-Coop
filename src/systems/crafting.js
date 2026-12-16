@@ -3,7 +3,7 @@ import { addItem, hasItems, spendItems, weightOf, ITEM_DATA } from "./inventory.
 export const RECIPES = {
   stone_axe: { label: "Kamenná sekera", costs: { wood: 3, stone: 2 }, result: "stone_axe" },
   campfire: { label: "Ohnisko", costs: { wood: 4, stone: 2 }, result: "campfire" },
-  raft: { label: "Plť 2×2", costs: { wood: 8, fiber: 4 }, result: "raft" }
+  raft: { label: "Plť 2×2", costs: { wood: 7, fiber: 4 }, result: "raft" }
 };
 
 export function craft(inventory, recipeId) {
