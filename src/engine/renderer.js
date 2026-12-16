@@ -141,7 +141,10 @@ export function render(ctx, canvas, state) {
   ctx.fillRect(0, 0, width, height);
 
   const zoom = Number.isFinite(state.cameraZoom) ? Math.min(1.6, Math.max(0.75, state.cameraZoom)) : 1;
-  ctx.restore();
+  const viewLeft = width / 2 - width / (2 * zoom);
+  const viewRight = width / 2 + width / (2 * zoom);
+  const viewTop = height / 2 - height / (2 * zoom);
+  const viewBottom = height / 2 + height / (2 * zoom);
 
   ctx.save();
   ctx.translate(width / 2, height / 2);
@@ -152,7 +155,7 @@ export function render(ctx, canvas, state) {
     const point = toScreen(tile.x, tile.y);
     const screenX = point.x + offsetX;
     const screenY = point.y + offsetY;
-    if (screenX < -TILE_W || screenY < -TILE_H || screenX > width + TILE_W || screenY > height + TILE_H) continue;
+    if (screenX < viewLeft - TILE_W || screenY < viewTop - TILE_H || screenX > viewRight + TILE_W || screenY > viewBottom + TILE_H) continue;
     drawTerrainTile(ctx, screenX, screenY, tile);
   }
 
@@ -161,7 +164,7 @@ export function render(ctx, canvas, state) {
     const point = toScreen(landmark.x, landmark.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
-    if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
+    if (x < viewLeft - 55 || y < viewTop - 55 || x > viewRight + 55 || y > viewBottom + 55) continue;
     ctx.save();
     drawLandmarkRim(ctx, x, y,
       landmark.type === "cave" || landmark.type === "camp" ? 27 :
@@ -340,7 +343,7 @@ export function render(ctx, canvas, state) {
     const point = toScreen(resource.x, resource.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
-    if (x < -40 || y < -40 || x > width + 40 || y > height + 40) continue;
+    if (x < viewLeft - 40 || y < viewTop - 40 || x > viewRight + 40 || y > viewBottom + 40) continue;
 
     ctx.save();
     ctx.translate(x, y);
@@ -473,7 +476,7 @@ export function render(ctx, canvas, state) {
     const x = point.x + offsetX;
     const y = point.y + offsetY;
     const objectMargin = object.type === "raft" ? 180 : 55;
-    if (x < -objectMargin || y < -objectMargin || x > width + objectMargin || y > height + objectMargin) continue;
+    if (x < viewLeft - objectMargin || y < viewTop - objectMargin || x > viewRight + objectMargin || y > viewBottom + objectMargin) continue;
     ctx.save();
     if (object.type === "campfire") {
       ctx.fillStyle = "#263a36";
@@ -768,6 +771,8 @@ export function render(ctx, canvas, state) {
     ctx.arc(width / 2, height / 2, 75, 0, Math.PI * 2);
     ctx.stroke();
   }
+
+  ctx.restore();
 
   drawLightingOverlay(ctx, width, height, width / 2, height / 2, state.worldTime);
   const nightOpacity = getNightOpacity(state.worldTime);
