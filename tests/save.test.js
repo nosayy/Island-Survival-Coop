@@ -86,7 +86,7 @@ test("save/load preserves dropped ground items and accepts legacy version 1 save
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
   assert.deepEqual(loaded.groundItems, state.groundItems);
-  assert.equal(JSON.parse(read()).version, 10);
+  assert.equal(JSON.parse(read()).version, 11);
 
   installStorage(JSON.stringify({
     version: 1, player: createPlayer(), inventory: createInventory(),
@@ -103,7 +103,7 @@ test("save/load migrates version 2 data and initializes tutorial progress", () =
     seed: 1847, collected: [], worldTime: 0, groundItems: []
   }));
   const loaded = loadGame();
-  assert.equal(loaded.version, 10);
+  assert.equal(loaded.version, 11);
   assert.deepEqual(loaded.tutorial, { crafted: [] });
 });
 
@@ -128,11 +128,11 @@ test("save/load preserves tutorial progress and filters invalid milestones", () 
   const state = {
     player: createPlayer(), inventory: createInventory(),
     island: { seed: 1847 }, collected: new Set(), worldTime: 15,
-    groundItems: [], tutorial: { crafted: ["stone_axe", "spear", "unknown", "spear"] }
+    groundItems: [], tutorial: { crafted: ["stone_axe", "spear", "unknown", "spear"], elapsedSeconds: 180, milestoneTimes: { stone_axe: 45, spear: 110, bad: 90 }, raftLaunchedAt: 170 }
   };
   assert.equal(saveGame(state), true);
-  assert.deepEqual(loadGame().tutorial, { crafted: ["stone_axe", "spear"] });
-  assert.deepEqual(JSON.parse(read()).tutorial, { crafted: ["stone_axe", "spear"] });
+  assert.deepEqual(loadGame().tutorial, { crafted: ["stone_axe", "spear"], elapsedSeconds: 0, milestoneTimes: {}, raftLaunchedAt: null });
+  assert.deepEqual(JSON.parse(read()).tutorial, { crafted: ["stone_axe", "spear"], elapsedSeconds: 180, milestoneTimes: { stone_axe: 45, spear: 110 }, raftLaunchedAt: 170 });
 });
 
 
@@ -191,7 +191,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 10);
+  assert.equal(loaded.version, 11);
   assert.deepEqual(loaded.placedObjects, state.placedObjects);
 
   installStorage(JSON.stringify({
@@ -199,7 +199,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
     seed: 1847, collected: [], groundItems: [], tutorial: { crafted: [] }, worldTime: 0
   }));
   const migrated = loadGame();
-  assert.equal(migrated.version, 10);
+  assert.equal(migrated.version, 11);
   assert.deepEqual(migrated.placedObjects, []);
   assert.deepEqual(migrated.discoveredLandmarks, []);
   assert.deepEqual(migrated.lootedLandmarks, []);
@@ -251,7 +251,7 @@ test("save/load preserves chest contents and clamps storage capacity", () => {
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 10);
+  assert.equal(loaded.version, 11);
   assert.deepEqual(loaded.buildings[0].storage, {
     wood: 30, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0,
     spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
@@ -281,7 +281,7 @@ test("save/load preserves active raft boarding state and raft heading", () => {
   };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 10);
+  assert.equal(loaded.version, 11);
   assert.equal(loaded.activeRaftId, raft.id);
   assert.deepEqual(loaded.placedObjects[0].heading, { x: 0, y: -1 });
 });
@@ -340,11 +340,23 @@ test("save v10 preserves reinforced levels and migrates older building pieces", 
   ] };
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
-  assert.equal(loaded.version, 10);
+  assert.equal(loaded.version, 11);
   assert.deepEqual(loaded.buildings.slice(0, 2).map((piece) => piece.upgradeLevel), [2, 1]);
   assert.equal(loaded.buildings[2].open, true);
   assert.equal(loaded.buildings[3].upgradeLevel, 1);
   installStorage(JSON.stringify({ version: 9, player: createPlayer(), inventory: createInventory(), seed: 1847,
     buildings: [{ id: "building-9", type: "foundation", x: 2, y: 2, rotation: 0 }] }));
   assert.equal(loadGame().buildings[0].upgradeLevel, 1);
+});
+
+test("save/load migrates tutorial timing from version 10 and clamps invalid metrics", () => {
+  installStorage(JSON.stringify({ version: 10, tutorial: {
+    crafted: ["stone_axe", "raft"], elapsedSeconds: 90,
+    milestoneTimes: { stone_axe: 30, raft: 120, spear: -5, unknown: 10 },
+    raftLaunchedAt: 200
+  }}));
+  assert.deepEqual(loadGame().tutorial, {
+    crafted: ["stone_axe", "raft"], elapsedSeconds: 90,
+    milestoneTimes: { stone_axe: 30, raft: 90 }, raftLaunchedAt: 90
+  });
 });
