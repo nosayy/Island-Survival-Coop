@@ -12,6 +12,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./system
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
+import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck } from "./systems/exploration.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -25,6 +26,8 @@ const state = {
   collected: new Set(saved?.collected ?? []),
   groundItems: saved?.groundItems ?? [],
   placedObjects: saved?.placedObjects ?? [],
+  discoveredLandmarks: new Set(saved?.discoveredLandmarks ?? []),
+  lootedLandmarks: new Set(saved?.lootedLandmarks ?? []),
   nextPlacedObjectId: 1,
   nextGroundItemId: 1,
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
@@ -69,15 +72,24 @@ const ITEM_ICONS = {
 
 function updateContextActionUI() {
   const trap = findNearbyCrabTrap(state);
-  const target = trap ? null : findNearbyItem(state);
-  const key = trap ? "trap:" + trap.id + ":" + (Number.isFinite(trap.readyAt) ? "baited" : "empty") : target?.key ?? "";
+  const landmark = trap ? null : findNearbyLandmark(state);
+  const target = trap || landmark ? null : findNearbyItem(state);
+  const landmarkLooted = landmark && state.lootedLandmarks.has(landmark.id);
+  const key = trap
+    ? "trap:" + trap.id + ":" + (Number.isFinite(trap.readyAt) ? "baited" : "empty")
+    : landmark ? "landmark:" + landmark.id + ":" + (landmarkLooted ? "looted" : "ready")
+    : target?.key ?? "";
   if (key === lastContextTargetKey) return;
   lastContextTargetKey = key;
   const button = document.querySelector("#action");
-  button.textContent = trap ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ") : target ? "ZOBRAŤ" : "HĽADAŤ";
-  button.classList.toggle("has-target", Boolean(target || trap));
+  button.textContent = trap
+    ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
+    : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : "PREHĽADAŤ VRAK")
+    : target ? "ZOBRAŤ" : "HĽADAŤ";
+  button.classList.toggle("has-target", Boolean(target || trap || (landmark && !landmarkLooted)));
   button.setAttribute("aria-label", trap
     ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
+    : landmark ? (landmarkLooted ? "Už preskúmaný vrak" : "Prehľadať vrak")
     : target ? "Zobrať: " + ITEM_DATA[target.type].name : "Hľadať predmety v okolí");
 }
 
@@ -97,6 +109,25 @@ function interact() {
     else toast(messages[result.reason] || "S pascou sa nepodarilo pracovať.");
     updateInventoryUI();
     saveSafely();
+    lastContextTargetKey = null;
+    updateContextActionUI();
+    return;
+  }
+  const landmark = findNearbyLandmark(state);
+  if (landmark) {
+    const result = searchWreck(state, landmark);
+    if (result.ok) {
+      const rewardText = Object.entries(result.reward)
+        .map(([id, amount]) => amount + "× " + ITEM_DATA[id].name.toLowerCase())
+        .join(", ");
+      toast("Vo vraku si našiel: " + rewardText + ".");
+      updateInventoryUI();
+      saveSafely();
+    } else if (result.reason === "inventory_full") {
+      toast("V batohu potrebuješ aspoň 3 kg voľného miesta.");
+    } else {
+      toast("Tento vrak už bol preskúmaný.");
+    }
     lastContextTargetKey = null;
     updateContextActionUI();
     return;
@@ -437,6 +468,11 @@ function frame(now) {
   state.player.x = movement.x;
   state.player.y = movement.y;
   if (movementAmount > 0.05) state.player.facing = { x, y };
+  const discoveries = discoverNearbyLandmarks(state);
+  if (discoveries.length) {
+    for (const landmark of discoveries) toast("Objavil si orientačný bod: " + landmark.name + ".");
+    saveSafely();
+  }
 
   updateNeeds(state.player, dt);
   if (!uiOpen && input.action && !actionLatch) {
