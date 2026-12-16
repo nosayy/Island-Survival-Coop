@@ -244,3 +244,18 @@ Príprava: vyrob plť, postav sa na pláž pri vode, vyber plť v inventári a p
 - [ ] Po vystúpení a reload-e hráč zostane na pevnine a plť ostane na vode.
 - [ ] Na plti sa nespúšťa úskok ani pozemný pohyb.
 - [ ] Plavba funguje v portrait aj landscape orientácii.
+
+
+### M2.3 — fyzický trup plte 2×2 a pádlovanie (nová zmena)
+- [ ] Plť má viditeľnú plochu 2×2 dlaždice, nie iba malý symbol.
+- [ ] Plť sa pri spustení umiestni na súvislú voľnú vodnú plochu 2×2 pri pobreží.
+- [ ] Plť sa neumiestni, ak čo i len jedna zo štyroch buniek trupu zasahuje súš.
+- [ ] Plť sa nedá spustiť cez inú plť.
+- [ ] Hráč nastupuje do stredu plošiny a zostáva na nej.
+- [ ] Pri plavbe sa kontrolujú všetky štyri bunky trupu.
+- [ ] Pri kontakte ktorejkoľvek časti trupu so súšou sa plť zastaví.
+- [ ] Plť sa zastaví pred hranicou mapy aj pri kolízii s druhou plťou.
+- [ ] Pri pohybe sa animuje pádlo; pri státí sa pohyb pádla upokojí.
+- [ ] Plť sa vizuálne pohupuje na vode bez roztrasenia hráča.
+- [ ] Po uložení a reload-e zostane poloha a orientácia 2×2 plte správna.
+- [ ] Vystúpenie je možné na bezpečný breh po obvode 2×2 trupu.
