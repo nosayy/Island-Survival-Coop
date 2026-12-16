@@ -15,7 +15,7 @@ import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingD
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
-import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, RAFT_SPEED } from "./systems/vehicles.js";
+import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, expandRaft, RAFT_UPGRADE_COST, RAFT_SPEED } from "./systems/vehicles.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -80,7 +80,7 @@ let buildingRotation = 0;
 let buildPreview = null;
 
 const ITEM_ICONS = {
-  wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿",
+  wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿", driftwood: "🪵", liana: "🌱",
   stone_axe: "🪓", spear: "🔱", campfire: "🔥", raft: "🛶", crab_trap: "🦀", crab_meat: "🍖"
 };
 
@@ -120,6 +120,25 @@ function closeStorage() {
   activeStorage = null;
 }
 
+function updateRaftUpgradeUI(raft = findNearbyRaft(state)) {
+  const panel = document.querySelector("#raft-upgrade-panel");
+  const button = document.querySelector("#raft-upgrade");
+  if (!panel || !button) return;
+  const canUpgrade = Boolean(raft && (raft.size !== 3));
+  panel.hidden = !canUpgrade;
+  if (!canUpgrade) return;
+  const missing = Object.entries(RAFT_UPGRADE_COST).filter(([id, amount]) =>
+    state.inventory[id] < amount
+  );
+  button.disabled = missing.length > 0;
+  button.textContent = "Rozšíriť na 3×3 · " + Object.entries(RAFT_UPGRADE_COST)
+    .map(([id, amount]) => amount + " " + ITEM_DATA[id].name.toLowerCase())
+    .join(" · ");
+  button.setAttribute("aria-label", missing.length
+    ? "Na rozšírenie chýbajú materiály"
+    : "Rozšíriť plť na tri krát tri");
+}
+
 function updateContextActionUI() {
   const activeRaft = getActiveRaft(state);
   const nearbyRaft = activeRaft ? null : findNearbyRaft(state);
@@ -138,7 +157,7 @@ function updateContextActionUI() {
     : target?.key ?? "";
   if (key === lastContextTargetKey) return;
   lastContextTargetKey = key;
-  const button = document.querySelector("#action");
+  updateRaftUpgradeUI(activeRaft || nearbyRaft);\n  const button = document.querySelector("#action");
   button.textContent = activeRaft ? "VYSTÚPIŤ"
     : nearbyRaft ? "NASTÚPIŤ NA PLŤ"
     : trap ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
@@ -308,6 +327,7 @@ function updateInventoryUI() {
   document.querySelector("#weight").textContent = weightOf(inventory).toFixed(1) + " / " + inventory.capacity + " kg";
   document.querySelector("#nearby-count").textContent = nearby.length + " predmetov";
   updateHotbarUI();
+  updateRaftUpgradeUI();
 }
 
 function updateTutorialUI() {
@@ -400,6 +420,22 @@ document.querySelector("#storage-screen").addEventListener("click", (event) => {
   updateStorageUI();
   updateInventoryUI();
   if (result.ok) saveSafely();
+});
+
+document.querySelector("#raft-upgrade").addEventListener("click", () => {
+  const raft = findNearbyRaft(state);
+  const result = expandRaft(state, raft);
+  const messages = {
+    too_far: "Priblíž sa k plti.",
+    blocked: "Na rozšírenie nie je okolo plte voľná vodná plocha 3×3.",
+    occupied: "Rozšírenie blokuje iná plť.",
+    missing_materials: "Potrebuješ 4 naplavené drevá, 3 liany a 2 vlákna.",
+    max_size: "Plť už má maximálnu veľkosť 3×3."
+  };
+  toast(result.ok ? "Plť rozšírená na 3×3!" : messages[result.reason] || "Plť sa nepodarilo rozšíriť.");
+  if (result.ok) saveSafely();
+  updateInventoryUI();
+  updateContextActionUI();
 });
 
 document.querySelector("#inventory-open").addEventListener("click", () => {
