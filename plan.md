@@ -401,3 +401,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] DOM prvky Moodles sa obnovujú iba pri zmene aktívnych upozornení, nie pri každom render frame; CI 140/140.
 - Automatické CI overenie: **140/140 testov úspešných**, 0 zlyhaní (Node.js 24, run `49841432428`).
 - Android vizuálna kontrola: čaká na fyzický test.
+
+
+### M1-D — kruhové survival ukazovatele (2026-12-16)
+- [x] Štyri horizontálne progress bary nahradené kompaktnými kruhovými ukazovateľmi HP, hladu, smädu a teploty.
+- [x] Každý ukazovateľ má vlastnú farbu, normalizovanú hodnotu 0–100 a zachovanú natívnu sémantiku progressbar.
+- [x] Popisy sú priradené k príslušným ovládacím prvkom; rozloženie portrait/landscape upravené pre kruhový rozmer.
+- Automatické CI overenie: čaká na aktuálny workflow Node.js 24.
+- Android vizuálna a dotyková akceptácia: čaká na fyzický test.
