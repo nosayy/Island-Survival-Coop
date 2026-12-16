@@ -10,6 +10,8 @@ const scenarios = [
   { name: "game-portrait", width: 375, height: 812, debug: false },
   { name: "game-landscape-debug", width: 834, height: 375, debug: true },
   { name: "game-portrait-debug", width: 375, height: 812, debug: true },
+  { name: "build-landscape", width: 834, height: 375, debug: false, build: true },
+  { name: "build-portrait", width: 375, height: 812, debug: false, build: true },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -45,6 +47,30 @@ try {
     }, { timeout: 15000 });
     await page.evaluate(() => document.fonts?.ready);
     await page.waitForTimeout(1800);
+
+    if (scenario.build) {
+      await page.locator("#build-toggle").click();
+      await page.waitForFunction(() =>
+        document.body.classList.contains("build-mode") &&
+        !document.querySelector("#build-panel").hidden &&
+        !document.querySelector("#build-done").hidden
+      );
+      const hiddenHud = await page.evaluate(() => ({
+        hotbar: getComputedStyle(document.querySelector(".hotbar")).display,
+        actions: getComputedStyle(document.querySelector(".right-controls")).display,
+        done: getComputedStyle(document.querySelector("#build-done")).display,
+      }));
+      if (hiddenHud.hotbar !== "none" || hiddenHud.actions !== "none" || hiddenHud.done === "none") {
+        errors.push("Build mode did not hide gameplay HUD or show the exit action.");
+      }
+      await page.locator("#build-categories [data-build-category='templates']").click();
+      await page.waitForTimeout(120);
+      if (await page.locator("#build-cards [data-build-select='hut_2x2']").count() !== 1) {
+        errors.push("Build templates category did not render the hut template.");
+      }
+      await page.locator("#build-categories [data-build-category='base']").click();
+      await page.waitForTimeout(120);
+    }
 
     const screenshotPath = `${outputDir}/${scenario.name}.png`;
     await page.screenshot({ path: screenshotPath, animations: "disabled" });
