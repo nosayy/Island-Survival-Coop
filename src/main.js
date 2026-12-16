@@ -67,7 +67,7 @@ const toast = (message) => {
 
 let lastContextTargetKey = null;
 let selectedInventoryItem = null;
-let activeHotbarSlot = 0;
+let activeHotbarSlot = 0;\nlet buildMode = false;\nlet selectedBuildingType = "foundation";\nlet buildingRotation = 0;\nlet buildPreview = null;
 
 const ITEM_ICONS = {
   wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿",
@@ -414,6 +414,92 @@ document.querySelectorAll(".slot").forEach((element) => {
   });
 });
 
+const BUILDING_LABELS = {
+  foundation: "PODLAHA", wall: "STENA", door: "DVERE", roof: "STRECHA"
+};
+const BUILDING_ERRORS = {
+  out_of_reach: "Miesto je mimo dosahu.",
+  not_land: "Stavať môžeš iba na pevnej zemi.",
+  occupied: "Na tomto mieste už je podlaha alebo iná stavba.",
+  needs_foundation: "Najprv postav podlahu.",
+  edge_occupied: "Na tejto hrane už je stena alebo dvere.",
+  roof_exists: "Na tejto podlahe už je strecha.",
+  missing_materials: "Nemáš dosť dreva."
+};
+
+function updateBuildingPreview(x, y) {
+  const result = getBuildingPreview(state, selectedBuildingType, x, y, buildingRotation);
+  buildPreview = { ...result, type: selectedBuildingType };
+  const info = document.querySelector("#build-info");
+  if (!info) return;
+  const cost = result.cost?.wood ?? 0;
+  info.textContent = (result.valid ? "MOŽNO POSTAVIŤ" : BUILDING_ERRORS[result.reason] || "Nedá sa postaviť.")
+    + " · Drevo " + state.inventory.wood + "/" + cost
+    + " · Smer " + (buildingRotation + 1) + "/4";
+}
+
+function setBuildMode(enabled) {
+  buildMode = Boolean(enabled);
+  document.querySelector("#build-panel").hidden = !buildMode;
+  document.querySelector("#build-toggle").classList.toggle("selected", buildMode);
+  document.querySelector("#build-toggle").textContent = buildMode ? "Zavrieť stavbu" : "Stavať";
+  if (buildMode) {
+    updateBuildingPreview(state.player.x, state.player.y);
+    toast("Stavebný režim: vyber diel a ťukni na miesto v dosahu.");
+  } else {
+    buildPreview = null;
+  }
+}
+
+function canvasTileFromPointer(event) {
+  const rect = canvas.getBoundingClientRect();
+  const screenX = event.clientX - rect.left - rect.width / 2;
+  const screenY = event.clientY - rect.top - rect.height / 2;
+  const isoX = screenX / (TILE_W / 2);
+  const isoY = screenY / (TILE_H / 2);
+  return {
+    x: Math.round(state.player.x + (isoX + isoY) / 2),
+    y: Math.round(state.player.y + (isoY - isoX) / 2)
+  };
+}
+
+document.querySelector("#build-toggle").addEventListener("click", () => {
+  setBuildMode(!buildMode);
+});
+document.querySelectorAll("[data-building-type]").forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedBuildingType = button.dataset.buildingType;
+    document.querySelectorAll("[data-building-type]").forEach((item) =>
+      item.classList.toggle("selected", item === button)
+    );
+    if (buildPreview) updateBuildingPreview(buildPreview.x, buildPreview.y);
+    else updateBuildingPreview(state.player.x, state.player.y);
+  });
+});
+document.querySelector("#build-rotate").addEventListener("click", () => {
+  buildingRotation = (buildingRotation + 1) % 4;
+  if (buildPreview) updateBuildingPreview(buildPreview.x, buildPreview.y);
+});
+document.querySelector("#build-exit").addEventListener("click", () => setBuildMode(false));
+canvas.addEventListener("pointermove", (event) => {
+  if (!buildMode) return;
+  const tile = canvasTileFromPointer(event);
+  updateBuildingPreview(tile.x, tile.y);
+});
+canvas.addEventListener("pointerdown", (event) => {
+  if (!buildMode) return;
+  event.preventDefault();
+  const tile = canvasTileFromPointer(event);
+  const result = placeBuildingPiece(state, selectedBuildingType, tile.x, tile.y, buildingRotation);
+  if (!result.ok) {
+    toast(BUILDING_ERRORS[result.reason] || "Stavba sa nepodarila.");
+  } else {
+    toast(BUILDING_LABELS[result.piece.type] + " postavená.");
+    saveSafely();
+  }
+  updateBuildingPreview(tile.x, tile.y);
+});
+
 function frame(now) {
   if (gamePaused) {
     requestAnimationFrame(frame);
@@ -427,7 +513,7 @@ function frame(now) {
   const { input, keys } = controls;
   const inventoryOpen = !document.querySelector("#inventory-screen").hidden;
   const debugOpen = debugEnabled && !debugPanel.hidden;
-  const uiOpen = inventoryOpen || debugOpen;
+  const uiOpen = inventoryOpen || debugOpen || buildMode;
   const intent = getMovementIntent(input, keys, uiOpen);
   const { x, y, movementAmount, sprinting } = intent;
   const speed = getMovementSpeed(state.player.speed, {
