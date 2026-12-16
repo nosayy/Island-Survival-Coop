@@ -14,13 +14,13 @@ import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialMetrics, getTutorialStatus } from "../src/systems/tutorial.js";
 import { render, getNightOpacity, getTerrainPalette, drawGroundContact } from "../src/engine/renderer.js";
-import { compareIsoDepth } from "../src/engine/iso.js";
+import { compareIsoDepth, fromScreen } from "../src/engine/iso.js";
 import { clampCameraZoom, getPinchZoom, getCameraViewBounds, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
-import { getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, getBuildingEdgeKey, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
+import { BUILD_CATALOG, BUILD_RANGE, getBuildMaterials, getBuildTemplatePlan, getBuildPlanPreview, placeBuildPlan, demolishBuildingPiece, getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, getBuildingEdgeKey, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -75,12 +75,14 @@ test("survival HUD labels occupy a separate grid column from circular meters", a
   assert.match(css, /@media\s*\(orientation:\s*landscape\)\s*\{\s*\.moodles\s*\{[^}]*top:\s*calc\(94px/s);
 });
 
-test("building panel stays compact at the edge of the screen and keeps placement controls visible", async () => {
+test("mobile build catalog docks to the bottom and exposes category cards and clear actions", async () => {
   const css = await readFile(new URL("../style.css", import.meta.url), "utf8");
-  assert.match(css, /\.build-panel\s*\{[^}]*right:\s*calc\(8px/s);
-  assert.match(css, /\.build-panel\s*\{[^}]*width:\s*min\(250px/s);
-  assert.match(css, /\.build-footer\s*\{[^}]*display:\s*grid/s);
-  assert.match(css, /\.build-panel #build-place\s*\{[^}]*min-height:\s*48px/s);
+  assert.match(css, /\.build-panel\s*\{[^}]*bottom:\s*0/s);
+  assert.match(css, /\.build-categories\s*\{/);
+  assert.match(css, /\.build-cards\s*\{/);
+  assert.match(css, /\.build-actions #build-place\s*\{/);
+  assert.match(css, /body\.build-mode \.hotbar/s);
+  assert.match(css, /\.build-done\s*\{/);
 });
 
 test("thermal comfort index is presented as a bounded Celsius value", () => {
@@ -1946,4 +1948,51 @@ test("tutorial progress index follows the first missing objective when recipes a
   assert.equal(getTutorialStatus(tutorial).complete, true);
   assert.equal(recordTutorialCraft(tutorial, "raft", 80), false);
   assert.equal(getTutorialStatus(tutorial).complete, true);
+});
+
+
+test("isometric screen coordinates map back to the same build tile", () => {
+  assert.deepEqual(fromScreen(0, 0, 18, 18, 1), { x: 18, y: 18 });
+  assert.equal(BUILD_RANGE, 12);
+});
+
+test("building catalog includes requested groups and explicitly marks unfinished mechanics", () => {
+  assert.deepEqual(Object.keys(BUILD_CATALOG), ["base", "survival", "vessel", "templates"]);
+  assert.ok(BUILD_CATALOG.base.some((entry) => entry.id === "door"));
+  assert.ok(BUILD_CATALOG.survival.some((entry) => entry.id === "water_collector" && entry.disabled));
+  assert.ok(BUILD_CATALOG.vessel.some((entry) => entry.id === "sail" && entry.disabled));
+});
+
+test("2x2 hut template contains the complete rotated footprint and exact material total", () => {
+  const plan = getBuildTemplatePlan("hut_2x2", 18, 18, 1);
+  assert.equal(plan.tiles.length, 4);
+  assert.equal(plan.pieces.filter((piece) => piece.type === "foundation").length, 4);
+  assert.equal(plan.pieces.filter((piece) => piece.type === "door").length, 1);
+  assert.equal(plan.pieces.filter((piece) => piece.type === "wall").length, 7);
+  assert.equal(plan.pieces.filter((piece) => piece.type === "roof").length, 4);
+  assert.deepEqual(plan.costs, { wood: 45 });
+});
+
+test("build plans can consume materials from storage chests and demolition refunds half", () => {
+  const island = createIsland(1847);
+  const inventory = createInventory();
+  const chestStorage = Object.fromEntries(Object.keys(inventory).filter((key) => key !== "capacity").map((key) => [key, 0]));
+  chestStorage.wood = 4;
+  const state = {
+    island, player: { x: 18, y: 18 }, inventory,
+    buildings: [{ id: "building-1", type: "chest", x: 19, y: 18, rotation: 0, storage: chestStorage }],
+    nextBuildingId: 2, placedObjects: [], nextPlacedObjectId: 1
+  };
+  const plan = getBuildTemplatePlan("single", 18, 18, 0);
+  assert.equal(plan, null);
+  const selection = { type: "foundation", cost: { wood: 4 } };
+  const buildPlan = { kind: "piece", type: "foundation", tiles: [{ x: 18, y: 18 }], pieces: [{ type: "foundation", x: 18, y: 18, rotation: 0 }], costs: selection.cost };
+  assert.deepEqual(getBuildMaterials(state, selection.cost), { wood: 4 });
+  assert.equal(getBuildPlanPreview(state, buildPlan).valid, true);
+  assert.equal(placeBuildPlan(state, buildPlan).ok, true);
+  assert.equal(chestStorage.wood, 0);
+  const foundation = state.buildings.find((piece) => piece.type === "foundation");
+  const result = demolishBuildingPiece(state, foundation.id);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.refund, { wood: 2 });
 });
