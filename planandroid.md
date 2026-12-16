@@ -1346,3 +1346,5 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - Poznámka: CI/Chromium potvrdzuje matematiku a beh kódu, nie reálny GPU výkon ani stabilných 60 FPS na fyzickom Androide.
 
 - [ ] Debug overlay musí zobraziť aj demonštračnú stenu: zelený box hitbox a červený pivot na zemi.
+
+- [ ] Pri zapnutom overlayi skontrolovať, že čiary mriežky a žlté zvýraznenie presne kopírujú nerovné rohy svahu, nie iba rovný diamant.

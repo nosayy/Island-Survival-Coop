@@ -34,6 +34,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
 
   const tileWidth = 48, tileHeight = 24;
   const renderTiles = [];
+  const renderTileGrid = Array.from({ length: height }, () => Array(width).fill(null));
   const renderChunks = new Map();
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -48,6 +49,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
         southDrop: Math.max(0, tile.elevation - (south?.elevation ?? 0))
       };
       renderTiles.push(item);
+      renderTileGrid[y][x] = item;
       const chunk = island.chunks.getChunkCoordinates(x, y);
       const key = chunk.x + "," + chunk.y;
       if (!renderChunks.has(key)) renderChunks.set(key, []);
@@ -62,7 +64,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   for (let y = 8; y < height - 8 && !wall; y += 1) {
     for (let x = 8; x < width - 8; x += 1) {
       const tile = island.getTile(x, y);
-      if (tile?.material === "grass" && ((x * 13 + y * 7 + seed) % 29 === 0)) {
+      if (tile?.material === "grass") {
         wall = { x: x + 0.5, y: y + 0.5, elevation: tile.elevation };
         break;
       }
@@ -110,7 +112,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   );
 
   return {
-    island, objects, player, renderTiles, renderChunks, renderables,
+    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables,
     project(x, y, elevation = 0, options = {}) {
       return worldToScreen(x, y, { ...options, elevation, tileWidth, tileHeight, elevationStep: 7 });
     }

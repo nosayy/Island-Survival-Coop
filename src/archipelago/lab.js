@@ -1,6 +1,6 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { Canvas2DRenderer } from "./render/Canvas2DRenderer.js";
-import { createEngineLabScene } from "./scene/createEngineLabScene.js";
+import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngineLabScene.js";
 
 const canvas = document.querySelector("#lab");
 const stats = document.querySelector("#stats");
@@ -80,14 +80,21 @@ function drawDebugOverlay(width, height, bounds) {
   ctx.strokeStyle = "rgba(180,225,230,.24)";
   for (let y = minY; y <= maxY; y += 1) {
     for (let x = minX; x <= maxX; x += 1) {
-      const tile = scene.island.getTile(x, y);
-      const center = camera.worldToScreen(x, y, { elevation: tile?.elevation ?? 0 });
-      const halfW = tileWidth / 2, halfH = tileHeight / 2;
+      const corners = getTileCornerHeights(scene.island, x, y);
+      const worldCorners = [
+        [x - 0.5, y - 0.5, corners[0]],
+        [x + 0.5, y - 0.5, corners[1]],
+        [x + 0.5, y + 0.5, corners[2]],
+        [x - 0.5, y + 0.5, corners[3]]
+      ];
+      const points = worldCorners.map(([worldX, worldY, elevation]) =>
+        camera.worldToScreen(worldX, worldY, { elevation })
+      );
       ctx.beginPath();
-      ctx.moveTo(renderer.snap(center.x), renderer.snap(center.y - halfH));
-      ctx.lineTo(renderer.snap(center.x + halfW), renderer.snap(center.y));
-      ctx.lineTo(renderer.snap(center.x), renderer.snap(center.y + halfH));
-      ctx.lineTo(renderer.snap(center.x - halfW), renderer.snap(center.y));
+      points.forEach((point, index) => {
+        if (index) ctx.lineTo(renderer.snap(point.x), renderer.snap(point.y));
+        else ctx.moveTo(renderer.snap(point.x), renderer.snap(point.y));
+      });
       ctx.closePath();
       ctx.stroke();
     }
@@ -131,10 +138,10 @@ function drawDebugOverlay(width, height, bounds) {
       const halfWidth = (entity.collisionWidth ?? 0.8) / 2;
       const halfHeight = (entity.collisionHeight ?? 0.2) / 2;
       const corners = [
-        camera.worldToScreen(entity.pivotWorldX - halfWidth, entity.pivotWorldY - halfHeight),
-        camera.worldToScreen(entity.pivotWorldX + halfWidth, entity.pivotWorldY - halfHeight),
-        camera.worldToScreen(entity.pivotWorldX + halfWidth, entity.pivotWorldY + halfHeight),
-        camera.worldToScreen(entity.pivotWorldX - halfWidth, entity.pivotWorldY + halfHeight)
+        camera.worldToScreen(entity.pivotWorldX - halfWidth, entity.pivotWorldY - halfHeight, { elevation: entity.elevation }),
+        camera.worldToScreen(entity.pivotWorldX + halfWidth, entity.pivotWorldY - halfHeight, { elevation: entity.elevation }),
+        camera.worldToScreen(entity.pivotWorldX + halfWidth, entity.pivotWorldY + halfHeight, { elevation: entity.elevation }),
+        camera.worldToScreen(entity.pivotWorldX - halfWidth, entity.pivotWorldY + halfHeight, { elevation: entity.elevation })
       ];
       corners.forEach((point, index) => {
         if (index) ctx.lineTo(point.x, point.y);
@@ -166,15 +173,24 @@ function drawDebugOverlay(width, height, bounds) {
     tileX = Math.round(world.x);
     tileY = Math.round(world.y);
     tile = scene.island.getTile(tileX, tileY);
-    const center = camera.worldToScreen(tileX, tileY, { elevation: tile?.elevation ?? 0 });
+    const activeCorners = getTileCornerHeights(scene.island, tileX, tileY);
+    const activeWorldCorners = [
+      [tileX - 0.5, tileY - 0.5, activeCorners[0]],
+      [tileX + 0.5, tileY - 0.5, activeCorners[1]],
+      [tileX + 0.5, tileY + 0.5, activeCorners[2]],
+      [tileX - 0.5, tileY + 0.5, activeCorners[3]]
+    ];
+    const activePoints = activeWorldCorners.map(([worldX, worldY, elevation]) =>
+      camera.worldToScreen(worldX, worldY, { elevation })
+    );
     ctx.fillStyle = "rgba(255,220,75,.2)";
     ctx.strokeStyle = "rgba(255,220,75,1)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(center.x, center.y - tileHeight / 2);
-    ctx.lineTo(center.x + tileWidth / 2, center.y);
-    ctx.lineTo(center.x, center.y + tileHeight / 2);
-    ctx.lineTo(center.x - tileWidth / 2, center.y);
+    activePoints.forEach((point, index) => {
+      if (index) ctx.lineTo(point.x, point.y);
+      else ctx.moveTo(point.x, point.y);
+    });
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -206,13 +222,24 @@ function draw(timestamp) {
   visibleEntityCount = 0;
   visibleChunkCount = scene.island.chunks.getVisible(bounds, 0).length;
 
-  for (const item of scene.renderTiles) {
-    if (item.tileX < bounds.minX || item.tileX > bounds.maxX ||
-        item.tileY < bounds.minY || item.tileY > bounds.maxY) continue;
-    const screen = camera.worldToScreen(item.tileX, item.tileY);
-    renderer.drawTile(screen.x, screen.y, item.tile.material, item.tile.elevation,
-      item.eastDrop, item.southDrop, item.corners);
-    visibleTileCount += 1;
+  const minTileX = Math.max(0, Math.floor(bounds.minX));
+  const maxTileX = Math.min(scene.island.width - 1, Math.ceil(bounds.maxX));
+  const minTileY = Math.max(0, Math.floor(bounds.minY));
+  const maxTileY = Math.min(scene.island.height - 1, Math.ceil(bounds.maxY));
+  const minDepth = minTileX + minTileY;
+  const maxDepth = maxTileX + maxTileY;
+  for (let depth = minDepth; depth <= maxDepth; depth += 1) {
+    const firstX = Math.max(minTileX, depth - maxTileY);
+    const lastX = Math.min(maxTileX, depth - minTileY);
+    for (let x = firstX; x <= lastX; x += 1) {
+      const y = depth - x;
+      const item = scene.renderTileGrid[y]?.[x];
+      if (!item) continue;
+      const screen = camera.worldToScreen(item.tileX, item.tileY);
+      renderer.drawTile(screen.x, screen.y, item.tile.material, item.tile.elevation,
+        item.eastDrop, item.southDrop, item.corners);
+      visibleTileCount += 1;
+    }
   }
 
   for (const entity of scene.renderables) {

@@ -121,6 +121,9 @@ test("render entities sort by their ground contact pivot", () => {
 test("render data is precomputed per tile and per chunk", () => {
   const scene = createEngineLabScene({ seed: 1847, width: 32, height: 32 });
   assert.equal(scene.renderTiles.length, 32 * 32);
+  assert.equal(scene.renderTileGrid.length, 32);
+  assert.equal(scene.renderTileGrid[0].length, 32);
+  assert.ok(scene.renderables.some(item => item.type === "wall" && item.collisionShape === "box"));
   assert.equal(scene.renderChunks.size, scene.island.chunks.size);
   assert.ok(scene.renderTiles.every((item, index, list) => index === 0 || list[index - 1].depth <= item.depth));
 });

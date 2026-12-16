@@ -865,3 +865,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Engine Lab obsahuje aj demonštračný wall segment s box kolíziou, aby debug overlay zobrazoval kruhové aj obdĺžnikové hitboxy a jeho pivot.
 - [x] Browser smoke test rozšírený o zapnutie/vypnutie debug overlayu a landscape/portrait zábery Engine Lab.
 - [ ] Po oprave musí M1 CI a screenshot workflow znovu prejsť; Android výkon sa overí až na zariadení.
+
+
+### Camera/renderer — presné debug súradnice a viditeľný tile traversal
+- [x] Debug mriežka a zvýraznená bunka používajú skutočné štyri výškové rohy terénu, nie plochý odhad podľa stredu bunky.
+- [x] Obdĺžnikový hitbox steny sa premieta v rovnakej výškovej hladine ako pivot steny.
+- [x] Terénny render prechádza iba viditeľný rozsah dlaždíc v poradí `worldX + worldY`, namiesto prechádzania celého ostrova pri každom frame.
+- [x] Testovacia scéna má predpočítanú mriežku render dát a demonštračnú stenu pre kontrolu box hitboxu.

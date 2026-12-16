@@ -219,6 +219,7 @@ try {
   }
   await labPage.screenshot({ path: `${outputDir}/engine-lab-landscape.png`, animations: "disabled" });
   await labPage.locator("#debug-toggle").click();
+  await labPage.waitForTimeout(80);
   if (await labPage.locator("#debug-toggle").getAttribute("aria-pressed") !== "true") {
     labErrors.push("Engine Lab debug overlay did not turn on.");
   }
