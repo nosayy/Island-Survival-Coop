@@ -129,3 +129,10 @@ Rozsah: verejne dostupné Android hry a ich deklarované funkcie na Google Play;
 - Google Android touch targets: https://developer.android.com/guide/topics/ui/accessibility/views
 - Android large-screen/game form factors: https://developer.android.com/games/guidelines
 - Google Play Games large-screen guidelines: https://developer.android.com/games/guidelines
+
+
+## 8. Konkrétne UI referencie pre nový HUD (2026-12-16)
+- **DYSMANTLE (Android):** referenčný izometrický open-world survival s prieskumom, bojom, craftingom a základňami. Berieme si kompaktné gameplay HUD a dôraz na voľnú plochu sveta; mobilné ovládanie musí byť ergonomické, pretože používateľské recenzie upozorňujú na frustráciu z príliš náročných dotykových vstupov.
+- **Last Day on Earth: Survival:** oficiálny popis rozhrania jasne rozlišuje minimapu, editáciu základne, rýchle sloty, útok, interakciu, stealth, inventár a joystick. Pre náš HUD z toho vyplýva oddelenie pohybu, kontextovej akcie a rýchlej výbavy, nie kopírovanie množstva ikon a obrazoviek.
+- **Naše rozhodnutie:** landscape je primárny gameplay layout a musí byť kompaktnejší; portrait dostane väčšie palcové ovládanie a vertikálne survival indikátory. HUD nesmie zabrať stred herného sveta.
+- Zdroje: DYSMANTLE Google Play https://play.google.com/store/apps/details?id=com.the10tons.dysmantle ; Last Day on Earth UI help https://kefirgames.helpshift.com/hc/en/5-last-day-on-earth/faq/355-game-interface/ ; Last Day on Earth Google Play https://play.google.com/store/apps/details?id=zombie.survival.craft.z
