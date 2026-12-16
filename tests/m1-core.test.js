@@ -354,3 +354,51 @@ test("bulk take collects useful nearby items and preserves items rejected by cap
   assert.equal(state.collected.has(8), false);
   assert.equal(state.collected.has(9), true);
 });
+
+
+import {
+  grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn
+} from "../src/systems/debug.js";
+
+test("debug resource grant adds a fixed bundle without changing the normal capacity", () => {
+  const inventory = createInventory();
+  assert.equal(grantDebugResources(inventory), true);
+  assert.deepEqual(
+    [inventory.wood, inventory.stone, inventory.coconut, inventory.fiber, inventory.capacity],
+    [10, 10, 10, 10, 8]
+  );
+});
+
+test("debug resource grant rejects invalid amounts and corrupted inventories atomically", () => {
+  const inventory = createInventory();
+  inventory.wood = 4;
+  inventory.stone = -1;
+  const before = { ...inventory };
+  assert.equal(grantDebugResources(inventory), false);
+  assert.deepEqual(inventory, before);
+  assert.equal(grantDebugResources(createInventory(), 0), false);
+  assert.equal(grantDebugResources(createInventory(), 1001), false);
+});
+
+test("debug time toggle switches day and night without changing the current day", () => {
+  const state = { worldTime: 1234 };
+  assert.equal(toggleDebugTime(state), true);
+  assert.equal(state.worldTime, 1500);
+  assert.equal(toggleDebugTime(state), true);
+  assert.equal(state.worldTime, 900);
+});
+
+test("debug healing restores health and survival needs", () => {
+  const player = { health: 5, hunger: 0, thirst: 2, temperature: 10 };
+  assert.equal(healDebugPlayer(player), true);
+  assert.deepEqual(player, { health: 100, hunger: 100, thirst: 100, temperature: 75 });
+});
+
+test("debug teleport chooses a real land tile nearest the island center", () => {
+  const state = {
+    island: { size: 5, tiles: [{ x: 0, y: 0 }, { x: 2, y: 2 }, { x: 4, y: 4 }] },
+    player: { x: 99, y: 99, facing: { x: 1, y: 0 } }
+  };
+  assert.equal(teleportDebugPlayerToSpawn(state), true);
+  assert.deepEqual(state.player, { x: 2, y: 2, facing: { x: 0, y: 1 } });
+});
