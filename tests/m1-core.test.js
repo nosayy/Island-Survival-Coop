@@ -1,5 +1,6 @@
 import test from "node:test";
 import { toggleHudVisibility } from "../src/ui/hud.js";
+import { getActiveMoodles } from "../src/ui/moodles.js";
 import { createPointerLatch } from "../src/ui/mobileControls.js";
 import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
@@ -1540,4 +1541,21 @@ test("HUD visibility toggle hides and restores the game interface accessibly", (
   assert.equal(classes.has("hud-hidden"), false);
   assert.equal(attributes["aria-pressed"], "false");
   assert.equal(attributes["aria-label"], "Skryť HUD");
+});
+
+
+test("survival moodles appear only when existing needs reach warning thresholds", () => {
+  assert.deepEqual(getActiveMoodles({
+    health: 100, hunger: 100, thirst: 100, temperature: 75
+  }), []);
+  assert.deepEqual(getActiveMoodles({
+    health: 35, hunger: 30, thirst: 100, temperature: 75
+  }).map(({ key }) => key), ["health", "hunger"]);
+  assert.deepEqual(getActiveMoodles({
+    health: 100, hunger: 100, thirst: 100, temperature: 20
+  }).map(({ key }) => key), ["temperature-cold"]);
+  assert.deepEqual(getActiveMoodles({
+    health: 100, hunger: 100, thirst: 100, temperature: 90
+  }).map(({ key }) => key), ["temperature-hot"]);
+  assert.deepEqual(getActiveMoodles({}), []);
 });
