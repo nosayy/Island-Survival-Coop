@@ -122,11 +122,25 @@ function canMoveRaftTo(state, raft, x, y) {
   );
 }
 
+export function setRaftAnchored(state, raft, anchored = !raft?.anchored) {
+  if (!isValidRaft(state, raft)) return { ok: false, reason: "invalid_raft" };
+  if (getActiveRaft(state) !== raft) {
+    if (!state?.player) return { ok: false, reason: "too_far" };
+    const center = raftCenter(raft);
+    if (Math.hypot(state.player.x - center.x, state.player.y - center.y) > INTERACTION_RANGE) {
+      return { ok: false, reason: "too_far" };
+    }
+  }
+  raft.anchored = anchored === true;
+  return { ok: true, raft, anchored: raft.anchored };
+}
+
 export function moveRaft(state, raft, dx, dy) {
   if (!isValidRaft(state, raft) || getActiveRaft(state) !== raft ||
       !Number.isFinite(dx) || !Number.isFinite(dy)) {
     return { ok: false, reason: "invalid_raft" };
   }
+  if (raft.anchored) return { ok: false, reason: "anchored" };
 
   let movement = { x: dx, y: dy };
   let nextX = raft.x + dx;
