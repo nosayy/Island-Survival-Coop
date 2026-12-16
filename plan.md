@@ -32,11 +32,11 @@ Posledný implementačný blok: kamenná sekera teraz rúbe samostatne vykreslen
 - [ ] Overiť, že krabia pasca, návnada, čas čakania, vyzdvihnutie a plný inventár fungujú aj v reálnom Android hraní.
 
 **M1-C — ostrovný obsah**
-- [ ] Doplniť prírodnú jaskyňu ako objaviteľné miesto s jasným vstupom, hranicami a odmenou.
-- [ ] Doplniť fľašu s mapou ako objaviteľnú stopu/objekt, ktorá odomkne alebo označí ďalší cieľ.
-- [ ] Doplniť kufor/zásobník s jednorazovou korisťou a ochranou proti opakovanému získaniu.
-- [ ] Prepojiť nové objavy s ukladaním, deterministickým generovaním a rendererom.
-- [ ] Skontrolovať rozmiestnenie všetkých landmarkov, aby sa neprekrývali, neobjavili vo vode a dali sa nájsť bez debug režimu.
+- [~] Jaskynný vchod s vlastným vizuálom a jednorazovou odmenou; zatiaľ ide o prieskum pri vstupe, nie samostatnú podzemnú mapu.
+- [~] Fľaša s mapou nastaví trvalú mapovú stopu a zobrazí orientačný marker skrytej skrýše.
+- [~] Kufor poskytuje jednorazovú korisť; pri plnom batohu zostane dostupný.
+- [~] Nové objavy sú prepojené s deterministickým generovaním, rendererom a Save/Load.
+- [~] Automatické testy pokrývajú rozmiestnenie, odmeny, plný batoh a mapovú stopu; fyzická Android kontrola ešte čaká.
 
 **M1-D — mobilný HUD**
 - [ ] Zmeniť 4-slotový hotbar na cieľových 5 slotov.
