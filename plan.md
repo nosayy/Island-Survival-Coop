@@ -22,6 +22,34 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Žiadny Android test sa nesmie žiadať pre neimplementovanú funkciu. Pred testovacou požiadavkou overiť aktuálny kód a uviesť presný rozsah implementácie.
 - Vizuálne zmeny musia prejsť cyklom TEST → SCREENSHOT → OPRAVA → SCREENSHOT; screenshot samostatného assetu nestačí, kontroluje sa aj v hernej scéne a pri bežnom zoome.
 
+### Audit vizuálneho základu — prvý prechod (2026-12-16)
+
+Toto je kontrola existujúcej implementácie podľa kódu na `main`, nie tvrdenie o Android vizuálnom teste. Stavebný systém nebol menený.
+
+**Zistený aktuálny stav — mapa a terén**
+- **Izometrická projekcia — implementovaná:** `src/engine/iso.js` používa dlaždicu 64×32 px a projekciu `screenX=(x-y)×32`, `screenY=(x+y)×16`, teda konzistentný pomer 2:1.
+- **Tvar ostrova — čiastočne implementovaný:** `src/world/islandGen.js` vytvára ostrov z eliptickej hranice s lokálnym náhodným šumom. Výsledok je deterministický, ale stále ide o dlaždicovú masku; prirodzené zátoky, polostrovy a organické pobrežné detaily nie sú samostatným terénnym systémom.
+- **Typy povrchov — čiastočne implementované:** generátor rozlišuje iba trávu, piesok a skalu. Renderer používa pre každý typ niekoľko farebných paliet a drobné procedurálne značky. Chýbajú samostatné materiálové prechody, hlina, štrk, mokrý terén a bohatšia variácia povrchov.
+- **Výšková geometria — neimplementovaná v kontrolovaných moduloch:** dlaždice nemajú výškovú vrstvu ani skutočné svahy/útesy s bočnými stenami; súčasné kamenné plochy sú farebný typ povrchu, nie výšková geológia.
+- **Voda a pobrežie — čiastočne implementované:** renderer vypĺňa pozadie jednou farbou vody a ostrov vzniká vynechaním dlaždíc mimo masky. V tomto základe nie je samostatná hĺbková mapa, pobrežná pena, plytčina ani prechod pod vodou.
+- **Vegetácia — čiastočne implementovaná:** v generátore sa objavujú zberateľné zdroje a renderer kreslí niektoré objekty priamo cez Canvas. Z kontrolovaných častí nevyplýva plnohodnotná vrstva rozmanitých stromov, paliem, kríkov a rastlín s vlastnými variantmi a hĺbkovým správaním.
+- **Objekty a landmarky — čiastočne implementované:** zdroje a landmarky majú vlastné procedurálne kreslenie a zdieľaný kontakt so zemou. Základ však používa množstvo ručne kreslených primitívnych tvarov v jednom rendereri; nejde ešte o jednotnú modulárnu knižnicu assetov.
+- **Renderovanie — čiastočne implementované:** existuje viewport culling, zoom transformácia, nočné stmavenie a izometrické depth porovnávanie. Treba ešte overiť a postupne zjednotiť hĺbkové vrstvy všetkých typov objektov, výškové úrovne a náklady pri hustejšom svete.
+
+**Poradie ďalšej práce na vzhľade mapy**
+1. Zachovať aktuálnu 2:1 projekciu a herné kolízie; najskôr pripraviť vizuálny návrh pobrežia a povrchov bez zmeny hernej priechodnosti.
+2. Oddeliť vizuálny terén od dát dlaždíc/kolízií tak, aby dekoratívne prechody nemenili pohyb ani zber.
+3. Navrhnúť vrstvy vody: otvorené more, plytčina, pobrežný okraj a prechod na piesok; najskôr statický vizuálny základ, potom animácie.
+4. Rozšíriť materiály terénu a prirodzené prechody medzi nimi; zachovať deterministickosť seedu.
+5. Až následne pridať výškové stupne, útesy, svahy a cesty s oddelenou navigačnou/kolíznou reprezentáciou.
+6. Potom rozšíriť vegetáciu a environmentálne objekty a skontrolovať ich mierku a depth sorting v celej scéne.
+
+**Dôkazy a obmedzenia**
+- Kontrolované zdrojové súbory: `src/engine/iso.js`, `src/engine/renderer.js`, `src/world/islandGen.js`, `src/engine/camera.js`, `src/engine/lighting.js`.
+- Tento audit je statická kontrola zdrojového kódu. Nebol vykonaný screenshotový test ani fyzický Android test; žiadna vizuálna položka sa preto neoznačuje ako Android overená.
+- Nasledujúci implementačný blok musí začať reprodukovateľným screenshotom aktuálneho sveta pri bežnom zoome a následným návrhom zmien; bez dostupného screenshotu sa nesmie tvrdiť, že vizuálny výsledok bol skontrolovaný.
+- **Stavebný systém zostáva zmrazený** až do používateľovej vlastnej špecifikácie a schválenia.
+
 ### PRIORITA 0 — M1 uzavretie: štartovací ostrov a základné prežitie
 
 **M1-A — Android baseline a regresie**
