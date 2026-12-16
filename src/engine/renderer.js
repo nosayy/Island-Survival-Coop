@@ -276,27 +276,42 @@ export function render(ctx, canvas, state) {
       ctx.arc(x, y - 2, 3, 0, Math.PI * 2);
       ctx.fill();
     } else if (object.type === "raft") {
-      ctx.fillStyle = "#172d31";
+      const bob = Math.sin(state.worldTime * 2.4 + object.x) * 1.2;
+      const heading = object.heading || { x: 1, y: 0 };
+      const screenX = heading.x - heading.y;
+      const screenY = heading.x + heading.y;
+      const angle = Math.atan2(screenY, screenX);
+      ctx.translate(x, y + bob);
+      ctx.rotate(angle);
+      ctx.fillStyle = "#102a30";
       ctx.beginPath();
-      ctx.ellipse(x, y + 5, 24, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 5, 25, 12, 0, 0, Math.PI * 2);
       ctx.fill();
       for (let i = -2; i <= 2; i += 1) {
         ctx.strokeStyle = i % 2 === 0 ? "#9a7045" : "#b88a55";
-        ctx.lineWidth = 5;
+        ctx.lineWidth = 6;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(x - 18, y + i * 4 - 2);
-        ctx.lineTo(x + 18, y + i * 4 - 2);
+        ctx.moveTo(-20, i * 4 - 2);
+        ctx.lineTo(20, i * 4 - 2);
         ctx.stroke();
       }
       ctx.strokeStyle = "#dfc18a";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(x - 20, y - 10);
-      ctx.lineTo(x + 20, y + 8);
-      ctx.moveTo(x - 20, y + 8);
-      ctx.lineTo(x + 20, y - 10);
+      ctx.moveTo(-22, -10);
+      ctx.lineTo(22, 8);
+      ctx.moveTo(-22, 8);
+      ctx.lineTo(22, -10);
       ctx.stroke();
+      if (state.activeRaftId === object.id) {
+        ctx.strokeStyle = "#d9e7d8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(15, -12);
+        ctx.lineTo(30, -20);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
