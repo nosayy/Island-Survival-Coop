@@ -1,4 +1,4 @@
-const DEBUG_RESOURCES = ["wood", "stone", "coconut", "fiber"];
+const DEBUG_RESOURCES = ["wood", "stone", "coconut", "fiber", "driftwood", "liana", "crab_meat"];
 
 export function grantDebugResources(inventory, amount = 10) {
   if (!inventory || typeof inventory !== "object" ||
