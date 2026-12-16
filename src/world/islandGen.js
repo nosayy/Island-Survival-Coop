@@ -40,6 +40,29 @@ export function createIsland(seed = 1847, size = 38) {
     }
   }
 
+  // Guarantee a small, visible starter supply close to the fixed player spawn.
+  // This prevents the opening axe recipe from depending on a long shoreline search.
+  const spawnX = Math.floor((size - 1) / 2);
+  const spawnY = Math.floor((size - 1) / 2);
+  const occupiedResourceTiles = new Set(resources.map((resource) => tileKey(resource.x, resource.y)));
+  const starterWoodSites = tiles
+    .filter((tile) => tile.type === "grass")
+    .filter((tile) => {
+      const distance = Math.hypot(tile.x - spawnX, tile.y - spawnY);
+      return distance >= 2 && distance <= 4.5 &&
+        !occupiedResourceTiles.has(tileKey(tile.x, tile.y));
+    })
+    .sort((a, b) =>
+      hash(a.x + 211, a.y - 73, seed) - hash(b.x + 211, b.y - 73, seed) ||
+      a.y - b.y || a.x - b.x
+    );
+  for (const tile of starterWoodSites.slice(0, 3)) {
+    resources.push({
+      id: resources.length, x: tile.x, y: tile.y,
+      type: "wood", amount: 1, starterSupply: true
+    });
+  }
+
   const shorelineTiles = tiles.filter((tile) =>
     tile.type === "sand" &&
     [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
