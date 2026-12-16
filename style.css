@@ -952,3 +952,11 @@ body.build-mode #debug-panel { display: none !important; }
   transform: none !important;
   border-radius: 0 !important;
 }
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .build-panel {
+    height: calc(184px + var(--hud-safe-bottom));
+    grid-template-rows: 26px minmax(0,1fr) 38px;
+  }
+  body.build-mode .mobile-controls { bottom: calc(190px + var(--hud-safe-bottom)); }
+}
