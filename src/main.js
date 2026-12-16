@@ -872,8 +872,16 @@ document.querySelector("#build-line").addEventListener("click", (event) => {
   state.buildLinePreview = null;
   event.currentTarget.setAttribute("aria-pressed", String(buildLineMode));
   event.currentTarget.textContent = buildLineMode ? "Rad: ZAP" : "Rad: VYP";
-  document.querySelector("#build-place").textContent = buildLineMode ? "POSTAVIŤ RAD" : "POSTAVIŤ";
-  if (buildPreview) updateBuildingPreview(buildPreview.x, buildPreview.y);
+  const placeButton = document.querySelector("#build-place");
+  placeButton.textContent = buildLineMode ? "POSTAVIŤ RAD" : "POSTAVIŤ";
+  if (buildLineMode) {
+    buildPreview = null;
+    state.buildPreview = null;
+    placeButton.disabled = true;
+  } else {
+    const target = getOffsetBuildPosition(state.player, 2);
+    updateBuildingPreview(target.x, target.y);
+  }
   toast(buildLineMode ? "Potiahni prstom po mape a označ rad dielov." : "Režim radu vypnutý.");
 });
 
@@ -916,7 +924,13 @@ document.querySelector("#build-place").addEventListener("click", () => {
     }
     toast("Postavený rad: " + tiles.length + " dielov.");
     saveSafely();
-    updateBuildLinePreview(buildLineEnd);
+    buildLineAnchor = null;
+    buildLineEnd = null;
+    buildLinePreviews = [];
+    state.buildLinePreview = null;
+    state.buildPreview = null;
+    document.querySelector("#build-place").disabled = true;
+    document.querySelector("#build-info").textContent = "Rad postavený. Potiahni znova pre ďalší rad.";
     return;
   }
   if (!buildPreview?.valid) return;
