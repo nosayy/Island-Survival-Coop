@@ -11,6 +11,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
+import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -63,23 +64,43 @@ let activeHotbarSlot = 0;
 
 const ITEM_ICONS = {
   wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿",
-  stone_axe: "🪓", spear: "🔱", campfire: "🔥", raft: "🛶"
+  stone_axe: "🪓", spear: "🔱", campfire: "🔥", raft: "🛶", crab_trap: "🦀", crab_meat: "🍖"
 };
 
 function updateContextActionUI() {
-  const target = findNearbyItem(state);
-  const key = target?.key ?? "";
+  const trap = findNearbyCrabTrap(state);
+  const target = trap ? null : findNearbyItem(state);
+  const key = trap ? "trap:" + trap.id + ":" + (Number.isFinite(trap.readyAt) ? "baited" : "empty") : target?.key ?? "";
   if (key === lastContextTargetKey) return;
   lastContextTargetKey = key;
   const button = document.querySelector("#action");
-  button.textContent = target ? "ZOBRAŤ" : "HĽADAŤ";
-  button.classList.toggle("has-target", Boolean(target));
-  button.setAttribute("aria-label", target
-    ? "Zobrať: " + ITEM_DATA[target.type].name
-    : "Hľadať predmety v okolí");
+  button.textContent = trap ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ") : target ? "ZOBRAŤ" : "HĽADAŤ";
+  button.classList.toggle("has-target", Boolean(target || trap));
+  button.setAttribute("aria-label", trap
+    ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
+    : target ? "Zobrať: " + ITEM_DATA[target.type].name : "Hľadať predmety v okolí");
 }
 
 function interact() {
+  const trap = findNearbyCrabTrap(state);
+  if (trap) {
+    const result = interactWithCrabTrap(state, trap);
+    const messages = {
+      no_bait: "Na nastraženie potrebuješ kokos ako návnadu.",
+      not_baited: "Pasca ešte nie je nastražená.",
+      inventory_full: "V batohu nemáš miesto na krabie mäso."
+    };
+    if (result.ok) toast(result.item
+      ? "Chytil si kraba! Získal si krabie mäso."
+      : "Pasca nastražená. Úlovok bude pripravený približne za 90 sekúnd.");
+    else if (result.reason === "not_ready") toast("Pasca ešte čaká: " + Math.ceil(result.remaining) + " s.");
+    else toast(messages[result.reason] || "S pascou sa nepodarilo pracovať.");
+    updateInventoryUI();
+    saveSafely();
+    lastContextTargetKey = null;
+    updateContextActionUI();
+    return;
+  }
   const target = findNearbyItem(state);
   if (!target) {
     toast("V dosahu nie je žiadny predmet.");
@@ -145,9 +166,9 @@ function updateInventoryUI() {
     for (const button of document.querySelectorAll("[data-hotbar-slot]")) {
       button.textContent = "Slot " + (Number(button.dataset.hotbarSlot) + 1);
     }
-    const placeable = selectedInventoryItem === "campfire" || selectedInventoryItem === "raft";
+    const placeable = ["campfire", "raft", "crab_trap"].includes(selectedInventoryItem);
     document.querySelector("#item-action-place").hidden = !placeable;
-    document.querySelector("#item-action-place").textContent = selectedInventoryItem === "raft" ? "Spustiť plť" : "Rozložiť ohnisko";
+    document.querySelector("#item-action-place").textContent = selectedInventoryItem === "raft" ? "Spustiť plť" : selectedInventoryItem === "crab_trap" ? "Umiestniť pascu" : "Rozložiť ohnisko";
     document.querySelector("#item-action-drop").hidden = placeable;
     document.querySelector("#item-action-drop").textContent = "Položiť 1";
   }
@@ -262,7 +283,7 @@ document.querySelector("#item-actions").addEventListener("click", (event) => {
     }
   } else if (action === "place") {
     const result = placeInventoryObject(state, selectedInventoryItem);
-    toast(result.ok ? (selectedInventoryItem === "raft" ? "Plť spustená pri brehu." : "Ohnisko rozložené.") : result.reason);
+    toast(result.ok ? (selectedInventoryItem === "raft" ? "Plť spustená pri brehu." : selectedInventoryItem === "crab_trap" ? "Krabia pasca umiestnená pri pobreží." : "Ohnisko rozložené.") : result.reason);
     if (result.ok) {
       selectedInventoryItem = state.inventory[selectedInventoryItem] > 0 ? selectedInventoryItem : null;
       saveSafely();
