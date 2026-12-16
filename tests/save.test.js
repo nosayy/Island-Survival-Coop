@@ -204,7 +204,8 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   assert.deepEqual(migrated.lootedLandmarks, []);
 });
 
-\ntest("save/load preserves building pieces and filters malformed structure records", () => {
+
+test("save/load preserves building pieces and filters malformed structure records", () => {
   const state = {
     player: createPlayer(), inventory: createInventory(), island: { seed: 1847 },
     collected: new Set(), buildings: [
