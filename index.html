@@ -16,7 +16,7 @@
         <button id="inventory-open" class="hud-icon-button" type="button" aria-label="Otvoriť batoh" title="Batoh">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>BATOH</span>
         </button>
-        <button id="build-toggle" class="hud-icon-button" type="button" aria-label="Režim stavby" title="Stavať">
+        <button id="build-toggle" class="hud-icon-button" type="button" aria-label="Režim stavby" aria-pressed="false" title="Stavať">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg><span>STAVBA</span>
         </button>
         <button id="craft-toggle" class="hud-icon-button" type="button" aria-label="Otvoriť crafting" title="Crafting">
@@ -36,14 +36,14 @@
       <button id="dynamic-pill-toggle" type="button" aria-expanded="false" aria-controls="island-map-panel">
         <span id="daytime">DEŇ 1 · 08:00</span>
         <span class="pill-divider"></span>
-        <span id="pill-temperature">TEP 75°</span>
+        <span id="pill-temperature">25 °C</span>
         <span class="pill-chevron" aria-hidden="true">⌄</span>
       </button>
       <section id="island-map-panel" class="island-map-panel" hidden aria-label="Mapa ostrova">
-        <header><b>MAPA OSTROVA</b><button id="map-close" type="button" aria-label="Zavrieť mapu">✕</button></header>
-        <canvas id="island-map" width="380" height="380" aria-label="Prehľad ostrova, objavených miest a tvojej polohy"></canvas>
-        <div class="map-legend"><span><i class="map-player-dot"></i> Ty</span><span><i class="map-landmark-dot"></i> Objavené miesto</span><span id="map-clue-legend" hidden><i class="map-clue-dot"></i> Stopa skrýše</span></div>
-        <p id="map-clue-status">Preskúmaj ostrov a objav jeho zákutia.</p>
+        <header class="map-header"><div><b>DENNÍK OBJAVITEĽA</b><small>Mapa štartovacieho ostrova</small></div><span class="map-compass" aria-hidden="true">N</span><button id="map-close" type="button" aria-label="Zavrieť mapu">✕</button></header>
+        <canvas id="island-map" width="440" height="440" aria-label="Kartografická mapa ostrova, objavených miest a tvojej polohy"></canvas>
+        <div class="map-legend"><span><i class="map-player-dot"></i> Tvoja poloha</span><span><i class="map-landmark-dot"></i> Objavené miesto</span><span id="map-clue-legend" hidden><i class="map-clue-dot"></i> Stopa skrýše</span></div>
+        <p id="map-clue-status">Zatiaľ nemáš zaznamenané žiadne objavy.</p>
       </section>
     </section>
     <button id="debug-toggle" class="debug-toggle" type="button" aria-label="Otvoriť vývojárske nástroje" hidden>⚙</button>
@@ -109,14 +109,27 @@
               <button type="button" id="item-action-place" data-item-action="place" hidden>Umiestniť</button>
               <button type="button" id="item-action-drop" data-item-action="drop">Položiť 1</button>
             </div>
-            <div class="craft-row">
-              <button data-recipe="stone_axe">Vyrobiť: Kamenná sekera</button>
-              <button data-recipe="spear">Vyrobiť: Kamenný oštep</button>
-              <button data-recipe="campfire">Vyrobiť: Ohnisko</button>
-              <button data-recipe="raft">Vyrobiť: Plť 2×2</button>
-              <button data-recipe="crab_trap">Vyrobiť: Krabia pasca</button>
-            </div>
+
           </section>
+        </div>
+      </div>
+    </section>
+    <section id="craft-screen" class="craft-screen" hidden aria-label="Výroba predmetov">
+      <div class="craft-window">
+        <header class="craft-header">
+          <div><b>VÝROBA A RECEPTY</b><small>Najprv dostupné recepty · suroviny sa spotrebujú až po potvrdení</small></div>
+          <button id="craft-close" class="small-button" type="button" aria-label="Zavrieť crafting">Zavrieť ✕</button>
+        </header>
+        <nav class="craft-filters" aria-label="Kategórie receptov">
+          <button type="button" data-craft-filter="all" aria-pressed="true">Všetko</button>
+          <button type="button" data-craft-filter="tools" aria-pressed="false">Nástroje</button>
+          <button type="button" data-craft-filter="weapons" aria-pressed="false">Zbrane</button>
+          <button type="button" data-craft-filter="survival" aria-pressed="false">Prežitie</button>
+          <button type="button" data-craft-filter="vessel" aria-pressed="false">Plavidlá</button>
+        </nav>
+        <div class="craft-content">
+          <div class="craft-section-heading"><b id="craft-category-title">Všetky recepty</b><span id="craft-available-count">0 dostupných</span></div>
+          <div id="craft-recipes" class="craft-recipes"></div>
         </div>
       </div>
     </section>
