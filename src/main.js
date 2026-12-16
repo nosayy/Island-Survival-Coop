@@ -43,7 +43,8 @@ const state = {
   nextPlacedObjectId: 1,
   nextGroundItemId: 1,
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
-  cameraZoom: 1,\n  cameraTarget: null,
+  cameraZoom: 1,
+  cameraTarget: null,
   tutorial: saved?.tutorial ?? createTutorial()
 };
 state.nextBuildingId = state.buildings.reduce((max, piece) => {
@@ -1258,7 +1259,8 @@ function frame(now) {
   const uiOpen = isGameplayInputBlocked({
     inventoryOpen, craftingOpen, mapOpen, storageOpen, debugOpen, radialOpen, buildMode
   });
-  const intent = getMovementIntent(input, keys, uiOpen);\n  const cameraIntent = buildMode ? getMovementIntent(input, keys, false) : null;
+  const intent = getMovementIntent(input, keys, uiOpen);
+  const cameraIntent = buildMode ? getMovementIntent(input, keys, false) : null;
   const { x, y, movementAmount, sprinting } = intent;
   const speed = getMovementSpeed(state.player.speed, {
     stealth: state.player.stealth,
