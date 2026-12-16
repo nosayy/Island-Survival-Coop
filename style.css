@@ -212,3 +212,51 @@
 .hotbar{gap:4px;padding:5px}.slot{width:46px;min-width:0;height:46px}.slot small{max-width:100%}
 @media(max-width:420px){.hotbar{gap:3px;padding:4px}.slot{width:42px;height:44px}}
 @media(max-width:360px){.hotbar{gap:2px;padding:3px}.slot{width:39px;height:42px}}
+
+
+/* Android UX pass: consistent thumb-sized targets and five-slot hotbar */
+.small-button,
+.craft-row button,
+.build-options button,
+.item-actions button,
+.storage-bulk-button,
+.storage-row button {
+  min-height: 48px;
+  touch-action: manipulation;
+}
+.slot {
+  width: clamp(48px, 13vw, 56px);
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+}
+.control-button {
+  width: 52px;
+  height: 52px;
+  min-width: 48px;
+  min-height: 48px;
+}
+.action-button {
+  width: 84px;
+  height: 84px;
+  min-width: 80px;
+  min-height: 80px;
+}
+.hotbar-use {
+  min-height: 48px;
+  min-width: 84px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+}
+@media (max-width: 360px) {
+  .hotbar { gap: 3px; padding: 4px; }
+  .slot { width: 48px; height: 48px; }
+  .right-controls { gap: 5px; }
+}
+@media (max-height: 500px) {
+  .hotbar-use { bottom: 60px; }
+  .action-button { width: 76px; height: 76px; min-width: 76px; min-height: 76px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .control-button { width: 50px; height: 50px; }
+  .action-button { width: 76px; height: 76px; min-width: 76px; min-height: 76px; }
+}
