@@ -1577,8 +1577,8 @@ test("landmark and pickup ground contact share the same soft rim and shadow rend
     type === "ellipse" && args[0] === 12 && args[1] === 28 &&
     args[2] === 24 && args[3] === 7
   ));
-  assert.ok(calls.includes(["strokeStyle", "rgba(224, 232, 207, 0.24)"]));
-  assert.ok(calls.includes(["fillStyle", "rgba(18, 35, 29, 0.12)"]));
+  assert.ok(calls.some(([type, value]) => type === "strokeStyle" && value === "rgba(224, 232, 207, 0.24)"));
+  assert.ok(calls.some(([type, value]) => type === "fillStyle" && value === "rgba(18, 35, 29, 0.12)"));
 });
 
 test("renderer exports the zoom-aware world renderer", () => {
