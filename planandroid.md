@@ -810,6 +810,9 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 
 
 ## M1-D — doladenie HUD, crafting a mapy (2026-12-16)
+- [ ] Počas otvoreného craftingu sa hráč nehýbe ani neinteraguje; čas prežitia naďalej plynie podľa pravidiel hry.
+- [ ] Počas otvorenej mapy sa hráč nehýbe a po zatvorení mapy sa ovládanie obnoví.
+- [ ] Escape (ak je dostupná klávesnica) zatvorí crafting bez zmeny receptov alebo surovín.
 - [ ] Overiť, že ikona STAVBA má odlišný, zrozumiteľný aktívny stav pri otvorenom paneli.
 - [ ] Zavrieť stavbu cez tlačidlo Hotovo a overiť návrat ikony do pôvodného vzhľadu; následne znovu otvoriť.
 - [ ] Crafting sa otvára ako samostatná obrazovka, nezobrazí inventár pod ním a zavrie sa vlastným tlačidlom.
