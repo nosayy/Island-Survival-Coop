@@ -444,7 +444,11 @@ export function getBuildTemplatePlan(templateId, x, y, rotation = 0) {
       !Number.isSafeInteger(rotation) || rotation < 0 || rotation > 3) return null;
   const originX = Math.round(x);
   const originY = Math.round(y);
-  if (templateId === "raft_2x2") return { kind: "raft", tiles: [{ x: originX, y: originY }], pieces: [], costs: { raft: 1 } };
+  if (templateId === "raft_2x2") return {
+    kind: "raft",
+    tiles: [{ x: originX, y: originY }, { x: originX + 1, y: originY }, { x: originX, y: originY + 1 }, { x: originX + 1, y: originY + 1 }],
+    pieces: [], costs: { raft: 1 }
+  };
   if (templateId === "camp_corner") {
     const fire = rotateOffset(1, 0, rotation);
     return {
@@ -639,7 +643,13 @@ export function getBuildSelectionPlan(selection, x, y, rotation = 0) {
   if (selection?.template) return getBuildTemplatePlan(selection.template, x, y, rotation);
   if (!selection?.type) return null;
   if (selection.type === "raft") {
-    return { kind: "raft", tiles: [{ x: Math.round(x), y: Math.round(y) }], pieces: [], costs: selection.cost };
+    const raftX = Math.round(x);
+    const raftY = Math.round(y);
+    return {
+      kind: "raft",
+      tiles: [{ x: raftX, y: raftY }, { x: raftX + 1, y: raftY }, { x: raftX, y: raftY + 1 }, { x: raftX + 1, y: raftY + 1 }],
+      pieces: [], costs: selection.cost
+    };
   }
   if (selection.type === "campfire" || selection.type === "crab_trap") {
     return { kind: "item", itemType: selection.type, tiles: [{ x: Math.round(x), y: Math.round(y) }], pieces: [], costs: selection.cost };
