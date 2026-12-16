@@ -1,7 +1,7 @@
 import { ITEM_DATA, removeItem } from "./inventory.js";
 
-export const HOTBAR_SIZE = 4;
-export const DEFAULT_HOTBAR = Object.freeze([null, null, null, null]);
+export const HOTBAR_SIZE = 5;
+export const DEFAULT_HOTBAR = Object.freeze([null, null, null, null, null]);
 
 export function createHotbar() {
   return [...DEFAULT_HOTBAR];
