@@ -396,3 +396,104 @@ Nasledujúce funkcie ešte nie sú potvrdené ako implementované. Položky sú 
 - [ ] Otestovať živé hlavné menu, tri samostatné save sloty a JSON export/import.
 - [ ] Otestovať skutočnú Tier 2 plachetnicu 3×4 vrátane plachty a ovládania podľa vetra.
 - Poznámka: M1/M2 zostávajú otvorené. Automatické testy nenahrádzajú fyzickú Android akceptáciu.
+
+
+# NOVÝ ZÁVÄZNÝ ANDROID AKCEPTAČNÝ PLÁN — M1 → M2
+
+Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete. Automatické testy ani úspešný deploy nie sú Android potvrdením. Tieto body sú usporiadané podľa hlavného plánu; nič sa nepovažuje za otestované vopred.
+
+## M1 — najprv štartovací ostrov
+### M1-A: základná regresia
+- [ ] Nová hra sa spustí bez chyby v portrait.
+- [ ] Nová hra sa spustí bez chyby v landscape.
+- [ ] Joystick, chôdza, beh, stealth a úskok reagujú správne.
+- [ ] Hráč neprechádza cez vodu/nepriechodné prekážky a nezasekáva sa na pobreží.
+- [ ] Kontextová akcia vyberie správny cieľ a neprekrýva ovládanie.
+- [ ] Inventár sa dá otvoriť, použiť a zavrieť bez nechceného pohybu hráča.
+- [ ] Autosave, reload a úplné zatvorenie/obnovenie prehliadača zachovajú svet.
+- [ ] Po prepnutí aplikácie na pozadie sa hra pozastaví a po návrate nepreskočí herný čas.
+- [ ] Nočné osvetlenie a čitateľnosť sveta sú prijateľné.
+
+### M1-B: tutoriál, nástroje a pasca (po implementácii chýbajúcich funkcií)
+- [ ] Tutoriál od začiatku po ukončenie trvá približne 2–3 minúty.
+- [ ] Prvá plť je pri bežnom hraní vyrobiteľná približne za 5–8 minút.
+- [ ] Kamenná sekera má funkčný účinok pri určených zdrojoch a správnu spätnú väzbu.
+- [ ] Oštep sa zobrazuje ako predmet; boj sa testuje až po implementácii M3.4.
+- [ ] Krabia pasca sa dá vyrobiť, umiestniť na pobreží, nabiť kokosom a vyzdvihnúť úlovok.
+- [ ] Pri plnom batohu úlovok zostane v pasci a nestratí sa.
+
+### M1-C: ostrovné objavy (po implementácii)
+- [ ] Jaskyňa je viditeľná, prístupná a bezpečne preskúmateľná.
+- [ ] Fľaša s mapou sa dá objaviť a jej informácia/marker sa správne uloží.
+- [ ] Kufor/skrýša dá jednorazovú korisť a nedá sa opakovane vylootovať.
+- [ ] Vrak, vyhliadka, tábor, skrýša, jaskyňa, fľaša a kufor sa neprekrývajú a dajú sa nájsť.
+- [ ] Objavy a odmeny prežijú Save/Load.
+
+### M1-D: HUD a hotbar (po implementácii)
+- [ ] Všetkých 5 slotov hotbaru je čitateľných a dosiahnuteľných palcom.
+- [ ] Priradenie predmetu do slotu funguje a prežije Save/Load.
+- [ ] Swipe-up použije vybraný predmet bez náhodného pohybu/scrollu stránky.
+- [ ] Hotbar sa neprekrýva s joystickom, kontextovým tlačidlom ani bezpečnými okrajmi displeja.
+- [ ] Portrait aj landscape zachovávajú čitateľnosť a ovládateľnosť.
+
+## M2 — až po uzavretí M1
+### M2.1: stavanie
+- [ ] Offset Ghost sa zobrazuje približne 2 dlaždice pred hráčom.
+- [ ] Hráč sa môže pohybovať počas polohovania Ghostu.
+- [ ] Rotácia, potvrdenie a zrušenie sú pohodlné na dotyk.
+- [ ] Neplatné umiestnenie je jasne označené a nespotrebuje materiály.
+- [ ] Dosah a kolízie fungujú; steny/dvere blokujú správne hrany.
+- [ ] Dvere sa otvárajú/zatvárajú a stav sa uloží.
+- [ ] In-Place Upgrade zachová objekt a jeho obsah/stav.
+- [ ] Strecha spriehľadnie pri hráčovi pod ňou.
+
+### M2.2: truhlica
+- [ ] Truhlica sa dá postaviť iba na platnú podlahu.
+- [ ] Presun 1 kusu a hromadný presun fungujú oboma smermi.
+- [ ] Limit 30 kusov je správne vynútený.
+- [ ] Hmotnostný limit batohu je dodržaný.
+- [ ] Pri plnej truhlici/batohu sa predmet nestratí.
+- [ ] Obsah truhlice prežije reload a úplné zatvorenie hry.
+
+### M2.3: plť Tier 1
+- [ ] Nastúpenie a vystúpenie funguje zo všetkých bezpečných strán.
+- [ ] Pádlovanie funguje joystickom a hráč sa na palube správne centruje.
+- [ ] Plť nekoliduje s pevninou ani hranicou mapy; pobrežné kĺzanie je prirodzené.
+- [ ] Kotvenie zastaví pohyb a odkotvenie ho obnoví.
+- [ ] Rozšírenie 2×2 na 3×3 zachová pozíciu, smer a hráča na palube.
+- [ ] Save/Load zachová veľkosť, polohu, smer a kotvu.
+- [ ] Vlečná sieť funguje podľa implementovaných pravidiel a úlovok sa nestráca.
+- [ ] Poškodenie plte a oprava správne menia stav a spotrebujú iba platné suroviny.
+
+### M2.4: Ring 1 a príliv/odliv
+- [ ] Ring 1 ostrovy sa vygenerujú a majú odlišné biomy/zdroje.
+- [ ] Hráč sa dokáže plaviť medzi ostrovmi a vrátiť sa na objavený ostrov.
+- [ ] Objavené ostrovy a zmeny sveta prežijú Save/Load.
+- [ ] Odliv odhalí určené pobrežné zdroje a miesta.
+- [ ] Príliv zaplaví určené nízke pobrežné dlaždice podľa pravidiel.
+- [ ] Zmena hladiny nespôsobí zaseknutie hráča/plte ani stratu postavených vecí.
+
+### M2.5: menu a save sloty
+- [ ] Živé hlavné menu sa načíta a tlačidlá reagujú.
+- [ ] Tri save sloty sú oddelené; uloženie jedného neprepíše druhý.
+- [ ] Pokračovať otvorí správny slot.
+- [ ] JSON export vytvorí zálohu správneho sveta.
+- [ ] JSON import validuje dáta a obnoví zálohu.
+- [ ] Neplatný/poškodený JSON neprepíše platný svet.
+- [ ] Starý single-save sa bezpečne migruje do prvého slotu.
+
+### M2.6: Tier 2 plachetnica
+- [ ] Upgrade existujúcej plte na 3×4 zachová jej identitu a obsah.
+- [ ] Plachta reaguje na smer a silu vetra.
+- [ ] Kormidlo, plaváky, kotva a ostatné moduly majú funkciu.
+- [ ] Zberač dažďa, sušič rýb a držiak harpúny sa dajú použiť.
+- [ ] 12-bunkový pôdorys má správne kolízie a hranice.
+- [ ] Plachetnica sa uloží a obnoví bez zmeny rozmerov/stavu.
+
+## Záverečná Android akceptácia
+- [ ] M1 kompletne potvrdený používateľom.
+- [ ] M2 kompletne potvrdený používateľom.
+- [ ] Aspoň jeden dlhší test hrania bez straty uloženia alebo zaseknutia.
+- [ ] Používateľ výslovne potvrdil, že M1/M2 sú pripravené na ďalšiu etapu.
+
+**Poznámka:** Sound radar sa testuje až po implementácii zvukových udalostí v M4.4; nie je podmienkou M1. Nezaškrtávať budúce body skôr, než príslušná funkcia existuje.
