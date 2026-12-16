@@ -485,7 +485,17 @@ export function getBuildPlanPreview(state, plan) {
   if (plan.tiles.some((tile) => Math.hypot(tile.x - state.player.x, tile.y - state.player.y) > BUILD_RANGE)) {
     return { valid: false, reason: "out_of_reach" };
   }
-  if (plan.kind === "item") {\n    const tile = plan.tiles[0];\n    if (!isLand(state.island, tile.x, tile.y)) return { valid: false, reason: "not_land" };\n    if (plan.itemType === "crab_trap") {\n      const shoreline = !isLand(state.island, tile.x - 1, tile.y) || !isLand(state.island, tile.x + 1, tile.y) || !isLand(state.island, tile.x, tile.y - 1) || !isLand(state.island, tile.x, tile.y + 1);\n      if (!shoreline) return { valid: false, reason: "not_shoreline" };\n    }\n    if ((state.placedObjects || []).some((object) => object.type === plan.itemType && object.x === tile.x && object.y === tile.y)) return { valid: false, reason: "occupied" };\n    return hasBuildMaterials(state, plan.costs) ? { valid: true, reason: null, cost: plan.costs, plan } : { valid: false, reason: "missing_materials", cost: plan.costs };\n  }\n  if (plan.kind === "raft") {
+  if (plan.kind === "item") {
+    const tile = plan.tiles[0];
+    if (!isLand(state.island, tile.x, tile.y)) return { valid: false, reason: "not_land" };
+    if (plan.itemType === "crab_trap") {
+      const shoreline = !isLand(state.island, tile.x - 1, tile.y) || !isLand(state.island, tile.x + 1, tile.y) || !isLand(state.island, tile.x, tile.y - 1) || !isLand(state.island, tile.x, tile.y + 1);
+      if (!shoreline) return { valid: false, reason: "not_shoreline" };
+    }
+    if ((state.placedObjects || []).some((object) => object.type === plan.itemType && object.x === tile.x && object.y === tile.y)) return { valid: false, reason: "occupied" };
+    return hasBuildMaterials(state, plan.costs) ? { valid: true, reason: null, cost: plan.costs, plan } : { valid: false, reason: "missing_materials", cost: plan.costs };
+  }
+  if (plan.kind === "raft") {
     const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => [plan.tiles[0].x + dx, plan.tiles[0].y + dy]);
     if (cells.some(([x, y]) => x < 0 || y < 0 || x >= state.island.size || y >= state.island.size || isLand(state.island, x, y))) return { valid: false, reason: "not_water" };
     const touchesShore = cells.some(([x, y]) =>
@@ -571,7 +581,10 @@ export function placeBuildPlan(state, plan) {
 export function getBuildSelectionPlan(selection, x, y, rotation = 0) {
   if (selection?.template) return getBuildTemplatePlan(selection.template, x, y, rotation);
   if (!selection?.type) return null;
-  if (selection.type === "raft") {\n    return { kind: "raft", tiles: [{ x: Math.round(x), y: Math.round(y) }], pieces: [], costs: selection.cost };\n  }\n  if (selection.type === "campfire" || selection.type === "crab_trap") {
+  if (selection.type === "raft") {
+    return { kind: "raft", tiles: [{ x: Math.round(x), y: Math.round(y) }], pieces: [], costs: selection.cost };
+  }
+  if (selection.type === "campfire" || selection.type === "crab_trap") {
     return { kind: "item", itemType: selection.type, tiles: [{ x: Math.round(x), y: Math.round(y) }], pieces: [], costs: selection.cost };
   }
   return {
