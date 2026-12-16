@@ -224,3 +224,23 @@ Príprava: postav podlahu, nazbieraj 5 dreva a v režime Stavať vyber Truhlica.
 - [ ] Predmety, ktoré sa nezmestia do truhlice alebo batohu, sa nestratia.
 - [ ] Po hromadnom presune sa správne aktualizujú počty, kapacita a hmotnosť.
 - [ ] Po hromadnom presune a reload-e zostanú obsahy batohu a truhlice zachované.
+
+
+### M2.3 — plť Tier 1: nastupovanie, plavba a vystupovanie (nová zmena)
+Príprava: vyrob plť, postav sa na pláž pri vode, vyber plť v inventári a použi „Spustiť plť“.
+
+- [ ] Plť sa dá spustiť iba pri pobreží a spotrebuje sa iba pri úspešnom umiestnení.
+- [ ] Plť je po spustení viditeľná na vode.
+- [ ] Keď sa hráč priblíži k plti, kontextové tlačidlo zobrazí „NASTÚPIŤ NA PLŤ“.
+- [ ] Ťuknutie na akciu presunie hráča na plť.
+- [ ] Po nastúpení sa kontextové tlačidlo zmení na „VYSTÚPIŤ“.
+- [ ] Joystickom/WASD sa plť pohybuje dopredu, dozadu a do strán.
+- [ ] Hráč zostáva počas plavby na plti a jeho poloha kopíruje trup.
+- [ ] Plť sa zastaví pri náraze na súš a nedokáže prejsť cez ostrov.
+- [ ] Plť neprejde mimo hranice mapy ani cez inú plť.
+- [ ] Vystúpenie pri brehu položí hráča na bezpečnú susednú pevninu.
+- [ ] V hlbokej vode sa nedá vystúpiť a hráč nespadne do vody.
+- [ ] Po reload-e zostane poloha plte a hráčov stav na palube zachovaný.
+- [ ] Po vystúpení a reload-e hráč zostane na pevnine a plť ostane na vode.
+- [ ] Na plti sa nespúšťa úskok ani pozemný pohyb.
+- [ ] Plavba funguje v portrait aj landscape orientácii.
