@@ -1,17 +1,48 @@
 export const ITEM_DATA = {
   wood: { name: "Drevo", weight: 1 }, stone: { name: "Kameň", weight: 1.5 },
   coconut: { name: "Kokos", weight: .6 }, fiber: { name: "Vlákno", weight: .2 },
-  stone_axe: { name: "Kamenná sekera", weight: 2 }, campfire: { name: "Ohnisko", weight: 3 }, raft: { name: "Plť 2×2", weight: 8 }
+  stone_axe: { name: "Kamenná sekera", weight: 2 }, campfire: { name: "Ohnisko", weight: 3 },
+  raft: { name: "Plť 2×2", weight: 8 }
 };
-export function createInventory() { return { wood: 0, stone: 0, coconut: 0, fiber: 0, stone_axe: 0, campfire: 0, raft: 0, capacity: 8 }; }
-export function weightOf(inv) {
-  return Object.entries(ITEM_DATA).reduce((sum, [id, item]) => sum + (inv[id] || 0) * item.weight, 0);
+
+export function createInventory() {
+  return { wood: 0, stone: 0, coconut: 0, fiber: 0, stone_axe: 0, campfire: 0, raft: 0, capacity: 8 };
 }
+
+const isValidCount = (value) => Number.isSafeInteger(value) && value >= 0;
+
+export function weightOf(inv) {
+  if (!inv || typeof inv !== "object") return 0;
+  return Object.entries(ITEM_DATA).reduce((sum, [id, item]) => {
+    const count = isValidCount(inv[id]) ? inv[id] : 0;
+    return sum + count * item.weight;
+  }, 0);
+}
+
 export function addItem(inv, id, amount = 1) {
   const item = ITEM_DATA[id];
-  if (!item || weightOf(inv) + item.weight * amount > inv.capacity) return false;
-  inv[id] = (inv[id] || 0) + amount;
+  if (!inv || typeof inv !== "object" || !item || !Number.isSafeInteger(amount) || amount <= 0) return false;
+  const currentCount = inv[id] ?? 0;
+  if (!isValidCount(currentCount) || !Number.isFinite(inv.capacity) || inv.capacity <= 0) return false;
+  const nextWeight = weightOf(inv) + item.weight * amount;
+  if (!Number.isFinite(nextWeight) || nextWeight > inv.capacity) return false;
+  inv[id] = currentCount + amount;
+  return Number.isSafeInteger(inv[id]);
+}
+
+export function hasItems(inv, costs) {
+  if (!inv || typeof inv !== "object" || !costs || typeof costs !== "object" || Array.isArray(costs)) return false;
+  return Object.entries(costs).every(([id, amount]) =>
+    Boolean(ITEM_DATA[id]) &&
+    Number.isSafeInteger(amount) &&
+    amount > 0 &&
+    isValidCount(inv[id] ?? 0) &&
+    inv[id] >= amount
+  );
+}
+
+export function spendItems(inv, costs) {
+  if (!hasItems(inv, costs)) return false;
+  for (const [id, amount] of Object.entries(costs)) inv[id] -= amount;
   return true;
 }
-export function hasItems(inv, costs) { return Object.entries(costs).every(([id, n]) => (inv[id] || 0) >= n); }
-export function spendItems(inv, costs) { if (!hasItems(inv, costs)) return false; for (const [id,n] of Object.entries(costs)) inv[id] -= n; return true; }

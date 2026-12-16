@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
-import { createInventory, addItem, weightOf } from "../src/systems/inventory.js";
+import { createInventory, addItem, weightOf, hasItems, spendItems } from "../src/systems/inventory.js";
 import { craft } from "../src/systems/crafting.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 
@@ -71,4 +71,53 @@ test("day-night transitions match the 10 minute day and 10 minute night", () => 
   assert.equal(getNightOpacity(900), 0.48);
   assert.equal(getNightOpacity(1200), 0.48);
   assert.equal(getNightOpacity(1200 + 45), 0);
+});
+
+test("inventory rejects zero, negative, fractional and non-finite item amounts", () => {
+  const inventory = createInventory();
+  for (const amount of [0, -1, 1.5, NaN, Infinity, "2"]) {
+    assert.equal(addItem(inventory, "wood", amount), false);
+  }
+  assert.equal(weightOf(inventory), 0);
+  assert.equal(inventory.wood, 0);
+});
+
+test("full inventory rejects an item without changing existing resources", () => {
+  const inventory = createInventory();
+  assert.equal(addItem(inventory, "wood", 8), true);
+  const before = { ...inventory };
+  assert.equal(addItem(inventory, "stone"), false);
+  assert.deepEqual(inventory, before);
+});
+
+test("inventory rejects unknown items and corrupted item counts safely", () => {
+  const inventory = createInventory();
+  assert.equal(addItem(inventory, "unknown_item"), false);
+  inventory.wood = -3;
+  assert.equal(weightOf(inventory), 0);
+  assert.equal(addItem(inventory, "wood"), false);
+  assert.equal(inventory.wood, -3);
+});
+
+test("item spending validates every cost before changing inventory", () => {
+  const inventory = createInventory();
+  inventory.wood = 5;
+  assert.equal(hasItems(inventory, { wood: 2 }), true);
+  assert.equal(spendItems(inventory, { wood: 2 }), true);
+  assert.equal(inventory.wood, 3);
+
+  const before = { ...inventory };
+  assert.equal(spendItems(inventory, { wood: -2 }), false);
+  assert.equal(spendItems(inventory, { wood: 1, unknown_item: 1 }), false);
+  assert.equal(spendItems(inventory, { wood: 4 }), false);
+  assert.deepEqual(inventory, before);
+});
+
+test("inventory rejects invalid capacity and unsafe item counts", () => {
+  const inventory = createInventory();
+  inventory.capacity = 0;
+  assert.equal(addItem(inventory, "wood"), false);
+  inventory.capacity = 8;
+  inventory.wood = Number.MAX_SAFE_INTEGER + 1;
+  assert.equal(addItem(inventory, "wood"), false);
 });

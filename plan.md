@@ -152,12 +152,15 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - [x] Základný pohyb joystickom/klávesnicou implementovaný.
 - [x] Zber naplavenín: drevo, kameň, kokos, vlákno implementovaný.
 - [x] Inventár s váhou; základný crafting sekery, ohňa a plte implementovaný.
+- [x] Inventár odmieta nulové/záporné/necelé/neplatné množstvá, neznáme predmety a prekročenie kapacity bez zmeny existujúceho obsahu.
+- [x] Odoberanie surovín validuje všetky náklady pred úpravou inventára; neplatná požiadavka nemení stav.
 - [x] Survival bary a 20-minútový deň/noc základne implementované.
 - [x] Automatické testy jadra M1 prechádzajú; rozšírené o 4 prípady pohybu pri okraji pevniny.
 - [ ] Dokončiť a otestovať FOV.
 - [ ] Doplniť/overiť všetky požadované akčné tlačidlá na mobile.
 - [x] Kolízny pohyb rieši osi samostatne: pri blokovanom diagonálnom kroku hráč kĺže popri pobreží namiesto zastavenia oboch osí.
 - [ ] Overiť kolízie, hranice ostrova, zber a plný inventár na Android zariadení.
+- [x] Automatické testy inventára: neplatné množstvá, neznáme predmety, plná kapacita, poškodené počty a atomické odoberanie surovín.
 - [x] Ovládanie: zachytenie pointeru pri akčnom tlačidle, korektné uvoľnenie pri zrušení/strate pointer capture a vyčistenie kláves pri strate fokusu.
 - [x] Automatické testy save/load: round-trip pozície, inventára, seed, zozbieraných zdrojov a času; poškodený/nepodporovaný save; normalizácia poškodených polí; zlyhanie úložiska.
 - [ ] Používateľsky overiť save/load po obnovení stránky a zatvorení prehliadača.
@@ -230,6 +233,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Commit `3407f5afc4b06fc24373833a45b95b89d78123bb`: oprava nočného cyklu/súmraku, rýchlejšia kontrola pevniny cez `Set`, 5 automatických testov jadra a CI na Node.js 24.
 - Commit `1667506779e0c46477f159b96c80560cdb16384f`: bezpečnejšie save/load, automatické ukladanie po 15 sekundách a pri opustení/skrytí stránky, odolnejšie pointer ovládanie a 4 nové testy ukladania.
 - Commit `9e0da64cca3a9a0d97cf78d3610225f103b87d9e`: osovo oddelená kolízna detekcia umožňuje kĺzanie popri pobreží; 4 nové automatické testy pohybu.
+- Nový blok inventára: validácia kladných celých množstiev, kapacity, ID predmetov a atomického odoberania; doplnené regresné testy.
 - Automatické M1 testy na GitHub Actions: úspešné na commite `ac371f1`; testy kolízneho pohybu v commite `9e0da64` čakajú na nový beh.
 - GitHub Pages deploy na commite `ac371f1`: úspešný.
 - GitHub Pages deploy na tomto commite: úspešný.
