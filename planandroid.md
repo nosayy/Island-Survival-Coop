@@ -1191,3 +1191,5 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Skontrolovať súvislosť strechy, drevené steny, vstup, podlahu, kontakt so zemou a mierku pri bežnom zoome.
 - [ ] Overiť, že kamera/Build Mode a ovládacie prvky nezakrývajú stavbu.
 - [ ] Fyzický Android test zostáva neoverený; Chromium screenshot nie je dôkazom výkonu na zariadení.
+
+- [ ] Screenshotový scenár najprv doplní materiály mimo Build Mode a potom sa pokúsi skutočne postaviť chatrč 2×2; výsledok zatiaľ čaká na automatické overenie.
