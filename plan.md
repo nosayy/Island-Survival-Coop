@@ -41,7 +41,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] GitHub Actions používa Node.js 24; automatické testy a GitHub Pages deployment sú nakonfigurované.
 
 ## Implementované, ale vyžaduje overenie alebo dokončenie
-- [~] Úvodný tutoriál: sekera → oštep → ohnisko → plť; postup sa ukladá v Save v3 a ochrana končí až po výrobe plte. Automatické testy logiky/migrácie prechádzajú; fyzické Android hranie ešte nebolo overené.
+- [~] Úvodný tutoriál: sekera → oštep → ohnisko → plť; postup sa ukladá v Save v3. Po plti končí úvodná fáza, nie bojová imunita (nepriatelia ešte neexistujú). Oštep je vyrobiteľný predmet bez bojového systému. Plť váži 8 kg; umiestnenie a plavba patria do M2. Android hranie ešte nebolo overené.
 - [~] Pohyb, kolízie, hranice ostrova a blokovanie vody: logické testy existujú, fyzický Android test chýba.
 - [~] Dotykový joystick, sprint, stealth, úskok a 4-slotový HUD: runtime/ergonómia na Androide neoverené.
 - [~] One-Tap inventár: základný tok je implementovaný; Android dotyk, orientácia a reálna použiteľnosť neoverené.
