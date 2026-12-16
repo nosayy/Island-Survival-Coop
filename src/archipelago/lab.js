@@ -79,6 +79,7 @@ function drawDebugOverlay(width, height, bounds) {
   ctx.strokeStyle = "rgba(180,225,230,.24)";
   for (let y = minY; y <= maxY; y += 1) {
     for (let x = minX; x <= maxX; x += 1) {
+      const tile = scene.island.getTile(x, y);
       const corners = getTileCornerHeights(scene.island, x, y);
       const worldCorners = [
         [x - 0.5, y - 0.5, corners[0]],
