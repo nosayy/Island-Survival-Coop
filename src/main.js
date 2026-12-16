@@ -184,7 +184,7 @@ function updateClockUI() {
 
 document.querySelectorAll("[data-recipe]").forEach((button) => {
   button.addEventListener("click", () => {
-    const result = craft(state.inventory, button.dataset.recipe);
+    const result = craft(state.inventory, button.dataset.recipe, { ignoreCapacity: debugEnabled });
     handleCraftResult(result);
     updateInventoryUI();
   });
