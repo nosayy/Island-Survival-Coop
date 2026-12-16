@@ -283,3 +283,21 @@ Príprava: nazbieraj 4 naplavené drevá, 3 liany a 2 vlákna. Priblíž sa k pl
 
 - [ ] Pri plavbe 3×3 plť nezmizne predčasne na okraji obrazovky; celý trup ostáva vykreslený až po opustenie viewportu.
 - [ ] Počas upgradu z paluby zostane postava vystredená na väčšom trupe.
+
+
+### M2.5 — kotvenie plte (nová zmena)
+Príprava: spusti hru, vyrob plť a priblíž sa k nej; ovládanie kotvy je v inventári pri plti.
+
+- [ ] Panel Kotvenie plte sa zobrazí iba v dosahu plte alebo počas pobytu na palube.
+- [ ] Tlačidlo zobrazí ZAKOTVIŤ PLŤ pri uvoľnenej kotve.
+- [ ] Po zakotvení sa text zmení na ODKOTVIŤ PLŤ.
+- [ ] Zakotvená plť sa nepohybuje pri žiadnom smere joysticku.
+- [ ] Pri pokuse o pádlovanie zakotvená plť neprenikne do súše ani sa neposunie.
+- [ ] Z zakotvenej plte možno bezpečne vystúpiť na breh.
+- [ ] Po vystúpení zostane plť zakotvená.
+- [ ] Po opätovnom nastúpení možno kotvu uvoľniť.
+- [ ] Po odkotvení sa plť opäť pohybuje joystickom.
+- [ ] Vizuálne je na plti viditeľná kotviaca reťaz a kotva.
+- [ ] Kotvenie funguje na plti 2×2 aj 3×3.
+- [ ] Po Save/Load zostane zakotvený stav zachovaný.
+- [ ] Staršia uložená plť sa načíta ako odkotvená.
