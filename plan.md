@@ -167,7 +167,7 @@ Kanonické číslovanie M2 sa obnovuje podľa schváleného dizajnu. Predchádza
 - [x] Viewport culling v renderer-i.
 - [x] Pohyb joystickom a klávesnicou; osovo oddelené kolízie umožňujú kĺzanie popri pobreží.
 - [x] Zber dreva, kameňa, kokosu a vlákna; najbližší zdroj v dosahu 1,55 dlaždice; zdroj sa nestratí pri odmietnutí inventárom.
-- [x] Inventár s hmotnostným limitom 8 kg; validácia ID, množstva, kapacity a atomické odoberanie surovín.
+- [x] Inventár s počiatočným hmotnostným limitom 16 kg; validácia ID, množstva, kapacity a atomické odoberanie surovín.
 - [~] Základné recepty: kamenná sekera, kamenný oštep, ohnisko, plť 2×2 a krabia pasca; po výrobe sa predmet automaticky vyberie, pascu možno umiestniť na pobrežnú dlaždicu a obslúžiť kontextovou akciou. Umiestnenie má regresné testy; Android runtime ešte čaká.
 - [x] Základné survival hodnoty HP, hlad, smäd a teplota; zatiaľ iba jednoduché pasívne znižovanie potrieb.
 - [~] Orientačné body štartovacieho ostrova: pobrežný vrak, vyhliadka, opustený tábor a skrýša odhalená až po objavení vyhliadky; odmeny sú jednorazové a čakajú na Android runtime overenie.
@@ -297,7 +297,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Fyzické Android overenie inventára, hotbaru, orientácie a Save/Load ešte nie je potvrdené.
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
-- M1.4 opravy: debug crafting obchádza limit nosnosti iba v režime `?debug=1`; normálny crafting zachováva 8 kg limit. Portrait HUD/inventár majú samostatné responzívne rozloženie; Android vizuálne potvrdenie ešte čaká.
+- M1.4 opravy: debug crafting obchádza limit nosnosti iba v režime `?debug=1`; normálny crafting zachováva 16 kg limit. Portrait HUD/inventár majú samostatné responzívne rozloženie; Android vizuálne potvrdenie ešte čaká.
 - Posledný M1.4 commit: `00583465b108e58ed0d6412fb09b989245d7a5c9`.
 - CI na M1.4: success, 64/64 testov (run `49719392723`).
 - GitHub Pages deploy na M1.4: success (run `49719392686`).
