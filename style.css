@@ -34,6 +34,7 @@
 .hotbar-use{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(68px + env(safe-area-inset-bottom));z-index:3;min-width:72px;height:30px;padding:0 8px;border:1px solid #8bd5b0;border-radius:8px;background:#285443;color:white;font-size:9px;font-weight:900;touch-action:manipulation}
 .hotbar-use:disabled{opacity:.42}
 
+@media (max-width: 600px) and (orientation: portrait) {
   .inventory-screen {
     align-items: stretch;
     padding: calc(5px + env(safe-area-inset-top, 0px)) 6px calc(5px + env(safe-area-inset-bottom, 0px));
@@ -383,6 +384,7 @@ body.hud-hidden .dynamic-pill { display: none !important; }
 /* Portrait: larger thumb controls and a vertical survival strip. */
 @media (max-width: 600px) and (orientation: portrait) {
   .hud-icon-button { width: 44px; min-width: 44px; height: 46px; min-height: 46px; }
+  .dynamic-pill { top: calc(54px + var(--hud-safe-top)); }
   .hud-icon-button svg { width: 19px; height: 19px; }
   #dynamic-pill-toggle { min-height: 42px; padding: 0 10px; font-size: 9px; }
   .needs { top: calc(64px + var(--hud-safe-top)); gap: 8px; }
@@ -404,6 +406,7 @@ body.hud-hidden .dynamic-pill { display: none !important; }
   .build-panel { top: calc(112px + var(--hud-safe-top)); }
 }
 @media (max-width: 380px) and (orientation: portrait) {
+  .moodles { top: calc(100px + var(--hud-safe-top)); }
   .hud-icon-button { width: 42px; min-width: 42px; }
   .hud-actions { gap: 3px; }
   #dynamic-pill-toggle { gap: 5px; padding: 0 7px; font-size: 8px; }
@@ -414,6 +417,15 @@ body.hud-hidden .dynamic-pill { display: none !important; }
   .action-button { flex-basis: 70px; width: 70px; min-width: 70px; }
   .hotbar { gap: 3px; padding: 4px; }
   .slot { flex-basis: 49px; width: 49px; min-width: 49px; height: 50px; }
+}
+
+@media (max-width: 340px) and (orientation: portrait) {
+  .mobile-controls { left: 6px; right: 6px; }
+  .joystick { width: 82px; height: 82px; flex-basis: 82px; }
+  .stick { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+  .right-controls { gap: 3px; }
+  .control-button { flex-basis: 48px; width: 48px; min-width: 48px; }
+  .action-button { flex-basis: 66px; width: 66px; min-width: 66px; height: 66px; min-height: 66px; }
 }
 
 /* Landscape: compact corners, never scale the entire HUD down. */
