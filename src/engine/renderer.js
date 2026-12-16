@@ -41,6 +41,37 @@ export function render(ctx, canvas, state) {
     const y = point.y + offsetY;
     if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
     ctx.save();
+    if (landmark.type === "lookout") {
+      ctx.fillStyle = "#263b3b";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 8, 19, 7, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#777b78";
+      ctx.beginPath();
+      ctx.moveTo(x - 15, y + 4);
+      ctx.lineTo(x - 8, y - 10);
+      ctx.lineTo(x + 1, y - 5);
+      ctx.lineTo(x + 10, y - 18);
+      ctx.lineTo(x + 17, y + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#c5a36d";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 5);
+      ctx.lineTo(x, y - 29);
+      ctx.lineTo(x + 12, y - 22);
+      ctx.stroke();
+      ctx.fillStyle = "#d8c28e";
+      ctx.beginPath();
+      ctx.moveTo(x + 1, y - 28);
+      ctx.lineTo(x + 13, y - 23);
+      ctx.lineTo(x + 1, y - 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
     ctx.fillStyle = "#263b3b";
     ctx.beginPath();
     ctx.ellipse(x, y + 7, 23, 8, -0.18, 0, Math.PI * 2);
