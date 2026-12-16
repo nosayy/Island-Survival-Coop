@@ -477,7 +477,7 @@ export function getBuildTemplatePlan(templateId, x, y, rotation = 0) {
     ...edges,
     ...cells.map((cell) => ({ type: "roof", ...cell, rotation: 0 }))
   ];
-  return { kind: "hut_2x2", tiles: cells, pieces, placedItems: [], costs: { wood: 41 } };
+  return { kind: "hut_2x2", tiles: cells, pieces, placedItems: [], costs: { wood: 45 } };
 }
 
 export function getBuildPlanPreview(state, plan) {
