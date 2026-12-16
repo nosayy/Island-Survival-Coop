@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
 import { createInventory, addItem, weightOf, hasItems, spendItems } from "../src/systems/inventory.js";
 import { craft } from "../src/systems/crafting.js";
-import { getMovementSpeed, getDodgeStep } from "../src/systems/movement.js";
+import { getMovementIntent, getMovementSpeed, getDodgeStep } from "../src/systems/movement.js";
 import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "../src/systems/foraging.js";
 import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
@@ -221,6 +221,27 @@ test("invalid resource amounts are rejected without losing the resource", () => 
   assert.equal(state.collected.has("bad-stack"), false);
 });
 
+
+test("open UI locks joystick, keyboard, sprint and dodge movement intent", () => {
+  const input = { x: 0.8, y: -0.4, sprint: true, dodge: true };
+  const keys = new Set(["w", "d", "shift"]);
+  assert.deepEqual(getMovementIntent(input, keys, true), {
+    x: 0, y: 0, movementAmount: 0, sprinting: false, dodge: false
+  });
+});
+
+test("movement intent combines joystick and keyboard input and normalizes diagonals", () => {
+  const intent = getMovementIntent(
+    { x: 0.5, y: 0, sprint: false, dodge: true },
+    new Set(["d", "shift"]),
+    false
+  );
+  assert.ok(Math.abs(intent.x - 1) < 1e-10);
+  assert.equal(intent.y, 0);
+  assert.equal(intent.movementAmount, 1);
+  assert.equal(intent.sprinting, true);
+  assert.equal(intent.dodge, true);
+});
 
 test("movement speed scales with joystick intent, stealth and sprint rules", () => {
   assert.equal(getMovementSpeed(3.2), 3.2);
