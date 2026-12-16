@@ -68,7 +68,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
    - M1.4 Mobilné a vizuálne overenie: portrait/landscape, noc, lifecycle pauza, uloženie po návrate.
    - **Výstup:** hráč vie začať, prežiť, vyrobiť základnú výbavu a plť; celý štartovací ostrov funguje na Androide.
 2. **M2 — Základňa, plť a súostrovie**
-   - [~] M2.1 prvý stavebný základ: mobilný stavebný režim s výberom podlahy/stien/dverí/strechy, otočením dielu, náhľadom platného/neplatného umiestnenia a ťuknutím na mapu. Validácia dosahu/terénu/materiálov, Save v7 a izometrický renderer sú zapojené; priehľadnosť interiéru a stavebné kolízie zostávajú ďalším krokom.
+   - [~] M2.1 prvý stavebný základ: mobilný stavebný režim, podlaha/stena/dvere/strecha, rotácia, ghost preview, validácia dosahu/terénu/materiálov, Save v7 a renderer. Nové: steny blokujú prechod cez svoju hranu, dverný otvor je priechodný a strecha spriehľadnie pri hráčovi pod ňou. Automatické testy doplnené; Android runtime overenie stále čaká.
    - M2.2 Úložiská a základňa: truhlice, presun koristi, interakcie a uloženie postavených objektov.
    - M2.3 More a plť Tier 1: pohyb po vode, nastupovanie/vystupovanie, kotvenie, poškodenie a rozšírenie 2×2 → 3×3.
    - M2.4 Svet súostrovia: procedurálne tematické ostrovy (džungľa, útesy, mangrovy), pobrežia, Ring 1 a príliv/odliv.
@@ -188,3 +188,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - UI movement lock commit `2d116ec3e973604823d50eeeaa85372f0c327e15`: CI success (run `49757810953`), 85/85 tests. Prvý Pages deploy pokus zlyhal na dočasnej nekonzistencii artifact API; opakovanie vytvorilo duplicitný artifact, preto sa nasledujúci push použije na čistý deploy.
 \n- M2.1 prvá technická etapa: pridaný `src/systems/building.js` s validáciou stavebného dielu, nákladmi dreva, podmienkou podlahy pre steny/dvere/strechu a blokovaním duplicitnej hrany/strechy. Pridané vykreslenie štyroch greybox dielov a Save v7 s validáciou/migráciou; UI ghost placement zatiaľ nie je zapojený.\n
 - M2.1 druhá etapa: zapojený mobilný stavebný režim, ghost preview s farebnou validáciou, výber 4 dielov, rotácia a pokladanie ťuknutím do sveta. Pohyb hráča je v stavebnom režime zablokovaný, herný čas pokračuje. CI teraz kontroluje aj syntax `src/main.js` pred spustením testov.
+
+
+## Aktuálny handoff — 2026-12-16
+- M2.1 pokračuje: kolízie stien a spriehľadnenie strechy sú implementované, no zatiaľ iba automaticky testované; fyzické Android potvrdenie chýba.
+- Nový súbor `planandroid.md` obsahuje odškrtávací Android checklist pre základné ovládanie, inventár, crafting, pascu, orientačné body, stavbu, Save/Load, vizuál a históriu zmien. Každú novú zmenu treba pridať aj do tohto checklistu.
+- Dverný otvor je momentálne priechodný; otváranie/zatváranie dverí nie je implementované a nesmie sa označiť ako hotové.
+- Strecha sa spriehľadňuje iba vtedy, keď je hráč na rovnakej dlaždici ako diel strechy; viacdlaždicové interiéry a pokročilé vrstvenie zatiaľ nie sú súčasťou M2.1.
+- Ďalší krok: overiť M2.1 na Androide podľa `planandroid.md`; potom dokončiť prípadné chyby a prejsť na M2.2 úložiská.
