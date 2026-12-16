@@ -714,9 +714,17 @@ export function render(ctx, canvas, state) {
       playerOcclusionPoint.y >= Math.min(wallStart[1], wallEnd[1]) - wallHeight &&
       playerOcclusionPoint.y <= Math.max(wallStart[1], wallEnd[1]) + 5 &&
       distanceToSegment(playerOcclusionPoint, wallStart, wallEnd) <= 12;
+    // The projected avatar center can sit 16–32 px from the wall segment even
+    // while standing on the tile immediately outside it. Use the world-grid
+    // neighbor as a stable fallback so the foreground wall never hides the
+    // player at normal movement positions.
+    const playerOutsideBehindWall = isFrontWall && (
+      (piece.rotation === 1 && playerCell === (piece.x + 1) + "," + piece.y) ||
+      (piece.rotation === 2 && playerCell === piece.x + "," + (piece.y + 1))
+    );
     // Interior X-ray fades the room's front walls. Outside, only the exact
     // foreground panel covering the avatar fades; the room stays concealed.
-    if (isFrontWall && (playerInRoom || playerOverWallPanel)) {
+    if (isFrontWall && (playerInRoom || playerOverWallPanel || playerOutsideBehindWall)) {
       ctx.globalAlpha = playerInRoom ? 0.25 : 0.28;
     }
 
