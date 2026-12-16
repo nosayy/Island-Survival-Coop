@@ -1042,39 +1042,52 @@ test("bulk withdrawal respects backpack weight and leaves the remainder in chest
 test("player can board a nearby raft and disembark onto adjacent land", () => {
   const raft = { id: "placed-1", type: "raft", x: 2, y: 2 };
   const state = {
-    player: { x: 2, y: 3, stealth: true, facing: { x: 0, y: 1 } },
+    player: { x: 3, y: 4, stealth: true, facing: { x: 0, y: 1 } },
     island: { size: 8, landKeys: new Set(["2,3", "1,2", "3,2", "2,1"]) },
     placedObjects: [raft], activeRaftId: null
   };
   assert.equal(findNearbyRaft(state), raft);
   assert.equal(boardRaft(state, raft).ok, true);
   assert.equal(state.activeRaftId, "placed-1");
-  assert.equal(state.player.x, 2);
-  assert.equal(state.player.y, 2);
+  assert.equal(state.player.x, 3);
+  assert.equal(state.player.y, 3);
   assert.equal(state.player.stealth, false);
   assert.equal(getActiveRaft(state), raft);
   const result = disembarkRaft(state);
   assert.equal(result.ok, true);
   assert.equal(state.activeRaftId, null);
-  assert.equal(state.player.x, 2);
+  assert.equal(state.player.x, 3);
   assert.equal(state.player.y, 3);
 });
 
-test("raft moves over water, follows player and cannot move onto land or outside map", () => {
+test("2x2 raft checks its full footprint against land and map boundaries", () => {
   const raft = { id: "placed-1", type: "raft", x: 3, y: 3 };
   const state = {
-    player: { x: 3, y: 3 },
-    island: { size: 8, landKeys: new Set(["4,3"]) },
+    player: { x: 4, y: 4 },
+    island: { size: 8, landKeys: new Set(["5,3"]) },
     placedObjects: [raft], activeRaftId: "placed-1"
   };
   assert.equal(moveRaft(state, raft, 0, -0.5).ok, true);
   assert.equal(raft.y, 2.5);
-  assert.equal(state.player.y, 2.5);
+  assert.equal(state.player.x, 4);
+  assert.equal(state.player.y, 3.5);
   const before = { x: raft.x, y: raft.y };
-  assert.equal(moveRaft(state, raft, 1, 0).reason, "blocked");
+  assert.equal(moveRaft(state, raft, 0.6, 0).reason, "blocked");
   assert.deepEqual({ x: raft.x, y: raft.y }, before);
   assert.equal(moveRaft(state, raft, -10, 0).reason, "blocked");
   assert.deepEqual({ x: raft.x, y: raft.y }, before);
+});
+
+test("2x2 raft cannot overlap another raft", () => {
+  const raft = { id: "placed-1", type: "raft", x: 2, y: 2 };
+  const other = { id: "placed-2", type: "raft", x: 4, y: 2 };
+  const state = {
+    player: { x: 3, y: 3 },
+    island: { size: 10, landKeys: new Set() },
+    placedObjects: [raft, other], activeRaftId: raft.id
+  };
+  assert.equal(moveRaft(state, raft, 0.5, 0).reason, "blocked");
+  assert.deepEqual({ x: raft.x, y: raft.y }, { x: 2, y: 2 });
 });
 
 test("raft cannot be boarded from outside interaction range and cannot disembark without shore", () => {
@@ -1085,8 +1098,8 @@ test("raft cannot be boarded from outside interaction range and cannot disembark
     placedObjects: [raft], activeRaftId: null
   };
   assert.equal(boardRaft(state, raft).reason, "too_far");
-  state.player.x = 2;
-  state.player.y = 2;
+  state.player.x = 3;
+  state.player.y = 3;
   assert.equal(boardRaft(state, raft).ok, true);
   assert.equal(disembarkRaft(state).reason, "no_shore");
   assert.equal(state.activeRaftId, raft.id);
