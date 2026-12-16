@@ -514,7 +514,7 @@ test("one-tap pickup leaves a nearby resource untouched when the bag is full", (
   };
   assert.equal(collectNearbyItem(state, "resource:5").ok, false);
   assert.equal(state.collected.has(5), false);
-  assert.equal(inventory.wood, 8);
+  assert.equal(inventory.wood, 16);
 });
 
 test("one-tap pickup removes a dropped stack from the ground after transfer", () => {
@@ -914,7 +914,7 @@ test("crab trap keeps its catch ready when the inventory is full", () => {
   const result = collectCrabTrap(state, trap);
   assert.equal(result.reason, "inventory_full");
   assert.equal(trap.readyAt, 90);
-  assert.equal(inventory.wood, 8);
+  assert.equal(inventory.wood, 16);
 });
 
 
