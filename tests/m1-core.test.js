@@ -12,7 +12,7 @@ import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
-import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck } from "../src/systems/exploration.js";
+import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
 test("island generation is deterministic and has a playable spawn tile", () => {
   const first = createIsland(1847);
@@ -704,11 +704,14 @@ test("island generation creates one deterministic shoreline wreck landmark", () 
   const first = createIsland(1847);
   const second = createIsland(1847);
   assert.deepEqual(first.landmarks, second.landmarks);
-  assert.equal(first.landmarks.length, 2);
+  assert.equal(first.landmarks.length, 3);
   assert.equal(first.landmarks[0].type, "wreck");
   assert.equal(first.landmarks[0].name, "Vrak na pobreží");
   assert.equal(first.landmarks[1].type, "lookout");
   assert.equal(first.landmarks[1].name, "Vyhliadka na útesoch");
+  assert.equal(first.landmarks[2].id, "camp-1");
+  assert.equal(first.landmarks[2].type, "camp");
+  assert.equal(first.landmarks[2].name, "Opustený tábor");
   assert.notDeepEqual(
     [first.landmarks[0].x, first.landmarks[0].y],
     [first.landmarks[1].x, first.landmarks[1].y]
@@ -725,6 +728,36 @@ test("lookout is a discoverable landmark but does not expose a wreck loot action
   };
   assert.deepEqual(discoverNearbyLandmarks(state), [lookout]);
   assert.equal(findNearbyLandmark(state), null);
+});
+
+test("abandoned camp is discoverable and grants its one-time supply cache", () => {
+  const island = createIsland(1847);
+  const camp = island.landmarks.find((point) => point.type === "camp");
+  const state = {
+    island, player: { x: camp.x, y: camp.y },
+    inventory: createInventory(), discoveredLandmarks: new Set(),
+    lootedLandmarks: new Set()
+  };
+  assert.deepEqual(discoverNearbyLandmarks(state), [camp]);
+  assert.equal(findNearbyLandmark(state), camp);
+  assert.deepEqual(searchLandmark(state, camp), {
+    ok: true, reward: { stone: 2, fiber: 3, coconut: 1 }
+  });
+  assert.equal(state.inventory.stone, 2);
+  assert.equal(state.inventory.fiber, 3);
+  assert.equal(state.inventory.coconut, 1);
+  assert.equal(searchLandmark(state, camp).reason, "already_looted");
+});
+
+test("camp supply cache remains untouched when the backpack is too full", () => {
+  const island = createIsland(1847);
+  const camp = island.landmarks.find((point) => point.type === "camp");
+  const inventory = createInventory();
+  inventory.wood = 5;
+  const state = { island, inventory, lootedLandmarks: new Set() };
+  assert.equal(searchLandmark(state, camp).reason, "inventory_full");
+  assert.equal(inventory.wood, 5);
+  assert.equal(state.lootedLandmarks.has(camp.id), false);
 });
 
 test("landmark is discovered once when the player approaches", () => {
