@@ -2,22 +2,32 @@
  * Baseline renderer for engine-lab only.
  * It is deliberately simple and will be benchmarked against WebGL/PixiJS.
  */
-export function buildElevationFaces(x, baseY, tileWidth, tileHeight, elevation, eastDrop = 0, southDrop = 0) {
+export function buildElevationFaces(
+  x, baseY, tileWidth, tileHeight, elevation, eastDrop = 0, southDrop = 0, cornerElevations = null
+) {
   const halfW = tileWidth / 2;
   const halfH = tileHeight / 2;
-  const rise = Math.max(0, elevation) * 7;
-  const topY = baseY - rise;
+  const step = 7;
+  const corners = Array.isArray(cornerElevations) && cornerElevations.length === 4
+    ? cornerElevations.map(value => Math.max(0, Number.isFinite(value) ? value : elevation))
+    : [elevation, elevation, elevation, elevation];
+  const north = [x, baseY - halfH - corners[0] * step];
+  const east = [x + halfW, baseY - corners[1] * step];
+  const south = [x, baseY + halfH - corners[2] * step];
+  const west = [x - halfW, baseY - corners[3] * step];
   const faces = [];
-  if (eastDrop > 0) {
+  if (eastDrop > 0.65) {
+    const drop = eastDrop * step;
     faces.push({
       side: "east",
-      points: [[x + halfW, topY], [x, topY + halfH], [x, baseY + halfH], [x + halfW, baseY]]
+      points: [east, south, [south[0], south[1] + drop], [east[0], east[1] + drop]]
     });
   }
-  if (southDrop > 0) {
+  if (southDrop > 0.65) {
+    const drop = southDrop * step;
     faces.push({
       side: "south",
-      points: [[x, topY + halfH], [x - halfW, topY], [x - halfW, baseY], [x, baseY + halfH]]
+      points: [south, west, [west[0], west[1] + drop], [south[0], south[1] + drop]]
     });
   }
   return faces;
@@ -60,7 +70,7 @@ export class Canvas2DRenderer {
   drawTile(x, baseY, material, elevation = 0, eastDrop = 0, southDrop = 0, cornerElevations = null) {
     const palette = { water: "#285f70", sand: "#bba778", grass: "#557d54", rock: "#777d7a" };
     const ctx = this.context;
-    const faces = buildElevationFaces(x, baseY, this.tileWidth, this.tileHeight, elevation, eastDrop, southDrop);
+    const faces = buildElevationFaces(x, baseY, this.tileWidth, this.tileHeight, elevation, eastDrop, southDrop, cornerElevations);
     for (const face of faces) {
       ctx.beginPath();
       face.points.forEach(([px, py], index) => index ? ctx.lineTo(px, py) : ctx.moveTo(px, py));

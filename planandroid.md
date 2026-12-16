@@ -1310,3 +1310,11 @@ Táto stránka je izolovaný technický prototyp, nie súčasť bežného herné
 - [ ] Bočné steny útesov majú správnu výšku a nevznikajú na rovnakej výške.
 - [ ] Skontrolovať rovnakú geometriu pri rôznych úrovniach zoomu a po posune kamery.
 - [ ] Fyzický Android výkon a dotykové ovládanie ešte neboli potvrdené.
+
+
+## Archipelago Engine Lab — E2.3 útesové hrany
+- [ ] Výrazný výškový rozdiel medzi bunkami vykresľuje bočnú skalnú stenu, ktorej horná hrana presne kopíruje svah.
+- [ ] Malé rozdiely výšky nevytvárajú zbytočné zvislé steny.
+- [ ] Bočné steny sa napájajú bez medzier na susedné steny a pri rôznych úrovniach zoomu.
+- [ ] Skontrolovať prekrytie objektov a postavy pred/za útesom.
+- [ ] Fyzický Android test a kontrola výkonu zostávajú nevykonané.

@@ -820,3 +820,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Doplnené regresné testy interpolovaných vrcholov a deterministických frakčných výšok.
 - [ ] Vizuálne skontrolovať svahy/útesy v automatických screenshotoch a na fyzickom Androide; zatiaľ ide o experimentálny Canvas renderer.
 - [ ] Ďalší krok: korektné bočné steny s premenlivou výškou, kontinuita hraníc medzi chunkmi a samostatný model priechodnosti svahov.
+
+
+### Archipelago Engine E2.3 — útesové hrany (2026-12-16)
+- [x] Bočné steny sa odvodzujú z reálnej štvorbodovej hornej hrany terénu, nie z jedinej priemernej výšky bunky.
+- [x] Mierne výškové rozdiely (do 0,65 výškového stupňa) zostávajú vizuálne svahmi bez zvislej steny; väčšie rozdiely vytvárajú zvislú skalnú hranu úmernú výškovému rozdielu.
+- [x] Regresné testy kontrolujú polohu hornej hrany, výšku bočných stien a potlačenie stien pri malých rozdieloch.
+- [ ] Vizuálne overiť útesy v nových automatických screenshotoch a na fyzickom Androide.
+- [ ] Ďalej doplniť samostatnú priechodnosť/kolízie svahov a útesov; renderovaná výška zatiaľ neurčuje pohyb hráča.

@@ -1,19 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildElevationFaces } from "../src/archipelago/render/Canvas2DRenderer.js";
+import { buildElevationFaces, Canvas2DRenderer } from "../src/archipelago/render/Canvas2DRenderer.js";
 
 test("flat tiles do not create elevation walls", () => {
   assert.deepEqual(buildElevationFaces(10, 20, 48, 24, 0, 0, 0), []);
 });
 test("raised tile creates only the exposed east and south faces", () => {
-  const faces = buildElevationFaces(10, 20, 48, 24, 2, 2, 1);
+  const faces = buildElevationFaces(10, 20, 48, 24, 2, 2, 1, [1.5, 2, 1.75, 1]);
   assert.deepEqual(faces.map(face => face.side), ["east", "south"]);
   assert.equal(faces[0].points.length, 4);
   assert.equal(faces[1].points.length, 4);
   assert.equal(faces[0].points[0][1], 6);
+  assert.equal(faces[0].points[2][1] - faces[0].points[1][1], 14);
+  assert.equal(faces[1].points[2][1] - faces[1].points[1][1], 7);
 });
 test("neighbor at same or higher elevation creates no exposed wall", () => {
-  assert.deepEqual(buildElevationFaces(0, 0, 48, 24, 2, 0, 0), []);
+  assert.deepEqual(buildElevationFaces(0, 0, 48, 24, 2, 0.4, 0.6), []);
 });
 
 
