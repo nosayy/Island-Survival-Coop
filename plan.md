@@ -422,3 +422,12 @@ Referencie:
 - [x] Výslovne označené služby, ktoré NIE SÚ vybrané ani integrované: Firebase, Supabase, PlayFab, Photon, Nakama, analytika, reklamy, externé prihlasovanie a cloud save.
 - [x] Register je v `WEB_TECHNICAL_STANDARDS.md`, sekcia 13. Toto je výskumný inventár, nie tvrdenie, že všetky API už hra používa.
 - Ďalší presný krok: pokračovať v M3.1 zvieracej AI; pred M7 pripraviť protokol správ a otestovať PeerJS/WebRTC na dvoch Android zariadeniach. Nepridávať backend ani cloud databázu bez konkrétnej potreby.
+
+
+## Výskum survival hier a prenositeľných herných systémov (2026-12-16)
+- [x] Preskúmané verejné oficiálne/popredné zdroje pre Project Zomboid, Raft, Subnautica, Don't Starve Together, Stranded Deep, The Survivalists, Valheim a DYSMANTLE.
+- [x] Doplnené Android referencie Last Day on Earth a X Survive; oddelené vhodné touch-first vzory od nevhodných monetizačných/energy loopov.
+- [x] Porovnané survival potreby, crafting/progression, stavanie, lode, podmorský prieskum, zvieratá/AI, farmárčenie, kooperácia a mobilné UX.
+- [x] Vytvorený `SURVIVAL_GAMEPLAY_RESEARCH.md` s konkrétnym mapovaním na existujúce moduly a prioritami; žiadne nové herné funkcie týmto výskumom neboli implementované.
+- [x] Potvrdený ďalší vývojový krok: M3.1 deterministické zvieracie entity a základná AI využívajúca `src/systems/senses.js`.
+- Ďalší presný krok: implementovať prvé 2–3 archetypy zvierat a testovať stavy idle/wander/forage/alert/flee/investigate; až potom rozširovať lov a odmeny.
