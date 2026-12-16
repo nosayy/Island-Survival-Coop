@@ -33,7 +33,7 @@ function normalizeInventory(value) {
   for (const id of Object.keys(ITEM_DATA)) {
     inventory[id] = Number.isSafeInteger(value[id]) && value[id] >= 0 ? Math.min(value[id], 999999) : 0;
   }
-  inventory.capacity = finiteNumber(value.capacity, inventory.capacity, 1, 1000);
+  inventory.capacity = Math.max(16, finiteNumber(value.capacity, inventory.capacity, 1, 1000));
   return inventory;
 }
 
