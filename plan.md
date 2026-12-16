@@ -530,3 +530,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Tutoriál zobrazuje správne suroviny a hmotnosť plte.
 - [x] Automatické testy kontrolujú dostupnosť surovín naprieč 100 seedmi a odmietnutie starej receptúry z obyčajného dreva.
 - [ ] Android: overiť zber naplavenín na pláži, lian/vlákien v okolí a výrobu plte z nových surovín.
+
+
+### M1 — zvýšenie počiatočnej nosnosti batohu (2026-12-16)
+- [x] Základná kapacita inventára zvýšená z 8 kg na 16 kg.
+- [x] HUD aj inventár zobrazujú správnu počiatočnú kapacitu 16 kg.
+- [x] Staršie uložené hry s kapacitou 8 kg sa bezpečne povýšia na 16 kg; vyššie kapacity budúcich batohov sa zachovajú.
+- [x] Tutoriál už nevyžaduje odkladanie výbavy kvôli výrobe 8 kg plte.
+- [x] Automatické testy pokrývajú nosnosť nad pôvodných 8 kg a migráciu starého uloženia.
+- [ ] Android: overiť zber, výrobu a ukladanie pri nosnosti 16 kg.
