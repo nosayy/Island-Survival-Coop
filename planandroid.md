@@ -1246,3 +1246,11 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Android: vstúpiť cez otvorené dvere; až vtedy sa má aktivovať interiérový X-ray a skryť strecha.
 - [ ] Android: odísť od vchodu; strecha sa musí plynulo vrátiť a interiér sa nesmie zobrazovať zvonka.
 - [ ] Automatický screenshot scenár musí umiestniť skutočnú chatrč na voľnú plochu.
+
+
+### X-ray ghost — lokálne spriehľadnenie steny (2026-12-16)
+- [ ] Za budovou: pri prekrytí hráča sa spriehľadní iba konkrétna predná stena; strecha/interiér ostávajú skryté.
+- [ ] Obehnúť všetky štyri strany chatrče a overiť rotácie stien.
+- [ ] Pri otvorených dverách sa strecha začne skrývať až v tesnej blízkosti vchodu (približne 1,35 dlaždice).
+- [ ] Vo vnútri: predné steny alpha 0.25, zadné steny nepriehľadné, interiérové predmety viditeľné.
+- [ ] Po odchode: lokálne odkrytie hráča aj interiérový X-ray sa vypnú bez náhleho preskoku.
