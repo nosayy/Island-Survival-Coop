@@ -9,7 +9,7 @@ import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
 import { findNearbyItem, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
 import { getMovementIntent, getMovementSpeed, getDodgeStep } from "./systems/movement.js";
 import { craft, RECIPES } from "./systems/crafting.js";
-import { saveGame, loadGame } from "./systems/save.js";
+import { saveGame, loadGame, clearGameSave } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialStatus, getTutorialMetrics } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
@@ -67,6 +67,7 @@ let dodgeCooldown = 0;
 let dodgeDirection = { x: 0, y: 1 };
 let autosaveElapsed = 0;
 let gamePaused = document.visibilityState === "hidden";
+let startingNewGame = false;
 const debugEnabled = new URLSearchParams(window.location.search).get("debug") === "1";
 
 const toast = (message) => {
@@ -724,11 +725,11 @@ document.querySelector("#save-button").addEventListener("click", () => {
   toast(saveGame(state) ? "Hra uložená v tomto zariadení." : "Uloženie zlyhalo. Skontroluj úložisko prehliadača.");
 });
 
-const saveSafely = () => saveGame(state);
+const saveSafely = () => startingNewGame ? false : saveGame(state);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
     gamePaused = true;
-    saveSafely();
+    if (!startingNewGame) saveSafely();
   } else {
     last = performance.now();
     gamePaused = false;
@@ -736,7 +737,7 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => {
   gamePaused = true;
-  saveSafely();
+  if (!startingNewGame) saveSafely();
 });
 window.addEventListener("pageshow", () => {
   if (document.visibilityState === "visible") {
@@ -764,7 +765,17 @@ radialMenu.addEventListener("click", (event) => {
     build: () => document.querySelector("#build-toggle").click(),
     craft: () => document.querySelector("#craft-toggle").click(),
     map: () => setMapOpen(mapPanel.hidden),
-    save: () => document.querySelector("#save-button").click()
+    save: () => document.querySelector("#save-button").click(),
+    "new-game": () => {
+      const confirmed = window.confirm("Začať novú hru? Aktuálne uloženie v tomto zariadení sa vymaže a nedá sa obnoviť.");
+      if (!confirmed) return;
+      if (!clearGameSave()) {
+        toast("Novú hru sa nepodarilo spustiť: úložisko nie je dostupné.");
+        return;
+      }
+      startingNewGame = true;
+      window.location.reload();
+    }
   };
   actions[action]?.();
 });
