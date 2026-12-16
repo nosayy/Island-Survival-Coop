@@ -106,7 +106,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   const campObjects=[];
   for(const [type,targetX,targetY,scale,footprintW,footprintH] of campSpecs){
     let chosen=null,best=Infinity;
-    for(let radius=0;radius<=(type==="raft"?10:5)&&!chosen;radius++)for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){
+    for(let radius=0;radius<=(type==="raft"?28:5)&&!chosen;radius++)for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){
       if(Math.max(Math.abs(ox),Math.abs(oy))!==radius)continue;
       const x=Math.round(targetX+ox),y=Math.round(targetY+oy),tile=island.getTile(x,y);
       if(!tile||(type==="raft"?!["sand","shallow"].includes(tile.material):tile.material!=="grass"))continue;
