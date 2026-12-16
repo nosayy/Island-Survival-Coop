@@ -2,7 +2,7 @@ import { createPlayer } from "../entities/player.js";
 import { createInventory, ITEM_DATA } from "./inventory.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -36,15 +36,29 @@ function normalizeInventory(value) {
   return inventory;
 }
 
+function normalizeGroundItems(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item) =>
+    item && typeof item === "object" &&
+    typeof item.id === "string" && item.id.length <= 64 &&
+    Object.hasOwn(ITEM_DATA, item.type) &&
+    Number.isSafeInteger(item.amount) && item.amount > 0 && item.amount <= 999999 &&
+    Number.isFinite(item.x) && item.x >= 0 && item.x <= 10000 &&
+    Number.isFinite(item.y) && item.y >= 0 && item.y <= 10000
+  ).map((item) => ({
+    id: item.id, type: item.type, amount: item.amount, x: item.x, y: item.y
+  }));
+}
+
 export function saveGame(state) {
   try {
     const data = {
-      version: SAVE_VERSION,
-      savedAt: Date.now(),
+      version: SAVE_VERSION, savedAt: Date.now(),
       player: normalizePlayer(state.player),
       inventory: normalizeInventory(state.inventory),
       seed: finiteNumber(state.island?.seed, 1847, 0, 2147483647),
       collected: Array.from(state.collected || []).filter(Number.isSafeInteger),
+      groundItems: normalizeGroundItems(state.groundItems),
       worldTime: finiteNumber(state.worldTime, 0)
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -59,7 +73,8 @@ export function loadGame() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (!data || typeof data !== "object" || Array.isArray(data) || data.version !== SAVE_VERSION) return null;
+    if (!data || typeof data !== "object" || Array.isArray(data) ||
+        ![1, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
@@ -67,6 +82,7 @@ export function loadGame() {
       inventory: normalizeInventory(data.inventory),
       seed: finiteNumber(data.seed, 1847, 0, 2147483647),
       collected: Array.isArray(data.collected) ? data.collected.filter(Number.isSafeInteger) : [],
+      groundItems: normalizeGroundItems(data.groundItems),
       worldTime: finiteNumber(data.worldTime, 0)
     };
   } catch {

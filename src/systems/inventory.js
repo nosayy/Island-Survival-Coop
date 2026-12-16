@@ -31,14 +31,19 @@ export function addItem(inv, id, amount = 1) {
   return true;
 }
 
+export function removeItem(inv, id, amount = 1) {
+  if (!inv || typeof inv !== "object" || !ITEM_DATA[id] ||
+      !Number.isSafeInteger(amount) || amount <= 0 ||
+      !isValidCount(inv[id] ?? 0) || inv[id] < amount) return false;
+  inv[id] -= amount;
+  return true;
+}
+
 export function hasItems(inv, costs) {
   if (!inv || typeof inv !== "object" || !costs || typeof costs !== "object" || Array.isArray(costs)) return false;
   return Object.entries(costs).every(([id, amount]) =>
-    Boolean(ITEM_DATA[id]) &&
-    Number.isSafeInteger(amount) &&
-    amount > 0 &&
-    isValidCount(inv[id] ?? 0) &&
-    inv[id] >= amount
+    Boolean(ITEM_DATA[id]) && Number.isSafeInteger(amount) && amount > 0 &&
+    isValidCount(inv[id] ?? 0) && inv[id] >= amount
   );
 }
 
