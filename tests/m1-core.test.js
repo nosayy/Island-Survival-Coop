@@ -10,7 +10,7 @@ import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
-import { placeInventoryObject } from "../src/systems/placement.js";
+import { placeInventoryObject } from "../src/systems/placement.js";\nimport { getBuildingPreview, placeBuildingPiece } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -860,4 +860,54 @@ test("crab meat can be eaten from the hotbar and restores hunger", () => {
   assert.equal(state.player.hunger, 58);
   assert.equal(state.player.thirst, 70);
   assert.equal(consumeCrabMeat(state).reason, "missing_item");
+});
+
+test("building preview requires land, reach, materials and a foundation", () => {
+  const island = createIsland(1847);
+  const inventory = createInventory();
+  inventory.wood = 6;
+  const state = {
+    island, player: { x: 18, y: 18 }, inventory,
+    buildings: [], nextBuildingId: 1
+  };
+  assert.equal(getBuildingPreview(state, "wall", 18, 18).reason, "needs_foundation");
+  assert.equal(getBuildingPreview(state, "foundation", 30, 30).reason, "out_of_reach");
+  assert.equal(getBuildingPreview(state, "foundation", -1, -1).reason, "not_land");
+  assert.equal(getBuildingPreview(state, "foundation", 18, 18).valid, true);
+});
+
+test("building pieces require a foundation and prevent duplicate edges or roofs", () => {
+  const island = createIsland(1847);
+  const inventory = createInventory();
+  inventory.wood = 20;
+  const state = {
+    island, player: { x: 18, y: 18 }, inventory,
+    buildings: [], nextBuildingId: 1
+  };
+  const foundation = placeBuildingPiece(state, "foundation", 18, 18);
+  assert.equal(foundation.ok, true);
+  assert.equal(inventory.wood, 16);
+  assert.equal(placeBuildingPiece(state, "wall", 18, 18, 2).ok, true);
+  assert.equal(placeBuildingPiece(state, "door", 18, 18, 2).reason, "edge_occupied");
+  assert.equal(placeBuildingPiece(state, "door", 18, 18, 1).ok, true);
+  assert.equal(placeBuildingPiece(state, "roof", 18, 18).ok, true);
+  assert.equal(placeBuildingPiece(state, "roof", 18, 18).reason, "roof_exists");
+  assert.equal(state.buildings.length, 4);
+  assert.deepEqual(state.buildings.map((piece) => piece.id), [
+    "building-1", "building-2", "building-3", "building-4"
+  ]);
+});
+
+test("building placement spends no materials when validation fails", () => {
+  const island = createIsland(1847);
+  const inventory = createInventory();
+  inventory.wood = 1;
+  const state = {
+    island, player: { x: 18, y: 18 }, inventory,
+    buildings: [], nextBuildingId: 1
+  };
+  const result = placeBuildingPiece(state, "foundation", 18, 18);
+  assert.equal(result.reason, "missing_materials");
+  assert.equal(inventory.wood, 1);
+  assert.equal(state.buildings.length, 0);
 });
