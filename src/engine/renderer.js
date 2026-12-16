@@ -43,6 +43,22 @@ function drawGroundShadow(ctx, x, y, radiusX, radiusY, alpha = 0.3) {
   ctx.restore();
 }
 
+function drawLandmarkRim(ctx, x, y, radiusX = 25, radiusY = 8) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(224, 232, 207, 0.24)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(x, y + 8, radiusX, radiusY, -0.12, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(18, 35, 29, 0.12)";
+  for (const [dx, dy, size] of [[-0.62, 0.1, 1.1], [0.48, -0.35, 0.8], [0.76, 0.18, 1]]) {
+    ctx.beginPath();
+    ctx.arc(x + radiusX * dx, y + 8 + radiusY * dy, size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawPickupGround(ctx, radiusX = 10) {
   drawGroundShadow(ctx, 0, 4, radiusX, 3.5, 0.32);
   ctx.save();
@@ -139,6 +155,11 @@ export function render(ctx, canvas, state) {
     const y = point.y + offsetY;
     if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
     ctx.save();
+    drawLandmarkRim(ctx, x, y,
+      landmark.type === "cave" || landmark.type === "camp" ? 27 :
+      landmark.type === "lookout" ? 21 : landmark.type === "map_bottle" ? 16 : 24,
+      landmark.type === "map_bottle" ? 5 : 8
+    );
     if (landmark.type === "cache") {
       ctx.fillStyle = "#263b32";
       ctx.beginPath();
