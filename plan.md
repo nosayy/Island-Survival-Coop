@@ -743,3 +743,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Mokré piesočné stopy pri brehu postupne miznú; plť pri pohybe vytvára rozširujúcu sa V-penovú brázdu.
 - [ ] Zásahový systém zatiaľ nepodporuje viacúderové HP zdrojov ani nepriateľov; skutočné poškodenie objektov/nepriateľov vyžaduje samostatný combat/durability model.
 - [ ] Overiť vizuál častíc, stopy, brázdy a okrajových efektov v portrait/landscape screenshotoch a na Androide.
+
+
+## X-ray ghost efekt hráča za budovou — pokračovanie (2026-12-16)
+- [x] Pri prekrytí hráča siluetou strechy sa vykreslí jemný lokálny halo/obrys iba okolo postavy; strecha a interiér zostávajú nepriehľadné.
+- [x] X-ray interiéru zostáva oddelený od vonkajšieho ghost efektu.
+- [ ] Overiť vizuálne pri všetkých orientáciách strechy a pri stenách bez strechy.
+- [ ] Opraviť automatický screenshot scenár chatrče: cieľ sa vyberá skenovaním voľných pozícií, nie pevným klikom na obsadené miesto.
