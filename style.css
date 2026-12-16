@@ -459,3 +459,17 @@
     min-height: 48px;
   }
 }
+
+
+/* M1-D: tactile feedback for held action controls. */
+.control-button.pressed,
+.action-button.pressed {
+  transform: scale(.94);
+  filter: brightness(1.3);
+  box-shadow: 0 0 0 3px #a6e2bf55, 0 3px 10px #0007;
+}
+.control-button:focus-visible,
+.action-button:focus-visible {
+  outline: 2px solid #d8ffe5;
+  outline-offset: 3px;
+}
