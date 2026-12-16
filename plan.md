@@ -635,3 +635,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pripravené zábery s debug panelom aj bez neho; screenshoty a JSON report sa ukladajú ako GitHub Actions artifact.
 - [ ] Prvý beh automatizácie musí potvrdiť, že zábery vznikajú a prehliadač nehlási runtime chyby.
 - [ ] Vizuálne hodnotenie hernej scény sa vykoná až po otvorení vytvorených obrázkov; headless Chromium emuluje rozmery/touch, nie skutočný Android GPU ani fyzické zariadenie.
+
+- Prvý CI beh screenshotov (`49885080957`) zlyhal počas inštalácie Playwright/Chromium; zatiaľ nevznikli screenshoty. Inštalácia bola rozdelená na samostatné kroky a odstránené automatické doinštalovanie systémových balíkov, aby sa presne odhalil prípadný ďalší problém.
