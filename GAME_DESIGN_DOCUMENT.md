@@ -456,4 +456,4 @@ Tento odsek zaznamenáva aktuálnu implementáciu, nie ďalšie rozšírenie cie
 - Crafting má vlastnú obrazovku s kategóriami a prehľadom nákladov receptov; ide zatiaľ o päť štartovacích receptov, nie o celý plánovaný crafting strom.
 - Mapa štartovacieho ostrova používa námorný atlasový vizuál; mapa súostrovia s ostrovmi, loďou a vzdialenými cieľmi ešte nie je implementovaná.
 - Dynamic Pill zobrazuje teplotu v °C mapovaním existujúcej tepelnej hodnoty 0–100; nejde ešte o simuláciu okolitej teploty a počasia.
-- Automatické overenie posledného UI bloku: 158/158 testov na Node.js 24. Fyzické Android overenie zostáva otvorené.
+- Automatické overenie UI/crafting/mapa bloku na commite `c3ccb67`: 158/158 testov na Node.js 24; GitHub Pages deployment úspešný. Fyzické Android overenie zostáva otvorené.
