@@ -42,7 +42,7 @@ export function placeInventoryObject(state, type) {
     const x = Math.round(state.player.x);
     const y = Math.round(state.player.y);
     if (!isLand(state.island, x, y)) {
-      return { ok: false, reason: "Ohnisko môžeš rozložiť iba na pevnej zemi." };
+      return { ok: false, reason: type === "crab_trap" ? "Krabiu pascu musíš položiť na súš pri okraji pobrežia." : "Ohnisko môžeš rozložiť iba na pevnej zemi." };
     }
     if (type === "crab_trap") {
       const shoreline = !isLand(state.island, x - 1, y) || !isLand(state.island, x + 1, y) ||
