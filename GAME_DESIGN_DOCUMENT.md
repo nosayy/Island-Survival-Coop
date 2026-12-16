@@ -244,7 +244,7 @@ Toto doplnenie spresňuje postupný vývoj jedného plavidla. Plť sa pri postup
 - Dynamické Zomboid Moodles sa zobrazujú iba pri probléme: krvácanie, zima, preťaženie alebo stealth.
 - Pravý horný roh: kruhový kompas, smer vetra, deň/noc, batoh s váhou a tlačidlo stavby.
 - Plávajúci joystick sa objaví pod prstom; dvojité ťuknutie a podržanie aktivuje šprint.
-- Spodný hotbar obsahuje štyri veľké sloty; potiahnutie slotu nahor okamžite použije predmet.
+- Spodný hotbar obsahuje päť veľkých slotov; potiahnutie slotu nahor okamžite použije podporovaný predmet.
 - Tri pravé akčné ovládače: kontextová akcia 80×80 px (podržanie = silný útok/mierenie), stealth a úskok.
 - Vizuálny zvukový radar na okraji obrazovky: červená pre predátora, biela pre kroky srny/plachej zveri a modrá pre rybu.
 - Haptická odozva pri zásahu sekerou, napnutí luku, nebezpečenstve v tme a náraze lode; funkcia rešpektuje podporu a nastavenie zariadenia.
@@ -287,8 +287,8 @@ Toto je cieľový dizajn. Žiadna z novo doplnených funkcií sa nepovažuje za 
 
 Táto sekcia dopĺňa a v prípade rozporu **prepisuje staršie časti dokumentu**. Aktuálny implementačný stav je výhradne v `plan.md`.
 
-### 11.1 Aktuálne mobilné UI — štyri sloty
-- **Aktuálna implementácia má 4 sloty; cieľový finálny HUD má 5 Smart Hotbar slotov.** Päťslotový hotbar z nového dizajnu je požiadavka na budúce rozšírenie, nie tvrdenie, že už existuje. Staré štyri sloty zostávajú funkčné až do bezpečnej migrácie.
+### 11.1 Aktuálne mobilné UI — päťslotový hotbar
+- **Aktuálna implementácia má 5 Smart Hotbar slotov.** Staršie štvorslotové uloženia sa bezpečne normalizujú doplnením piateho prázdneho slotu; automatické testy pokrývajú migráciu. Použiteľné jedlo možno použiť swipe-up gestom alebo tlačidlom Použiť.
 - Ľavý plávajúci joystick; dvojité ťuknutie a podržanie = šprint.
 - Pravé palcové ovládanie: situačné kontextové tlačidlo, stealth a úskok.
 - Kontextová akcia sa má meniť podľa blízkeho objektu/výbavy; podržanie má podporovať silný útok alebo mierenie, keď daná zbraň existuje.
@@ -441,3 +441,7 @@ Cieľ: približne 85 % displeja ponechať pre hru; ovládanie musí byť palcov�
 10. M7 — online co-op a finálna optimalizácia.
 
 **Pravidlo:** vždy iba jedna etapa naraz; greybox a funkčnosť pred grafikou; maximálne dva cielené pokusy na opravu; míľnik sa označí za hotový až po automatických testoch a potvrdenom hraní na Androide.
+
+
+## 13. Android konkurenčný audit a vizuálny štandard
+Záväzný výskum hier, porovnanie funkčných medzier, vizuálny smer a akceptačné pravidlá sú v `ANDROID_SURVIVAL_RESEARCH.md`. Tento dokument dopĺňa víziu; implementačný stav naďalej určuje `plan.md`.
