@@ -699,3 +699,13 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Farby jednotlivých potrieb sú od seba rozlíšiteľné aj pri nočnom osvetlení.
 - [ ] Panel potrieb neprekrýva Moodles, joystick, debug tlačidlo ani kontextové ovládanie.
 - [ ] Overiť pri šírkach 320, 360, 375 px a landscape výškach 380–500 px.
+
+
+### M1-D — Dynamic Pill a mapa ostrova (Android)
+- [ ] Dynamic Pill zobrazuje správny herný deň/čas a aktuálnu hodnotu teploty; údaje sa aktualizujú počas hrania.
+- [ ] Ťuknutie otvorí mapu; druhé ťuknutie alebo tlačidlo ✕ ju zavrie.
+- [ ] Mapa zobrazuje tvar ostrova a odlišné typy terénu, aktuálnu polohu hráča a iba objavené landmarky.
+- [ ] Po objavení fľaše sa na mape zobrazí informácia o mapovej stope.
+- [ ] Mapa sa správne zmestí v portrait pri šírkach 320/360/375 px aj v landscape pri výške 380–500 px.
+- [ ] Dynamic Pill ani otvorená mapa neblokujú inventár, stavbu, HUD toggle alebo debug ovládanie; mapu možno zatvoriť bez zmeny pohybu hráča.
+- [ ] Skrytie HUD skryje Dynamic Pill; po obnovení HUD sa dá mapa znovu otvoriť.
