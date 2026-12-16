@@ -1,5 +1,5 @@
 import { TILE_W, TILE_H, toScreen, drawDiamond } from "./iso.js";
-import { getNightOpacity, drawLightingOverlay } from "./lighting.js";
+import { drawLightingOverlay } from "./lighting.js";
 export { getNightOpacity } from "./lighting.js";
 
 const COLORS = {

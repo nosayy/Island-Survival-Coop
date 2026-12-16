@@ -41,7 +41,7 @@ export function isWithinFieldOfView(observer, target, options = {}) {
   if (facingLength < 1e-9) return false;
 
   const dot = (dx * facing.x + dy * facing.y) / (distance * facingLength);
-  return dot >= Math.cos(halfAngle);
+  return dot + 1e-12 >= Math.cos(halfAngle);
 }
 
 export function drawLightingOverlay(ctx, width, height, centerX, centerY, worldTime) {
@@ -49,22 +49,15 @@ export function drawLightingOverlay(ctx, width, height, centerX, centerY, worldT
   if (opacity <= 0) return;
 
   ctx.save();
-  ctx.fillStyle = `rgba(5, 12, 28, ${opacity})`;
-  ctx.fillRect(0, 0, width, height);
-
-  const radius = Math.max(150, Math.min(250, Math.min(width, height) * 0.42));
+  const radius = Math.max(150, Math.hypot(width / 2, height / 2));
   const vision = ctx.createRadialGradient(
-    centerX, centerY, radius * 0.12,
+    centerX, centerY, 0,
     centerX, centerY, radius
   );
-  vision.addColorStop(0, "rgba(0, 0, 0, 0.92)");
-  vision.addColorStop(0.58, "rgba(0, 0, 0, 0.62)");
-  vision.addColorStop(1, "rgba(0, 0, 0, 0)");
-
-  ctx.globalCompositeOperation = "destination-out";
+  vision.addColorStop(0, `rgba(5, 12, 28, ${opacity * 0.12})`);
+  vision.addColorStop(0.48, `rgba(5, 12, 28, ${opacity * 0.38})`);
+  vision.addColorStop(1, `rgba(5, 12, 28, ${opacity})`);
   ctx.fillStyle = vision;
-  ctx.beginPath();
-  ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(0, 0, width, height);
   ctx.restore();
 }
