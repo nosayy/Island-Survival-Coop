@@ -57,6 +57,27 @@ test("starter island guarantees two nearby stone pickups across 100 seeds", () =
   }
 });
 
+test("starter island has enough materials for the complete first crafting chain", () => {
+  for (let seed = 0; seed < 100; seed += 1) {
+    const island = createIsland(seed);
+    const total = (type) => island.resources
+      .filter((resource) => resource.type === type)
+      .reduce((sum, resource) => sum + (resource.amount ?? 1), 0);
+    const landmarkTypes = new Set(island.landmarks.map((landmark) => landmark.type));
+    const availableWood = total("wood");
+    const availableStone = total("stone");
+    const availableFiber = total("fiber") +
+      (landmarkTypes.has("wreck") ? 2 : 0) +
+      (landmarkTypes.has("camp") ? 3 : 0);
+
+    assert.ok(availableWood >= 16, `seed ${seed} needs 16 wood for axe, spear, campfire and raft; found ${availableWood}`);
+    assert.ok(availableStone >= 5, `seed ${seed} needs 5 stone for axe, spear and campfire; found ${availableStone}`);
+    assert.ok(availableFiber >= 5, `seed ${seed} needs 5 fiber for spear and raft; found ${availableFiber}`);
+    assert.ok(landmarkTypes.has("wreck"), `seed ${seed} must generate the wreck fiber supply`);
+    assert.ok(landmarkTypes.has("camp"), `seed ${seed} must generate the camp fiber supply`);
+  }
+});
+
 test("starter island generates deterministic axe-harvestable trees on land", () => {
   const first = createIsland(1847);
   const second = createIsland(1847);
