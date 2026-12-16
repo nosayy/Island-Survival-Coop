@@ -35,6 +35,17 @@ export function getTerrainPalette(tile) {
   return palettes[hash % palettes.length];
 }
 
+function distanceToSegment(point, start, end) {
+  const dx = end[0] - start[0];
+  const dy = end[1] - start[1];
+  const lengthSquared = dx * dx + dy * dy;
+  if (lengthSquared <= Number.EPSILON) return Math.hypot(point.x - start[0], point.y - start[1]);
+  const t = Math.max(0, Math.min(1,
+    ((point.x - start[0]) * dx + (point.y - start[1]) * dy) / lengthSquared
+  ));
+  return Math.hypot(point.x - (start[0] + t * dx), point.y - (start[1] + t * dy));
+}
+
 function isPointInsidePolygon(point, polygon) {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
@@ -662,6 +673,11 @@ export function render(ctx, canvas, state) {
     .map((piece) => piece.x + "," + piece.y));
   const interiorCells = new Set();
   const playerCell = Math.round(state.player.x) + "," + Math.round(state.player.y);
+  const playerScreenPoint = toScreen(state.player.x, state.player.y);
+  const playerOcclusionPoint = {
+    x: playerScreenPoint.x + offsetX,
+    y: playerScreenPoint.y + offsetY - 7
+  };
   if (foundationCells.has(playerCell)) {
     const queue = [playerCell];
     interiorCells.add(playerCell);
@@ -691,12 +707,18 @@ export function render(ctx, canvas, state) {
     const isFrontWall = (piece.type === "wall" || piece.type === "door") &&
       (piece.rotation === 1 || piece.rotation === 2);
     const playerInRoom = interiorCells.has(piece.x + "," + piece.y);
-    const nearbyOpenDoor = orderedBuildings.some((door) =>
-      door.type === "door" && door.open === true &&
-      Math.hypot(state.player.x - door.x, state.player.y - door.y) <= 2.5 &&
-      Math.abs(piece.x - door.x) + Math.abs(piece.y - door.y) <= 3
-    );
-    if (isFrontWall && (playerInRoom || nearbyOpenDoor)) ctx.globalAlpha = 0.25;
+    const wallStart = corners[piece.rotation];
+    const wallEnd = corners[(piece.rotation + 1) % 4];
+    const wallHeight = piece.type === "door" ? 29 : 34;
+    const playerOverWallPanel = isFrontWall &&
+      playerOcclusionPoint.y >= Math.min(wallStart[1], wallEnd[1]) - wallHeight &&
+      playerOcclusionPoint.y <= Math.max(wallStart[1], wallEnd[1]) + 5 &&
+      distanceToSegment(playerOcclusionPoint, wallStart, wallEnd) <= 12;
+    // Interior X-ray fades the room's front walls. Outside, only the exact
+    // foreground panel covering the avatar fades; the room stays concealed.
+    if (isFrontWall && (playerInRoom || playerOverWallPanel)) {
+      ctx.globalAlpha = playerInRoom ? 0.25 : 0.28;
+    }
 
     if (piece.type === "foundation") {
       const reinforced = piece.upgradeLevel === 2;
@@ -928,7 +950,7 @@ export function render(ctx, canvas, state) {
     if (!inside && playerOverRoof) playerRoofOcclusion = true;
     const doorApproach = orderedBuildings.some((door) =>
       door.type === "door" && door.open === true &&
-      Math.hypot(state.player.x - door.x, state.player.y - door.y) <= 2.5 &&
+      Math.hypot(state.player.x - door.x, state.player.y - door.y) <= 1.35 &&
       group.some((roof) => Math.abs(roof.x - door.x) + Math.abs(roof.y - door.y) <= 2)
     );
     const targetAlpha = inside || doorApproach ? 0 : 0.95;
