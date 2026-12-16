@@ -153,9 +153,10 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - [x] Zber naplavenín: drevo, kameň, kokos, vlákno implementovaný.
 - [x] Inventár s váhou; základný crafting sekery, ohňa a plte implementovaný.
 - [x] Survival bary a 20-minútový deň/noc základne implementované.
-- [x] Automatické testy jadra M1 prechádzajú.
+- [x] Automatické testy jadra M1 prechádzajú; rozšírené o 4 prípady pohybu pri okraji pevniny.
 - [ ] Dokončiť a otestovať FOV.
 - [ ] Doplniť/overiť všetky požadované akčné tlačidlá na mobile.
+- [x] Kolízny pohyb rieši osi samostatne: pri blokovanom diagonálnom kroku hráč kĺže popri pobreží namiesto zastavenia oboch osí.
 - [ ] Overiť kolízie, hranice ostrova, zber a plný inventár na Android zariadení.
 - [x] Ovládanie: zachytenie pointeru pri akčnom tlačidle, korektné uvoľnenie pri zrušení/strate pointer capture a vyčistenie kláves pri strate fokusu.
 - [x] Automatické testy save/load: round-trip pozície, inventára, seed, zozbieraných zdrojov a času; poškodený/nepodporovaný save; normalizácia poškodených polí; zlyhanie úložiska.
@@ -228,13 +229,14 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 ### Posledné overené zmeny
 - Commit `3407f5afc4b06fc24373833a45b95b89d78123bb`: oprava nočného cyklu/súmraku, rýchlejšia kontrola pevniny cez `Set`, 5 automatických testov jadra a CI na Node.js 24.
 - Commit `1667506779e0c46477f159b96c80560cdb16384f`: bezpečnejšie save/load, automatické ukladanie po 15 sekundách a pri opustení/skrytí stránky, odolnejšie pointer ovládanie a 4 nové testy ukladania.
-- Automatické M1 testy na GitHub Actions: predchádzajúci beh úspešný; nový beh po commite `1667506` čaká na výsledok.
-- Lokálne/CI testy ukladania v tomto commite: pridané 4 testovacie prípady; výsledok GitHub Actions zatiaľ neoverený.
+- Commit `9e0da64cca3a9a0d97cf78d3610225f103b87d9e`: osovo oddelená kolízna detekcia umožňuje kĺzanie popri pobreží; 4 nové automatické testy pohybu.
+- Automatické M1 testy na GitHub Actions: úspešné na commite `ac371f1`; testy kolízneho pohybu v commite `9e0da64` čakajú na nový beh.
+- GitHub Pages deploy na commite `ac371f1`: úspešný.
 - GitHub Pages deploy na tomto commite: úspešný.
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ### Najbližšie presné úlohy
-1. Overiť na Androide pohyb, pobrežie, okraje ostrova a blokovanie vody.
+1. Overiť na Androide pohyb, kĺzanie popri pobreží, okraje ostrova a blokovanie vody.
 2. Overiť na Androide zber každého zdroja, dosah akcie a plný inventár.
 3. Overiť automatické ukladanie a obnovenie po návrate do hry.
 4. Po výsledkoch CI opraviť iba potvrdené problémy a znovu nasadiť.
