@@ -349,3 +349,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridaný extra kompaktný variant pre výšku do 380 px.
 - Automatické overenie: čaká na CI aktuálneho commitu.
 - Android portrait/landscape akceptácia: čaká na fyzický test.
+
+
+### M1-D — kontextové tlačidlo na malých displejoch (2026-12-16)
+- [x] Kontextová akcia má zalamovaný text, pevné centrovanie a čitateľné riadkovanie; dlhé názvy akcií nepretečú mimo kruhového tlačidla.
+- [x] Pravé ovládacie tlačidlá sa pri zúženom displeji nezmenšujú pod určené rozmery a neodtláčajú sa mimo viewport.
+- [x] Zachované samostatné rozloženie landscape pri výške do 500 px.
+- Automatické overenie: čaká na CI aktuálneho commitu.
+- Android dotyková a vizuálna akceptácia: čaká na fyzický test.
