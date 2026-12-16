@@ -492,13 +492,13 @@ test("hotbar always normalizes to four unique valid item slots", () => {
   assert.deepEqual(normalizeHotbar("invalid"), [null, null, null, null]);
 });
 
-test("assigning an inventory item replaces the active slot and removes duplicate assignment", () => {
+test("assigning an inventory item moves it to the active slot and normalizes duplicates", () => {
   const inventory = createInventory();
   inventory.wood = 2;
   inventory.coconut = 1;
   const hotbar = ["wood", null, "wood", null];
   assert.equal(assignHotbarItem(hotbar, 2, "coconut", inventory), true);
-  assert.deepEqual(hotbar, [null, null, "coconut", null]);
+  assert.deepEqual(hotbar, ["wood", null, "coconut", null]);
   assert.equal(assignHotbarItem(hotbar, 4, "wood", inventory), false);
   assert.equal(assignHotbarItem(hotbar, 1, "stone", inventory), false);
 });
