@@ -11,7 +11,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/s
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
-import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft } from "../src/systems/vehicles.js";
+import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, expandRaft, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
 import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
@@ -1119,4 +1119,49 @@ test("raft cannot be boarded from outside interaction range and cannot disembark
   assert.equal(boardRaft(state, raft).ok, true);
   assert.equal(disembarkRaft(state).reason, "no_shore");
   assert.equal(state.activeRaftId, raft.id);
+});
+
+
+test("island generates driftwood and liana as distinct raft upgrade resources", () => {
+  const island = createIsland(1847);
+  assert.ok(island.resources.some((resource) => resource.type === "driftwood"));
+  assert.ok(island.resources.some((resource) => resource.type === "liana"));
+});
+
+test("raft expands in place from 2x2 to 3x3 and spends the exact materials", () => {
+  const raft = { id: "placed-20", type: "raft", size: 2, x: 3, y: 3 };
+  const inventory = createInventory();
+  Object.assign(inventory, { driftwood: 4, liana: 3, fiber: 2 });
+  const state = {
+    player: { x: 4, y: 4 }, inventory,
+    island: { size: 12, landKeys: new Set() },
+    placedObjects: [raft], activeRaftId: null
+  };
+  const result = expandRaft(state, raft);
+  assert.equal(result.ok, true);
+  assert.equal(raft.size, 3);
+  assert.deepEqual(
+    { driftwood: inventory.driftwood, liana: inventory.liana, fiber: inventory.fiber },
+    { driftwood: 0, liana: 0, fiber: 0 }
+  );
+  assert.equal(expandRaft(state, raft).reason, "max_size");
+});
+
+test("raft expansion is atomic when materials or 3x3 water footprint are missing", () => {
+  const raft = { id: "placed-21", type: "raft", size: 2, x: 3, y: 3 };
+  const inventory = createInventory();
+  Object.assign(inventory, { driftwood: 4, liana: 3, fiber: 2 });
+  const state = {
+    player: { x: 4, y: 4 }, inventory,
+    island: { size: 12, landKeys: new Set(["5,5"]) },
+    placedObjects: [raft], activeRaftId: null
+  };
+  assert.equal(expandRaft(state, raft).reason, "blocked");
+  assert.equal(raft.size, 2);
+  assert.equal(inventory.driftwood, 4);
+  state.island.landKeys.clear();
+  inventory.liana = 2;
+  assert.equal(expandRaft(state, raft).reason, "missing_materials");
+  assert.equal(raft.size, 2);
+  assert.equal(inventory.driftwood, 4);
 });
