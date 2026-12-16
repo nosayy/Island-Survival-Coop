@@ -12,6 +12,7 @@ import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
+import { consumeCrabMeat, useHotbarItem } from "../src/systems/hotbar.js";
 
 test("island generation is deterministic and has a playable spawn tile", () => {
   const first = createIsland(1847);
@@ -666,4 +667,19 @@ test("crab trap keeps its catch ready when the inventory is full", () => {
   assert.equal(result.reason, "inventory_full");
   assert.equal(trap.readyAt, 90);
   assert.equal(inventory.wood, 8);
+});
+
+
+test("crab meat can be eaten from the hotbar and restores hunger", () => {
+  const state = {
+    inventory: createInventory(),
+    player: { hunger: 40, thirst: 70 }
+  };
+  state.inventory.crab_meat = 1;
+  const result = useHotbarItem(state, ["crab_meat", null, null, null], 0);
+  assert.deepEqual(result, { ok: true, item: "crab_meat" });
+  assert.equal(state.inventory.crab_meat, 0);
+  assert.equal(state.player.hunger, 58);
+  assert.equal(state.player.thirst, 70);
+  assert.equal(consumeCrabMeat(state).reason, "missing_item");
 });
