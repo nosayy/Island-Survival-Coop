@@ -677,7 +677,8 @@ export function render(ctx, canvas, state) {
     const playerInRoom = interiorCells.has(piece.x + "," + piece.y);
     const nearbyOpenDoor = orderedBuildings.some((door) =>
       door.type === "door" && door.open === true &&
-      Math.hypot(state.player.x - door.x, state.player.y - door.y) <= 2.5
+      Math.hypot(state.player.x - door.x, state.player.y - door.y) <= 2.5 &&
+      Math.abs(piece.x - door.x) + Math.abs(piece.y - door.y) <= 3
     );
     if (isFrontWall && (playerInRoom || nearbyOpenDoor)) ctx.globalAlpha = 0.25;
 
@@ -862,6 +863,12 @@ export function render(ctx, canvas, state) {
   const roofPieces = orderedBuildings.filter((piece) => piece.type === "roof");
   const roofByCell = new Map(roofPieces.map((piece) => [piece.x + "," + piece.y, piece]));
   const visitedRoofCells = new Set();
+  if (!state.visualEffects) state.visualEffects = {};
+  if (!state.visualEffects.roofAlpha) state.visualEffects.roofAlpha = {};
+  if (!Number.isFinite(state.visualEffects.roofAlphaTime)) state.visualEffects.roofAlphaTime = performance.now();
+  const roofFadeNow = performance.now();
+  const roofFadeDt = Math.max(0, Math.min(0.1, (roofFadeNow - state.visualEffects.roofAlphaTime) / 1000));
+  state.visualEffects.roofAlphaTime = roofFadeNow;
   for (const seed of roofPieces) {
     const seedKey = seed.x + "," + seed.y;
     if (visitedRoofCells.has(seedKey)) continue;
@@ -903,16 +910,10 @@ export function render(ctx, canvas, state) {
       group.some((roof) => Math.abs(roof.x - door.x) + Math.abs(roof.y - door.y) <= 2)
     );
     const targetAlpha = inside || doorApproach ? 0 : 0.95;
-    if (!state.visualEffects) state.visualEffects = {};
-    if (!state.visualEffects.roofAlpha) state.visualEffects.roofAlpha = {};
-    if (!Number.isFinite(state.visualEffects.roofAlphaTime)) state.visualEffects.roofAlphaTime = performance.now();
-    const now = performance.now();
-    const fadeDt = Math.max(0, Math.min(0.1, (now - state.visualEffects.roofAlphaTime) / 1000));
-    state.visualEffects.roofAlphaTime = now;
     const roofKey = seed.x + "," + seed.y;
     const previousAlpha = Number.isFinite(state.visualEffects.roofAlpha[roofKey])
       ? state.visualEffects.roofAlpha[roofKey] : 0.95;
-    const alpha = previousAlpha + (targetAlpha - previousAlpha) * (1 - Math.exp(-fadeDt * 10));
+    const alpha = previousAlpha + (targetAlpha - previousAlpha) * (1 - Math.exp(-roofFadeDt * 10));
     state.visualEffects.roofAlpha[roofKey] = alpha;
     const faceColors = ["#9a6037", "#80502f", "#70452d", "#8b5734"];
     const thatchColors = ["#c18a50", "#a87543", "#96633a", "#b47d48"];
