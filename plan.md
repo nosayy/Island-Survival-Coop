@@ -367,3 +367,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridaný automatický test pre sekundárny pointer, nesprávne uvoľnenie a reset.
 - Automatické overenie: čaká na CI aktuálneho commitu.
 - Android akceptácia: čaká na fyzický test.
+
+
+### M1-D — voliteľné skrytie herného HUD (2026-12-16)
+- [x] Pridané samostatné tlačidlo HUD s minimálnou dotykovou plochou 48 px a bezpečným odsadením od okrajov.
+- [x] Skrytie odstráni stavový panel, potreby, hotbar, mobilné ovládanie a pomocné panely; herný svet zostáva viditeľný.
+- [x] Tlačidlo na obnovenie HUD zostáva stále viditeľné a aktualizuje prístupné aria-label/aria-pressed atribúty.
+- [x] Pridaný automatický test skrytia, obnovenia a prístupného stavu.
+- Automatické overenie: čaká na CI aktuálneho commitu.
+- Android vizuálna a dotyková akceptácia: čaká na fyzický test.
