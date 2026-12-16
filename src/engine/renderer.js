@@ -443,7 +443,7 @@ export function render(ctx, canvas, state) {
         [x, y - TILE_H / 2], [x + TILE_W / 2, y],
         [x, y + TILE_H / 2], [x - TILE_W / 2, y]
       ];
-      if (preview.type === "foundation" || preview.type === "roof") {
+      if (preview.type === "foundation" || preview.type === "roof" || preview.type === "chest") {
         ctx.fillStyle = color;
         ctx.strokeStyle = preview.valid ? "#c8ffd7" : "#ffd0c9";
         ctx.lineWidth = 2;
