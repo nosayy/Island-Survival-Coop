@@ -477,3 +477,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Strechy majú samostatné vrstvy a zostávajú priesvitné pri hráčovi pod strechou.
 - [x] Vykresľovanie používa stabilné poradie vrstiev podlaha → stena/dvere → truhlica → strecha.
 - [ ] Android vizuálna kontrola materiálov, mierky a prekrytia zostáva otvorená.
+
+
+### M2.1 — spoločné hrany stien a dverí
+- [x] Hrany konštrukcie majú kanonický izometrický identifikátor nezávislý od toho, ku ktorej susednej podlahe patria.
+- [x] Validácia blokuje dvojité osadenie tej istej fyzickej hrany z opačných strán susedných dlaždíc.
+- [x] Regresné testy overujú zhodu susedných hrán, rozdielne hrany a zachovanie materiálov pri neplatnom pokuse.
+- [ ] Android kontrola napojenia stien a dverí v rohoch a medzi susednými podlahami zostáva otvorená.
