@@ -84,12 +84,12 @@ function updateContextActionUI() {
   const button = document.querySelector("#action");
   button.textContent = trap
     ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
-    : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : "PREHĽADAŤ VRAK")
+    : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : landmark.type === "cache" ? "VYKOPAŤ SKRÝŠU" : "PREHĽADAŤ VRAK")
     : target ? "ZOBRAŤ" : "HĽADAŤ";
   button.classList.toggle("has-target", Boolean(target || trap || (landmark && !landmarkLooted)));
   button.setAttribute("aria-label", trap
     ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
-    : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : "Prehľadať vrak")
+    : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : landmark.type === "cache" ? "Vykopať skrytú zásobnú skrýšu" : "Prehľadať vrak")
     : target ? "Zobrať: " + ITEM_DATA[target.type].name : "Hľadať predmety v okolí");
 }
 
@@ -120,7 +120,9 @@ function interact() {
       const rewardText = Object.entries(result.reward)
         .map(([id, amount]) => amount + "× " + ITEM_DATA[id].name.toLowerCase())
         .join(", ");
-      toast((landmark.type === "camp" ? "V tábore si našiel: " : "Vo vraku si našiel: ") + rewardText + ".");
+      const sourceName = landmark.type === "camp" ? "V tábore si našiel: "
+        : landmark.type === "cache" ? "V skrýši si našiel: " : "Vo vraku si našiel: ";
+      toast(sourceName + rewardText + ".");
       updateInventoryUI();
       saveSafely();
     } else if (result.reason === "inventory_full") {
