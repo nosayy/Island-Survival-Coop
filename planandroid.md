@@ -677,3 +677,12 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] V portrait 320/360/375 px tlačidlo HUD neprekrýva čas, počasie, inventár, stav potrieb ani debug.
 - [ ] V landscape 380/500 px tlačidlo HUD je pod horným stavovým panelom a mimo pravých akčných tlačidiel.
 - [ ] Tlačidlo zostáva viditeľné po skrytí HUD a dá sa pohodlne obnoviť.
+
+
+### M1-D — podmienené survival Moodles (Android)
+- [ ] Pri plných potrebách sa nezobrazuje žiadne varovanie.
+- [ ] Pri nízkom hlade alebo smäde sa zobrazí správny krátky indikátor.
+- [ ] Pri nízkom zdraví sa zobrazí kritické upozornenie.
+- [ ] Pri nízkej/vysokej teplote sa zobrazí správny indikátor chladu/prehriatia.
+- [ ] Upozornenia neprekrývajú potreby, horný panel, debug tlačidlo ani akčné ovládanie v portrait a landscape.
+- [ ] Skrytie HUD skryje aj Moodles a obnovenie HUD ich vráti podľa aktuálneho stavu postavy.
