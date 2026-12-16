@@ -246,3 +246,14 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - CI: **105/105 testov úspešných**, run `49773824483`, commit `7332c69d72da98f0762c20500f718de632e11eea`.
 - GitHub Pages deployment: úspešný, run `49773824388`.
 - Android testy plte sú zatiaľ všetky nezaškrtnuté v `planandroid.md`; automatické testy nenahrádzajú ovládanie na dotykovom zariadení.
+
+
+## M2.3 pokračovanie — fyzický trup plte 2×2
+- [x] Plť má 2×2 pôdorys a vykreslenie väčšej drevenej plošiny v izometrickej perspektíve.
+- [x] Umiestnenie vyhľadá voľnú vodnú plochu 2×2 pri brehu; materiál sa spotrebuje až po úspešnom umiestnení.
+- [x] Nastupovanie a vystupovanie pracuje so stredom 2×2 trupu a bezpečným brehom po jeho obvode.
+- [x] Plavba kontroluje všetky štyri bunky trupu, okraje mapy a prekrytie s inou plťou.
+- [x] Vizuál obsahuje pohupovanie a animovaný záber pádla pri aktívnej plavbe.
+- [x] Pridané automatické testy plnej kolíznej plochy 2×2 a kolízie medzi plťami.
+- [~] Reálne umiestnenie, plavba a animácia čakajú na Android runtime overenie.
+- Ďalší krok: preveriť smerovanie plte podľa izometrických osí a upraviť vodnú navigáciu; potom dokončiť M2.3 a pokračovať M2.4 — rozšírenie plte 2×2 → 3×3.
