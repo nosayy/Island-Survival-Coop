@@ -326,3 +326,18 @@ Poznámka: bežná hra zatiaľ nevyrába Tier 2. Test obdĺžnikového trupu je 
 - CI run 49802626182: **117/117 testov úspešných**.
 - GitHub Pages deployment run 49802626889: úspešný.
 - Android položky vyššie zostávajú nezaškrtnuté až do osobného testu.
+
+
+### M3.1 — zmysly a pripravenosť na zvieraciu AI
+Poznámka: táto etapa zatiaľ pridáva testované logické základy. Kým sa nepridajú viditeľné zvieratá, nasledujúce kontroly zostávajú čakajúce a nič z nich netreba označiť ako otestované.
+
+- [ ] Zvieratá vidia hráča iba v rámci svojho zorného poľa a dosahu.
+- [ ] Stena alebo zatvorené dvere zablokujú priamy výhľad zvieraťa.
+- [ ] Otvorené dvere umožnia priamy výhľad.
+- [ ] Hlasná udalosť je počuteľná z väčšej vzdialenosti než tichá udalosť.
+- [ ] Stena/zatvorené dvere znížia dosah počuteľnosti.
+- [ ] Zvieratá zachytia pach hráča iba vtedy, keď vietor fúka od hráča smerom k nim.
+- [ ] Zmena smeru vetra zmení smer šírenia pachu.
+- [ ] Stealth zníži pravdepodobnosť/dosah odhalenia podľa neskoršej integrácie AI.
+- [ ] Pri otvorení inventára alebo pozastavení hry sa AI správa podľa pravidiel simulácie a nepreskakuje čas.
+
