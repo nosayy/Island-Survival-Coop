@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10242c">
+  <title>Archipelago Engine Lab</title>
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10242c;color:#e8f0ed;font:14px system-ui,sans-serif}
+    #stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+    #panel{position:absolute;top:12px;left:12px;max-width:min(330px,calc(100vw - 24px));padding:12px 14px;border:1px solid #58717a;border-radius:12px;background:rgba(12,28,35,.88);backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}
+    #panel strong{display:block;font-size:15px;margin-bottom:5px}#stats{color:#b9d1d1;font-variant-numeric:tabular-nums;line-height:1.55}
+    #actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}button{border:1px solid #6b858c;border-radius:8px;background:#244550;color:white;padding:7px 10px;font:inherit}
+    #hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#10242ccc;color:#d4e5e3;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="lab"></canvas></div>
+  <section id="panel" aria-live="polite">
+    <strong>ARCHIPELAGO ENGINE · LAB E2</strong>
+    <div id="stats">Pripravujem testovaciu scénu…</div>
+    <div id="actions"><button id="zoom-in" type="button">Zoom +</button><button id="zoom-out" type="button">Zoom −</button><button id="reset" type="button">Reset kamera</button></div>
+  </section>
+  <div id="hint">Potiahni prstom pre pohyb kamery · priblíženie dvoma prstami</div>
+  <script type="module" src="./src/archipelago/lab.js"></script>
+</body>
+</html>

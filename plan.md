@@ -791,3 +791,14 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Pridané samostatné testy kamery a chunk gridu.
 - [ ] E2 stále nie je kompletné: chýba testovacia scéna, platform lifecycle adapter a vizuálny renderer.
 - [ ] Overiť CI a browser screenshoty; fyzické Android testy čakajú na používateľa.
+
+
+## Archipelago Engine — prvá testovacia scéna (2026-12-16)
+
+- [x] Pridaná deterministická generácia testovacieho ostrova so seed, chunky, materiálmi a výškovými úrovňami.
+- [x] Vizuálna a kolízna vrstva sú oddelené; voda je samostatne označená ako blokovaná.
+- [x] Pridaný izolovaný Canvas 2D referenčný renderer pre engine lab; nejde o finálnu voľbu produkčného rendereru.
+- [x] Pridaná stránka `/engine-lab.html` s kamerou, zoomom, dotykovým pan/ pinch ovládaním a základnými metrikami.
+- [x] Pridané testy deterministickej mapy, materiálov, výšok a scény.
+- [ ] Vizuálne screenshoty a Android touch/performance zatiaľ čakajú na CI a fyzické zariadenie.
+- [ ] Nasleduje oprava/prípadné doplnenie testov podľa CI a porovnanie rendererov.

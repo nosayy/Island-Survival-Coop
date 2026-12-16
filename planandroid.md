@@ -1282,3 +1282,11 @@ Tento blok pridáva iba izolované jadro enginu a nemení aktuálnu hru.
 
 - [ ] Nová kamera a ChunkGrid zatiaľ nie sú zapojené do aktuálnej hry; overiť ich jednotkové testy v CI.
 - [ ] Fyzický Android test pan/zoom a výkonu zatiaľ nebol vykonaný.
+
+
+## Archipelago Engine Lab — testovacia scéna (2026-12-16)
+
+- [ ] Otvoriť `https://nosayy.github.io/Island-Survival-Coop/engine-lab.html` na fyzickom Androide po potvrdení deployu.
+- [ ] Overiť potiahnutie kamery, pinch zoom a tlačidlá zoomu.
+- [ ] Skontrolovať FPS a plynulosť pri priblížení/oddialení; výsledok zaznamenať s modelom zariadenia a orientáciou obrazovky.
+- [ ] Toto je experimentálna Canvas 2D scéna, nie produkčný renderer ani hotový herný svet.
