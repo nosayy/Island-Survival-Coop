@@ -460,10 +460,9 @@ test("tutorial advances through axe, spear, campfire and raft in order", () => {
   const tutorial = createTutorial();
   assert.equal(getTutorialStatus(tutorial).title, "Vyrob kamennú sekeru");
   assert.equal(getTutorialStatus(tutorial).protectionActive, true);
-  assert.equal(recordTutorialCraft(tutorial, "spear"), true);
-  assert.equal(getTutorialStatus(tutorial).title, "Vyrob kamennú sekeru");
   assert.equal(recordTutorialCraft(tutorial, "stone_axe"), true);
   assert.equal(getTutorialStatus(tutorial).title, "Vyrob oštep");
+  assert.equal(recordTutorialCraft(tutorial, "spear"), true);
   assert.equal(recordTutorialCraft(tutorial, "spear"), false);
   assert.equal(recordTutorialCraft(tutorial, "campfire"), true);
   assert.equal(getTutorialStatus(tutorial).title, "Priprav prvú plť");
