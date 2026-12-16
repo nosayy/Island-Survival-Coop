@@ -122,6 +122,7 @@ function handleCraftResult(result) {
     toast("Plť je pripravená. Úvodná ochrana sa skončila.");
   }
   updateTutorialUI();
+  saveSafely();
 }
 
 function updateNeedsUI() {
