@@ -176,7 +176,27 @@ export function render(ctx, canvas, state) {
 
     ctx.save();
     ctx.translate(x, y);
-    if (resource.type === "wood") {
+    if (resource.type === "wood" && resource.requiresTool === "stone_axe") {
+      ctx.fillStyle = "rgba(25, 45, 34, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(0, 5, 13, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#765238";
+      ctx.fillRect(-3, -18, 6, 22);
+      ctx.fillStyle = "#a47a4c";
+      ctx.fillRect(-1, -16, 2, 18);
+      ctx.fillStyle = "#315d3d";
+      ctx.beginPath();
+      ctx.arc(0, -25, 12, 0, Math.PI * 2);
+      ctx.arc(-7, -20, 8, 0, Math.PI * 2);
+      ctx.arc(7, -20, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#57834c";
+      ctx.beginPath();
+      ctx.arc(-3, -28, 5, 0, Math.PI * 2);
+      ctx.arc(6, -23, 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (resource.type === "wood") {
       ctx.rotate(-0.35);
       ctx.fillStyle = "#795332";
       ctx.fillRect(-10, -3, 20, 6);
