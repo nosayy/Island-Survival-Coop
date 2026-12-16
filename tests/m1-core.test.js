@@ -1685,3 +1685,20 @@ test("reinforced upgrades reject unsupported, distant and unaffordable pieces", 
   assert.equal(upgradeBuildingPiece(state, "building-1").reason, "out_of_reach");
   assert.equal(state.buildings[0].upgradeLevel, undefined);
 });
+
+test("reinforced upgrade rejects malformed coordinates and levels without spending materials", () => {
+  const state = { player: { x: 18, y: 18 }, inventory: createInventory(), buildings: [
+    { id: "building-1", type: "foundation", x: 18, y: 18, rotation: 0 },
+    { id: "building-2", type: "wall", x: NaN, y: 18, rotation: 0 },
+    { id: "building-3", type: "wall", x: 18, y: 18, rotation: 0, upgradeLevel: 3 }
+  ] };
+  state.inventory.stone = 10;
+  assert.equal(getBuildingUpgradePreview(state, "building-1").valid, false);
+  state.player.x = NaN;
+  assert.equal(getBuildingUpgradePreview(state, "building-1").reason, "invalid_input");
+  state.player.x = 18;
+  assert.equal(getBuildingUpgradePreview(state, "building-2").reason, "invalid_input");
+  assert.equal(getBuildingUpgradePreview(state, "building-3").reason, "invalid_level");
+  assert.equal(state.inventory.stone, 10);
+  assert.equal(state.buildings[0].upgradeLevel, undefined);
+});
