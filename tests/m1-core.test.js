@@ -12,7 +12,7 @@ import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNear
 import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialMetrics, getTutorialStatus } from "../src/systems/tutorial.js";
-import { render, getNightOpacity, getTerrainPalette } from "../src/engine/renderer.js";
+import { render, getNightOpacity, getTerrainPalette, drawGroundContact } from "../src/engine/renderer.js";
 import { clampCameraZoom, getPinchZoom, getCameraViewBounds, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
@@ -1558,6 +1558,27 @@ test("camera zoom clamps to a safe mobile range", () => {
   assert.equal(clampCameraZoom(0.1), MIN_CAMERA_ZOOM);
   assert.equal(clampCameraZoom(4), MAX_CAMERA_ZOOM);
   assert.equal(clampCameraZoom(Number.NaN), 1);
+});
+
+test("landmark and pickup ground contact share the same soft rim and shadow renderer", () => {
+  const calls = [];
+  const ctx = {
+    save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {},
+    ellipse(...args) { calls.push(["ellipse", ...args]); },
+    arc(...args) { calls.push(["arc", ...args]); },
+    set fillStyle(value) { calls.push(["fillStyle", value]); },
+    set strokeStyle(value) { calls.push(["strokeStyle", value]); },
+    set lineWidth(value) { calls.push(["lineWidth", value]); }
+  };
+  drawGroundContact(ctx, 12, 20, 24, 7, {
+    offsetY: 8, shadowAlpha: 0.12, rimAlpha: 0.24
+  });
+  assert.ok(calls.some(([type, ...args]) =>
+    type === "ellipse" && args[0] === 12 && args[1] === 28 &&
+    args[2] === 24 && args[3] === 7
+  ));
+  assert.ok(calls.includes(["strokeStyle", "rgba(224, 232, 207, 0.24)"]));
+  assert.ok(calls.includes(["fillStyle", "rgba(18, 35, 29, 0.12)"]));
 });
 
 test("renderer exports the zoom-aware world renderer", () => {
