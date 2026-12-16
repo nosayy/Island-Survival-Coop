@@ -120,11 +120,14 @@ export function getBuildingPreview(state, type, x, y, rotation = 0) {
 
 
 export function getBuildingUpgradePreview(state, pieceId) {
-  if (!state?.player || !state?.inventory || !Array.isArray(state.buildings) || typeof pieceId !== "string") return { valid: false, reason: "invalid_input" };
+  if (!state?.player || !Number.isFinite(state.player.x) || !Number.isFinite(state.player.y) || !state?.inventory || !Array.isArray(state.buildings) || typeof pieceId !== "string") return { valid: false, reason: "invalid_input" };
   const piece = state.buildings.find((item) => item.id === pieceId);
   if (!piece) return { valid: false, reason: "not_found" };
   if (!Object.hasOwn(BUILDING_UPGRADE_COSTS, piece.type)) return { valid: false, reason: "unsupported_type", piece };
-  if ((piece.upgradeLevel ?? 1) >= 2) return { valid: false, reason: "max_level", piece };
+  if (!Number.isFinite(piece.x) || !Number.isFinite(piece.y)) return { valid: false, reason: "invalid_input", piece };
+  const level = piece.upgradeLevel ?? 1;
+  if (level === 2) return { valid: false, reason: "max_level", piece };
+  if (level !== 1) return { valid: false, reason: "invalid_level", piece };
   if (Math.hypot(piece.x - state.player.x, piece.y - state.player.y) > BUILD_RANGE) return { valid: false, reason: "out_of_reach", piece };
   const cost = BUILDING_UPGRADE_COSTS[piece.type];
   if (!hasItems(state.inventory, cost)) return { valid: false, reason: "missing_materials", piece, cost };
