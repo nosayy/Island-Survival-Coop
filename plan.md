@@ -16,7 +16,7 @@
 ### Zostáva v M1 — podľa priority
 - [ ] Otestovať pohyb a kolízie na reálnom Android zariadení vrátane okrajov ostrova.
 - [ ] Otestovať zber všetkých zdrojov a správanie pri plnom inventári.
-- [ ] Opraviť kontrolu hmotnostnej kapacity pri craftingu.
+- [x] Crafting najprv overí suroviny aj voľnú hmotnosť; pri plnom inventári nič nespotrebuje.
 - [ ] Overiť obnovenie uloženia po obnovení stránky a po zatvorení prehliadača.
 - [ ] Skontrolovať čitateľnosť HUD a ovládania v mobilnom landscape aj portrait.
 

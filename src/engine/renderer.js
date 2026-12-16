@@ -11,12 +11,12 @@ function getNightOpacity(worldTime) {
   const transitionSeconds = 45;
   const maximumOpacity = 0.48;
 
-  if (cycleSeconds < transitionSeconds) {
-    return (1 - cycleSeconds / transitionSeconds) * maximumOpacity;
-  }
-  if (cycleSeconds < 600 - transitionSeconds) return 0;
   if (cycleSeconds < 600) {
+    if (cycleSeconds < 600 - transitionSeconds) return 0;
     return ((cycleSeconds - (600 - transitionSeconds)) / transitionSeconds) * maximumOpacity;
+  }
+  if (cycleSeconds < 600 + transitionSeconds) {
+    return (1 - (cycleSeconds - 600) / transitionSeconds) * maximumOpacity;
   }
   return maximumOpacity;
 }
