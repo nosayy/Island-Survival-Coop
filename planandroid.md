@@ -1265,3 +1265,5 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 ### X-ray — exteriérová stena (2026-12-16)
 - [ ] Po úspešnom screenshot workflow overiť, že pri státí na dlaždici pred prednou stenou sa spriehľadní iba prekrývajúci panel; strecha a interiér zostanú skryté.
 - [ ] Vo vnútri chatrče overiť samostatný interiérový X-ray režim (strecha zmizne, predné steny ~25 %, zadné steny nepriehľadné).
+
+- [ ] Nový hut-landscape screenshot bez toast hlášky vizuálne skontrolovať; portrétna automatická chatrč bola mimo záberu a odstránila sa, aby sa neuvádzal zavádzajúci test.
