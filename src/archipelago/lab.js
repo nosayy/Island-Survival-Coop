@@ -45,7 +45,7 @@ function updateButtons() {
 
 function drawFrame(timestamp) {
   frameHandle = 0;
-  if (!dirty && !followEnabled) return;
+  if (!dirty && !followEnabled && pointers.size === 0) return;
   if (followEnabled) {
     const deltaSeconds = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 1000, 0.1) : 1 / 60;
     camera.updateFollow(scene.player, deltaSeconds, { smoothing: 8, lookAhead: 0.4 });
@@ -136,7 +136,7 @@ function drawDebugOverlay(width, height, bounds) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const pivot = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
-    const visualPad = entity.type === "tree" ? 32 * (entity.scale ?? 1) * zoom : 20 * zoom;
+    const visualPad = entity.type === "tree" ? 42 * (entity.scale ?? 1) * zoom : 20 * zoom;
     if (!intersectsViewportRect(pivot.x, pivot.y, visualPad, visualPad, width, height)) continue;
     ctx.strokeStyle = "rgba(80,240,130,.95)";
     ctx.lineWidth = 1.4;
@@ -257,7 +257,7 @@ function draw(timestamp) {
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const screen = camera.worldToScreen(entity.pivotWorldX, entity.pivotWorldY, { elevation: entity.elevation });
-    const visualPad = entity.type === "tree" ? 32 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
+    const visualPad = entity.type === "tree" ? 42 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
     if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
     else if (entity.type === "wall") renderer.drawWall(screen.x, screen.y);

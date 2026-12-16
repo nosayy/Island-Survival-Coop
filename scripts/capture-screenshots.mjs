@@ -206,14 +206,15 @@ try {
   await labPage.waitForTimeout(100);
   const zoomedFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
   if (initialFrame === zoomedFrame) labErrors.push("Engine Lab zoom button did not change the rendered frame.");
-  await labPage.mouse.move(400, 200);
+  await labPage.mouse.move(650, 250);
   await labPage.mouse.down();
-  await labPage.mouse.move(445, 225, { steps: 4 });
+  await labPage.mouse.move(690, 280, { steps: 8 });
   await labPage.mouse.up();
   await labPage.waitForTimeout(100);
   const statsText = await labPage.locator("#stats").textContent();
+  const fpsValue = Number(statsText.match(/FPS pri pohybe: ([0-9.]+)/)?.[1] ?? 0);
   if (!statsText.includes("Render:") || !statsText.includes("FPS pri pohybe:") ||
-      !statsText.includes("Draw ops:") || !statsText.includes("Zoom:") ||
+      fpsValue < 10 || !statsText.includes("Draw ops:") || !statsText.includes("Zoom:") ||
       !statsText.includes("Camera:") || !statsText.includes("Tile:")) {
     labErrors.push("Engine Lab performance and camera metrics are missing.");
   }

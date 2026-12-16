@@ -880,3 +880,8 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Dlaždice, entity aj debug mriežka používajú screen-space viewport intersection po hrubom world/chunk cullingu; mimoobrazovkové bunky sa nekreslia.
 - [x] Pridaný test viewport intersection vrátane buniek dotýkajúcich sa okraja obrazovky.
 - [ ] Nový screenshot artifact musí potvrdiť nižší počet render operácií v landscape aj portrait; fyzické Android FPS stále čaká.
+
+
+### Engine Lab — pointer RAF a automatický FPS smoke test
+- [x] RAF pokračuje počas celého držania jedného alebo viacerých pointerov; po uvoľnení sa render vráti do úsporného event-driven režimu.
+- [x] Browser smoke test ťahá kameru mimo debug panelu a vyžaduje nameranú FPS hodnotu aspoň 10 počas emulovaného gesta.
