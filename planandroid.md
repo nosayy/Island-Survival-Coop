@@ -617,3 +617,6 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Zaznamenať skutočný čas, seed sveta a prípadné miesta, kde hráč nevie nájsť potrebné suroviny.
 
 **Stav:** všetky body v tejto sekcii čakajú na fyzické potvrdenie používateľom na Androide. CI úspech nie je Android akceptácia.
+
+- [ ] Pri oddialení musia zostať viditeľné položené predmety a postavené diely aj na okrajoch viewportu.
+- [ ] Nočné obrysy landmarkov musia zostať presne zarovnané s landmarkmi pri 0,75×, 1× a 1,6×.
