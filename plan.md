@@ -20,6 +20,8 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Používateľ testuje na Android mobile/tablete, bez PC. Priame commity do `main`.
 
 ## Overené dokončené jadro
+- [x] Skrytý Debug/God-Mode panel cez `?debug=1`: +10 základných surovín, prepnutie dňa/noci, obnova potrieb a teleport na najbližšiu stredovú dlaždicu ostrova; pomocné funkcie majú regresné testy.
+- [x] Pauza simulácie pri `visibilitychange` do hidden a pri `pagehide`, spolu s uložením; pri návrate sa časový základ obnoví bez simulovania času stráveného na pozadí.
 - [x] HTML5 Canvas aplikácia s ES modulmi; izometrické súradnice, renderer a deterministický generátor jedného štartovacieho ostrova.
 - [x] Viewport culling v renderer-i.
 - [x] Pohyb joystickom a klávesnicou; osovo oddelené kolízie umožňujú kĺzanie popri pobreží.
@@ -87,7 +89,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Vývojárske nástroje: Debug/God-Mode panel od M1; procedurálny Web Audio bez externých MP3.
 
 ## Technická architektúra a pravidlá práce
-- Existujúce moduly: `src/engine/{iso,lighting,renderer}.js`, `src/world/islandGen.js`, `src/entities/player.js`, `src/systems/{inventory,foraging,crafting,save,movement}.js`, `src/ui/mobileControls.js`.
+- Existujúce moduly: `src/engine/{iso,lighting,renderer}.js`, `src/world/islandGen.js`, `src/entities/player.js`, `src/systems/{inventory,foraging,crafting,save,movement,debug}.js`, `src/ui/mobileControls.js`.
 - Budúce moduly podľa potreby: `world/{underwater,weather}.js`, `entities/{animals,vehicles}.js`, `systems/building.js`, `ui/inventoryUI.js`, `audio/synth.js`, `net/coop.js`.
 - Viewport culling je hotový; Offscreen Canvas cache terénu ešte nie.
 - Cieľ 60 FPS na mobile nie je potvrdený meraním reálneho zariadenia.
@@ -104,4 +106,4 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ## Najbližší konkrétny krok
-**M1-1: fyzické Android overenie existujúceho prototypu** (pohyb a pobrežné kolízie → zber a plný batoh → presun/položenie predmetov → reload/save → landscape/portrait). Zaznamenať iba reprodukovateľné chyby. Potom implementovať M1-2 Debug/God-Mode + pauzu pri skrytí stránky.
+**M1-2: situačné kontextové tlačidlo** — zobraziť dostupnú akciu podľa najbližšieho predmetu, podporiť zber prírodných aj položených predmetov a mať jasný stav bez cieľa. Debug/God-Mode a pauza na pozadí sú implementované; Android overenie všetkých dotykových a lifecycle funkcií zostáva manuálnou kontrolou.
