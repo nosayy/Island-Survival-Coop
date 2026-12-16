@@ -15,6 +15,7 @@ import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingD
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
+import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, RAFT_SPEED } from "./systems/vehicles.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -28,6 +29,7 @@ const state = {
   collected: new Set(saved?.collected ?? []),
   groundItems: saved?.groundItems ?? [],
   placedObjects: saved?.placedObjects ?? [],
+  activeRaftId: saved?.activeRaftId ?? null,
   buildings: saved?.buildings ?? [],
   nextBuildingId: 1,
   discoveredLandmarks: new Set(saved?.discoveredLandmarks ?? []),
@@ -119,14 +121,17 @@ function closeStorage() {
 }
 
 function updateContextActionUI() {
-  const trap = findNearbyCrabTrap(state);
-  const door = trap ? null : findNearbyDoor(state);
-  const chest = trap || door ? null : findNearbyStorage(state);
-  const landmark = trap || door || chest ? null : findNearbyLandmark(state);
-  const target = trap || door || chest || landmark ? null : findNearbyItem(state);
+  const activeRaft = getActiveRaft(state);
+  const nearbyRaft = activeRaft ? null : findNearbyRaft(state);
+  const trap = activeRaft || nearbyRaft ? null : findNearbyCrabTrap(state);
+  const door = activeRaft || nearbyRaft || trap ? null : findNearbyDoor(state);
+  const chest = activeRaft || nearbyRaft || trap || door ? null : findNearbyStorage(state);
+  const landmark = activeRaft || nearbyRaft || trap || door || chest ? null : findNearbyLandmark(state);
+  const target = activeRaft || nearbyRaft || trap || door || chest || landmark ? null : findNearbyItem(state);
   const landmarkLooted = landmark && state.lootedLandmarks.has(landmark.id);
-  const key = trap
-    ? "trap:" + trap.id + ":" + (Number.isFinite(trap.readyAt) ? "baited" : "empty")
+  const key = activeRaft ? "raft:aboard:" + activeRaft.id
+    : nearbyRaft ? "raft:near:" + nearbyRaft.id
+    : trap ? "trap:" + trap.id + ":" + (Number.isFinite(trap.readyAt) ? "baited" : "empty")
     : door ? "door:" + door.id + ":" + (door.open === true ? "open" : "closed")
     : chest ? "chest:" + chest.id
     : landmark ? "landmark:" + landmark.id + ":" + (landmarkLooted ? "looted" : "ready")
@@ -134,15 +139,17 @@ function updateContextActionUI() {
   if (key === lastContextTargetKey) return;
   lastContextTargetKey = key;
   const button = document.querySelector("#action");
-  button.textContent = trap
-    ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
+  button.textContent = activeRaft ? "VYSTÚPIŤ"
+    : nearbyRaft ? "NASTÚPIŤ NA PLŤ"
+    : trap ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
     : door ? (door.open === true ? "ZATVORIŤ DVERE" : "OTVORIŤ DVERE")
     : chest ? "OTVORIŤ TRUHLICU"
     : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : landmark.type === "cache" ? "VYKOPAŤ SKRÝŠU" : "PREHĽADAŤ VRAK")
     : target ? "ZOBRAŤ" : "HĽADAŤ";
-  button.classList.toggle("has-target", Boolean(target || trap || door || chest || (landmark && !landmarkLooted)));
-  button.setAttribute("aria-label", trap
-    ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
+  button.classList.toggle("has-target", Boolean(activeRaft || nearbyRaft || target || trap || door || chest || (landmark && !landmarkLooted)));
+  button.setAttribute("aria-label", activeRaft ? "Vystúpiť z plte na blízky breh"
+    : nearbyRaft ? "Nastúpiť na plť"
+    : trap ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
     : door ? (door.open === true ? "Zatvoriť dvere" : "Otvoriť dvere")
     : chest ? "Otvoriť truhlicu"
     : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : landmark.type === "cache" ? "Vykopať skrytú zásobnú skrýšu" : "Prehľadať vrak")
@@ -150,6 +157,24 @@ function updateContextActionUI() {
 }
 
 function interact() {
+  const activeRaft = getActiveRaft(state);
+  if (activeRaft) {
+    const result = disembarkRaft(state);
+    toast(result.ok ? "Vystúpil si na breh." : "V blízkosti nie je bezpečný breh na vystúpenie.");
+    if (result.ok) saveSafely();
+    lastContextTargetKey = null;
+    updateContextActionUI();
+    return;
+  }
+  const nearbyRaft = findNearbyRaft(state);
+  if (nearbyRaft) {
+    const result = boardRaft(state, nearbyRaft);
+    toast(result.ok ? "Nastúpil si na plť. Pádluj joystickom." : "Na plť sa teraz nedá nastúpiť.");
+    if (result.ok) saveSafely();
+    lastContextTargetKey = null;
+    updateContextActionUI();
+    return;
+  }
   const trap = findNearbyCrabTrap(state);
   if (trap) {
     const result = interactWithCrabTrap(state, trap);
@@ -653,7 +678,17 @@ function frame(now) {
   }
 
   let movement;
-  if (dodgeRemaining > 0) {
+  const activeRaft = getActiveRaft(state);
+  if (activeRaft) {
+    dodgeRemaining = 0;
+    if (movementAmount > 0.05) {
+      moveRaft(state, activeRaft, x * RAFT_SPEED * dt, y * RAFT_SPEED * dt);
+      state.player.facing = { x, y };
+    }
+    state.player.x = activeRaft.x;
+    state.player.y = activeRaft.y;
+    movement = { x: activeRaft.x, y: activeRaft.y };
+  } else if (dodgeRemaining > 0) {
     const dashDt = Math.min(dt, dodgeRemaining);
     const dash = getDodgeStep(dodgeDirection, state.player.speed, dashDt);
     movement = resolveBuildingMovement(state.island, state.buildings, state.player.x, state.player.y, dash.x, dash.y);
@@ -668,7 +703,7 @@ function frame(now) {
 
   state.player.x = movement.x;
   state.player.y = movement.y;
-  if (movementAmount > 0.05) state.player.facing = { x, y };
+  if (movementAmount > 0.05 && !activeRaft) state.player.facing = { x, y };
   const discoveries = discoverNearbyLandmarks(state);
   if (discoveries.length) {
     for (const landmark of discoveries) toast("Objavil si orientačný bod: " + landmark.name + ".");
