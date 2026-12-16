@@ -294,18 +294,22 @@ test("save/load clears invalid active raft references", () => {
 
 
 test("save/load preserves 3x3 raft expansion and migrates older rafts as 2x2", () => {
-  const raft = { id: "placed-31", type: "raft", size: 3, x: 10, y: 11, heading: { x: 0, y: 1 } };
+  const raft = { id: "placed-31", type: "raft", size: 3, width: 3, height: 4, x: 10, y: 11, heading: { x: 0, y: 1 } };
   const state = {
     player: createPlayer(), inventory: createInventory(),
     island: { seed: 1847 }, collected: new Set(), placedObjects: [raft]
   };
   assert.equal(saveGame(state), true);
   assert.equal(loadGame().placedObjects[0].size, 3);
+  assert.equal(loadGame().placedObjects[0].width, 3);
+  assert.equal(loadGame().placedObjects[0].height, 4);
   installStorage(JSON.stringify({
     version: 9, player: createPlayer(), inventory: createInventory(),
     seed: 1847, placedObjects: [{ id: "placed-2", type: "raft", x: 10, y: 11 }]
   }));
   assert.equal(loadGame().placedObjects[0].size, 2);
+  assert.equal(loadGame().placedObjects[0].width, 2);
+  assert.equal(loadGame().placedObjects[0].height, 2);
 });
 
 
