@@ -464,3 +464,45 @@ Tento odsek zaznamenáva aktuálnu implementáciu, nie ďalšie rozšírenie cie
 - Generátor štartovacieho ostrova garantuje päť naplavených driev na pláži a tri liany/štyri vlákna na blízkom teréne, aby recept nezávisel od náhodného spawnu.
 - Obyčajné drevo zostáva určené na kamennú sekeru, oštep, ohnisko a drevené stavby; nie je náhradou naplaveného dreva v recepte prvej plte.
 - Rozšírenie plte 2×2 → 3×3 si naďalej ponecháva samostatný náklad 4 naplavené drevá + 3 liany + 2 vlákna.
+
+
+## Trvalé vizuálne pravidlá — 2.5D izometria
+
+Tieto pravidlá sú záväzné pre všetky budúce grafické a technické práce na hre. Nenahrádzajú existujúce pravidlá projektu; rozširujú ich.
+
+### Referenčné štúdie
+- SLYNYRD — [Pixelblog 41: Isometric Pixel Art](https://www.slynyrd.com/blog/2022/11/28/pixelblog-41-isometric-pixel-art)
+- CLIP STUDIO TIPS — [A guide to designing isometric room for games](https://tips.clip-studio.com/en-us/articles/10654)
+
+### Geometria a projekcia
+- Základom je konzistentná 2:1 izometrická mriežka: hlavné šikmé hrany majú približne 26,565°; nepoužívať náhodné uhly ani perspektívne zbiehanie.
+- Všetky podlahy, terénne plochy, základy, strechy a horné plochy objektov musia rešpektovať tú istú projekciu a spoločné rozmery.
+- Výška objektov sa tvorí konzistentným vertikálnym posunom; bočné steny musia nadväzovať na hornú plochu a susedné diely.
+- Izometrické kruhy, elipsy a oblúky sa konštruujú podľa projekčnej mriežky, nie voľným odhadom.
+- Hĺbkové radenie objektov sa riadi ich izometrickou pozíciou/ground depth, nie iba jednou súradnicou.
+
+### Moduly, stavby a terén
+- Najprv definovať spoločný modul/grid a proporcie; následne tvoriť samostatné diely, ktoré do seba presne zapadajú.
+- Podlahy, steny, rohy, dvere, stĺpy a strechy musia mať kompatibilné hrany, výšky a kotevné body.
+- Povrchy musia nadväzovať na susedné plochy; opakované textúry musia byť bezšvové na všetkých relevantných stranách.
+- Terénne bloky môžu mať rôzne výšky, ale horná plocha a jej izometrická orientácia zostávajú konzistentné.
+- Organické objekty (stromy, skaly, kríky) sa najprv blokujú zo základných izometrických objemov a až potom sa tvarujú do detailov.
+
+### Asset pipeline a vizuálna kvalita
+- Komplexné objekty skladať z oddelených vrstiev/častí (základ, telo, horné diely, detaily, tiene, efekty); neuzamykať celý objekt do jedného nepružného výkresu.
+- Koncepty plánovať v izometrickom aj bočnom pohľade; bočný pohľad určuje výšku a proporcie, izometrický pohľad hernú čitateľnosť a priestor.
+- Pred detailovaním overiť siluetu, mierku voči postave, hitbox, susedné diely a čitateľnosť z hernej kamery.
+- Až po schválení geometrie pridávať lokálne farby, materiálové textúry, osvetlenie, tiene, atmosféru a drobné efekty.
+- Jednotný štýl: konzistentná mierka, hrúbka hrán, smer svetla, kontrast, hustota detailov a farebná paleta naprieč celým svetom.
+- Vizuálne efekty a animácie nesmú rozbiť základnú geometriu, ukotvenie ani čitateľnosť objektu.
+
+### Povinný kontrolný postup pri každom izometrickom assete
+1. Skontrolovať 2:1 geometriu na referenčnej mriežke.
+2. Skontrolovať izometrický a bočný pohľad, proporcie a výšku.
+3. Osadiť asset do scény vedľa susedných dielov a postavy.
+4. Overiť zarovnanie hrán, rohov, výšok, tieňov a hĺbkového radenia.
+5. Overiť hitbox a interakciu oddelene od čisto vizuálnej vrstvy.
+6. Otestovať v reálnom hernom zábere na mobilnom pomere strán.
+7. Až potom považovať asset za pripravený.
+
+**Zakázané skratky:** odhadovať izometrické uhly od oka; miešať rôzne projekcie; skladať podlahy a steny bez spoločného modulu; opravovať zlú geometriu iba tieňmi alebo dekoráciou; označiť vizuál za hotový bez kontroly v scéne.
