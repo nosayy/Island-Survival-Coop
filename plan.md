@@ -76,7 +76,7 @@ Toto je kontrola existujúcej implementácie podľa kódu na `main`, nie tvrdeni
 - Kontrolované zdrojové súbory: `src/engine/iso.js`, `src/engine/renderer.js`, `src/world/islandGen.js`, `src/engine/camera.js`, `src/engine/lighting.js`.
 - Tento audit je statická kontrola zdrojového kódu. Nebol vykonaný screenshotový test ani fyzický Android test; žiadna vizuálna položka sa preto neoznačuje ako Android overená.
 - Nasledujúci implementačný blok musí začať reprodukovateľným screenshotom aktuálneho sveta pri bežnom zoome a následným návrhom zmien; bez dostupného screenshotu sa nesmie tvrdiť, že vizuálny výsledok bol skontrolovaný.
-- **Stavebný systém zostáva zmrazený** až do používateľovej vlastnej špecifikácie a schválenia.
+- **Historická poznámka — superseded:** stavebný systém bol v čase tohto auditu zmrazený; používateľ ho 2026-12-16 výslovne odomkol a schválil nový mobilný Build Mode v sekcii M2.1 vyššie.
 
 ### PRIORITA 0 — M1 uzavretie: štartovací ostrov a základné prežitie
 
