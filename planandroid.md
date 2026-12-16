@@ -731,3 +731,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Po objavení skrýše prerušovaná značka aj legenda zmiznú; skrýša sa zobrazí ako objavené miesto.
 - [ ] Tlačidlo zatvorenia mapy sa dá pohodlne stlačiť (minimálne 44×44 px).
 - [ ] Legenda sa zmestí v portrait aj landscape bez prekrytia mapy a ovládania.
+
+
+### M2.1 — Offset Ghost (nové Android testy)
+- [ ] Po otvorení režimu stavby je náhľad približne dve dlaždice pred hráčom v smere, ktorým sa naposledy pozeral.
+- [ ] Pri zmene vybraného stavebného dielu zostane náhľad na rovnakej pozícii.
+- [ ] Ťuknutie na iné miesto v dosahu presunie náhľad; zelená/červená farba zodpovedá možnosti stavby.
+- [ ] Náhľad mimo dosahu alebo nad vodou je označený ako neplatný a stavbu nemožno položiť.
+- [ ] Hráč sa počas režimu stavby nehýbe; režim sa dá bezpečne zavrieť a pohyb sa obnoví.
