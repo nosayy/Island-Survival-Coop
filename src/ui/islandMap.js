@@ -10,14 +10,22 @@ function terrainColor(tile) {
   return typeof palette === "string" ? palette : palette[Math.abs((tile.x * 17 + tile.y * 31) % palette.length)];
 }
 
-export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set(), mapClue = false) {
+export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set(), mapClue = false, view = {}) {
   if (!ctx || !island || !Array.isArray(island.tiles) || !Number.isFinite(island.size) || island.size < 1) return false;
   const size = island.size;
   const width = ctx.canvas.width;
   const height = ctx.canvas.height;
-  const cell = Math.min(width, height) / size;
-  const offsetX = (width - cell * size) / 2;
-  const offsetY = (height - cell * size) / 2;
+  const zoom = Number.isFinite(view.zoom) ? Math.max(1, Math.min(2.4, view.zoom)) : 1;
+  const cell = Math.min(width, height) / size * zoom;
+  const scaledSize = cell * size;
+  const maxPanX = Math.max(width * .25, (scaledSize - width) / 2);
+  const maxPanY = Math.max(height * .25, (scaledSize - height) / 2);
+  const panX = Number.isFinite(view.panX) ? Math.max(-maxPanX, Math.min(maxPanX, view.panX)) : 0;
+  const panY = Number.isFinite(view.panY) ? Math.max(-maxPanY, Math.min(maxPanY, view.panY)) : 0;
+  const offsetX = (width - scaledSize) / 2 + panX;
+  const offsetY = (height - scaledSize) / 2 + panY;
+  const mapCenterX = offsetX + scaledSize / 2;
+  const mapCenterY = offsetY + scaledSize / 2;
   const tileByPosition = new Map(island.tiles.map((tile) => [tile.x + "," + tile.y, tile]));
 
   ctx.clearRect(0, 0, width, height);
@@ -27,7 +35,7 @@ export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set
   ctx.lineWidth = Math.max(1, cell * .035);
   for (let ring = 1; ring <= 5; ring += 1) {
     ctx.beginPath();
-    ctx.arc(width / 2, height / 2, cell * size * ring * .105, 0, Math.PI * 2);
+    ctx.arc(mapCenterX, mapCenterY, cell * size * ring * .105, 0, Math.PI * 2);
     ctx.stroke();
   }
 
