@@ -634,7 +634,7 @@ test("raft can only be launched from a shoreline and is placed on adjacent water
   const result = placeInventoryObject(state, "raft");
   assert.equal(result.ok, true);
   assert.equal(isLand(island, result.object.x, result.object.y), false);
-  assert.ok(Math.hypot(result.object.x - shore.x, result.object.y - shore.y) <= Math.SQRT2);
+  assert.ok(Math.hypot(result.object.x + 1 - shore.x, result.object.y + 1 - shore.y) <= Math.SQRT2);
   assert.equal(state.inventory.raft, 0);
 });
 
@@ -1056,8 +1056,8 @@ test("player can board a nearby raft and disembark onto adjacent land", () => {
   const result = disembarkRaft(state);
   assert.equal(result.ok, true);
   assert.equal(state.activeRaftId, null);
-  assert.equal(state.player.x, 3);
-  assert.equal(state.player.y, 3);
+  assert.equal(state.player.x, 1);
+  assert.equal(state.player.y, 2);
 });
 
 test("2x2 raft checks its full footprint against land and map boundaries", () => {
@@ -1072,7 +1072,7 @@ test("2x2 raft checks its full footprint against land and map boundaries", () =>
   assert.equal(state.player.x, 4);
   assert.equal(state.player.y, 3.5);
   const before = { x: raft.x, y: raft.y };
-  assert.equal(moveRaft(state, raft, 0.6, 0).reason, "blocked");
+  assert.equal(moveRaft(state, raft, 1.1, 0).reason, "blocked");
   assert.deepEqual({ x: raft.x, y: raft.y }, before);
   assert.equal(moveRaft(state, raft, -10, 0).reason, "blocked");
   assert.deepEqual({ x: raft.x, y: raft.y }, before);
