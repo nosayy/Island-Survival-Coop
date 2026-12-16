@@ -288,7 +288,7 @@ Toto je cieľový dizajn. Žiadna z novo doplnených funkcií sa nepovažuje za 
 Táto sekcia dopĺňa a v prípade rozporu **prepisuje staršie časti dokumentu**. Aktuálny implementačný stav je výhradne v `plan.md`.
 
 ### 11.1 Aktuálne mobilné UI — štyri sloty
-- Hotbar má presne **4 sloty**, nie 5. Starší návrh s piatimi slotmi v časti 6 je nahradený.
+- **Aktuálna implementácia má 4 sloty; cieľový finálny HUD má 5 Smart Hotbar slotov.** Päťslotový hotbar z nového dizajnu je požiadavka na budúce rozšírenie, nie tvrdenie, že už existuje. Staré štyri sloty zostávajú funkčné až do bezpečnej migrácie.
 - Ľavý plávajúci joystick; dvojité ťuknutie a podržanie = šprint.
 - Pravé palcové ovládanie: situačné kontextové tlačidlo, stealth a úskok.
 - Kontextová akcia sa má meniť podľa blízkeho objektu/výbavy; podržanie má podporovať silný útok alebo mierenie, keď daná zbraň existuje.
@@ -334,3 +334,110 @@ Táto sekcia dopĺňa a v prípade rozporu **prepisuje staršie časti dokumentu
 - Po dokončení míľnika urobiť zálohu/commit a pripraviť stručný handoff. Nový chat je voliteľný organizačný krok, nie náhrada za plan.md a Git históriu.
 - Anti-loop: maximálne dva cielené pokusy na opravu jedného problému; potom stabilný fallback.
 - Míľnik je hotový až po syntaktickej čistote, automatických testoch a funkčnom runtime na cieľovom mobile.
+
+
+---
+
+## 12. Finálna špecifikácia hry — aktualizácia 2026-12-16
+
+Táto sekcia zaznamenáva najnovší kompletný návrh používateľa. Je nadradená starším opisom tam, kde sa líši. **Je to cieľový dizajn, nie zoznam hotových funkcií.** Implementačný stav a najbližší krok sa vždy riadia súborom `plan.md`.
+
+### 12.1 Herná slučka a štyri fázy progresie
+
+- **Fáza 1 — Stroskotanec:** živý úvod a tutoriál približne 2–3 minúty; zber naplaveného dreva, kameňov, chalúh a kokosov; kamenná sekera, oštep a krabia pasca; prieskum prírodnej jaskyne, starého tábora, naplavených fliaš s mapou a kufrov. Prvá plť 2×2 má byť dosiahnuteľná približne po 5–8 minútach. Po tutoriáli sa končí úvodná ochrana.
+- **Fáza 2 — Lovec, Objaviteľ a Staviteľ:** vnútorné ostrovy (džungľa, útesy, mangrovy), tichý lov, predátori, koža → batoh, domáce zvieratá (sliepky/prasiatka), vyhliadky a pozorovacie veže, signálne ohne, vlečná sieť, rybolov a plytké potápanie pri vrakoch.
+- **Fáza 3 — Prieskumník ruín:** vzdialené Tech-ostrovy, bio-mechanické laboratóriá a technologické monštrá; servomotory, batérie, senzory a titán odomykajú elektrinu, solárne panely, motorovú loď, potápačský oblek a EMP výbavu.
+- **Fáza 4 — Hlbočina a Ponorka:** mini-ponorka, podmorské kaňony a zatopené komplexy; sonar, reflektory a mechanické rameno; hlbokomorské kryštály a dátové disky; Abyssal Leviathan a oprava centrálnej komunikačnej veže. Po finále zostáva možnosť sandboxu.
+
+### 12.2 Plavidlo — jeden trup, tri technologické stupne
+
+Plavidlo sa nevyhadzuje. Hráč ho postupne rozširuje a spevňuje priamo na vode alebo v lodenici.
+
+- **Tier 1 — provizórna plť 2×2 až 3×3:** naplavené drevo, liany, kokosové vlákna; pádlo, jedna debna, malé kamenné ohnisko a vlečná sieť na šrot. Určená pre Ring 1; búrky poškodzujú trup a žralok môže odhryznúť okrajové brvno.
+- **Tier 2 — katamarán/plachetnica 3×4:** tvrdé drevo, železné klince, spracovaná koža/plátno; plaváky, kormidlové koleso, otočná plachta s ukazovateľom vetra, kotva, zberač dažďa, sušiak na ryby a držiak harpúny. Určená pre otvorené more Ring 2.
+- **Tier 3 — expedičná motorová loď 4×6:** oceľ/titán, motor na biopalivo z rias/tuku alebo batérie, diaľkový reflektor a elektrický navijak kotvy. Kajuta má priehľadnú strechu, posteľ/respawn bod, pracovný stôl, chladničku a nabíjačku. Zadný dok/žeriav nesie mini-ponorku. Pulzné cievky a harpúnová veža chránia trup.
+
+### 12.3 Hlavné menu a nastavenia
+
+Živé hlavné menu má byť samostatná 60 FPS scéna: pomaly obiehajúca kamera, ostrov, vlny, kývajúce sa palmy, oheň, plť a meniaca sa denná doba.
+
+- **Pokračovať:** posledný save s dňom, biomom a zdravím.
+- **Nová hra / Co-op:** Solo, založenie co-op miestnosti alebo pripojenie kódom; výber dvoch vlastností postavy.
+- **Nastavenia:** grafika, ovládanie a zvuk.
+- Tri save sloty a JSON import/export zálohy.
+- Grafické profily: Úsporný (vypne náročné tiene/odrazy), Vyvážený (cieľ 60 FPS) a Ultra (dynamické tiene, dážď, odlesky a podvodné caustics).
+- Zoom 50–150 % a pinch-to-zoom.
+- Touch Customizer: pevný/plávajúci joystick, veľkosť a priehľadnosť tlačidiel 80–130 %, voliteľný Smart Aim Assist.
+
+### 12.4 Finálny mobilný HUD — Zero-Clutter / Thumb-First
+
+Cieľ: približne 85 % displeja ponechať pre hru; ovládanie musí byť palcové a nesmie zakrývať dôležité dianie.
+
+- Horný stred: dynamický Pill s dňom, časom, vetrom a teplotou/hĺbkou; ťuknutie rozbalí mapu súostrovia s objavenými ostrovmi, loďou a majákmi.
+- Vľavo hore: avatar a štyri oblúky HP, stamina, hlad, smäd; HUD sa v bezpečí stlmí/skryje, pri hodnote pod 30 % alebo nebezpečenstve upozorní. Moodles sa ukazujú iba pri platnom stave.
+- Vpravo hore: batoh s váhou, crafting, stavba a tlačidlo oka na skrytie HUD-u.
+- Ľavý palec: plávajúci joystick na ľavej tretine displeja; dvojité ťuknutie = šprint.
+- Spodný stred: **cieľový 5-slotový Smart Hotbar**; ťuknutie vybaví predmet, swipe-up ho okamžite použije/spotrebuje. Aktuálna implementácia má 4 sloty a musí sa migrovať až v samostatnej testovanej úlohe.
+- Pravý palec: kontextová akcia (cieľ 84×84 px; podržanie pre silný útok/mierenie), stealth, úskok a podržaním otvorené Radial Wheel. Koleso ponúka odlákanie kameňom, fakľu, ďalekohľad a neskôr co-op pingy.
+- World-space ikony nad cieľmi, vizuálny radar hluku na okraji (červená predátor, biela plachá zver, modrá ryba) a voliteľná haptika.
+
+### 12.5 Inventár, stavba a crafting
+
+**Split-Screen One-Tap inventár**
+- Rozdelenie približne 50/50: vľavo okolie/truhlica/úlovok/stanica do 2 dlaždíc; vpravo batoh.
+- Filtre: Všetko, Suroviny, Jedlo & Lieky, Výbava; akcia „Vziať všetko užitočné“.
+- Veľké dotykové karty minimálne 52–56 px s ikonou, názvom, hmotnosťou, množstvom a neskôr čerstvosťou.
+- Kontextové akcie pod vybranou kartou; žiadny povinný drag-and-drop.
+- Auto-triedenie „Uložiť zhodné“ presunie predmety do zodpovedajúcich truhlíc.
+
+**Stavebníctvo**
+- Offset Ghost: náhľad približne 2 dlaždice pred hráčom; hráč sa pohybuje, otočí diel o 90° a potvrdí veľkým tlačidlom Postaviť. Ťahanie/podržanie môže neskôr stavať rady stien.
+- In-Place Upgrade bez búrania: listová stena → drevená stena → spevnená plechová stena; brvno plte → plavák katamaránu → oceľový trup.
+- Päť kategórií: Prístrešok & Dom; Prežitie & Spracovanie; Obrana & Pasce; Lodenica; Tech & Energia.
+
+**Smart Crafting**
+- Recepty, ktoré možno vyrobiť, sú navrchu a zelené; chýbajúce suroviny zobrazia nápovedu, kde ich získať.
+- Pracovné stanice odomykajú tiery: v rukách → pracovný stôl/vyHňa → Tech-konzola → Lodenica/Tech-dok.
+- Smart Pull čerpá suroviny z truhlíc v dosahu do 5 dlaždíc na základni alebo lodi.
+- Kategórie a recepty sa implementujú po závislostiach, nie naraz ako obrovský crafting strom.
+
+### 12.6 Cieľový crafting strom
+
+- **Tier 1 — pláž a základné prežitie:** kamenná sekera, kamenný krompáč, pazúrikový nôž, drevená lopata; drevený oštep, prak a projektily, fakľa; listový klobúk, vláknový obväz, dlaha, krabia pasca a prútiková udica.
+- **Tier 2 — lov, koža a železo:** batoh +10 kg (cieľ 18 kg celkom), zosilnený batoh +20 kg (28 kg celkom), kožená ochrana a plášť; luk, šípy, mačeta, čeľusťová pasca a harpúna; údené mäso (7 dní), solené ryby, bylinná masť, živočíšne uhlie a rybí olej.
+- **Tier 3 — Tech a elektronika:** kladková kuša, EMP šípy/granáty, šokový oštep a svetlica; exoskeletový rám (45 kg celkom), potápačská maska a kyslík, termovízia a páčidlo; Tech-pes (+6 slotov), solárne články, batériový blok a elektrické pasce.
+- **Tier 4 — námorné a hlbinné stroje:** motor, elektrický navijak, svetlomet a harpúnová veža; mini-ponorka pre dvoch, sonar, podvodný rezák a EMP torpéda/harpúny.
+- Nosnosť bez batohu 8 kg; cieľové stupne 18/28/45 kg. Zmeny nosnosti musia rešpektovať existujúce uložené inventáre a bezpečnú migráciu.
+
+### 12.7 Survival, ekosystém a taktika
+
+- Čas: 10 minút deň + 10 minút noc; príliv/odliv každých 12 herných hodín; autosave a pauza pri minimalizácii.
+- Potreby a stavy: hlad, smäd, teplota/úpal/podchladenie, krvácanie, zlomeniny, otrava a stamina; liečba musí vyžadovať vhodný predmet a čistú vodu/dezinfekciu podľa typu zranenia.
+- Taktika: kameň na odlákavanie, svetlice proti senzorom, bahno/popol proti čuchu, dekódovanie dátových čipov a dynamické vraky po búrke.
+- Traits: 2 pozitívne + 2 negatívne. Skilly 0–10: Foraging, Hunting & Stealth, Carpentry, Engineering, First Aid.
+- Co-op smrť: 60-sekundové okno na oživenie; po ňom telo a batoh zostávajú na ostrove.
+- Prírodná fauna: kraby, zajace, srny, diviak, medveď, vlci, Tieňový Leopard, Goliath-Krab a Elektrický Úhor.
+- Tech fauna: Scan-Hound, Iron-Boar, Stalker-Raptor, Volt-Weaver, Flare-Owl a Mimic-Turret.
+- Hlbinný boss: Abyssal Leviathan; sonar, reflektor a EMP zásahy do energetických uzlov.
+
+### 12.8 Zvuk, debug a technické zásady
+
+- Procedurálne zvuky cez Web Audio API v `audio/synth.js`; bez povinných externých MP3.
+- Skrytý Debug/God-Mode od M1: suroviny, prepnutie dňa/noci, heal a teleport; dostupný iba v debug režime.
+- Zachovať Canvas + ES moduly, viewport culling a optimalizáciu terénu; cieľ 60 FPS sa musí merať na reálnom mobile.
+- Co-op: PeerJS/WebRTC, host-authoritative zdieľaný svet, loď a ponorka; synchronizácia až po stabilnom singleplayeri.
+
+### 12.9 Aktualizované poradie implementácie
+
+1. M1 — dokončiť štartovací ostrov, živý úvod, plť do 5–8 minút, survival a finálny mobilný základ (vrátane migrácie hotbaru zo 4 na 5 slotov).
+2. M2 — základňa, truhlice, Offset Ghost/In-Place upgrade, funkčná plť Tier 1, Ring 1 ostrovy, príliv/odliv, potom živé menu a Tier 2 plavidlo.
+3. M3 — fauna, zmysly, lov, koža, batohy, zranenia a RPG.
+4. Vsuvka A — Goliath-Krab, Tieňový Leopard, odlákanie kameňom a pachové maskovanie.
+5. M4 — rybolov, potápanie, počasie, zvuk, grafické profily a Touch Customizer.
+6. M5 — Tech-ostrovy, tech-monštrá, Tier 3 crafting a expedičná loď.
+7. Vsuvka B — Volt-Weaver, Flare-Owl, Mimic-Turret a Tech-pes.
+8. M6 — ponorka, Abyssal Zone a finále.
+9. Vsuvka C — dynamické vraky a Abyssal Leviathan.
+10. M7 — online co-op a finálna optimalizácia.
+
+**Pravidlo:** vždy iba jedna etapa naraz; greybox a funkčnosť pred grafikou; maximálne dva cielené pokusy na opravu; míľnik sa označí za hotový až po automatických testoch a potvrdenom hraní na Androide.
