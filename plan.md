@@ -168,9 +168,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Android runtime overenie priameho priradenia slotov a umiestňovania ešte čaká; plť zatiaľ nie je pohyblivým plavidlom, to je M2.3.
 
 ## Najbližší konkrétny krok
-**M1.3 – aktuálny stav:** štartovací ostrov má štyri deterministické orientačné body: pobrežný vrak, vyhliadku, opustený tábor a skrytú skrýšu odomknutú až objavením vyhliadky. Vrak, tábor a skrýša dávajú jednorazovú korisť; pri plnom inventári zostane odmena dostupná. Skrýša čaká na CI, Pages deploy a Android runtime overenie. Krabia pasca je potvrdená používateľom vrátane zachovania úlovku pri plnom inventári.
 
-**M1.4 – oprava a Android akceptačné overenie:** debug crafting ignoruje limit nosnosti iba pri `?debug=1`; normálny crafting ostáva obmedzený. Portrétne UI prešlo na kompaktný HUD a zvisle rolovateľný inventár. Zostáva potvrdiť na Androide portrait/landscape, dotykové ciele a reálne vyrábanie všetkých receptov. Potom pokračovať v M1.3 obsahu štartovacieho ostrova.
+**M2.1 – Android akceptačné overenie stavebného systému.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **94/94 úspešných**. GitHub Pages deployment: úspešný. Reálna Android kontrola zatiaľ nie je potvrdená.
+
+**Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. Po Android potvrdení M2.1 pokračovať M2.2 – úložiská a základňa.
+
 
 
 - Follow-up M1.4: opravený tok hotbaru priamymi tlačidlami Slot 1–4 v inventári (výber slotu už nezávisí od ťuknutia na prekrytý hotbar).
@@ -191,12 +193,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 
 ## Aktuálny handoff — 2026-12-16
-- M2.1 pokračuje: kolízie stien a spriehľadnenie strechy sú implementované, no zatiaľ iba automaticky testované; fyzické Android potvrdenie chýba.
-- Nový súbor `planandroid.md` obsahuje odškrtávací Android checklist pre základné ovládanie, inventár, crafting, pascu, orientačné body, stavbu, Save/Load, vizuál a históriu zmien. Každú novú zmenu treba pridať aj do tohto checklistu.
-- Dverný otvor je momentálne priechodný; otváranie/zatváranie dverí nie je implementované a nesmie sa označiť ako hotové.
-- Strecha sa spriehľadňuje iba vtedy, keď je hráč na rovnakej dlaždici ako diel strechy; viacdlaždicové interiéry a pokročilé vrstvenie zatiaľ nie sú súčasťou M2.1.
-- Ďalší krok: overiť M2.1 na Androide podľa `planandroid.md`; potom dokončiť prípadné chyby a prejsť na M2.2 úložiská.
+- M2.1: stavebný režim, podlaha/stena/dvere/strecha, rotácia, ghost preview, validačné pravidlá, Save v7, kolízie stien a zatvorených dverí, kontextové otváranie/zatváranie dverí a spriehľadnenie strechy.
+- Dvere sa po postavení začínajú zatvorené. Stav `open` sa ukladá; staršie uložené dvere bez tejto vlastnosti sa migrujú ako zatvorené.
+- CI: **94/94 testov úspešných**, run `49768911455`, commit `e885dcb5804f62c5264bec81b6c0d1f09980d6c9`.
+- GitHub Pages: deployment úspešný, run `49768911555`.
+- Android runtime testy ešte čakajú. Všetky kroky sú v `planandroid.md`; nové zmeny sa tam musia dopĺňať ako nezaškrtnuté položky.
+- Ďalší krok: Android akceptačné overenie M2.1. Až po ňom pokračovať M2.2 – úložiská a základňa.
 
-
-- M2.1 pokračovanie: dvere majú stav otvorené/zatvorené. Zatvorené blokujú pohyb, otvorené prepúšťajú; kontextová akcia ich prepína a Save uchováva stav. Staršie uložené dvere bez poľa `open` sa migrujú ako zatvorené.
-- Android test: postav dvere, prejdi k nim, otvor ich kontextovým tlačidlom, prejdi cez otvor, zatvor ich a potvrď, že zatvorené dvere blokujú pohyb. Potom ulož hru, obnov stránku a over, že stav dverí zostal zachovaný.
