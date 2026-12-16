@@ -102,6 +102,21 @@ export function createIsland(seed = 1847, size = 38) {
     });
   }
 
+  const separatedSite = (type, minRadius, targetRadius, minLandmarkDistance = 4) => tiles
+    .filter((tile) => tile.type === type && Math.hypot(tile.x - center, tile.y - center) >= minRadius)
+    .filter((tile) => landmarks.every((point) => Math.hypot(tile.x - point.x, tile.y - point.y) >= minLandmarkDistance))
+    .sort((a, b) =>
+      Math.abs(Math.hypot(a.x - center, a.y - center) - targetRadius) -
+      Math.abs(Math.hypot(b.x - center, b.y - center) - targetRadius) ||
+      a.y - b.y || a.x - b.x
+    )[0];
+  const caveSite = separatedSite("rock", 4, 8) || separatedSite("grass", 4, 8);
+  if (caveSite) landmarks.push({ id: "cave-1", type: "cave", x: caveSite.x, y: caveSite.y, name: "Vchod do jaskyne" });
+  const bottleSite = separatedSite("sand", 4, 9);
+  if (bottleSite) landmarks.push({ id: "map-1", type: "map_bottle", x: bottleSite.x, y: bottleSite.y, name: "Fľaša s mapou" });
+  const suitcaseSite = separatedSite("grass", 4, 9);
+  if (suitcaseSite) landmarks.push({ id: "suitcase-1", type: "suitcase", x: suitcaseSite.x, y: suitcaseSite.y, name: "Zabudnutý kufor" });
+
   return { seed, size, tiles, resources, landKeys, landmarks };
 }
 
