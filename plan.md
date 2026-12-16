@@ -431,3 +431,14 @@ Referencie:
 - [x] Vytvorený `SURVIVAL_GAMEPLAY_RESEARCH.md` s konkrétnym mapovaním na existujúce moduly a prioritami; žiadne nové herné funkcie týmto výskumom neboli implementované.
 - [x] Potvrdený ďalší vývojový krok: M3.1 deterministické zvieracie entity a základná AI využívajúca `src/systems/senses.js`.
 - Ďalší presný krok: implementovať prvé 2–3 archetypy zvierat a testovať stavy idle/wander/forage/alert/flee/investigate; až potom rozširovať lov a odmeny.
+
+
+## M1–M2 audit proti finálnemu dizajnu (2026-12-16)
+- [x] Porovnané `GAME_DESIGN_DOCUMENT.md`, `plan.md`, `planandroid.md` a aktuálne implementované moduly M1/M2.
+- [x] Vytvorený `M1_M2_GAP_AUDIT.md` s inventárom hotových základov, chýbajúcich požiadaviek, odchýlok a odporúčaným poradím.
+- [x] Potvrdené: M1 ani M2 nie sú uzavreté; Android akceptácia oboch zostáva otvorená.
+- [x] Identifikovaný rozpor v číslovaní: kanonické M2.4=Ring 1/tides, M2.5=menu/save slots/JSON, M2.6=Tier 2; implementačné poznámky používali tieto čísla pre raft expansion/anchor/rectangular hull. Staré záznamy sa nemažú; treba obnoviť kanonické názvy a evidovať kotvu/geometriu ako podúlohy.
+- [x] Identifikované kľúčové medzery M1: 5-slotový Smart Hotbar/swipe-up, reálna funkcia sekery, rozhodnutie o funkcii oštepu, chýbajúca jaskyňa/mapová fľaša/kufor, sound radar a neoverené časovanie tutoriálu/plte.
+- [x] Identifikované kľúčové medzery M2: Offset Ghost 2 dlaždice pred hráčom a pohyb počas náhľadu, in-place upgrade, Ring 1 ostrovy, príliv/odliv, vlečná sieť, poškodenie/oprava plte, živé menu, 3 save sloty/JSON, funkčná Tier 2 plachetnica.
+- **Rozhodnutie:** zastaviť pridávanie nových M3 systémov po aktuálnej základnej etape; najprv uzavrieť M1 Android gate, potom M2 podľa kanonickej roadmapy. Existujúci kód sa nemaže.
+- Ďalší presný krok: používateľ vykoná M1 Android checklist; potom opravíme iba potvrdené problémy a chýbajúce M1 požiadavky. M1 neoznačiť za hotový pred fyzickým testom.
