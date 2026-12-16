@@ -620,3 +620,6 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 
 - [ ] Pri oddialení musia zostať viditeľné položené predmety a postavené diely aj na okrajoch viewportu.
 - [ ] Nočné obrysy landmarkov musia zostať presne zarovnané s landmarkmi pri 0,75×, 1× a 1,6×.
+- [ ] Každý z piatich slotov má dotykovú plochu aspoň 48×48 px v landscape aj portrait.
+- [ ] Na šírke 320 px sa všetkých päť slotov zmestí bez horizontálneho orezania.
+- [ ] Pri výške displeja do 500 px sa hotbar neprekrýva s joystickom ani pravými akčnými tlačidlami.
