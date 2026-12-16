@@ -498,6 +498,14 @@ export function getBuildPlanPreview(state, plan) {
   if (plan.kind === "raft") {
     const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => [plan.tiles[0].x + dx, plan.tiles[0].y + dy]);
     if (cells.some(([x, y]) => x < 0 || y < 0 || x >= state.island.size || y >= state.island.size || isLand(state.island, x, y))) return { valid: false, reason: "not_water" };
+    const overlapsRaft = (state.placedObjects || []).some((raft) => {
+      if (raft.type !== "raft") return false;
+      const width = raft.width || raft.size || 2;
+      const height = raft.height || raft.size || 2;
+      return plan.tiles[0].x < raft.x + width && plan.tiles[0].x + 2 > raft.x &&
+        plan.tiles[0].y < raft.y + height && plan.tiles[0].y + 2 > raft.y;
+    });
+    if (overlapsRaft) return { valid: false, reason: "occupied" };
     const touchesShore = cells.some(([x, y]) =>
       isLand(state.island, x - 1, y) || isLand(state.island, x + 1, y) ||
       isLand(state.island, x, y - 1) || isLand(state.island, x, y + 1));
@@ -548,7 +556,11 @@ export function placeBuildPlan(state, plan) {
   if (!preview.valid) return { ok: false, reason: preview.reason, preview };
   if (!spendBuildMaterials(state, plan.costs)) return { ok: false, reason: "missing_materials", preview };
   const created = [];
-  if (plan.kind === "raft") {
+  if (plan.kind === "item") {
+    const object = { id: "placed-" + state.nextPlacedObjectId++, type: plan.itemType, x: plan.tiles[0].x, y: plan.tiles[0].y };
+    state.placedObjects.push(object);
+    created.push(object);
+  } else if (plan.kind === "raft") {
     const raft = {
       id: "placed-" + state.nextPlacedObjectId++,
       type: "raft", size: 2, width: 2, height: 2,
