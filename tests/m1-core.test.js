@@ -11,7 +11,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/s
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, resolveBuildingMovement } from "../src/systems/building.js";
+import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -954,4 +954,43 @@ test("door interaction is limited to the configured player range", () => {
   const door = { id: "building-1", type: "door", x: 4, y: 4, rotation: 0, open: false };
   assert.equal(findNearbyDoor({ player: { x: 0, y: 0 }, buildings: [door] }), null);
   assert.equal(toggleBuildingDoor({ buildings: [] }, door).reason, "invalid_door");
+});
+
+
+test("storage chest requires a foundation and costs five wood", () => {
+  const island = createIsland(1847);
+  const inventory = createInventory();
+  inventory.wood = 20;
+  const state = { island, player: { x: 18, y: 18 }, inventory, buildings: [], nextBuildingId: 1 };
+  assert.equal(getBuildingPreview(state, "chest", 18, 18).reason, "needs_foundation");
+  assert.equal(placeBuildingPiece(state, "foundation", 18, 18).ok, true);
+  const result = placeBuildingPiece(state, "chest", 18, 18);
+  assert.equal(result.ok, true);
+  assert.equal(result.piece.type, "chest");
+  assert.equal(inventory.wood, 11);
+  assert.deepEqual(result.piece.storage, Object.fromEntries(
+    ["wood", "stone", "coconut", "fiber", "stone_axe", "spear", "campfire", "raft", "crab_trap", "crab_meat"]
+      .map((id) => [id, 0])
+  ));
+  assert.equal(placeBuildingPiece(state, "chest", 18, 18).reason, "chest_exists");
+});
+
+test("storage transfers are atomic, capacity-limited and respect backpack weight", () => {
+  const inventory = createInventory();
+  inventory.wood = 4;
+  const chest = { id: "building-2", type: "chest", storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 } };
+  const state = { inventory, buildings: [chest], player: { x: 1, y: 1 } };
+  assert.equal(findNearbyStorage(state), chest);
+  assert.deepEqual(transferToStorage(state, chest, "wood"), { ok: true, item: "wood", amount: 1, count: 1 });
+  assert.equal(inventory.wood, 3);
+  assert.equal(transferFromStorage(state, chest, "wood").ok, true);
+  assert.equal(inventory.wood, 4);
+  chest.storage.wood = 30;
+  assert.equal(transferToStorage(state, chest, "wood").reason, "storage_full");
+  assert.equal(inventory.wood, 4);
+  chest.storage.wood = 1;
+  inventory.wood = 8;
+  assert.equal(transferFromStorage(state, chest, "wood").reason, "inventory_full");
+  assert.equal(chest.storage.wood, 1);
+  assert.equal(findNearbyStorage({ player: { x: 20, y: 20 }, buildings: [chest] }), null);
 });
