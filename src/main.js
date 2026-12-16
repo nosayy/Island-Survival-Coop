@@ -14,9 +14,10 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialStatus, getTutorialMetrics } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
-import { TILE_W, TILE_H } from "./engine/iso.js";
+import { BUILD_CATALOG, BUILD_CATEGORY_LABELS, getBuildMaterials, getBuildSelectionPlan, getBuildPlanPreview, placeBuildPlan, getBuildingUpgradePreview, upgradeBuildingPiece, demolishBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
+import { TILE_W, TILE_H, fromScreen } from "./engine/iso.js";
 import { getPinchZoom, clampCameraZoom } from "./engine/camera.js";
+import { renderBuildCatalog, setBuildCategoryTabs } from "./ui/buildUI.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST, RAFT_SPEED } from "./systems/vehicles.js";
@@ -42,7 +43,7 @@ const state = {
   nextPlacedObjectId: 1,
   nextGroundItemId: 1,
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
-  cameraZoom: 1,
+  cameraZoom: 1,\n  cameraTarget: null,
   tutorial: saved?.tutorial ?? createTutorial()
 };
 state.nextBuildingId = state.buildings.reduce((max, piece) => {
@@ -937,272 +938,278 @@ document.querySelectorAll(".slot").forEach((element) => {
   });
 });
 
-const BUILDING_LABELS = {
-  foundation: "PODLAHA", wall: "STENA", door: "DVERE", roof: "STRECHA"
-};
 const BUILDING_ERRORS = {
-  out_of_reach: "Miesto je mimo dosahu.",
-  not_land: "Stavať môžeš iba na pevnej zemi.",
-  occupied: "Na tomto mieste už je podlaha alebo iná stavba.",
+  out_of_reach: "Miesto je mimo 12-dlaždicového dosahu kamery.",
+  not_land: "Tento diel potrebuje pevnú zem.",
+  not_water: "Plť musí byť na vode.",
+  raft_requires_shore: "Plť musí nadväzovať na pobrežie.",
+  not_shoreline: "Krabia pasca patrí na okraj pobrežia.",
+  occupied: "Na tomto mieste už niečo stojí.",
   needs_foundation: "Najprv postav podlahu.",
   edge_occupied: "Na tejto hrane už je stena alebo dvere.",
   roof_exists: "Na tejto podlahe už je strecha.",
   chest_exists: "Na tejto podlahe už je truhlica.",
-  missing_materials: "Nemáš dosť dreva."
+  missing_materials: "Chýbajú suroviny v batohu alebo truhliciach."
 };
 
-function updateBuildingPreview(x, y) {
-  const result = getBuildingPreview(state, selectedBuildingType, x, y, buildingRotation);
-  buildPreview = { ...result, type: selectedBuildingType };
+function getSelectedBuildEntry() {
+  return Object.values(BUILD_CATALOG).flat().find((entry) => entry.id === selectedBuildId) || BUILD_CATALOG.base[0];
+}
+
+function updateBuildCatalogUI() {
+  const keys = {};
+  for (const entries of Object.values(BUILD_CATALOG)) {
+    for (const entry of entries) for (const id of Object.keys(entry.cost || {})) keys[id] = 1;
+  }
+  const materials = getBuildMaterials(state, keys);
+  const categories = document.querySelector("#build-categories");
+  const cards = document.querySelector("#build-cards");
+  setBuildCategoryTabs(categories, buildCategory, BUILD_CATEGORY_LABELS, (next) => {
+    buildCategory = next;
+    selectedBuildId = BUILD_CATALOG[next][0]?.id || "";
+    updateBuildCatalogUI();
+    refreshBuildPreview();
+  });
+  renderBuildCatalog(cards, buildCategory, BUILD_CATALOG, materials, (id) => {
+    selectedBuildId = id;
+    selectedBuildPiece = null;
+    updateBuildCatalogUI();
+    refreshBuildPreview();
+  });
+  cards.querySelectorAll("[data-build-select]").forEach((button) => {
+    button.classList.toggle("selected", button.dataset.buildSelect === selectedBuildId);
+  });
+}
+
+function clampBuildCamera() {
+  if (!state.cameraTarget) return;
+  const dx = state.cameraTarget.x - state.player.x;
+  const dy = state.cameraTarget.y - state.player.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance > 12) {
+    state.cameraTarget.x = state.player.x + dx / distance * 12;
+    state.cameraTarget.y = state.player.y + dy / distance * 12;
+  }
+  state.cameraTarget.x = Math.max(0, Math.min(state.island.size - 1, state.cameraTarget.x));
+  state.cameraTarget.y = Math.max(0, Math.min(state.island.size - 1, state.cameraTarget.y));
+}
+
+function panBuildCamera(screenDX, screenDY) {
+  if (!state.cameraTarget) return;
+  const zoom = clampCameraZoom(state.cameraZoom);
+  const worldDX = (screenDY / (TILE_H / 2) + screenDX / (TILE_W / 2)) / (2 * zoom);
+  const worldDY = (screenDY / (TILE_H / 2) - screenDX / (TILE_W / 2)) / (2 * zoom);
+  state.cameraTarget.x -= worldDX;
+  state.cameraTarget.y -= worldDY;
+  clampBuildCamera();
+}
+
+function tileFromPointer(event) {
+  const rect = canvas.getBoundingClientRect();
+  const camera = state.cameraTarget || state.player;
+  return fromScreen(
+    event.clientX - rect.left - rect.width / 2,
+    event.clientY - rect.top - rect.height / 2,
+    camera.x, camera.y, clampCameraZoom(state.cameraZoom)
+  );
+}
+
+function refreshBuildPreview(x = null, y = null) {
+  const entry = getSelectedBuildEntry();
+  const targetX = Number.isFinite(x) ? Math.round(x) : Math.round(state.cameraTarget?.x ?? state.player.x);
+  const targetY = Number.isFinite(y) ? Math.round(y) : Math.round(state.cameraTarget?.y ?? state.player.y);
+  const plan = getBuildSelectionPlan(entry, targetX, targetY, buildingRotation);
+  const result = getBuildPlanPreview(state, plan);
+  buildPreview = { ...result, x: targetX, y: targetY, type: entry.type || entry.template || entry.id, rotation: buildingRotation, plan };
   state.buildPreview = buildPreview;
   state.buildLinePreview = null;
+  selectedBuildPiece = null;
+  state.buildUpgradePreview = null;
   const info = document.querySelector("#build-info");
-  if (!info) return;
-  const cost = result.cost?.wood ?? 0;
-  info.textContent = (result.valid ? "NÁHĽAD PRIPRAVENÝ" : BUILDING_ERRORS[result.reason] || "Nedá sa postaviť.")
-    + " · Drevo " + state.inventory.wood + "/" + cost
-    + " · Smer " + (buildingRotation + 1) + "/4";
-  const placeButton = document.querySelector("#build-place");
-  if (placeButton) placeButton.disabled = !result.valid;
+  if (info) info.textContent = result.valid
+    ? "PÔDORYS PRIPRAVENÝ · " + (entry.label || entry.id)
+    : BUILDING_ERRORS[result.reason] || "Toto miesto nie je vhodné.";
+  document.querySelector("#build-place").disabled = !result.valid;
+  document.querySelector("#build-demolish").disabled = true;
+  document.querySelector("#build-demolish").textContent = "🗑 ZBÚRAŤ / VYLEPŠIŤ";
+}
+
+function selectBuildTarget(tile) {
+  if (!tile) return;
+  const existing = state.buildings.find((piece) => piece.x === tile.x && piece.y === tile.y);
+  if (existing) {
+    selectedBuildPiece = existing;
+    buildPreview = null;
+    state.buildPreview = null;
+    state.buildUpgradePreview = { x: existing.x, y: existing.y, valid: true };
+    const upgrade = getBuildingUpgradePreview(state, existing.id);
+    const button = document.querySelector("#build-demolish");
+    button.disabled = false;
+    button.textContent = upgrade.valid ? "⬆ VYLEPŠIŤ" : "🗑 ZBÚRAŤ · VRÁTIŤ 50 %";
+    document.querySelector("#build-place").disabled = true;
+    document.querySelector("#build-info").textContent = upgrade.valid
+      ? "Vybraný diel možno spevniť."
+      : "Vybraný diel · rozobratie vráti 50 % základných surovín.";
+    return;
+  }
+  refreshBuildPreview(tile.x, tile.y);
 }
 
 function setBuildMode(enabled) {
   buildMode = Boolean(enabled);
+  document.body.classList.toggle("build-mode", buildMode);
   document.querySelector("#build-panel").hidden = !buildMode;
-  buildUpgradeMode = false;
-  selectedUpgradeId = null;
-  state.buildUpgradePreview = null;
-  document.querySelector("#build-upgrade").setAttribute("aria-pressed", "false");
-  document.querySelector("#build-upgrade").textContent = "Spevniť";
-  document.querySelector("#build-place").textContent = "POSTAVIŤ";
+  document.querySelector("#build-done").hidden = !buildMode;
+  document.querySelector("#build-camera-tools").hidden = !buildMode;
   setBuildButtonState(document.querySelector("#build-toggle"), buildMode);
   if (buildMode) {
-    const target = getOffsetBuildPosition(state.player, 2);
-    updateBuildingPreview(target.x, target.y);
-    toast("Stavebný režim: náhľad je dve dlaždice pred tebou. Ťukni na miesto v dosahu.");
+    state.cameraTarget = { x: state.player.x, y: state.player.y };
+    const facing = state.player.facing || { x: 0, y: 1 };
+    buildingRotation = 0;
+    buildCategory = "base";
+    selectedBuildId = "foundation";
+    updateBuildCatalogUI();
+    refreshBuildPreview(
+      Math.round(state.player.x + facing.x * 2),
+      Math.round(state.player.y + facing.y * 2)
+    );
   } else {
-    buildPreview = null;
+    state.cameraTarget = null;
     state.buildPreview = null;
+    state.buildUpgradePreview = null;
+    state.buildLinePreview = null;
+    buildPreview = null;
+    selectedBuildPiece = null;
+    buildGesture = null;
+    buildPointers.clear();
   }
 }
 
-function canvasTileFromPointer(event) {
-  const rect = canvas.getBoundingClientRect();
-  const zoom = clampCameraZoom(state.cameraZoom);
-  const screenX = (event.clientX - rect.left - rect.width / 2) / zoom;
-  const screenY = (event.clientY - rect.top - rect.height / 2) / zoom;
-  const isoX = screenX / (TILE_W / 2);
-  const isoY = screenY / (TILE_H / 2);
-  return {
-    x: Math.round(state.player.x + (isoX + isoY) / 2),
-    y: Math.round(state.player.y + (isoY - isoX) / 2)
-  };
-}
+document.querySelector("#build-toggle").addEventListener("click", () => setBuildMode(!buildMode));
+document.querySelector("#build-done").addEventListener("click", () => setBuildMode(false));
+document.querySelector("#build-zoom-in").addEventListener("click", () => {
+  state.cameraZoom = clampCameraZoom(state.cameraZoom + 0.12);
+});
+document.querySelector("#build-zoom-out").addEventListener("click", () => {
+  state.cameraZoom = clampCameraZoom(state.cameraZoom - 0.12);
+});
+document.querySelector("#build-rotate").addEventListener("click", () => {
+  buildingRotation = (buildingRotation + 1) % 4;
+  if (buildPreview) refreshBuildPreview(buildPreview.x, buildPreview.y);
+});
+document.querySelector("#build-place").addEventListener("click", () => {
+  if (!buildMode || !buildPreview?.valid || !buildPreview.plan) return;
+  const result = placeBuildPlan(state, buildPreview.plan);
+  if (!result.ok) {
+    document.querySelector("#build-info").textContent = BUILDING_ERRORS[result.reason] || "Stavba sa nepodarila.";
+    document.querySelector("#build-place").disabled = true;
+    return;
+  }
+  saveSafely();
+  updateInventoryUI();
+  toast("Stavba úspešne umiestnená.");
+  const nextTile = buildPreview.plan.tiles[0];
+  refreshBuildPreview(nextTile.x + 1, nextTile.y);
+});
+
+document.querySelector("#build-demolish").addEventListener("click", () => {
+  if (!buildMode || !selectedBuildPiece) return;
+  const upgrade = getBuildingUpgradePreview(state, selectedBuildPiece.id);
+  if (upgrade.valid) {
+    const result = upgradeBuildingPiece(state, selectedBuildPiece.id);
+    if (!result.ok) toast("Vylepšenie sa nepodarilo.");
+    else toast("Diel bol spevnený.");
+  } else {
+    const result = demolishBuildingPiece(state, selectedBuildPiece.id);
+    if (!result.ok) toast("Diel sa nepodarilo rozobrať.");
+    else toast("Diel rozobratý · vrátené suroviny: " +
+      (Object.entries(result.refund).map(([id, amount]) => amount + "× " + ITEM_DATA[id].name).join(", ") || "žiadne"));
+  }
+  saveSafely();
+  updateInventoryUI();
+  refreshBuildPreview(selectedBuildPiece.x, selectedBuildPiece.y);
+});
 
 const pinchPointers = new Map();
 let pinchStartDistance = 0;
 let pinchStartZoom = 1;
-
 canvas.addEventListener("pointerdown", (event) => {
-  if (buildMode || event.pointerType !== "touch" || pinchPointers.size >= 2) return;
-  pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
-  if (pinchPointers.size === 2) {
-    const points = [...pinchPointers.values()];
-    pinchStartDistance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
-    pinchStartZoom = clampCameraZoom(state.cameraZoom);
-    event.preventDefault();
-  }
-});
-
-canvas.addEventListener("pointermove", (event) => {
-  if (!pinchPointers.has(event.pointerId) || buildMode) return;
-  pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  if (pinchPointers.size !== 2) return;
-  const points = [...pinchPointers.values()];
-  const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
-  if (pinchStartDistance > 0 && distance > 0) {
-    state.cameraZoom = getPinchZoom(pinchStartZoom, pinchStartDistance, distance);
-    event.preventDefault();
-  }
-});
-
-const endPinchPointer = (event) => {
-  pinchPointers.delete(event.pointerId);
-  if (pinchPointers.size < 2) {
-    pinchStartDistance = 0;
-    pinchStartZoom = clampCameraZoom(state.cameraZoom);
-  }
-};
-canvas.addEventListener("pointerup", endPinchPointer);
-canvas.addEventListener("pointercancel", endPinchPointer);
-canvas.addEventListener("lostpointercapture", endPinchPointer);
-
-document.querySelector("#build-toggle").addEventListener("click", () => {
-  setBuildMode(!buildMode);
-});
-document.querySelectorAll("[data-building-type]").forEach((button) => {
-  button.addEventListener("click", () => {
-    selectedBuildingType = button.dataset.buildingType;
-    document.querySelectorAll("[data-building-type]").forEach((item) =>
-      item.classList.toggle("selected", item === button)
-    );
-    if (buildPreview) updateBuildingPreview(buildPreview.x, buildPreview.y);
-    else updateBuildingPreview(state.player.x, state.player.y);
-  });
-});
-
-function selectUpgradeTarget(tile) {
-  const candidates = state.buildings.filter((piece) => piece.x === tile.x && piece.y === tile.y && ["foundation", "wall"].includes(piece.type));
-  const piece = candidates.find((item) => item.type === "wall") || candidates.find((item) => item.type === "foundation");
-  selectedUpgradeId = piece?.id ?? null;
-  const preview = piece ? getBuildingUpgradePreview(state, piece.id) : { valid: false, reason: "not_found" };
-  state.buildUpgradePreview = piece ? { x: piece.x, y: piece.y, valid: preview.valid } : null;
-  const message = !piece ? "Tu nie je drevená podlaha ani stena."
-    : preview.valid ? "Spevnenie: " + Object.entries(preview.cost).map(([id, amount]) => amount + "× " + ITEM_DATA[id].name.toLowerCase()).join(", ")
-    : preview.reason === "max_level" ? "Tento diel je už spevnený."
-    : preview.reason === "out_of_reach" ? "Diel je mimo dosahu."
-    : preview.reason === "missing_materials" ? "Chýbajú suroviny na spevnenie." : "Tento diel nemožno spevniť.";
-  document.querySelector("#build-info").textContent = message;
-  document.querySelector("#build-place").disabled = !preview.valid;
-}
-document.querySelector("#build-upgrade").addEventListener("click", (event) => {
-  buildUpgradeMode = !buildUpgradeMode;
-  buildLineMode = false;
-  buildLineAnchor = null;
-  buildLinePreviews = [];
-  state.buildLinePreview = null;
-  selectedUpgradeId = null;
-  state.buildUpgradePreview = null;
-  event.currentTarget.setAttribute("aria-pressed", String(buildUpgradeMode));
-  event.currentTarget.textContent = buildUpgradeMode ? "Spevnenie: ZAP" : "Spevniť";
-  document.querySelector("#build-place").textContent = buildUpgradeMode ? "VYLEPŠIŤ" : "POSTAVIŤ";
-  document.querySelector("#build-place").disabled = true;
-  document.querySelector("#build-info").textContent = buildUpgradeMode ? "Ťukni na drevenú podlahu alebo stenu." : "Vyber miesto na stavbu.";
-  buildPreview = null;
-  state.buildPreview = null;
-});
-
-document.querySelector("#build-rotate").addEventListener("click", () => {
-  buildingRotation = (buildingRotation + 1) % 4;
-  if (buildPreview) updateBuildingPreview(buildPreview.x, buildPreview.y);
-});
-document.querySelector("#build-exit").addEventListener("click", () => setBuildMode(false));
-function updateBuildLinePreview(end) {
-  if (!buildLineAnchor || !end) return;
-  buildLineEnd = end;
-  const tiles = getBuildLineTiles(buildLineAnchor, end, 12);
-  buildLinePreviews = tiles.map((tile) => ({
-    ...getBuildingPreview(state, selectedBuildingType, tile.x, tile.y, buildingRotation),
-    type: selectedBuildingType
-  }));
-  state.buildLinePreview = buildLinePreviews;
-  state.buildPreview = null;
-  buildPreview = null;
-  const unitCost = buildLinePreviews[0]?.cost?.wood ?? 0;
-  const totalCost = unitCost * buildLinePreviews.length;
-  const valid = buildLinePreviews.length > 0 &&
-    buildLinePreviews.every((preview) => preview.valid) &&
-    state.inventory.wood >= totalCost;
-  const info = document.querySelector("#build-info");
-  info.textContent = valid
-    ? "RAD PRIPRAVENÝ · " + buildLinePreviews.length + " dielov · Drevo " + totalCost
-    : "Rad nemožno postaviť celý · " + buildLinePreviews.length + " dielov · Drevo " + totalCost;
-  document.querySelector("#build-place").disabled = !valid;
-  document.querySelector("#build-place").textContent = "POSTAVIŤ RAD";
-}
-
-document.querySelector("#build-line").addEventListener("click", (event) => {
-  buildLineMode = !buildLineMode;
-  if (buildLineMode) {
-    buildUpgradeMode = false;
-    selectedUpgradeId = null;
-    state.buildUpgradePreview = null;
-    document.querySelector("#build-upgrade").setAttribute("aria-pressed", "false");
-    document.querySelector("#build-upgrade").textContent = "Spevniť";
-  }
-  buildLineAnchor = null;
-  buildLineEnd = null;
-  buildLinePreviews = [];
-  state.buildLinePreview = null;
-  event.currentTarget.setAttribute("aria-pressed", String(buildLineMode));
-  event.currentTarget.textContent = buildLineMode ? "Rad: ZAP" : "Rad: VYP";
-  const placeButton = document.querySelector("#build-place");
-  placeButton.textContent = buildLineMode ? "POSTAVIŤ RAD" : "POSTAVIŤ";
-  if (buildLineMode) {
-    buildPreview = null;
-    state.buildPreview = null;
-    placeButton.disabled = true;
-  } else {
-    const target = getOffsetBuildPosition(state.player, 2);
-    updateBuildingPreview(target.x, target.y);
-  }
-  toast(buildLineMode ? "Potiahni prstom po mape a označ rad dielov." : "Režim radu vypnutý.");
-});
-
-canvas.addEventListener("pointermove", (event) => {
-  if (!buildMode) return;
-  const tile = canvasTileFromPointer(event);
-  if (buildUpgradeMode) selectUpgradeTarget(tile);
-  else if (buildLineMode && buildLineAnchor) updateBuildLinePreview(tile);
-  else if (!buildLineMode) updateBuildingPreview(tile.x, tile.y);
-});
-canvas.addEventListener("pointerdown", (event) => {
-  if (!buildMode) return;
-  event.preventDefault();
-  const tile = canvasTileFromPointer(event);
-  if (buildUpgradeMode) { selectUpgradeTarget(tile); return; }
-  if (buildLineMode) {
-    buildLineAnchor = tile;
-    updateBuildLinePreview(tile);
-    if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
-  } else updateBuildingPreview(tile.x, tile.y);
-});
-canvas.addEventListener("pointerup", () => {
-  if (buildMode && buildLineMode) buildLineAnchor = null;
-});
-canvas.addEventListener("pointercancel", () => {
-  if (buildMode && buildLineMode) buildLineAnchor = null;
-});
-
-document.querySelector("#build-place").addEventListener("click", () => {
-  if (!buildMode) return;
-  if (buildUpgradeMode) {
-    if (!selectedUpgradeId) return;
-    const result = upgradeBuildingPiece(state, selectedUpgradeId);
-    toast(result.ok ? "Konštrukcia spevnená bez zmeny polohy." : result.reason === "missing_materials" ? "Chýbajú suroviny." : result.reason === "max_level" ? "Tento diel je už spevnený." : "Spevnenie sa nepodarilo.");
-    if (result.ok) { saveSafely(); selectUpgradeTarget({ x: result.piece.x, y: result.piece.y }); updateInventoryUI(); }
-    return;
-  }
-  if (buildLineMode) {
-    if (!buildLinePreviews.length || !buildLinePreviews.every((preview) => preview.valid)) return;
-    const unitCost = buildLinePreviews[0].cost?.wood ?? 0;
-    if (state.inventory.wood < unitCost * buildLinePreviews.length) return;
-    const tiles = buildLinePreviews.map(({ x, y }) => ({ x, y }));
-    for (const tile of tiles) {
-      const result = placeBuildingPiece(state, selectedBuildingType, tile.x, tile.y, buildingRotation);
-      if (!result.ok) {
-        toast(BUILDING_ERRORS[result.reason] || "Rad sa nepodarilo postaviť celý.");
-        return;
-      }
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  if (!buildMode) {
+    if (event.pointerType !== "touch" || pinchPointers.size >= 2) return;
+    pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinchPointers.size === 2) {
+      const points = [...pinchPointers.values()];
+      pinchStartDistance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+      pinchStartZoom = clampCameraZoom(state.cameraZoom);
+      event.preventDefault();
     }
-    toast("Postavený rad: " + tiles.length + " dielov.");
-    saveSafely();
-    buildLineAnchor = null;
-    buildLineEnd = null;
-    buildLinePreviews = [];
-    state.buildLinePreview = null;
-    state.buildPreview = null;
-    document.querySelector("#build-place").disabled = true;
-    document.querySelector("#build-info").textContent = "Rad postavený. Potiahni znova pre ďalší rad.";
     return;
   }
-  if (!buildPreview?.valid) return;
-  const result = placeBuildingPiece(state, selectedBuildingType, buildPreview.x, buildPreview.y, buildingRotation);
-  if (!result.ok) toast(BUILDING_ERRORS[result.reason] || "Stavba sa nepodarila.");
-  else { toast(BUILDING_LABELS[result.piece.type] + " postavená."); saveSafely(); }
-  updateBuildingPreview(buildPreview.x, buildPreview.y);
+  buildPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  buildGesture = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, moved: false };
+  if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
+  if (buildPointers.size === 2) {
+    const points = [...buildPointers.values()];
+    buildPinchDistance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+    buildPinchZoom = clampCameraZoom(state.cameraZoom);
+    buildGesture.moved = true;
+    event.preventDefault();
+  }
 });
+
+canvas.addEventListener("pointermove", (event) => {
+  if (!buildMode) {
+    if (!pinchPointers.has(event.pointerId)) return;
+    pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinchPointers.size !== 2) return;
+    const points = [...pinchPointers.values()];
+    const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+    if (pinchStartDistance > 0 && distance > 0) {
+      state.cameraZoom = getPinchZoom(pinchStartZoom, pinchStartDistance, distance);
+      event.preventDefault();
+    }
+    return;
+  }
+  if (!buildPointers.has(event.pointerId)) return;
+  buildPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (buildPointers.size === 2) {
+    const points = [...buildPointers.values()];
+    const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+    if (buildPinchDistance > 0 && distance > 0) state.cameraZoom = getPinchZoom(buildPinchZoom, buildPinchDistance, distance);
+    if (buildGesture) buildGesture.moved = true;
+    event.preventDefault();
+    return;
+  }
+  if (!buildGesture || buildGesture.pointerId !== event.pointerId) return;
+  const total = Math.hypot(event.clientX - buildGesture.startX, event.clientY - buildGesture.startY);
+  if (total > 7) {
+    buildGesture.moved = true;
+    panBuildCamera(event.clientX - buildGesture.lastX, event.clientY - buildGesture.lastY);
+  }
+  buildGesture.lastX = event.clientX;
+  buildGesture.lastY = event.clientY;
+  if (buildGesture.moved) event.preventDefault();
+});
+
+const endBuildPointer = (event) => {
+  if (!buildMode) {
+    pinchPointers.delete(event.pointerId);
+    if (pinchPointers.size < 2) pinchStartDistance = 0;
+    return;
+  }
+  const gesture = buildGesture;
+  buildPointers.delete(event.pointerId);
+  if (gesture && gesture.pointerId === event.pointerId && !gesture.moved) {
+    const tile = tileFromPointer(event);
+    selectBuildTarget(tile);
+  }
+  if (gesture?.pointerId === event.pointerId) buildGesture = null;
+  if (buildPointers.size < 2) buildPinchDistance = 0;
+};
+canvas.addEventListener("pointerup", endBuildPointer);
+canvas.addEventListener("pointercancel", endBuildPointer);
+canvas.addEventListener("lostpointercapture", endBuildPointer);
 
 function frame(now) {
   if (gamePaused) {
