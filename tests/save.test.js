@@ -183,7 +183,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
     island: { seed: 1847 }, collected: new Set(), groundItems: [],
     placedObjects: [
       { id: "placed-1", type: "campfire", x: 18, y: 18 },
-      { id: "placed-2", type: "raft", size: 2, x: 17, y: 18, heading: { x: 1, y: 0 } }
+      { id: "placed-2", type: "raft", size: 2, anchored: false, x: 17, y: 18, heading: { x: 1, y: 0 } }
     ],
     tutorial: { crafted: [] }, worldTime: 0
   };
@@ -306,4 +306,20 @@ test("save/load preserves 3x3 raft expansion and migrates older rafts as 2x2", (
     seed: 1847, placedObjects: [{ id: "placed-2", type: "raft", x: 10, y: 11 }]
   }));
   assert.equal(loadGame().placedObjects[0].size, 2);
+});
+
+
+test("save/load preserves raft anchor state and defaults legacy rafts to unanchored", () => {
+  const raft = { id: "placed-44", type: "raft", size: 3, anchored: true, x: 10, y: 11, heading: { x: 0, y: 1 } };
+  const state = {
+    player: createPlayer(), inventory: createInventory(),
+    island: { seed: 1847 }, collected: new Set(), placedObjects: [raft]
+  };
+  assert.equal(saveGame(state), true);
+  assert.equal(loadGame().placedObjects[0].anchored, true);
+  installStorage(JSON.stringify({
+    version: 9, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, placedObjects: [{ id: "placed-45", type: "raft", x: 10, y: 11 }]
+  }));
+  assert.equal(loadGame().placedObjects[0].anchored, false);
 });
