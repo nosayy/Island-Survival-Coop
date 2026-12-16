@@ -1721,3 +1721,21 @@ test("tutorial timing rejects invalid deltas and records each milestone only onc
   assert.deepEqual(getTutorialMetrics(tutorial).milestoneTimes, { stone_axe: 20 });
   assert.equal(recordTutorialRaftLaunch(tutorial, 25), false);
 });
+
+test("tutorial progress index follows the first missing objective when recipes are crafted early", () => {
+  const tutorial = createTutorial();
+  assert.equal(recordTutorialCraft(tutorial, "raft", 40), true);
+  assert.equal(getTutorialStatus(tutorial).step, 0);
+  assert.equal(getTutorialStatus(tutorial).title, "Vyrob kamennú sekeru");
+  assert.equal(recordTutorialCraft(tutorial, "campfire", 50), true);
+  assert.equal(getTutorialStatus(tutorial).step, 0);
+  assert.equal(recordTutorialCraft(tutorial, "stone_axe", 60), true);
+  assert.equal(getTutorialStatus(tutorial).step, 1);
+  assert.equal(getTutorialStatus(tutorial).title, "Vyrob oštep");
+  assert.equal(recordTutorialCraft(tutorial, "spear", 70), true);
+  assert.equal(getTutorialStatus(tutorial).step, 3);
+  assert.equal(getTutorialStatus(tutorial).title, "Priprav prvú plť");
+  assert.equal(getTutorialStatus(tutorial).complete, false);
+  assert.equal(recordTutorialCraft(tutorial, "raft", 80), false);
+  assert.equal(getTutorialStatus(tutorial).complete, true);
+});
