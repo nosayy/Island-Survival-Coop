@@ -515,3 +515,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 - [x] Pôvodný HUD commit `c3ce9f3`: CI Node.js 24 — 156/156 testov; Pages úspešné.
 - [x] Nadväzujúci crafting/mapa/farby/HUD stav `c3ccb67`: CI Node.js 24 — 158/158 testov úspešných (run `49865731035`); GitHub Pages deployment úspešný (run `49865731106`). Fyzické Android testy zostávajú otvorené.
+
+
+### Predtestovacia oprava — spustenie novej hry (2026-12-16)
+- [x] Do menu Rýchle akcie pridaná položka „Nová hra“.
+- [x] Nová hra vyžaduje potvrdenie a jasne upozorní na vymazanie aktuálneho lokálneho uloženia.
+- [x] Vymazanie save má bezpečné ošetrenie nedostupného úložiska; pri reštarte sa pagehide/visibility autosave nesmie pokúsiť obnoviť starý postup.
+- [ ] Android: potvrdiť novú hru, odmietnuť potvrdenie a overiť štart v portrait/landscape.
