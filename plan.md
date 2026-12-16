@@ -169,9 +169,9 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Najbližší konkrétny krok
 
-**M2.1/M2.2 – Android akceptačné overenie.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **98/98 úspešných** (run `49770007544`). GitHub Pages deployment: úspešný (run `49770007925`). Reálna Android kontrola zatiaľ nie je potvrdená.
+**M2.2 – Android akceptačné overenie truhlice a hromadného presunu.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **98/98 úspešných** (run `49770007544`). GitHub Pages deployment: úspešný (run `49770007925`). Reálna Android kontrola zatiaľ nie je potvrdená.
 
-**Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa už je implementovaná; po Android kontrole truhlice pokračovať kapacitou viacerých úložných objektov a ďalšími stavebnými prvkami.
+**Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa aj hromadné presúvanie sú implementované; po Android kontrole pokračovať M2.3 – funkčná plť Tier 1.
 
 
 
@@ -222,3 +222,11 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - M3/M4: zvieracie zmysly musia využívať reálny hluk, vietor a pach; radar sa zobrazuje iba na základe udalostí; grafické a dotykové nastavenia musia byť merateľné a uložené.
 - M5/M6: Tier 3 expedičná loď a ponorka musia byť súčasťou jedného rozširovaného plavidla; ponorka sa spúšťa cez zadný žeriav.
 - M7: host-authoritative co-op, spoločná loď/ponorka, Radial Wheel pingy a test na dvoch Android zariadeniach.
+
+
+## M2.2 pokračovanie — hromadný presun truhlice
+- Implementované akcie „Uložiť všetko“ a „Vybrať všetko“.
+- Hromadné uloženie prenesie iba počet kusov, ktorý sa zmestí do zostávajúcej kapacity 30; zvyšok ostáva v batohu.
+- Hromadné vybratie rešpektuje hmotnostný limit batohu; nevyzdvihnuté kusy ostávajú v truhlici.
+- Automatické testy dopĺňajú čiastočné uloženie pri takmer plnej truhlici a čiastočné vybratie pri obmedzenej nosnosti.
+- Android kontrola je povinná podľa nových nezaškrtnutých bodov v `planandroid.md`; CI testy samy osebe nepotvrdzujú mobilné UX.
