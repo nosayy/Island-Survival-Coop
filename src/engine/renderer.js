@@ -36,11 +36,39 @@ export function render(ctx, canvas, state) {
   }
 
   for (const landmark of state.island.landmarks || []) {
+    if (landmark.requiresDiscovery && !state.discoveredLandmarks?.has(landmark.id)) continue;
     const point = toScreen(landmark.x, landmark.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
     if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
     ctx.save();
+    if (landmark.type === "cache") {
+      ctx.fillStyle = "#263b32";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 7, 17, 6, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#765b3b";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 1, 10, 5, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#b69a69";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, y + 1);
+      ctx.lineTo(x - 5, y - 5);
+      ctx.lineTo(x + 6, y - 5);
+      ctx.lineTo(x + 10, y + 1);
+      ctx.stroke();
+      ctx.fillStyle = state.lootedLandmarks?.has(landmark.id) ? "#64665d" : "#c89b56";
+      ctx.fillRect(x - 7, y - 3, 14, 8);
+      ctx.strokeStyle = "#453728";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 7, y - 3, 14, 8);
+      ctx.fillStyle = "#e0c58d";
+      ctx.fillRect(x - 1, y - 1, 3, 3);
+      ctx.restore();
+      continue;
+    }
     if (landmark.type === "camp") {
       ctx.fillStyle = "#263b32";
       ctx.beginPath();
