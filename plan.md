@@ -67,7 +67,7 @@ Kanonické číslovanie M2 sa obnovuje podľa schváleného dizajnu. Predchádza
 - [ ] Upraviť Ghost na cieľový Offset Ghost približne 2 dlaždice pred hráčom.
 - [ ] Umožniť pohyb hráča počas polohovania; oddeliť pohyb hráča od potvrdenia/rotácie stavebného dielu.
 - [ ] Zachovať dosah hráča, kontrolu terénu, materiálov, kolízií a červený/zelený náhľad.
-- [x] In-Place Upgrade drevených podláh a stien: podlaha 4 kamene, stena 3 kamene + 1 drevo; zachovanie ID/pozície/rotácie, dosah, ochrana pred opakovaním, vizuálne odlíšenie a Save/Load v10. Automatické testy doplnené; Android kontrola čaká.
+- [x] In-Place Upgrade drevených podláh a stien: podlaha 4 kamene, stena 3 kamene + 1 drevo; zachovanie ID/pozície/rotácie, dosah, ochrana pred opakovaním, vizuálne odlíšenie a Save/Load v10. Dodatočne odmieta neplatné súradnice a poškodené úrovne bez spotreby surovín; regresné testy doplnené. Android kontrola čaká.
 - [ ] Drag-to-build rady je sekundárna úloha až po stabilnom Offset Ghost a upgrade.
 
 **M2.2 — truhlice a skladovanie**
