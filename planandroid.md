@@ -507,3 +507,15 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Používateľ výslovne potvrdil, že M1/M2 sú pripravené na ďalšiu etapu.
 
 **Poznámka:** Sound radar sa testuje až po implementácii zvukových udalostí v M4.4; nie je podmienkou M1. Nezaškrtávať budúce body skôr, než príslušná funkcia existuje.
+
+
+### M1-C — jaskyňa, fľaša s mapou a kufor (nový Android test)
+- [ ] Jaskynný vchod je na ostrove viditeľný, zrozumiteľný a dá sa k nemu bezpečne prísť.
+- [ ] Jaskyňa sa dá preskúmať kontextovým tlačidlom a dá jednorazové zásoby.
+- [ ] Pri plnom batohu zostane jaskynná korisť dostupná.
+- [ ] Fľaša na pobreží je viditeľná a dá sa otvoriť dotykom.
+- [ ] Prečítanie mapy zobrazí spätnú väzbu a príznak mapovej stopy prežije Save/Load.
+- [ ] Kufor je vizuálne odlíšiteľný, dá sa otvoriť a poskytne jednorazovú korisť.
+- [ ] Pri plnom batohu zostane obsah kufra zachovaný.
+- [ ] Nové landmarky sa na štartovacom ostrove neprekrývajú s existujúcimi bodmi.
+- [ ] Všetky tri objavy fungujú v portrait aj landscape režime.
