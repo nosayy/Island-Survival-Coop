@@ -36,7 +36,23 @@ export function createIsland(seed = 1847, size = 38) {
     }
   }
 
-  return { seed, size, tiles, resources, landKeys };
+  const shorelineTiles = tiles.filter((tile) =>
+    tile.type === "sand" &&
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
+      !landKeys.has(tileKey(tile.x + dx, tile.y + dy))
+    )
+  );
+  const wreckSite = shorelineTiles
+    .filter((tile) => Math.hypot(tile.x - center, tile.y - center) >= 7)
+    .sort((a, b) =>
+      Math.hypot(b.x - center, b.y - center) - Math.hypot(a.x - center, a.y - center) ||
+      a.y - b.y || a.x - b.x
+    )[0];
+  const landmarks = wreckSite
+    ? [{ id: "wreck-1", type: "wreck", x: wreckSite.x, y: wreckSite.y, name: "Vrak na pobreží" }]
+    : [];
+
+  return { seed, size, tiles, resources, landKeys, landmarks };
 }
 
 export function isLand(island, x, y) {
