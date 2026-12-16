@@ -932,7 +932,7 @@ test("building walls block movement across their matching isometric edge", () =>
 test("building walls preserve sliding movement along an unblocked axis", () => {
   const island = { landKeys: new Set(["1,1", "2,1", "1,2", "2,2"]) };
   const buildings = [{ id: "building-1", type: "wall", x: 1, y: 1, rotation: 1 }];
-  assert.deepEqual(resolveBuildingMovement(island, buildings, 1, 1, 0.4, 0.4), { x: 1, y: 1.4 });
+  assert.deepEqual(resolveBuildingMovement(island, buildings, 1.4, 1, 0.2, 0.4), { x: 1.4, y: 1.4 });
 });
 
 test("door openings remain traversable while walls block the same edge", () => {
