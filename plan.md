@@ -412,3 +412,13 @@ Referencie:
 - [x] Zachovaný existujúci Vanilla JS + HTML Canvas prístup; žiadny framework ani herný engine sa nepridáva bez preukázanej potreby.
 - [x] Android plán doplnený o kontrolu mobilných rozhraní a fyzického zariadenia; žiadny Android test sa týmto štúdiom neoznačuje ako hotový.
 - Ďalší presný krok vývoja zostáva: deterministické zvieracie entity a AI využívajúca zmysly M3.1. Technické štandardy aplikovať postupne pri konkrétnych zmenách, nie plošným refaktorom.
+
+
+## Register externých webových služieb a herných API (2026-12-16)
+- [x] Skontrolovaný aktuálny `package.json`: hra nemá pridané npm runtime závislosti.
+- [x] Overené existujúce infraštruktúrne služby: GitHub repository, GitHub Pages (statický hosting) a GitHub Actions (CI/deploy).
+- [x] Potvrdená plánovaná sieťová technológia M7: PeerJS nad WebRTC pre dvojhráčový co-op; zaznamenané potreby signalizácie a možné TURN relay.
+- [x] Spísané browser API podľa účelu a stavu: Canvas 2D, Pointer Events, Web Audio, Page Visibility, localStorage; kandidáti IndexedDB, Service Worker/Cache, Web Workers/OffscreenCanvas a alternatíva WebSocket/server.
+- [x] Výslovne označené služby, ktoré NIE SÚ vybrané ani integrované: Firebase, Supabase, PlayFab, Photon, Nakama, analytika, reklamy, externé prihlasovanie a cloud save.
+- [x] Register je v `WEB_TECHNICAL_STANDARDS.md`, sekcia 13. Toto je výskumný inventár, nie tvrdenie, že všetky API už hra používa.
+- Ďalší presný krok: pokračovať v M3.1 zvieracej AI; pred M7 pripraviť protokol správ a otestovať PeerJS/WebRTC na dvoch Android zariadeniach. Nepridávať backend ani cloud databázu bez konkrétnej potreby.
