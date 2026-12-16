@@ -163,3 +163,30 @@ test("save/load sanitizes invalid and duplicate hotbar assignments", () => {
   }));
   assert.deepEqual(loadGame().hotbar, ["wood", null, null, "coconut"]);
 });
+
+
+test("save/load preserves placed campfires and rafts and migrates version 4", () => {
+  const read = installStorage();
+  const state = {
+    player: createPlayer(), inventory: createInventory(), hotbar: [null, null, null, null],
+    island: { seed: 1847 }, collected: new Set(), groundItems: [],
+    placedObjects: [
+      { id: "placed-1", type: "campfire", x: 18, y: 18 },
+      { id: "placed-2", type: "raft", x: 17, y: 18 }
+    ],
+    tutorial: { crafted: [] }, worldTime: 0
+  };
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.equal(loaded.version, 5);
+  assert.deepEqual(loaded.placedObjects, state.placedObjects);
+
+  const version4 = JSON.stringify({
+    version: 4, savedAt: 1, player: createPlayer(), inventory: createInventory(),
+    seed: 1847, collected: [], groundItems: [], tutorial: { crafted: [] }, worldTime: 0
+  });
+  installStorage(version4);
+  const migrated = loadGame();
+  assert.equal(migrated.version, 5);
+  assert.deepEqual(migrated.placedObjects, []);
+});
