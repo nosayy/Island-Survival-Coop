@@ -3,7 +3,7 @@ import { createInventory, ITEM_DATA } from "./inventory.js";
 import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 8;
+const SAVE_VERSION = 9;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -61,6 +61,9 @@ function normalizePlacedObjects(value) {
     Number.isFinite(object.y) && object.y >= 0 && object.y <= 10000
   ).slice(0, 1000).map((object) => ({
     id: object.id, type: object.type, x: object.x, y: object.y,
+    ...(object.type === "raft" ? { heading: object.heading && Number.isFinite(object.heading.x) && Number.isFinite(object.heading.y)
+      ? { x: Math.max(-1, Math.min(1, object.heading.x)), y: Math.max(-1, Math.min(1, object.heading.y)) }
+      : { x: 1, y: 0 } } : {}),
     ...(object.type === "crab_trap" && Number.isFinite(object.readyAt) && object.readyAt >= 0
       ? { baitedAt: finiteNumber(object.baitedAt, 0), readyAt: finiteNumber(object.readyAt, 0) }
       : {})
@@ -122,6 +125,9 @@ export function saveGame(state) {
       collected: Array.from(state.collected || []).filter(Number.isSafeInteger),
       groundItems: normalizeGroundItems(state.groundItems),
       placedObjects: normalizePlacedObjects(state.placedObjects),
+      activeRaftId: typeof state.activeRaftId === "string" && /^placed-\\d+$/.test(state.activeRaftId) &&
+        state.placedObjects?.some((object) => object.type === "raft" && object.id === state.activeRaftId)
+        ? state.activeRaftId : null,
       buildings: normalizeBuildings(state.buildings),
       discoveredLandmarks: normalizeLandmarkIds(Array.from(state.discoveredLandmarks || [])),
       lootedLandmarks: normalizeLandmarkIds(Array.from(state.lootedLandmarks || [])),
@@ -141,7 +147,7 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, 3, 4, 5, 6, 7, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, 4, 5, 6, 7, 8, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
@@ -152,6 +158,9 @@ export function loadGame() {
       collected: Array.isArray(data.collected) ? data.collected.filter(Number.isSafeInteger) : [],
       groundItems: normalizeGroundItems(data.groundItems),
       placedObjects: normalizePlacedObjects(data.placedObjects),
+      activeRaftId: typeof data.activeRaftId === "string" && /^placed-\\d+$/.test(data.activeRaftId) &&
+        data.placedObjects?.some((object) => object?.type === "raft" && object.id === data.activeRaftId)
+        ? data.activeRaftId : null,
       buildings: normalizeBuildings(data.buildings),
       discoveredLandmarks: normalizeLandmarkIds(data.discoveredLandmarks),
       lootedLandmarks: normalizeLandmarkIds(data.lootedLandmarks),
