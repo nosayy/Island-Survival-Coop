@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius, isGameplayInputBlocked } from "../src/ui/hud.js";
 import { getActiveMoodles } from "../src/ui/moodles.js";
 import { drawIslandMap } from "../src/ui/islandMap.js";
@@ -56,6 +57,13 @@ test("gameplay input is blocked by every full-screen or modal HUD panel", () => 
     assert.equal(isGameplayInputBlocked({ [key]: true }), true, key + " must block gameplay input");
   }
   assert.equal(isGameplayInputBlocked({ craftingOpen: false, mapOpen: false, inventoryOpen: false }), false);
+});
+
+test("survival HUD labels occupy a separate grid column from circular meters", async () => {
+  const css = await readFile(new URL("../style.css", import.meta.url), "utf8");
+  assert.match(css, /\.needs label\s*\{[^}]*grid-column:\s*2/s);
+  assert.match(css, /\.needs progress\s*\{[^}]*grid-column:\s*1/s);
+  assert.match(css, /@media\s*\(orientation:\s*landscape\)\s*\{\s*\.moodles\s*\{[^}]*top:\s*calc\(94px/s);
 });
 
 test("thermal comfort index is presented as a bounded Celsius value", () => {
