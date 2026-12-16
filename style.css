@@ -938,3 +938,17 @@ body.build-mode .stick { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
 
 body.build-mode #debug-toggle,
 body.build-mode #debug-panel { display: none !important; }
+
+
+/* Override legacy floating palette geometry: the new workspace spans the full bottom edge. */
+.build-panel {
+  top: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  border-radius: 0 !important;
+}
