@@ -160,6 +160,8 @@ Príprava: zapni debug režim cez `?debug=1`, pridaj suroviny a zatvor debug pan
 - [ ] Objavené landmarky zostávajú v noci rozoznateľné, ale skryté landmarky sa neodhaľujú svetelným obrysom.
 - [ ] Overiť pinch zoom dvoma prstami: plynulé priblíženie aj oddialenie, bez posunu hráča a bez konfliktu s joystickom.
 - [ ] Overiť, že tretí dotyk nevyvolá skok zoomu a že po zrušení dotyku zostane ovládanie funkčné.
+- [ ] Pri minime 0,75× a maxime 1,6× nesmú na okrajoch mapy vznikať prázdne pásy ani blikanie terénu.
+- [ ] Nočné stmavenie musí pokrývať celú obrazovku rovnako pri 0,75×, 1× aj 1,6×.
 - [ ] Hra zostáva plynulá pri pohybe a otáčaní zariadenia.
 - [ ] V debug režime nie sú opakované chyby v konzole/paneli.
 
