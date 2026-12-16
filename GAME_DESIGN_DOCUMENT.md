@@ -377,7 +377,7 @@ Cieľ: približne 85 % displeja ponechať pre hru; ovládanie musí byť palcov�
 - Vľavo hore: avatar a štyri oblúky HP, stamina, hlad, smäd; HUD sa v bezpečí stlmí/skryje, pri hodnote pod 30 % alebo nebezpečenstve upozorní. Moodles sa ukazujú iba pri platnom stave.
 - Vpravo hore: batoh s váhou, crafting, stavba a tlačidlo oka na skrytie HUD-u.
 - Ľavý palec: plávajúci joystick na ľavej tretine displeja; dvojité ťuknutie = šprint.
-- Spodný stred: **cieľový 5-slotový Smart Hotbar**; ťuknutie vybaví predmet, swipe-up ho okamžite použije/spotrebuje. Aktuálna implementácia má 4 sloty a musí sa migrovať až v samostatnej testovanej úlohe.
+- Spodný stred: **5-slotový Smart Hotbar**; ťuknutie vybaví predmet, swipe-up okamžite použije podporovaný predmet. Päť slotov aj migrácia starších štvorslotových save sú už implementované a majú automatické testy; Android ergonomická akceptácia ešte čaká.
 - Pravý palec: kontextová akcia (cieľ 84×84 px; podržanie pre silný útok/mierenie), stealth, úskok a podržaním otvorené Radial Wheel. Koleso ponúka odlákanie kameňom, fakľu, ďalekohľad a neskôr co-op pingy.
 - World-space ikony nad cieľmi, vizuálny radar hluku na okraji (červená predátor, biela plachá zver, modrá ryba) a voliteľná haptika.
 
@@ -429,7 +429,7 @@ Cieľ: približne 85 % displeja ponechať pre hru; ovládanie musí byť palcov�
 
 ### 12.9 Aktualizované poradie implementácie
 
-1. M1 — dokončiť štartovací ostrov, živý úvod, plť do 5–8 minút, survival a finálny mobilný základ (vrátane migrácie hotbaru zo 4 na 5 slotov).
+1. M1 — dokončiť štartovací ostrov, živý úvod, plť do 5–8 minút, survival a finálny mobilný základ (5-slotový hotbar a migrácia starších save sú už implementované; zostáva Android akceptácia).
 2. M2 — základňa, truhlice, Offset Ghost/In-Place upgrade, funkčná plť Tier 1, Ring 1 ostrovy, príliv/odliv, potom živé menu a Tier 2 plavidlo.
 3. M3 — fauna, zmysly, lov, koža, batohy, zranenia a RPG.
 4. Vsuvka A — Goliath-Krab, Tieňový Leopard, odlákanie kameňom a pachové maskovanie.
@@ -445,3 +445,15 @@ Cieľ: približne 85 % displeja ponechať pre hru; ovládanie musí byť palcov�
 
 ## 13. Android konkurenčný audit a vizuálny štandard
 Záväzný výskum hier, porovnanie funkčných medzier, vizuálny smer a akceptačné pravidlá sú v `ANDROID_SURVIVAL_RESEARCH.md`. Tento dokument dopĺňa víziu; implementačný stav naďalej určuje `plan.md`.
+
+
+## 14. Implementačný snapshot mobilného UI — 2026-12-16
+
+Tento odsek zaznamenáva aktuálnu implementáciu, nie ďalšie rozšírenie cieľovej vízie. Autoritatívny stav úloh a Android akceptácie zostáva v `plan.md` a `planandroid.md`.
+
+- HUD má samostatné vstupy pre batoh, stavbu, crafting, uloženie a skrytie HUD; štyri pravé palcové akcie a päťslotový hotbar.
+- Tlačidlo stavby zachováva SVG ikonu a prepína aktívny stav bez prepísania obsahu.
+- Crafting má vlastnú obrazovku s kategóriami a prehľadom nákladov receptov; ide zatiaľ o päť štartovacích receptov, nie o celý plánovaný crafting strom.
+- Mapa štartovacieho ostrova používa námorný atlasový vizuál; mapa súostrovia s ostrovmi, loďou a vzdialenými cieľmi ešte nie je implementovaná.
+- Dynamic Pill zobrazuje teplotu v °C mapovaním existujúcej tepelnej hodnoty 0–100; nejde ešte o simuláciu okolitej teploty a počasia.
+- Automatické overenie posledného UI bloku: 158/158 testov na Node.js 24. Fyzické Android overenie zostáva otvorené.
