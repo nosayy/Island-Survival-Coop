@@ -13,6 +13,7 @@ import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHot
 import { placeInventoryObject } from "./systems/placement.js";
 import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H } from "./engine/iso.js";
+import { getPinchZoom, clampCameraZoom } from "./engine/camera.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST, RAFT_SPEED } from "./systems/vehicles.js";
@@ -38,6 +39,7 @@ const state = {
   nextPlacedObjectId: 1,
   nextGroundItemId: 1,
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
+  cameraZoom: 1,
   tutorial: saved?.tutorial ?? createTutorial()
 };
 state.nextBuildingId = state.buildings.reduce((max, piece) => {
@@ -702,8 +704,9 @@ function setBuildMode(enabled) {
 
 function canvasTileFromPointer(event) {
   const rect = canvas.getBoundingClientRect();
-  const screenX = event.clientX - rect.left - rect.width / 2;
-  const screenY = event.clientY - rect.top - rect.height / 2;
+  const zoom = clampCameraZoom(state.cameraZoom);
+  const screenX = (event.clientX - rect.left - rect.width / 2) / zoom;
+  const screenY = (event.clientY - rect.top - rect.height / 2) / zoom;
   const isoX = screenX / (TILE_W / 2);
   const isoY = screenY / (TILE_H / 2);
   return {
@@ -711,6 +714,44 @@ function canvasTileFromPointer(event) {
     y: Math.round(state.player.y + (isoY - isoX) / 2)
   };
 }
+
+const pinchPointers = new Map();
+let pinchStartDistance = 0;
+let pinchStartZoom = 1;
+
+canvas.addEventListener("pointerdown", (event) => {
+  if (buildMode || event.pointerType !== "touch") return;
+  pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
+  if (pinchPointers.size === 2) {
+    const points = [...pinchPointers.values()];
+    pinchStartDistance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+    pinchStartZoom = clampCameraZoom(state.cameraZoom);
+  }
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  if (!pinchPointers.has(event.pointerId) || buildMode) return;
+  pinchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (pinchPointers.size !== 2) return;
+  const points = [...pinchPointers.values()];
+  const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+  if (pinchStartDistance > 0 && distance > 0) {
+    state.cameraZoom = getPinchZoom(pinchStartZoom, pinchStartDistance, distance);
+    event.preventDefault();
+  }
+});
+
+const endPinchPointer = (event) => {
+  pinchPointers.delete(event.pointerId);
+  if (pinchPointers.size < 2) {
+    pinchStartDistance = 0;
+    pinchStartZoom = clampCameraZoom(state.cameraZoom);
+  }
+};
+canvas.addEventListener("pointerup", endPinchPointer);
+canvas.addEventListener("pointercancel", endPinchPointer);
+canvas.addEventListener("lostpointercapture", endPinchPointer);
 
 document.querySelector("#build-toggle").addEventListener("click", () => {
   setBuildMode(!buildMode);
