@@ -384,3 +384,10 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Oprava nemení stav režimu stavby ani pohybové zámky; upravené sú len pravidlá viditeľnosti HUD.
 - Automatické overenie CSS/runtime: čaká na CI aktuálneho commitu.
 - Android akceptácia: čaká na fyzický test.
+
+
+### M1-D — pozícia tlačidla HUD (2026-12-16)
+- [x] Tlačidlo HUD je presunuté pod horný stavový panel, aby neprekrývalo čas, počasie ani horné akcie.
+- [x] V nízkom landscape má samostatnú pozíciu pod horným riadkom; zachováva 44 px minimálny cieľ.
+- Automatické overenie: čaká na CI aktuálneho commitu.
+- Android vizuálna kontrola: čaká na fyzický test.
