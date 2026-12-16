@@ -1,4 +1,4 @@
-import { addItem, hasItems, spendItems } from "./inventory.js";
+import { addItem, hasItems, spendItems, weightOf, ITEM_DATA } from "./inventory.js";
 
 export const RECIPES = {
   stone_axe: { label: "Kamenná sekera", costs: { wood: 3, stone: 2 }, result: "stone_axe" },
@@ -12,10 +12,18 @@ export function craft(inventory, recipeId) {
   if (!hasItems(inventory, recipe.costs)) {
     return { ok: false, reason: "Nemáš potrebné suroviny." };
   }
-  if (!addItem(inventory, recipe.result)) {
-    return { ok: false, reason: "V inventári nie je dosť miesta." };
+
+  const consumedWeight = Object.entries(recipe.costs)
+    .reduce((total, [id, amount]) => total + ITEM_DATA[id].weight * amount, 0);
+  const resultingWeight = weightOf(inventory) - consumedWeight + ITEM_DATA[recipe.result].weight;
+  if (resultingWeight > inventory.capacity) {
+    return { ok: false, reason: "Po výrobe by bol inventár príliš ťažký." };
   }
 
   spendItems(inventory, recipe.costs);
+  if (!addItem(inventory, recipe.result)) {
+    for (const [id, amount] of Object.entries(recipe.costs)) inventory[id] += amount;
+    return { ok: false, reason: "V inventári nie je dosť miesta." };
+  }
   return { ok: true, item: recipe.result };
 }

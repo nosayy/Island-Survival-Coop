@@ -16,7 +16,7 @@
 ### Zostáva v M1 — podľa priority
 - [ ] Otestovať pohyb a kolízie na reálnom Android zariadení vrátane okrajov ostrova.
 - [ ] Otestovať zber všetkých zdrojov a správanie pri plnom inventári.
-- [x] Crafting najprv overí suroviny aj voľnú hmotnosť; pri plnom inventári nič nespotrebuje.
+- [x] Crafting počíta výslednú hmotnosť po spotrebovaní surovín; počiatočná kapacita 10 kg umožňuje vyrobiť plť bez batohu.
 - [ ] Overiť obnovenie uloženia po obnovení stránky a po zatvorení prehliadača.
 - [ ] Skontrolovať čitateľnosť HUD a ovládania v mobilnom landscape aj portrait.
 
