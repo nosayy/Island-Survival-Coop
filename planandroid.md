@@ -769,3 +769,12 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Druhý pokus musí byť odmietnutý bez odpočítania dreva.
 - [ ] Skontroluj, že dve rôzne susedné hrany sa môžu stretnúť v rohu a nevznikne medzera.
 - [ ] Over otvorenie/zatvorenie dverí na hrane medzi dvoma podlahami.
+
+
+## M2.1 — spevnenie podláh a stien
+- [ ] V režime stavby zapnúť „Spevniť“ a vybrať drevenú podlahu.
+- [ ] Potvrdenie spotrebuje presne 4 kamene a zachová ID, polohu a pôdorys.
+- [ ] Stena sa spevní za 3 kamene + 1 drevo.
+- [ ] Spevnený materiál je jasne odlíšiteľný od dreveného.
+- [ ] Opakované spevnenie, dvere, strecha a truhlica sú bezpečne odmietnuté.
+- [ ] Po obnovení hry zostane spevnenie zachované.
