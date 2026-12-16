@@ -485,7 +485,7 @@ export function getBuildPlanPreview(state, plan) {
   if (plan.tiles.some((tile) => Math.hypot(tile.x - state.player.x, tile.y - state.player.y) > BUILD_RANGE)) {
     return { valid: false, reason: "out_of_reach" };
   }
-  if (plan.kind === "raft") {
+  if (plan.kind === "item") {\n    const tile = plan.tiles[0];\n    if (!isLand(state.island, tile.x, tile.y)) return { valid: false, reason: "not_land" };\n    if (plan.itemType === "crab_trap") {\n      const shoreline = !isLand(state.island, tile.x - 1, tile.y) || !isLand(state.island, tile.x + 1, tile.y) || !isLand(state.island, tile.x, tile.y - 1) || !isLand(state.island, tile.x, tile.y + 1);\n      if (!shoreline) return { valid: false, reason: "not_shoreline" };\n    }\n    if ((state.placedObjects || []).some((object) => object.type === plan.itemType && object.x === tile.x && object.y === tile.y)) return { valid: false, reason: "occupied" };\n    return hasBuildMaterials(state, plan.costs) ? { valid: true, reason: null, cost: plan.costs, plan } : { valid: false, reason: "missing_materials", cost: plan.costs };\n  }\n  if (plan.kind === "raft") {
     const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => [plan.tiles[0].x + dx, plan.tiles[0].y + dy]);
     if (cells.some(([x, y]) => isLand(state.island, x, y))) return { valid: false, reason: "not_water" };
     const touchesShore = cells.some(([x, y]) =>
@@ -555,4 +555,19 @@ export function placeBuildPlan(state, plan) {
     }
   }
   return { ok: true, created, plan };
+}
+
+
+export function getBuildSelectionPlan(selection, x, y, rotation = 0) {
+  if (selection?.template) return getBuildTemplatePlan(selection.template, x, y, rotation);
+  if (!selection?.type) return null;
+  if (selection.type === "campfire" || selection.type === "crab_trap") {
+    return { kind: "item", itemType: selection.type, tiles: [{ x: Math.round(x), y: Math.round(y) }], pieces: [], costs: selection.cost };
+  }
+  return {
+    kind: "piece", type: selection.type,
+    tiles: [{ x: Math.round(x), y: Math.round(y) }],
+    pieces: [{ type: selection.type, x: Math.round(x), y: Math.round(y), rotation }],
+    costs: selection.cost
+  };
 }
