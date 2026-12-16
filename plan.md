@@ -285,3 +285,15 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - Po každej zmene hry aktualizovať aj `planandroid.md`: pridať konkrétne nové testovacie body. Android položky zostávajú nezaškrtnuté, kým ich používateľ osobne nevyskúša na zariadení.
 - Zachovať celú existujúcu projektovú pamäť a históriu; nové pravidlá a výsledky iba dopĺňať, neprepisovať staršie rozhodnutia.
 - Commity robiť priamo do `main`; pred hlásením úspechu overiť výsledok CI a nasadenie.
+
+
+## M2.4 — rozšírenie plte Tier 1 z 2×2 na 3×3 (prvá implementačná etapa)
+- [x] Pridané samostatné suroviny naplavené drevo a liana; staršie uložené inventáre ich bezpečne inicializujú na nule.
+- [x] Generátor ostrova umiestňuje naplavené drevo na pláž a liany do vnútrozemia.
+- [x] Plť možno rozšíriť na mieste za 4 naplavené drevá, 3 liany a 2 vlákna.
+- [x] Rozšírenie je atomické: vyžaduje voľnú vodnú plochu 3×3 a materiály sa spotrebujú až pri úspechu.
+- [x] Fyzika plte, stred hráča, kolízie, obchádzanie brehu a vykreslenie používajú veľkosť 2×2 alebo 3×3.
+- [x] Save uchováva veľkosť plte; staršie uložené plte bez poľa `size` sa načítajú ako 2×2.
+- [x] Pridané automatické testy generovania surovín, upgradu, nedostatku materiálov, blokovanej vody a migrácie Save.
+- [~] Dotykové UX upgradu a reálna plavba 3×3 čakajú na Android overenie.
+- Ďalší krok: overiť CI a doplniť vizuálne odlišné brvná a stabilitu väčšej plte pri plavbe; následne dokončiť M2.4 a pokračovať kotvením plavidla.
