@@ -3,7 +3,7 @@ import { createInventory, ITEM_DATA } from "./inventory.js";
 import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 7;
+const SAVE_VERSION = 8;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -69,7 +69,7 @@ function normalizePlacedObjects(value) {
 
 function normalizeBuildings(value) {
   if (!Array.isArray(value)) return [];
-  const validTypes = ["foundation", "wall", "door", "roof"];
+  const validTypes = ["foundation", "wall", "door", "roof", "chest"];
   return value.filter((piece) =>
     piece && typeof piece === "object" &&
     typeof piece.id === "string" && /^building-\d+$/.test(piece.id) &&
@@ -79,7 +79,21 @@ function normalizeBuildings(value) {
     Number.isSafeInteger(piece.rotation) && piece.rotation >= 0 && piece.rotation <= 3
   ).slice(0, 4000).map((piece) => ({
     id: piece.id, type: piece.type, x: piece.x, y: piece.y, rotation: piece.rotation,
-    ...(piece.type === "door" ? { open: piece.open === true } : {})
+    ...(piece.type === "door" ? { open: piece.open === true } : {}),
+    ...(piece.type === "chest" ? {
+      storage: (() => {
+        const storage = Object.fromEntries(Object.keys(ITEM_DATA).map((id) => [
+          id, Number.isSafeInteger(piece.storage?.[id]) && piece.storage[id] > 0
+            ? Math.min(piece.storage[id], 30) : 0
+        ]));
+        let remaining = 30;
+        for (const id of Object.keys(ITEM_DATA)) {
+          storage[id] = Math.min(storage[id], remaining);
+          remaining -= storage[id];
+        }
+        return storage;
+      })()
+    } : {})
   }));
 }
 
@@ -127,7 +141,7 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, 3, 4, 5, 6, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, 4, 5, 6, 7, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
