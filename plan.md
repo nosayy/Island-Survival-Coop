@@ -409,3 +409,14 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Popisy sú priradené k príslušným ovládacím prvkom; rozloženie portrait/landscape upravené pre kruhový rozmer.
 - Automatické CI overenie: **140/140 testov úspešných**, 0 zlyhaní, Node.js 24 (run `49841937411`). GitHub Pages deployment následne úspešný (run `49841983957`, commit `137c74a` obsahuje kruhové ukazovatele).
 - Android vizuálna a dotyková akceptácia: čaká na fyzický test.
+
+
+### M1-D — Dynamic Pill a mapa ostrova (2026-12-16)
+- [x] Horný samostatný stavový pás zjednotený do Dynamic Pill s herným dňom/časom a aktuálnou hodnotou teploty postavy.
+- [x] Odstránený statický text počasia „JASNO“; reálny systém počasia/vetra zatiaľ neexistuje, preto sa nevykresľujú vymyslené údaje.
+- [x] Dynamic Pill otvára/zatvára prehľadovú mapu ostrova; mapa kreslí terén, hráčovu aktuálnu polohu a iba objavené landmarky.
+- [x] Mapová stopa z fľaše sa zobrazuje v informačnom texte mapy; zatiaľ nejde o navigačnú trasu ani odkrytie neobjavených landmarkov.
+- [x] Mapa má dotykové zatvorenie, prístupné aria-expanded a klávesu Escape; doplnené automatické testy kreslenia a markerov.
+- [x] Portrait rozloženie upravené, aby sa Dynamic Pill neprekrýval s potrebami, Moodles ani debug tlačidlom.
+- Automatické CI overenie: čaká na aktuálny workflow Node.js 24.
+- Android vizuálna a dotyková akceptácia: čaká na fyzický test.
