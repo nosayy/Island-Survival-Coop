@@ -10,7 +10,7 @@ import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
-import { placeInventoryObject } from "./systems/placement.js";
+import { placeInventoryObject } from "./systems/placement.js";\nimport { placeBuildingPiece } from "./systems/building.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
 
@@ -25,7 +25,7 @@ const state = {
   hotbar: saved?.hotbar ?? createHotbar(),
   collected: new Set(saved?.collected ?? []),
   groundItems: saved?.groundItems ?? [],
-  placedObjects: saved?.placedObjects ?? [],
+  placedObjects: saved?.placedObjects ?? [],\n  buildings: saved?.buildings ?? [],\n  nextBuildingId: 1,
   discoveredLandmarks: new Set(saved?.discoveredLandmarks ?? []),
   lootedLandmarks: new Set(saved?.lootedLandmarks ?? []),
   nextPlacedObjectId: 1,
@@ -33,6 +33,10 @@ const state = {
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
   tutorial: saved?.tutorial ?? createTutorial()
 };
+state.nextBuildingId = state.buildings.reduce((max, piece) => {
+  const match = /^building-(\\d+)$/.exec(piece.id);
+  return match ? Math.max(max, Number(match[1]) + 1) : max;
+}, 1);
 state.nextPlacedObjectId = state.placedObjects.reduce((max, item) => {
   const match = /^placed-(\d+)$/.exec(item.id);
   return match ? Math.max(max, Number(match[1]) + 1) : max;
