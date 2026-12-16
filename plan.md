@@ -30,7 +30,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Inventár s hmotnostným limitom 8 kg; validácia ID, množstva, kapacity a atomické odoberanie surovín.
 - [~] Základné recepty: kamenná sekera, kamenný oštep, ohnisko, plť 2×2 a krabia pasca; po výrobe sa predmet automaticky vyberie, pascu možno umiestniť na pobrežnú dlaždicu a obslúžiť kontextovou akciou. Umiestnenie má regresné testy; Android runtime ešte čaká.
 - [x] Základné survival hodnoty HP, hlad, smäd a teplota; zatiaľ iba jednoduché pasívne znižovanie potrieb.
-- [~] Prvý orientačný bod štartovacieho ostrova: deterministicky umiestnený pobrežný vrak, objavenie pri priblížení a jednorazová odmena; čaká na CI a Android runtime overenie.
+- [~] Prvý orientačný bod štartovacieho ostrova: deterministicky umiestnený pobrežný vrak, objavenie pri priblížení a jednorazová odmena; CI 79/79 testov a Pages deploy úspešné, čaká na Android runtime overenie.
 - [x] Herný čas 10/10 minút a základný prechod deň/noc.
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
 - [x] Mobilné vstupy: pointer capture, sprint pri dvojitom ťuknutí a podržaní, stealth prepínač a úskok s cooldownom.
@@ -168,7 +168,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Android runtime overenie priameho priradenia slotov a umiestňovania ešte čaká; plť zatiaľ nie je pohyblivým plavidlom, to je M2.3.
 
 ## Najbližší konkrétny krok
-**M1.3 – aktuálna úloha:** prvý pobrežný vrak s objavením, prehľadaním a uloženou jednorazovou korisťou; následne rozšíriť orientačné body a kufre. Krabia pasca má úspešné CI a používateľ potvrdil umiestnenie, časovač aj vyzdvihnutie; pri plnom inventári úlovok zostáva v pasci.
+**M1.3 – aktuálny stav:** prvý pobrežný vrak s objavením, prehľadaním a uloženou jednorazovou korisťou je implementovaný; CI 79/79 a Pages deploy úspešné, čaká na Android runtime overenie. Ďalší obsah pridávať až po potvrdení, že hráč vrak nájde a korisť vyzdvihne. Krabia pasca je potvrdená používateľom vrátane zachovania úlovku pri plnom inventári.
 
 **M1.4 – oprava a Android akceptačné overenie:** debug crafting ignoruje limit nosnosti iba pri `?debug=1`; normálny crafting ostáva obmedzený. Portrétne UI prešlo na kompaktný HUD a zvisle rolovateľný inventár. Zostáva potvrdiť na Androide portrait/landscape, dotykové ciele a reálne vyrábanie všetkých receptov. Potom pokračovať v M1.3 obsahu štartovacieho ostrova.
 
