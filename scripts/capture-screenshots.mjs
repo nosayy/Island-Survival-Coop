@@ -13,7 +13,6 @@ const scenarios = [
   { name: "build-landscape", width: 834, height: 375, debug: false, build: true },
   { name: "build-portrait", width: 375, height: 812, debug: false, build: true },
   { name: "hut-landscape", width: 834, height: 375, debug: true, build: true, hut: true },
-  { name: "hut-portrait", width: 375, height: 812, debug: true, build: true, hut: true },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -149,7 +148,7 @@ try {
       // restored and the Build Mode ghost/catalog no longer covering the scene.
       await page.locator("#build-done").click();
       await page.waitForFunction(() => !document.body.classList.contains("build-mode"));
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(2600);
     }
 
     const screenshotPath = `${outputDir}/${scenario.name}.png`;
