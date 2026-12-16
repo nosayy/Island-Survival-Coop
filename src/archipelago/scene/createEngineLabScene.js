@@ -140,6 +140,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     collisionRadius: (object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" ? 0.28 : 0.18) * object.scale,
     scale: object.scale, solid: true
   }));
+  for(const entity of buildingEntities){entity.pivotWorldX=entity.x;entity.pivotWorldY=entity.y;}
   renderables.push(...buildingEntities);
   if (wall) {
     renderables.push({
