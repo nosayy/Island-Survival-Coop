@@ -829,3 +829,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Farby HUD-u majú dostatočný kontrast na svetlom aj tmavom pozadí hry.
 - [ ] Otvorenie a zatvorenie craftingu, mapy, stavby a inventára nespôsobí zaseknutie pohybu ani prekrývanie ovládania.
 
+
+
+### Predtestovacia oprava — spustenie novej hry
+- [ ] V Rýchlych akciách je dostupná položka „Nová hra“.
+- [ ] Zrušenie potvrdzovacieho dialógu ponechá aktuálny postup nedotknutý.
+- [ ] Potvrdenie upozorní na vymazanie uloženia, odstráni starý save a načíta nový ostrov od začiatku.
+- [ ] Počas reštartu pagehide/visibility autosave neobnoví vymazané uloženie.
+- [ ] Nová hra sa korektne spustí v portrait aj landscape.
