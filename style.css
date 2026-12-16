@@ -1016,3 +1016,5 @@ body.build-mode .mobile-controls { bottom: calc(160px + var(--hud-safe-bottom));
   .build-action-bar { left: 100px; right: 10px; }
   #build-info { width: 100%; max-width: none; font-size: 8px; }
 }
+
+.build-panel { overflow: visible !important; }
