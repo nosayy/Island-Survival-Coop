@@ -716,3 +716,10 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Pri objavení landmarku sa jeho značka objaví na otvorenej mape bez zatvorenia a opätovného otvorenia.
 - [ ] Pri státí na mieste mapa nebliká a zbytočne nezaťažuje zariadenie.
 - [ ] Pri rýchlom pohybe a jazde na plti značka hráča správne sleduje jeho aktuálnu polohu.
+
+
+### M1-D — mapová stopa k skrytej skrýši (Android)
+- [ ] Po prečítaní fľaše sa na mape objaví prerušovaný kruh označujúci polohu skrýše.
+- [ ] Kruh je odlíšiteľný od markerov už objavených miest a neprekrýva značku hráča.
+- [ ] Po objavení skrýše sa prerušovaný kruh zmení na bežný marker landmarku.
+- [ ] Text pod mapou jasne vysvetľuje význam mapovej stopy.
