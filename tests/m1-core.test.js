@@ -1078,6 +1078,22 @@ test("2x2 raft checks its full footprint against land and map boundaries", () =>
   assert.deepEqual({ x: raft.x, y: raft.y }, before);
 });
 
+test("2x2 raft slides along a shoreline when diagonal movement is blocked", () => {
+  const raft = { id: "placed-1", type: "raft", x: 3, y: 3 };
+  const state = {
+    player: { x: 4, y: 4 },
+    island: { size: 10, landKeys: new Set(["5,3"]) },
+    placedObjects: [raft], activeRaftId: raft.id
+  };
+  const result = moveRaft(state, raft, 1.1, 0.2);
+  assert.equal(result.ok, true);
+  assert.equal(result.slid, true);
+  assert.equal(raft.x, 3);
+  assert.equal(raft.y, 3.2);
+  assert.equal(state.player.x, 4);
+  assert.equal(state.player.y, 4.2);
+});
+
 test("2x2 raft cannot overlap another raft", () => {
   const raft = { id: "placed-1", type: "raft", x: 2, y: 2 };
   const other = { id: "placed-2", type: "raft", x: 4, y: 2 };
