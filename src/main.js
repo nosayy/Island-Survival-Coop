@@ -1134,8 +1134,9 @@ function frame(now) {
   const storageOpen = !document.querySelector("#storage-screen").hidden;
   const craftingOpen = !craftScreen.hidden;
   const mapOpen = !mapPanel.hidden;
+  const radialOpen = !radialMenu.hidden;
   const uiOpen = isGameplayInputBlocked({
-    inventoryOpen, craftingOpen, mapOpen, storageOpen, debugOpen, buildMode
+    inventoryOpen, craftingOpen, mapOpen, storageOpen, debugOpen, radialOpen, buildMode
   });
   const intent = getMovementIntent(input, keys, uiOpen);
   const { x, y, movementAmount, sprinting } = intent;
