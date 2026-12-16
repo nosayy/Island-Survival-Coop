@@ -1177,3 +1177,10 @@ Tieto body sú zatiaľ automaticky/zdrojovo overované, nie fyzicky potvrdené n
 
 ### Známe zatiaľ neimplementované karty
 Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo, plachta a samostatná kotva sú označené ČOSKORO. Nie sú pripravené na Android test, kým nedostanú recepty, dátový model a skutočnú funkciu.
+
+### Vizuál chatrče 2×2 — prvý prechod
+- [ ] Na Androide skontrolovať, či zvislé drevené steny majú správnu výšku a neprekrývajú sa s hráčom.
+- [ ] Skontrolovať súvislú vyvýšenú strechu chatrče 2×2 z vonkajšieho pohľadu.
+- [ ] Vstup/dvere zostávajú čitateľné a strecha pri vstupe hráča správne spriehľadnie.
+- [ ] Skontrolovať portrait aj landscape a bežný herný zoom.
+- Poznámka: ide o prvý renderovací prechod, nie o finálne schválený vizuál. Testuj až po úspešnom CI a nasadení.
