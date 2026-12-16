@@ -424,9 +424,14 @@ function updateIslandMap() {
   const mapCanvas = document.querySelector("#island-map");
   const mapContext = mapCanvas.getContext("2d");
   drawIslandMap(mapContext, state.island, state.player, state.discoveredLandmarks, state.mapClue);
-  document.querySelector("#map-clue-status").textContent = state.mapClue
-    ? "Stopa z fľaše označuje polohu skrytej zásobnej skrýše."
-    : "Preskúmaj ostrov a objav jeho zákutia.";
+  const cache = state.island.landmarks.find((landmark) => landmark.type === "cache");
+  const clueActive = state.mapClue && cache && !state.discoveredLandmarks.has(cache.id);
+  document.querySelector("#map-clue-legend").hidden = !clueActive;
+  document.querySelector("#map-clue-status").textContent = clueActive
+    ? "Prerušovaná značka ukazuje približnú polohu skrytej zásobnej skrýše."
+    : state.mapClue
+      ? "Skrýša už bola objavená. Preskúmaj ju a vyzdvihni zásoby."
+      : "Preskúmaj ostrov a objav jeho zákutia."
 }
 
 const mapPanel = document.querySelector("#island-map-panel");
