@@ -65,7 +65,7 @@ test("partially damaged fields are normalized instead of crashing the game", () 
   assert.deepEqual(loaded.player.facing, { x: 1, y: -1 });
   assert.equal(loaded.inventory.wood, 0);
   assert.equal(loaded.inventory.stone, 0);
-  assert.equal(loaded.inventory.capacity, 1);
+  assert.equal(loaded.inventory.capacity, 16);
   assert.equal(loaded.seed, 1847);
   assert.deepEqual(loaded.collected, [1, 3]);
   assert.equal(loaded.worldTime, 0);
@@ -376,4 +376,12 @@ test("starting a new game clears the previous local save", () => {
 test("clearing a save reports unavailable storage without crashing", () => {
   installStorage(null, true);
   assert.equal(clearGameSave(), false);
+});
+
+
+test("legacy saves receive the new 16 kg starting backpack capacity", () => {
+  installStorage(JSON.stringify({ version: 11, inventory: { wood: 8, capacity: 8 } }));
+  const loaded = loadGame();
+  assert.equal(loaded.inventory.wood, 8);
+  assert.equal(loaded.inventory.capacity, 16);
 });
