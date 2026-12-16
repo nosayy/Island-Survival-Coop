@@ -13,3 +13,15 @@ export function getPinchZoom(startZoom, startDistance, currentDistance) {
   }
   return clampCameraZoom(startZoom * currentDistance / startDistance);
 }
+
+export function getCameraViewBounds(width, height, zoom) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) ||
+      width <= 0 || height <= 0) return null;
+  const scale = clampCameraZoom(zoom);
+  return {
+    left: width / 2 - width / (2 * scale),
+    right: width / 2 + width / (2 * scale),
+    top: height / 2 - height / (2 * scale),
+    bottom: height / 2 + height / (2 * scale)
+  };
+}
