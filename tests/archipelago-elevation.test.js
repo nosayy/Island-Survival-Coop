@@ -59,7 +59,7 @@ test("shared terrain vertices stay identical across chunk boundaries", () => {
   const upper = getTileCornerHeights(island, 24, 15);
   const lower = getTileCornerHeights(island, 24, 16);
   assert.equal(left[1], right[0]);
-  assert.equal(upper[2], lower[0]);
+  assert.equal(upper[3], lower[0]);
 });
 
 test("engine lab precomputes renderer data in stable depth order", async () => {

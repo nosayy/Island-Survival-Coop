@@ -9,10 +9,10 @@ const scene = createEngineLabScene();
 const camera = new Camera2D({ x: 0, y: 0, zoom: 0.82, minZoom: 0.35, maxZoom: 2.2 });
 let frameHandle = 0, fps = 0, fpsSampleStart = 0, fpsSampleFrames = 0, lastDrawMs = 0;
 let pointers = new Map(), pinchDistance = 0, previousPinchCenter = null;
-let requestDraw();
+let dirty = true;
 
 function requestDraw() {
-  requestDraw();
+  dirty = true;
   if (!frameHandle && !document.hidden) frameHandle = requestAnimationFrame(drawFrame);
 }
 function drawFrame(timestamp) {
