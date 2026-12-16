@@ -193,7 +193,8 @@ function handleCraftResult(result) {
     return;
   }
   const advanced = recordTutorialCraft(state.tutorial, result.item);
-  toast("Vyrobené: " + ITEM_DATA[result.item].name);
+  selectedInventoryItem = result.item;
+  toast("Vyrobené: " + ITEM_DATA[result.item].name + " · predmet je vybraný, môžeš ho umiestniť alebo použiť.");
   if (advanced && getTutorialStatus(state.tutorial).complete) {
     toast("Plť je pripravená. Úvodná ochrana sa skončila.");
   }
