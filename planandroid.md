@@ -56,6 +56,7 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 
 - [ ] Kamenná sekera sa vyrobí po dodaní surovín.
 - [ ] Pri novom svete sú tri samostatné drevá viditeľné a dostupné do približne 4,5 dlaždice od spawn bodu.
+- [ ] Pri novom svete sú dva samostatné kamene viditeľné a dostupné do približne 6 dlaždíc od spawn bodu.
 - [ ] Kamenný oštep sa vyrobí po dodaní surovín.
 - [ ] Ohnisko sa vyrobí po dodaní surovín.
 - [ ] Plť 2×2 sa vyrobí po dodaní surovín.
