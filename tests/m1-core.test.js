@@ -502,6 +502,12 @@ test("assigning an inventory item moves it to the active slot and normalizes dup
   assert.deepEqual(hotbar, ["wood", null, "coconut", null]);
   assert.equal(assignHotbarItem(hotbar, 4, "wood", inventory), false);
   assert.equal(assignHotbarItem(hotbar, 1, "stone", inventory), false);
+  assert.equal(assignHotbarItem(hotbar, 0, "stone", inventory), true);
+  assert.deepEqual(hotbar, ["stone", null, "coconut", null]);
+  assert.equal(assignHotbarItem(hotbar, 1, "wood", inventory), true);
+  assert.deepEqual(hotbar, ["stone", "wood", "coconut", null]);
+  assert.equal(assignHotbarItem(hotbar, 3, "fiber", inventory), true);
+  assert.deepEqual(hotbar, ["stone", "wood", "coconut", "fiber"]);
 });
 
 test("coconut consumption restores hunger and thirst and consumes exactly one item", () => {
