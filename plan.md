@@ -23,9 +23,11 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [ ] Zaznamenať konkrétne Android chyby; opravovať iba reprodukované problémy.
 
 **M1-B — úvodná slučka a nástroje**
+
+Posledný implementačný blok: kamenná sekera teraz rúbe samostatne vykreslené stromy a získava 2 drevá. Testy: **126/126 úspešných** (run `49810267281`). Android runtime potvrdenie ešte čaká.
 - [ ] Zmerať a vyvážiť tutoriál na cieľ 2–3 minúty.
 - [ ] Zmerať a vyvážiť prvú plť na cieľ 5–8 minút.
-- [ ] Dať kamennej sekere skutočnú hernú funkciu: vhodné zdroje, požiadavka na nástroj, spotreba/odolnosť a jasná spätná väzba.
+- [~] Kamenná sekera má prvú reálnu funkciu: rúbanie generovaných stromov; bez sekery sa strom nedá vyťažiť, po vyrúbaní dá 2 drevá a zdroj sa označí ako vyťažený. Renderer a kontextová akcia sú doplnené; CI 126/126. Android vizuál/ovládanie čaká. Trvanlivosť nástroja je odložená do samostatného systému durability, aby sme teraz nezavádzali čiastočné ukladanie opotrebenia.
 - [ ] Oštep ponechať ako vyrobiteľný predmet, ale jeho bojové použitie je podľa schváleného poradia M3.4; nesmie sa tváriť ako funkčná zbraň pred bojovým systémom.
 - [ ] Overiť, že krabia pasca, návnada, čas čakania, vyzdvihnutie a plný inventár fungujú aj v reálnom Android hraní.
 
