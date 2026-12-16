@@ -2,7 +2,10 @@ import { addItem, ITEM_DATA, weightOf } from "./inventory.js";
 
 const DISCOVERY_RANGE = 3.5;
 const INTERACTION_RANGE = 1.55;
-const WRECK_REWARD = { wood: 2, fiber: 2, coconut: 1 };
+const LANDMARK_REWARDS = {
+  wreck: { wood: 2, fiber: 2, coconut: 1 },
+  camp: { stone: 2, fiber: 3, coconut: 1 }
+};
 
 export function discoverNearbyLandmarks(state, range = DISCOVERY_RANGE) {
   if (!state?.island || !Array.isArray(state.island.landmarks) ||
@@ -28,7 +31,7 @@ export function findNearbyLandmark(state, range = INTERACTION_RANGE) {
   let nearest = null;
   let nearestDistance = range;
   for (const landmark of state.island.landmarks) {
-    if (!landmark || landmark.type !== "wreck" ||
+    if (!landmark || !Object.hasOwn(LANDMARK_REWARDS, landmark.type) ||
         !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y)) continue;
     const distance = Math.hypot(landmark.x - state.player.x, landmark.y - state.player.y);
     if (distance <= nearestDistance) {
@@ -39,23 +42,30 @@ export function findNearbyLandmark(state, range = INTERACTION_RANGE) {
   return nearest;
 }
 
-export function searchWreck(state, landmark) {
+export function searchLandmark(state, landmark) {
+  const reward = LANDMARK_REWARDS[landmark?.type];
   if (!state?.inventory || !state?.island?.landmarks?.includes(landmark) ||
-      landmark.type !== "wreck" || !(state.lootedLandmarks instanceof Set)) {
+      !reward || typeof landmark.id !== "string" ||
+      !(state.lootedLandmarks instanceof Set)) {
     return { ok: false, reason: "invalid_landmark" };
   }
   if (state.lootedLandmarks.has(landmark.id)) return { ok: false, reason: "already_looted" };
 
-  const rewardWeight = Object.entries(WRECK_REWARD).reduce(
+  const rewardWeight = Object.entries(reward).reduce(
     (total, [id, amount]) => total + ITEM_DATA[id].weight * amount, 0
   );
   if (weightOf(state.inventory) + rewardWeight > state.inventory.capacity) {
     return { ok: false, reason: "inventory_full" };
   }
 
-  for (const [id, amount] of Object.entries(WRECK_REWARD)) {
+  for (const [id, amount] of Object.entries(reward)) {
     if (!addItem(state.inventory, id, amount)) return { ok: false, reason: "inventory_full" };
   }
   state.lootedLandmarks.add(landmark.id);
-  return { ok: true, reward: { ...WRECK_REWARD } };
+  return { ok: true, reward: { ...reward } };
+}
+
+export function searchWreck(state, landmark) {
+  if (landmark?.type !== "wreck") return { ok: false, reason: "invalid_landmark" };
+  return searchLandmark(state, landmark);
 }
