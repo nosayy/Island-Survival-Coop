@@ -379,7 +379,7 @@ export const BUILD_CATALOG = Object.freeze({
   ]),
   templates: Object.freeze([
     { id: "hut_2x2", label: "Chatrč 2×2", template: "hut_2x2", cost: { wood: 41 } },
-    { id: "camp_corner", label: "Táborový kútik", template: "camp_corner", cost: { wood: 5, campfire: 1 } },
+    { id: "camp_corner", label: "Táborový kútik", template: "camp_corner", cost: { wood: 9, campfire: 1 } },
     { id: "raft_2x2", label: "Plť 2×2", template: "raft_2x2", cost: { raft: 1 } }
   ])
 });
@@ -452,7 +452,7 @@ export function getBuildTemplatePlan(templateId, x, y, rotation = 0) {
       tiles: [{ x: originX, y: originY }, { x: originX + fire.x, y: originY + fire.y }],
       pieces: [{ type: "foundation", x: originX, y: originY, rotation: 0 }, { type: "chest", x: originX, y: originY, rotation: 0 }],
       placedItems: [{ type: "campfire", x: originX + fire.x, y: originY + fire.y }],
-      costs: { wood: 5, campfire: 1 }
+      costs: { wood: 9, campfire: 1 }
     };
   }
 
@@ -486,8 +486,15 @@ export function getBuildPlanPreview(state, plan) {
     return { valid: false, reason: "out_of_reach" };
   }
   if (plan.kind === "raft") {
-    const { isLand } = { isLand: null };
-    return { valid: false, reason: "raft_requires_shore" };
+    const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => [plan.tiles[0].x + dx, plan.tiles[0].y + dy]);
+    if (cells.some(([x, y]) => isLand(state.island, x, y))) return { valid: false, reason: "not_water" };
+    const touchesShore = cells.some(([x, y]) =>
+      isLand(state.island, x - 1, y) || isLand(state.island, x + 1, y) ||
+      isLand(state.island, x, y - 1) || isLand(state.island, x, y + 1));
+    if (!touchesShore) return { valid: false, reason: "raft_requires_shore" };
+    return hasBuildMaterials(state, plan.costs)
+      ? { valid: true, reason: null, cost: plan.costs, plan }
+      : { valid: false, reason: "missing_materials", cost: plan.costs };
   }
   if (plan.tiles.some((tile) => !isLand(state.island, tile.x, tile.y))) return { valid: false, reason: "not_land" };
   const simulated = { ...state, buildings: [...state.buildings] };
@@ -513,4 +520,39 @@ export function demolishBuildingPiece(state, pieceId) {
     else addItem(state.inventory, id, amount);
   }
   return { ok: true, piece, refund };
+}
+
+
+export function placeBuildPlan(state, plan) {
+  const preview = getBuildPlanPreview(state, plan);
+  if (!preview.valid) return { ok: false, reason: preview.reason, preview };
+  if (!spendBuildMaterials(state, plan.costs)) return { ok: false, reason: "missing_materials", preview };
+  const created = [];
+  if (plan.kind === "raft") {
+    const raft = {
+      id: "placed-" + state.nextPlacedObjectId++,
+      type: "raft", size: 2, width: 2, height: 2,
+      x: plan.tiles[0].x, y: plan.tiles[0].y,
+      heading: { x: 1, y: 0 }, anchored: false
+    };
+    state.placedObjects.push(raft);
+    created.push(raft);
+  } else {
+    for (const spec of plan.pieces) {
+      const piece = {
+        id: "building-" + state.nextBuildingId++,
+        type: spec.type, x: spec.x, y: spec.y, rotation: spec.rotation,
+        ...(spec.type === "door" ? { open: false } : {}),
+        ...(spec.type === "chest" ? { storage: createStorageInventory() } : {})
+      };
+      state.buildings.push(piece);
+      created.push(piece);
+    }
+    for (const spec of plan.placedItems || []) {
+      const object = { id: "placed-" + state.nextPlacedObjectId++, type: spec.type, x: spec.x, y: spec.y };
+      state.placedObjects.push(object);
+      created.push(object);
+    }
+  }
+  return { ok: true, created, plan };
 }
