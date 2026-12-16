@@ -9,6 +9,7 @@ import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
 import { getNightOpacity, getTerrainPalette } from "../src/engine/renderer.js";
+import { clampCameraZoom, getPinchZoom, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
@@ -1461,4 +1462,19 @@ test("terrain palette variation stays deterministic across tile coordinates", ()
   const second = getTerrainPalette({ type: "grass", x: 4, y: 7 });
   assert.deepEqual(first, second);
   assert.ok(["#477b59", "#4b8058", "#416f50"].includes(first.base));
+});
+
+
+test("camera zoom clamps to a safe mobile range", () => {
+  assert.equal(clampCameraZoom(1), 1);
+  assert.equal(clampCameraZoom(0.1), MIN_CAMERA_ZOOM);
+  assert.equal(clampCameraZoom(4), MAX_CAMERA_ZOOM);
+  assert.equal(clampCameraZoom(Number.NaN), 1);
+});
+
+test("pinch distance scales camera zoom proportionally and respects limits", () => {
+  assert.equal(getPinchZoom(1, 100, 150), 1.5);
+  assert.equal(getPinchZoom(1.2, 100, 50), 0.75);
+  assert.equal(getPinchZoom(1.5, 100, 200), MAX_CAMERA_ZOOM);
+  assert.equal(getPinchZoom(1.1, 0, 100), 1.1);
 });
