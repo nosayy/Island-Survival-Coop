@@ -61,7 +61,7 @@ function normalizePlacedObjects(value) {
     Number.isFinite(object.y) && object.y >= 0 && object.y <= 10000
   ).slice(0, 1000).map((object) => ({
     id: object.id, type: object.type, x: object.x, y: object.y,
-    ...(object.type === "raft" ? { heading: object.heading && Number.isFinite(object.heading.x) && Number.isFinite(object.heading.y)
+    ...(object.type === "raft" ? { size: object.size === 3 ? 3 : 2, heading: object.heading && Number.isFinite(object.heading.x) && Number.isFinite(object.heading.y)
       ? { x: Math.max(-1, Math.min(1, object.heading.x)), y: Math.max(-1, Math.min(1, object.heading.y)) }
       : { x: 1, y: 0 } } : {}),
     ...(object.type === "crab_trap" && Number.isFinite(object.readyAt) && object.readyAt >= 0
