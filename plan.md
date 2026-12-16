@@ -148,12 +148,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Po každom bloku: testy → kontrola runtime → commit do `main` → kontrola CI a Pages. Nový chat po míľniku je odporúčaná záloha/handoff, nie dôvod stratiť históriu.
 
 ## Posledná overená GitHub revízia
-- Posledná kódová revízia M1: `53981c092eb5cb9be1ea2ba371a36aa52b0276b5` (oštep, tutoriál a Save v3).
-- Posledné zaznamenané CI: 55/55 testov, success (run `49716246996`, revízia `1290656`).
-- Posledný zaznamenaný Pages deploy: success (run `49716246979`, revízia `1290656`).
-- Neskoršie commity upravovali iba dokumentáciu; ďalšie CI/deploy overenie patrí k tejto reorganizácii plánu.
-- Fyzické Android overenie tutoriálu, ovládania a Save/Load ešte nie je potvrdené.
+- M1.2 implementácia: `96b786eb8640b9f0c35b27f52cb04c0e36dbecb6`; opravené očakávanie testu: `ce45bbc56570b6e739dbb35859764bc49a3d5270`.
+- CI na revízii `ce45bbc56570b6e739dbb35859764bc49a3d5270`: success, 62/62 testov (run `49717486367`).
+- GitHub Pages deploy na rovnakej revízii: success (run `49717486426`).
+- Save v4 zachováva priradenie hotbaru a migruje staršie Save v1–v3.
+- Fyzické Android overenie inventára, hotbaru, orientácie a Save/Load ešte nie je potvrdené.
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ## Najbližší konkrétny krok
-**M1.1/M1.2 – stabilizácia a dokončenie mobilného inventára:** najprv skontrolovať aktuálny tok kariet a hotbaru, doplniť chýbajúcu kontextovú akčnú lištu a použitie predmetov bez rozbitia existujúceho presunu a Save v3. Súbežne zachovať otvorené Android overenie ako povinnú akceptačnú bránu M1. Až po uzavretí týchto bodov pokračovať v obsahu štartovacieho ostrova (krabia pasca, orientačné body a vraky).
+**M1.4 – Android akceptačné overenie M1.2:** na mobile otvoriť inventár, vybrať kokos, použiť ho z karty aj hotbaru, priradiť a uložiť sekeru/oštep, položiť predmet a obnoviť hru po reload. Overiť portrait aj landscape a lifecycle po prepnutí aplikácie. Ak sa runtime správanie potvrdí, pokračovať v M1.3 obsahu štartovacieho ostrova (krabia pasca, orientačné body a vraky/kufre).
