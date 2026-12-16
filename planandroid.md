@@ -1203,3 +1203,13 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Portrait/landscape: žiadne HUD tlačidlo nie je pod výrezom ani systémovou lištou.
 - [ ] Rýchle ťahanie joystickom/kamerou neaktivuje pull-to-refresh ani označenie textu.
 - [ ] Fyzický Android test je povinný; Chromium emulácia ho nenahrádza.
+
+
+### Interiérový X-ray — automatická/Android kontrola
+- [ ] Vonku pri zatvorených dverách zostáva strecha plne viditeľná.
+- [ ] Pri priblížení k otvoreným dverám sa strecha plynulo stráca.
+- [ ] Po vstupe do miestnosti je strecha neviditeľná (alpha 0).
+- [ ] Predné/južné steny majú alpha 0.25; zadné steny ostávajú nepriehľadné.
+- [ ] Hráč, truhlica a ohnisko sú zvnútra jasne viditeľné.
+- [ ] Po odchode od vchodu sa strecha plynulo obnoví.
+- [ ] Fyzické Android overenie zostáva povinné.

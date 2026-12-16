@@ -726,3 +726,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Šuchot kríkov čaká na samostatnú detekciu pohybu cez vegetáciu.
 - [ ] Vizuálne zásahové efekty, poškodenie nepriateľov, HP indikátory, zranenie/kamera shake, námraza, mokré stopy a brázda plte zostávajú v ďalšej vrstve.
 - [ ] Interiérový X-ray potrebuje prepojiť otvorený vchod, konkrétnu miestnosť, predné/zadné steny a plynulú animáciu; existujúci renderer iba znižuje alpha strechy pri státí na základe a nesplní požadovaný vstup cez dvere.
+
+
+## Interiérový X-ray — prvá implementačná vrstva (2026-12-16)
+- [x] Predné/južné steny a dvere v blízkosti hráča pri otvorenom vstupe spriehľadnené na 25 %; zadné steny zostávajú nepriehľadné.
+- [x] Strecha sa pri vstupe do prepojenej podlahovej miestnosti alebo pri približovaní k otvoreným dverám plynulo fade-uje až na alpha 0.
+- [ ] Presné overenie viacerých miestností, otvorených/zatvorených dverí, rohov a strešných skupín v Chromium screenshotoch.
+- [ ] Android kontrola plynulosti, viditeľnosti truhlíc/ohniska a správneho návratu strechy po odchode.
+- Poznámka: X-ray je zatiaľ renderovacia vrstva; nezasahuje do kolízií, stavebných dát ani Debug panelu.

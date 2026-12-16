@@ -1025,17 +1025,11 @@ html, body {
   overscroll-behavior: none;
   -webkit-text-size-adjust: 100%;
 }
-body, #game {
+body, #game, #world, button, .mobile-controls {
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-}
-#world, .mobile-controls, .joystick, .control-button, .action-button {
-  touch-action: none;
-}
-button {
-  user-select: none;
-  -webkit-user-select: none;
 }
 #game {
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
