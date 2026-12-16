@@ -512,3 +512,41 @@ body.hud-hidden .message {
     min-height: 44px;
   }
 }
+
+
+/* Conditional Zomboid-style survival moodles: hidden until a need becomes urgent. */
+.moodles {
+  position: absolute;
+  top: 56px;
+  left: 152px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: min(230px, calc(100vw - 165px));
+  pointer-events: none;
+}
+.moodles[hidden] { display: none; }
+.moodle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 4px 7px;
+  border: 1px solid #718b88;
+  border-radius: 7px;
+  background: #172a2de8;
+  color: #e7f2eb;
+  font-size: 10px;
+  font-weight: 800;
+  box-shadow: 0 3px 12px #0005;
+}
+.moodle.critical { border-color: #bd6b58; color: #ffd2c5; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .moodles { top: 112px; left: 10px; max-width: min(210px, calc(100vw - 20px)); }
+}
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 900px) {
+  .moodles { top: 46px; left: 10px; max-width: 190px; }
+}
+@media (max-height: 380px) and (orientation: landscape) and (max-width: 900px) {
+  .moodles { top: 40px; }
+}
