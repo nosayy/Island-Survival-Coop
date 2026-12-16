@@ -9,6 +9,8 @@ const stats = document.querySelector("#stats");
 const debugButton = document.querySelector("#debug-toggle");
 const followButton = document.querySelector("#follow-toggle");
 const stressButton = document.querySelector("#stress-toggle");
+const copyReportButton=document.querySelector("#copy-report");
+const copyStatus=document.querySelector("#copy-status");
 const renderer = new Canvas2DRenderer(canvas);
 renderer.setSpriteCache(new SpriteCache());
 const scene = createEngineLabScene();
@@ -40,6 +42,41 @@ const pointers = new Map();
 let pinchDistance = 0;
 let previousPinchCenter = null;
 let lastPointer = null;
+
+
+function buildDiagnosticReport(){
+  const center=camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
+  let pointerTile="not available";
+  if(lastPointer){const p=camera.screenToWorldInto(pointerWorld,lastPointer.x,lastPointer.y);const first=scene.island.getTile(Math.round(p.x),Math.round(p.y));camera.screenToWorldInto(pointerWorld,lastPointer.x,lastPointer.y,first?.elevation??0);pointerTile="["+Math.round(pointerWorld.x)+", "+Math.round(pointerWorld.y)+"]"}
+  const playerTile=scene.island.getTile(scene.player.x,scene.player.y);
+  const memory=performance.memory?{usedJSHeapMB:(performance.memory.usedJSHeapSize/1048576).toFixed(1),totalJSHeapMB:(performance.memory.totalJSHeapSize/1048576).toFixed(1),heapLimitMB:(performance.memory.jsHeapSizeLimit/1048576).toFixed(1)}:"not exposed by this browser";
+  const report={
+    reportType:"ARCHIPELAGO_ENGINE_LAB_DIAGNOSTICS",
+    capturedAt:new Date().toISOString(),
+    build:{page:location.href,commit:"see current GitHub main commit",userAgent:navigator.userAgent,platform:navigator.platform??"unknown",language:navigator.language},
+    device:{viewportCSS:{width:window.innerWidth,height:window.innerHeight},screen:{width:screen.width,height:screen.height,orientation:screen.orientation?.type??"unknown"},devicePixelRatio:window.devicePixelRatio??1,renderScale,canvasBacking:{width:canvas.width,height:canvas.height},touchPoints:navigator.maxTouchPoints??0,hardwareConcurrency:navigator.hardwareConcurrency??"unknown",deviceMemoryGB:navigator.deviceMemory??"not exposed",online:navigator.onLine,memory},
+    performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
+    camera:{zoom:Number(camera.zoom.toFixed(4)),worldCenter:[Number(center.x.toFixed(3)),Number(center.y.toFixed(3))],followEnabled,activePointers:pointers.size,lastPointer:lastPointer?{x:Number(lastPointer.x.toFixed(1)),y:Number(lastPointer.y.toFixed(1))}:null,pointerTile,debugOverlay:debugEnabled},
+    player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3))},
+    stressTest:{active:scene.stressEnabled,staticObstacles:scene.staticEntities.length,dynamicEntities:scene.dynamicEntities.length,expectedTotal:scene.stressEnabled?500:0},
+    instructions:"Vlož celý tento JSON do ChatGPT. Ak testuješ problém, pridaj jednu vetu čo si práve urobil (napr. rýchly pinch, pohyb pri pobreží, 500 entít)."
+  };
+  return JSON.stringify(report,null,2);
+}
+async function copyDiagnostics(){
+  const report=buildDiagnosticReport();
+  try{
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(report);
+    else{const area=document.createElement("textarea");area.value=report;area.setAttribute("readonly","");area.style.position="fixed";area.style.opacity="0";area.style.pointerEvents="none";document.body.append(area);area.select();const copied=document.execCommand("copy");area.remove();if(!copied)throw new Error("Clipboard permission unavailable")}
+    copyStatus.textContent="Diagnostika skopírovaná. Vlož ju sem do chatu.";
+    copyReportButton.textContent="Skopírované ✓";
+  }catch(error){
+    copyStatus.textContent="Automatické kopírovanie blokuje prehliadač. Označ a skopíruj JSON nižšie.";
+    let output=document.querySelector("#diagnostic-output");
+    if(!output){output=document.createElement("textarea");output.id="diagnostic-output";output.setAttribute("aria-label","Diagnostický report na ručné kopírovanie");output.readOnly=true;output.style.cssText="display:block;width:100%;height:130px;margin-top:7px;background:#07171d;color:#d9eeee;border:1px solid #58717a;border-radius:6px;font:10px ui-monospace,monospace";document.querySelector("#panel").append(output)}
+    output.value=report;output.focus();output.select();
+  }
+}
 
 function requestDraw() {
   dirty = true;
@@ -430,6 +467,7 @@ for(const button of document.querySelectorAll("[data-move]")){
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k==="w"||k==="arrowup")inputY=-1;else if(k==="s"||k==="arrowdown")inputY=1;else if(k==="a"||k==="arrowleft")inputX=-1;else if(k==="d"||k==="arrowright")inputX=1;else return;requestDraw()});
 window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="w"||k==="arrowup"||k==="s"||k==="arrowdown")inputY=0;if(k==="a"||k==="arrowleft"||k==="d"||k==="arrowright")inputX=0;requestDraw()});
 stressButton.addEventListener("click",()=>{const n=scene.createStressTest();stressButton.textContent="STRESS TEST AKTÍVNY · "+n;stressButton.setAttribute("aria-pressed","true");requestDraw()});
+copyReportButton.addEventListener("click",copyDiagnostics);
 for(const [id,scale] of [["scale-1",1],["scale-15",1.5],["scale-2",2]]){
   document.querySelector("#"+id).addEventListener("click",()=>{renderScale=scale;renderer.setRenderScale(scale);resize();for(const b of ["scale-1","scale-15","scale-2"])document.querySelector("#"+b).setAttribute("aria-pressed",String(b===id))});
 }

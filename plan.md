@@ -908,3 +908,6 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Odstránené ďalšie dočasné polia z vykresľovania steny a comparator funkcia sa znovupoužíva pri Z-sortingu.
 
 - [x] Browser screenshot workflow overuje nové FPS/Update/Render metriky a spustenie 500-entitového stress testu vrátane počtu v Spatial Grid.
+
+- [x] Engine Lab má tlačidlo „Kopírovať diagnostiku“: kopíruje JSON s údajmi o zariadení, prehliadači, rozlíšení, FPS, Update/Render ms, draw calls, entitách, Spatial Grid, kamere, zoome, hráčovi, teréne, dotyku a stress-teste.
+- [x] Fallback pre prehliadače, ktoré nepovolia Clipboard API: zobrazí vyberateľný text reportu na ručné kopírovanie.

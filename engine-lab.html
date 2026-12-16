@@ -16,7 +16,7 @@
     #actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
     button{border:1px solid #6b858c;border-radius:8px;background:#244550;color:white;padding:8px 10px;font:inherit;min-height:38px}
     button[aria-pressed="true"]{background:#386b57;border-color:#76c49a}
-    #hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#10242ccc;color:#d4e5e3;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+    #copy-status{font:11px/1.4 ui-monospace,monospace;color:#a8e7c2;margin-top:7px;min-height:15px}#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#10242ccc;color:#d4e5e3;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
     @media(max-width:520px){#panel{top:8px;left:8px;padding:9px 10px;max-width:calc(100vw - 16px)}#panel strong{font-size:13px}#stats{font-size:10px}button{padding:7px 8px;min-height:36px;font-size:12px}#hint{font-size:11px;bottom:8px}}
   </style>
 </head>
@@ -32,9 +32,11 @@
       <button id="follow-toggle" type="button" aria-pressed="false">Sledovať hráča: OFF</button>
       <button id="debug-toggle" type="button" aria-pressed="false">Debug overlay: OFF</button>
       <button id="stress-toggle" type="button">STRESS TEST: 500 ENTÍT</button>
+      <button id="copy-report" type="button">Kopírovať diagnostiku</button>
       <button id="scale-1" type="button">Render 1.0×</button><button id="scale-15" type="button" aria-pressed="true">Render 1.5×</button><button id="scale-2" type="button">Render 2.0×</button>
       <button data-move="0,-1" type="button">↑</button><button data-move="-1,0" type="button">←</button><button data-move="0,1" type="button">↓</button><button data-move="1,0" type="button">→</button>
     </div>
+    <div id="copy-status" role="status" aria-live="polite">Po teste stlač „Kopírovať diagnostiku“ a vlož text do chatu.</div>
   </section>
   <div id="hint">WASD/šípky alebo smerové tlačidlá: pohyb · 1 prst: kamera · 2 prsty: pinch · Stress: 300 prekážok + 200 entít</div>
   <script type="module" src="./src/archipelago/lab.js"></script>
