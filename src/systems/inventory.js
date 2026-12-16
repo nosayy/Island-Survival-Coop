@@ -24,10 +24,11 @@ export function addItem(inv, id, amount = 1) {
   if (!inv || typeof inv !== "object" || !item || !Number.isSafeInteger(amount) || amount <= 0) return false;
   const currentCount = inv[id] ?? 0;
   if (!isValidCount(currentCount) || !Number.isFinite(inv.capacity) || inv.capacity <= 0) return false;
+  const nextCount = currentCount + amount;
   const nextWeight = weightOf(inv) + item.weight * amount;
-  if (!Number.isFinite(nextWeight) || nextWeight > inv.capacity) return false;
-  inv[id] = currentCount + amount;
-  return Number.isSafeInteger(inv[id]);
+  if (!Number.isSafeInteger(nextCount) || !Number.isFinite(nextWeight) || nextWeight > inv.capacity) return false;
+  inv[id] = nextCount;
+  return true;
 }
 
 export function hasItems(inv, costs) {

@@ -121,3 +121,12 @@ test("inventory rejects invalid capacity and unsafe item counts", () => {
   inventory.wood = Number.MAX_SAFE_INTEGER + 1;
   assert.equal(addItem(inventory, "wood"), false);
 });
+
+test("inventory rejects a count that would overflow the safe integer range", () => {
+  const inventory = createInventory();
+  inventory.wood = Number.MAX_SAFE_INTEGER;
+  inventory.capacity = Number.MAX_VALUE;
+  const before = { ...inventory };
+  assert.equal(addItem(inventory, "wood"), false);
+  assert.deepEqual(inventory, before);
+});
