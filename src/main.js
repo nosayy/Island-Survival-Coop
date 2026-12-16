@@ -176,7 +176,9 @@ function updateContextActionUI() {
     : door ? (door.open === true ? "ZATVORIŤ DVERE" : "OTVORIŤ DVERE")
     : chest ? "OTVORIŤ TRUHLICU"
     : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : landmark.type === "cache" ? "VYKOPAŤ SKRÝŠU" : "PREHĽADAŤ VRAK")
-    : target ? "ZOBRAŤ" : "HĽADAŤ";
+    : target ? (target.requiresTool === "stone_axe"
+      ? (state.inventory.stone_axe > 0 ? "VYRÚBAŤ STROM" : "CHÝBA SEKERA")
+      : "ZOBRAŤ") : "HĽADAŤ";
   button.classList.toggle("has-target", Boolean(activeRaft || nearbyRaft || target || trap || door || chest || (landmark && !landmarkLooted)));
   button.setAttribute("aria-label", activeRaft ? "Vystúpiť z plte na blízky breh"
     : nearbyRaft ? "Nastúpiť na plť"
@@ -184,7 +186,9 @@ function updateContextActionUI() {
     : door ? (door.open === true ? "Zatvoriť dvere" : "Otvoriť dvere")
     : chest ? "Otvoriť truhlicu"
     : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : landmark.type === "cache" ? "Vykopať skrytú zásobnú skrýšu" : "Prehľadať vrak")
-    : target ? "Zobrať: " + ITEM_DATA[target.type].name : "Hľadať predmety v okolí");
+    : target ? (target.requiresTool === "stone_axe"
+      ? (state.inventory.stone_axe > 0 ? "Vyrúbať strom a získať drevo" : "Na vyrúbanie stromu potrebuješ kamennú sekeru")
+      : "Zobrať: " + ITEM_DATA[target.type].name) : "Hľadať predmety v okolí");
 }
 
 function interact() {
@@ -271,10 +275,14 @@ function interact() {
   }
   const result = collectNearbyItem(state, target.key, 1.55);
   if (!result.ok) {
-    toast("Inventár je plný alebo predmet nie je možné uložiť.");
+    toast(result.reason === "tool_required"
+      ? "Na vyrúbanie stromu potrebuješ kamennú sekeru."
+      : "Inventár je plný alebo predmet nie je možné uložiť.");
     return;
   }
-  toast("Získal si: " + ITEM_DATA[result.item.type].name);
+  toast(result.item.requiresTool === "stone_axe"
+    ? "Vyrúbal si strom: získal si " + result.item.amount + "× drevo."
+    : "Získal si: " + ITEM_DATA[result.item.type].name);
   updateInventoryUI();
   updateContextActionUI();
 }
@@ -305,7 +313,9 @@ function updateInventoryUI() {
     '<button class="item-card nearby-card" data-pickup="' + entry.key + '">' +
       '<span class="item-icon">' + ITEM_ICONS[entry.type] + '</span>' +
       '<span class="item-details"><b>' + ITEM_DATA[entry.type].name + '</b><small>' +
-      entry.amount + ' ks · ' + entry.distance.toFixed(1) + ' m</small></span><span class="card-action">Zobrať</span></button>'
+      entry.amount + ' ks · ' + entry.distance.toFixed(1) + ' m</small></span><span class="card-action">' +
+      (entry.requiresTool ? (state.inventory[entry.requiresTool] > 0 ? "Rúbať" : "Chýba sekera") : "Zobrať") +
+      '</span></button>'
   ).join("") || '<p class="empty-state">V okolí nie sú žiadne predmety.</p>';
 
   if (!selectedInventoryItem || inventory[selectedInventoryItem] < 1) {
