@@ -803,3 +803,5 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Zmena orientácie počas hry zachová stav, polohu joysticku a správne dotykové súradnice.
 - [ ] Overiť pri viewportoch 375×812 portrait, 360×800 portrait, 834×375 landscape a 1280×800 tablet landscape.
 - [ ] Ikona CRAFT otvorí inventár priamo pri receptoch; po zatvorení a opätovnom otvorení sa inventár správa normálne.
+
+- Automatická kontrola HUD commitu `c3ce9f3`: 156/156 CI testov úspešných na Node.js 24; GitHub Pages deployment úspešný. Nasledujúce položky sú stále manuálne Android akceptačné testy a nesmú sa automaticky odškrtnúť.
