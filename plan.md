@@ -28,8 +28,8 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 Posledný implementačný blok: kamenná sekera rúbe stromy a získava 2 drevá. Štartovací generátor teraz garantuje 3 kusy dreva do 4,5 dlaždice a 2 kamene do 6 dlaždíc od spawn bodu, aby výroba prvej sekery nezávisela od náhodného rozloženia. Regresné testy kontrolujú drevo na 6 seedoch, kamene na 100 seedoch a dostatočný súhrnný rozpočet dreva/kameňa/vlákna pre celý prvý crafting reťazec na 100 seedoch. CI: **133/133 úspešných**, 0 zlyhaní (run `49831161574`, Node.js 24). Android runtime potvrdenie čaká.
 - [x] Generátor garantuje 3 drevá do 4,5 dlaždice a 2 kamene do 6 dlaždíc od spawn bodu; regresné testy pokrývajú 6 a 100 seedov. CI: 132/132 úspešných; fyzické Android overenie zostáva otvorené.
 - [x] Automatický test overuje, že 100 seedov má dosť dreva, kameňa a vlákna na sekeru, oštep, ohnisko a plť; vláknový rozpočet zahŕňa odmeny vraku a opusteného tábora.
-- [ ] Zmerať a vyvážiť tutoriál na cieľ 2–3 minúty.
-- [ ] Zmerať a vyvážiť prvú plť na cieľ 5–8 minút.
+- [~] Pridané lokálne meranie aktívneho času a časov míľnikov (sekera, oštep, ohnisko, vyrobenie plte a spustenie plte); zobrazuje sa iba v debug paneli a ukladá sa do save. Zatiaľ bez nameraných herných dát; po reálnom hraní vyhodnotiť cieľ 2–3 minúty pre úvod a 5–8 minút po plť.
+- [ ] Vyhodnotiť namerané časy na Androide a podľa nich upraviť ekonomiku; nevyvažovať podľa odhadu.
 - [~] Kamenná sekera má prvú reálnu funkciu: rúbanie generovaných stromov; bez sekery sa strom nedá vyťažiť, po vyrúbaní dá 2 drevá a zdroj sa označí ako vyťažený. Renderer a kontextová akcia sú doplnené; CI 126/126. Android vizuál/ovládanie čaká. Trvanlivosť nástroja je odložená do samostatného systému durability, aby sme teraz nezavádzali čiastočné ukladanie opotrebenia.
 - [ ] Oštep ponechať ako vyrobiteľný predmet, ale jeho bojové použitie je podľa schváleného poradia M3.4; nesmie sa tváriť ako funkčná zbraň pred bojovým systémom.
 - [ ] Overiť, že krabia pasca, návnada, čas čakania, vyzdvihnutie a plný inventár fungujú aj v reálnom Android hraní.
@@ -492,3 +492,4 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Overiť jasne odlišný sivý spevnený vzhľad.
 - [ ] Opakované spevnenie nespotrebuje suroviny; dvere, strechy a truhlice sa nedajú spevniť.
 - [ ] Po reload-e zostane úroveň spevnenia zachovaná.
+\n\n### M1-B — časové meranie úvodnej slučky (Android)\n- [ ] Spustiť novú hru s `?debug=1` a nechať panel otvorený počas úvodnej fázy.\n- [ ] Zaznamenať čas výroby sekery, oštepu, ohniska a plte.\n- [ ] Zaznamenať čas spustenia plte pri brehu.\n- [ ] Overiť, že čas sa nezvyšuje pri skrytej/pozastavenej aplikácii a prežije Save/Load.\n- [ ] Poslať namerané časy; až potom upraviť náklady alebo dostupnosť surovín.\n
