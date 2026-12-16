@@ -1063,13 +1063,18 @@ function selectBuildTarget(tile) {
     state.buildPreview = null;
     state.buildUpgradePreview = { x: existing.x, y: existing.y, valid: true };
     const upgrade = getBuildingUpgradePreview(state, existing.id);
+    const hasAttachedParts = existing.type === "foundation" && state.buildings.some((piece) =>
+      piece.id !== existing.id && piece.x === existing.x && piece.y === existing.y &&
+      ["wall", "door", "roof", "chest"].includes(piece.type));
     const button = document.querySelector("#build-demolish");
-    button.disabled = false;
+    button.disabled = !upgrade.valid && hasAttachedParts;
     button.textContent = upgrade.valid ? "⬆ VYLEPŠIŤ" : "🗑 ZBÚRAŤ · VRÁTIŤ 50 %";
     document.querySelector("#build-place").disabled = true;
     document.querySelector("#build-info").textContent = upgrade.valid
       ? "Vybraný diel možno spevniť."
-      : "Vybraný diel · rozobratie vráti 50 % základných surovín.";
+      : hasAttachedParts
+        ? "Najprv rozober steny, dvere, strechu a truhlicu na tejto podlahe."
+        : "Vybraný diel · rozobratie vráti 50 % základných surovín.";
     return;
   }
   const placed = state.placedObjects.find((object) => {
