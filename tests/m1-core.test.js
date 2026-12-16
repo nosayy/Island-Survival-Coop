@@ -1,6 +1,7 @@
 import test from "node:test";
 import { toggleHudVisibility } from "../src/ui/hud.js";
 import { getActiveMoodles } from "../src/ui/moodles.js";
+import { drawIslandMap } from "../src/ui/islandMap.js";
 import { createPointerLatch } from "../src/ui/mobileControls.js";
 import assert from "node:assert/strict";
 import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
@@ -1558,4 +1559,36 @@ test("survival moodles appear only when existing needs reach warning thresholds"
     health: 100, hunger: 100, thirst: 100, temperature: 90
   }).map(({ key }) => key), ["temperature-hot"]);
   assert.deepEqual(getActiveMoodles({}), []);
+});
+
+
+test("island overview map draws terrain, discovered landmarks and player position", () => {
+  const calls = { clear: 0, rect: 0, arc: 0 };
+  const ctx = {
+    canvas: { width: 100, height: 100 },
+    clearRect() { calls.clear += 1; },
+    fillRect() { calls.rect += 1; },
+    beginPath() {},
+    arc() { calls.arc += 1; },
+    fill() {},
+    stroke() {}
+  };
+  const island = {
+    size: 2,
+    tiles: [
+      { x: 0, y: 0, type: "grass" },
+      { x: 1, y: 0, type: "sand" },
+      { x: 0, y: 1, type: "rock" },
+      { x: 1, y: 1, type: "water" }
+    ],
+    landmarks: [
+      { id: "wreck-1", x: 1, y: 0 },
+      { id: "camp-1", x: 0, y: 1 }
+    ]
+  };
+  assert.equal(drawIslandMap(ctx, island, { x: .5, y: .5 }, new Set(["wreck-1"])), true);
+  assert.equal(calls.clear, 1);
+  assert.equal(calls.rect, 5);
+  assert.equal(calls.arc, 2);
+  assert.equal(drawIslandMap(ctx, null, null), false);
 });
