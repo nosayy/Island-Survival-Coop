@@ -27,10 +27,12 @@ export function createIsland(seed = 1847, size = 38) {
       landKeys.add(tileKey(x, y));
 
       if (beach && roll > .91) {
-        resources.push({ id: resources.length, x, y, type: roll > .97 ? "coconut" : "wood", amount: 1 });
+        resources.push({ id: resources.length, x, y, type: roll > .99 ? "coconut" : roll > .96 ? "driftwood" : "wood", amount: 1 });
       } else if (!beach && roll > .965) {
         resources.push({ id: resources.length, x, y, type: "stone", amount: 1 });
-      } else if (!beach && roll < .025) {
+      } else if (!beach && roll < .018) {
+        resources.push({ id: resources.length, x, y, type: "liana", amount: 1 });
+      } else if (!beach && roll < .04) {
         resources.push({ id: resources.length, x, y, type: "fiber", amount: 1 });
       }
     }
