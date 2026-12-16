@@ -10,6 +10,7 @@ export const BUILDING_COSTS = Object.freeze({
 });
 
 const VALID_TYPES = new Set(Object.keys(BUILDING_COSTS));
+export const BUILDING_UPGRADE_COSTS = Object.freeze({ foundation: Object.freeze({ stone: 4 }), wall: Object.freeze({ stone: 3, wood: 1 }) });
 const BUILD_RANGE = 3.5;
 
 export function getOffsetBuildPosition(player, distance = 2) {
@@ -115,6 +116,27 @@ export function getBuildingPreview(state, type, x, y, rotation = 0) {
   }
 
   return { valid: true, reason: null, x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+}
+
+
+export function getBuildingUpgradePreview(state, pieceId) {
+  if (!state?.player || !state?.inventory || !Array.isArray(state.buildings) || typeof pieceId !== "string") return { valid: false, reason: "invalid_input" };
+  const piece = state.buildings.find((item) => item.id === pieceId);
+  if (!piece) return { valid: false, reason: "not_found" };
+  if (!Object.hasOwn(BUILDING_UPGRADE_COSTS, piece.type)) return { valid: false, reason: "unsupported_type", piece };
+  if ((piece.upgradeLevel ?? 1) >= 2) return { valid: false, reason: "max_level", piece };
+  if (Math.hypot(piece.x - state.player.x, piece.y - state.player.y) > BUILD_RANGE) return { valid: false, reason: "out_of_reach", piece };
+  const cost = BUILDING_UPGRADE_COSTS[piece.type];
+  if (!hasItems(state.inventory, cost)) return { valid: false, reason: "missing_materials", piece, cost };
+  return { valid: true, reason: null, piece, cost };
+}
+
+export function upgradeBuildingPiece(state, pieceId) {
+  const preview = getBuildingUpgradePreview(state, pieceId);
+  if (!preview.valid) return { ok: false, reason: preview.reason, preview };
+  if (!spendItems(state.inventory, preview.cost)) return { ok: false, reason: "missing_materials", preview };
+  preview.piece.upgradeLevel = 2;
+  return { ok: true, piece: preview.piece, cost: preview.cost };
 }
 
 export function placeBuildingPiece(state, type, x, y, rotation = 0) {
