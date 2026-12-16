@@ -1,5 +1,5 @@
 import { TILE_W, TILE_H, toScreen, drawDiamond } from "./iso.js";
-import { drawLightingOverlay } from "./lighting.js";
+import { drawLightingOverlay, getNightOpacity } from "./lighting.js";
 export { getNightOpacity } from "./lighting.js";
 
 const COLORS = {
@@ -761,7 +761,8 @@ export function render(ctx, canvas, state) {
     ctx.stroke();
   }
 
-  const nightOpacity = drawLightingOverlay(ctx, width, height, width / 2, height / 2, state.worldTime);
+  drawLightingOverlay(ctx, width, height, width / 2, height / 2, state.worldTime);
+  const nightOpacity = getNightOpacity(state.worldTime);
   if (nightOpacity > 0.08) {
     // A restrained post-lighting edge keeps discovered landmarks readable at night
     // without illuminating the surrounding terrain or revealing hidden locations.
