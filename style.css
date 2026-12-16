@@ -585,3 +585,71 @@ body.hud-hidden .dynamic-pill { display: none !important; }
     top: calc(94px + var(--hud-safe-top));
   }
 }
+
+
+/* M2.1: keep the building palette compact and preserve the placement view. */
+.build-panel {
+  top: calc(110px + var(--hud-safe-top));
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  left: auto;
+  transform: none;
+  width: min(250px, calc(100vw - 16px));
+  max-height: min(46vh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(12, 31, 39, .88);
+  backdrop-filter: blur(8px);
+}
+.build-panel header {
+  min-height: 36px;
+}
+.build-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.build-panel .build-options button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px;
+  font-size: 9px;
+  line-height: 1.2;
+  white-space: normal;
+}
+.build-footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.build-footer span {
+  grid-column: 1 / -1;
+  min-height: 24px;
+}
+.build-panel .build-footer button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px;
+  font-size: 9px;
+}
+.build-panel #build-place {
+  grid-column: 1 / -1;
+  min-height: 48px;
+}
+@media (orientation: landscape) {
+  .build-panel {
+    top: calc(58px + var(--hud-safe-top));
+    max-height: calc(100dvh - 132px - var(--hud-safe-bottom));
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .build-panel {
+    top: calc(112px + var(--hud-safe-top));
+    max-height: min(46vh, 340px);
+  }
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  .build-panel {
+    top: calc(52px + var(--hud-safe-top));
+    max-height: calc(100dvh - 112px - var(--hud-safe-bottom));
+    width: min(230px, calc(100vw - 16px));
+  }
+}
