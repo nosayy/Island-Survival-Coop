@@ -418,5 +418,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Mapová stopa z fľaše sa zobrazuje v informačnom texte mapy; zatiaľ nejde o navigačnú trasu ani odkrytie neobjavených landmarkov.
 - [x] Mapa má dotykové zatvorenie, prístupné aria-expanded a klávesu Escape; doplnené automatické testy kreslenia a markerov.
 - [x] Portrait rozloženie upravené, aby sa Dynamic Pill neprekrýval s potrebami, Moodles ani debug tlačidlom.
-- Automatické CI overenie: čaká na aktuálny workflow Node.js 24.
+- Automatické CI overenie: **141/141 testov úspešných**, 0 zlyhaní, Node.js 24 (run `49842736298`). Pages deploy na tomto pokuse zlyhal pri načítaní metadata artefaktu; ďalší deploy workflow bol spustený a čaká na výsledok.
 - Android vizuálna a dotyková akceptácia: čaká na fyzický test.
