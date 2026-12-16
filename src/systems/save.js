@@ -3,7 +3,7 @@ import { createInventory, ITEM_DATA } from "./inventory.js";
 import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 9;
+const SAVE_VERSION = 10;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -88,6 +88,7 @@ function normalizeBuildings(value) {
     Number.isSafeInteger(piece.rotation) && piece.rotation >= 0 && piece.rotation <= 3
   ).slice(0, 4000).map((piece) => ({
     id: piece.id, type: piece.type, x: piece.x, y: piece.y, rotation: piece.rotation,
+    ...(["foundation", "wall"].includes(piece.type) ? { upgradeLevel: piece.upgradeLevel === 2 ? 2 : 1 } : {}),
     ...(piece.type === "door" ? { open: piece.open === true } : {}),
     ...(piece.type === "chest" ? {
       storage: (() => {
@@ -154,7 +155,7 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, 3, 4, 5, 6, 7, 8, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, 4, 5, 6, 7, 8, 9, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
