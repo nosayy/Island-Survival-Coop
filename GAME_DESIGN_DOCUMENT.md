@@ -158,3 +158,69 @@ Zvieratá majú **zorný uhol (kužeľ dohľadu), sluchový kruh a čuch (reaguj
 * **Míľnik 4 (Rybolov, Plytké potápanie & Tech-ostrovy):** Udica, potápanie pri vrakoch, Tech-ostrovy s mecha-zvieratami (*Scan-Hound, Iron-Boar, Stalker-Raptor*) a pokročilý crafting (elektrina, EMP zbrane).
 * **Míľnik 5 (Ponorka & Podmorský svet):** Stavba ponorky, hlbinná mapa so sonarom a reflektormi, podmorské kryštály, Leviatani a finálny komunikačný maják.
 * **Míľnik 6 (Online Co-op & Optimalizácia):** Prepojenie 2 hráčov cez PeerJS, synchronizácia plte a ponorky, finálne ladenie výkonu na mobile.
+
+---
+
+## 10. Doplnenie dizajnu: Evolúcia plavidla a detailné mobilné UI
+
+Toto doplnenie spresňuje postupný vývoj jedného plavidla. Plť sa pri postupe nezahadzuje, ale rozširuje a spevňuje na vode alebo v lodenici.
+
+### 10.1 Hull Upgrade System
+
+**Tier 1 — Provizórna plť (2×2 až 3×3 brvná)**
+- Materiál: naplavené drevo, liany a kokosové vlákna.
+- Výbava: pádlo, jedna debna, malé ohnisko na kameni.
+- Limit: vnútorné more Ring 1; silná búrka ju môže poškodiť a žralok môže odhryznúť okrajové brvno.
+
+**Tier 2 — Vystužený katamarán / plachetnica (3×4)**
+- Materiál: tvrdé drevo, železné klince a spracovaná koža/plátno na plachtu.
+- Výbava: kormidlové koleso, otočná plachta s ukazovateľom vetra, kotva, zberač dažďa, sušiak na ryby a držiak harpúny.
+- Schopnosť: plavba otvoreným morom Ring 2 a lepšie prerážanie menších vĺn.
+
+**Tier 3 — Expedičná motorová loď (4×6)**
+- Materiál: oceľové/titánové pláty z Tech-ostrovov; motor na biopalivo z rias/tuku alebo batérie.
+- Výbava: diaľkový reflektor; uzavretá kajuta s priehľadnou strechou, posteľou ako mobilným respawn bodom, pracovným stolom, chladničkou a nabíjačkou.
+- Zadný dok/žeriav: ukotvenie a spúšťanie mini-ponorky nad hlbinnou priekopou.
+- Obrana: bočné elektrické pulzné cievky odplašujúce žraloky a hlbinné monštrá.
+
+### 10.2 Mobilný HUD a ovládanie
+
+- Ľavý horný roh: portrét a štyri oblúkové ukazovatele HP, stamina, hlad a smäd.
+- Dynamické Zomboid Moodles sa zobrazujú iba pri probléme: krvácanie, zima, preťaženie alebo stealth.
+- Pravý horný roh: kruhový kompas, smer vetra, deň/noc, batoh s váhou a tlačidlo stavby.
+- Plávajúci joystick sa objaví pod prstom; dvojité ťuknutie a podržanie aktivuje šprint.
+- Spodný hotbar obsahuje štyri veľké sloty; potiahnutie slotu nahor okamžite použije predmet.
+- Tri pravé akčné ovládače: kontextová akcia 80×80 px (podržanie = silný útok/mierenie), stealth a úskok.
+- Vizuálny zvukový radar na okraji obrazovky: červená pre predátora, biela pre kroky srny/plachej zveri a modrá pre rybu.
+- Haptická odozva pri zásahu sekerou, napnutí luku, nebezpečenstve v tme a náraze lode; funkcia rešpektuje podporu a nastavenie zariadenia.
+
+### 10.3 One-Tap Smart Inventory
+
+- Rozdelenie obrazovky 50/50: okolie/truhlica/úlovok a batoh hráča.
+- Veľké karty zobrazujú ikonu, názov, hmotnosť a čerstvosť/trvanlivosť.
+- Presun predmetu jedným ťuknutím a akcia „Zobrať užitočné“.
+- Po výbere karty sa zobrazia tri kontextové akcie podľa predmetu (napr. Zjesť, Položiť ako návnadu, Presunúť).
+- Drag-and-drop nie je povinný ani základný spôsob ovládania.
+
+### 10.4 Smart Crafting a Ghost Placement
+
+- Kategórie receptov: Nástroje, Zbrane, Stavba & Loď, Prežitie & Tech.
+- Recepty, na ktoré sú suroviny dostupné, sa zobrazujú navrchu a sú zvýraznené zelenou.
+- Pri pracovnom stole na základni alebo lodi môže crafting čerpať suroviny z otvorených truhlíc v dosahu.
+- Ghost Placement zobrazuje zelený alebo červený priesvitný náhľad konštrukcie; hráč ju potvrdí jedným ťuknutím.
+- Pri minimalizácii aplikácie sa singleplayer okamžite pozastaví a uloží.
+
+### 10.5 Aktualizovaná roadmapa — 7 míľnikov
+
+1. **M1:** štartovací ostrov, izometria, mobilný plávajúci joystick a tri akčné tlačidlá, FOV, vizuálny radar zvuku, zber naplavenín, hlad/smäd/teplota, One-Tap inventár a crafting sekery, ohňa a plte 2×2.
+2. **M2:** Ghost Placement, steny/dvere/truhlice, priehľadné strechy, evolúcia plte na plachetnicu 3×4, príliv/odliv a generovanie ostrovov.
+3. **M3:** prírodné zvieratá, vietor a stealth, koža, sušiak, batoh, zranenia a RPG skilly.
+   - **Vsuvka A:** Goliath-Krab, Tieňový Leopard, hádzanie kameňov a maskovanie bahnom.
+4. **M4:** rybolov, plytké potápanie, vraky, elektrický úhor a počasie.
+5. **M5:** Tech-ostrovy a technologické monštrá; elektrina, solárne panely, motorová expedičná loď 4×6 a EMP zbrane.
+   - **Vsuvka B:** Volt-Weaver, Flare-Owl, Mimic-Turret a preprogramovaný Tech-pes.
+6. **M6:** mini-ponorka a žeriav na expedičnej lodi, podmorský svet, sonar, reflektory, kryštály a finálna komunikačná veža.
+   - **Vsuvka C:** dynamické vraky po búrke a boss Abyssal Leviathan.
+7. **M7:** online co-op pre dvoch hráčov cez PeerJS a finálna optimalizácia výkonu.
+
+Toto je cieľový dizajn. Žiadna z novo doplnených funkcií sa nepovažuje za implementovanú, kým ju nepotvrdí kód a príslušné testy.

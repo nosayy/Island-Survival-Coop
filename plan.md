@@ -89,13 +89,19 @@ Tento súbor je živý plán implementácie. Obsahuje kompletný rozsah hry, roz
 - [ ] Pravé kontextové tlačidlo mení akciu podľa situácie: Zobrať, Rúbať, Útok, Kormidlo, Potopiť sa.
 - [ ] Samostatné tlačidlo Stealth; v stealth režime zobraziť kužele dohľadu a hluku.
 - [ ] Tlačidlo Úskok (Dodge).
-- [ ] Spodný hotbar s 5 slotmi na rýchle prepínanie výbavy.
+- [ ] Spodný hotbar so 4 veľkými slotmi; potiahnutie slotu nahor okamžite použije predmet.
+- [ ] One-Tap Smart Inventory: rozdelenie 50/50, veľké karty, presun jedným ťuknutím, bez povinného drag-and-drop.
+- [ ] Smart Crafting: 4 kategórie, dostupné recepty navrchu a čerpanie surovín z otvorených truhlíc v dosahu pracovného stola.
+- [ ] Ghost Placement so zeleným/červeným náhľadom stavby a potvrdením jedným ťuknutím.
+- [ ] Vizuálny zvukový radar s farebným rozlíšením predátora, plachej zveri a rýb.
+- [ ] Voliteľná haptická odozva pri zásahoch, mierení, nebezpečenstve a nárazoch lode.
 - [ ] Inventár, crafting a všetky panely musia byť ovládateľné dotykom a čitateľné na mobilnom displeji.
 - [ ] Otestovať landscape aj portrait; cieľom je mobile-first ovládanie bez potreby PC.
+- [ ] Pri minimalizácii aplikácie okamžite pozastaviť singleplayer a uložiť svet.
 
 ## 7. Plť, základňa, more a podmorský svet
 
-- [ ] Prvá provizórna plť má rozmer 2×2.
+- [ ] Prvá provizórna plť má rozmer 2×2 až 3×3 a neskôr sa prestavuje na Tier 2 (3×4) a Tier 3 (4×6); plť sa nezahadzuje.
 - [ ] Modulárna plť je pohyblivý grid, po ktorom sa dá chodiť.
 - [ ] Spoločná plavba a obsluha plte: kormidlo + plachta/opravy.
 - [ ] Stavba základne: steny, dvere, truhlice.
@@ -103,10 +109,64 @@ Tento súbor je živý plán implementácie. Obsahuje kompletný rozsah hry, roz
 - [ ] Generovanie a cestovanie na susedné ostrovy.
 - [ ] Rybolov a plytké potápanie pri vrakoch.
 - [ ] Potápačská výstroj a prieskum hlbších oblastí.
-- [ ] Lodenica a výroba mini-ponorky.
+- [ ] Lodenica a výroba mini-ponorky; mini-ponorka sa kotví a spúšťa zadným žeriavom Tier 3 expedičnej lode.
 - [ ] Ponorka: sonar, reflektory, mechanické rameno a zbrane/EMP harpúny.
 - [ ] Podmorské kaňony, zatopené komplexy, hlbokomorské kryštály a dátové disky.
 - [ ] Finálna oprava centrálnej komunikačnej veže; následne možnosť pokračovať v nekonečnom co-op sandboxe.
+
+
+## 7A. Evolúcia plavidla — povinný Hull Upgrade System
+
+Plť sa nezahadzuje pri postupe do ďalšieho tieru. Hráč ju postupne rozširuje a spevňuje na vode alebo v lodenici.
+
+### Tier 1 — Provizórna plť (2×2 až 3×3)
+- [ ] Základ: naplavené drevo, liany a kokosové vlákna.
+- [ ] Výbava: pádlo, jedna debna a malé ohnisko na kameni.
+- [ ] Použitie: vnútorné more (Ring 1).
+- [ ] Riziká: silná búrka poškodzuje/rozoberá plť; žralok môže odhryznúť okrajové brvno.
+
+### Tier 2 — Vystužený katamarán / plachetnica (3×4)
+- [ ] Rozšírenie existujúcej plte o plaváky a vystuženie.
+- [ ] Materiály: tvrdé drevo, železné klince, spracovaná koža/plátno na plachtu.
+- [ ] Výbava: kormidlové koleso, otočná plachta s indikátorom vetra, kotva, zberač dažďa, sušiak na ryby a držiak harpúny.
+- [ ] Použitie: otvorené more (Ring 2), lepšie zvládanie menších vĺn.
+
+### Tier 3 — Expedičná motorová loď (4×6, kajuta a dok)
+- [ ] Evolúcia existujúcej lode pomocou oceľových/titánových plátov z Tech-ostrovov.
+- [ ] Pohon lodným motorom; palivo z biopaliva (riasy/tuk) alebo batérií.
+- [ ] Diaľkový reflektor.
+- [ ] Uzavretá kajuta s priehľadnou strechou, posteľou (mobilný respawn bod), pracovným stolom, chladničkou a nabíjačkou.
+- [ ] Zadný dok/žeriav na ukotvenie a spúšťanie mini-ponorky.
+- [ ] Bočné elektrické pulzné cievky na odplašenie žralokov a hlbinných monštier.
+
+Pravidlo progresie: predchádzajúci stupeň plavidla sa prestavuje na ďalší; nejde o tri nesúvisiace plavidlá, ktoré hráč musí zahodiť alebo nahradiť.
+
+## 7B. Podrobné mobilné UI, inventár a smart crafting
+
+### HUD a dotykové ovládanie
+- [ ] Ľavý horný roh: portrét so štyrmi oblúkovými ukazovateľmi HP, stamina, hlad a smäd.
+- [ ] Zomboid Moodles sa zobrazujú iba pri aktívnom probléme (napr. krvácanie, zima, preťaženie, stealth).
+- [ ] Pravý horný roh: kruhový kompas, smer vetra, deň/noc, tlačidlo batohu s aktuálnou váhou a tlačidlo stavby.
+- [ ] Plávajúci joystick sa objaví pod miestom dotyku; dvojité ťuknutie a podržanie aktivuje šprint.
+- [ ] Spodný hotbar má 4 veľké sloty; potiahnutie slotu nahor okamžite použije predmet.
+- [ ] Pravé palcové ovládanie: kontextová akcia 80×80 px, stealth prepínač a úskok.
+- [ ] Podržanie kontextovej akcie vykoná silný útok alebo mierenie lukom podľa výbavy.
+- [ ] Vizuálny zvukový radar na okraji obrazovky: červená = predátor, biela = kroky plachej zveri, modrá = ryba.
+- [ ] Haptická odozva pri zásahu, napnutí luku, nebezpečenstve v tme a náraze lode; musí byť voliteľná a rešpektovať podporu zariadenia.
+
+### One-Tap Smart Inventory
+- [ ] Obrazovka rozdelená 50/50: okolie/truhlica/úlovok a batoh hráča.
+- [ ] Veľké karty s ikonou, názvom, hmotnosťou a pásikom čerstvosti/trvanlivosti.
+- [ ] Jedno ťuknutie presunie predmet; samostatná akcia „Zobrať užitočné“.
+- [ ] Po výbere karty kontextová lišta ponúkne relevantné akcie, napr. Zjesť, Položiť ako návnadu, Presunúť.
+- [ ] Žiadny povinný drag-and-drop; všetky operácie musia byť ovládateľné jedným palcom.
+
+### Smart Crafting a Ghost Placement
+- [ ] Kategórie receptov: Nástroje, Zbrane, Stavba & Loď, Prežitie & Tech.
+- [ ] Recepty, na ktoré hráč má suroviny, sú vždy navrchu a vizuálne odlíšené.
+- [ ] Pri pracovnom stole na základni alebo lodi sa recepty môžu zásobovať z otvorených truhlíc v dosahu.
+- [ ] Ghost Placement zobrazí priesvitný zelený/červený náhľad konštrukcie; potvrdenie jedným ťuknutím.
+- [ ] Pri minimalizácii aplikácie sa singleplayer okamžite pozastaví a uloží; pri návrate pokračuje z uloženého stavu.
 
 ## 8. Online co-op – PeerJS
 
@@ -169,6 +229,9 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 ### M2 — Stavba, plť, príliv a ďalšie ostrovy
 - [ ] Steny, dvere, truhlice a priehľadnosť striech/stien pri pohľade zvnútra.
 - [ ] Plavba plťou po mori a chôdza po modulárnom plávajúcom gride.
+- [ ] Tier 1 plť: pádlo, debna, kamenné ohnisko; Ring 1; riziko búrky a žralokov.
+- [ ] Tier 2 katamarán/plachetnica: plaváky, kormidlo, otočná plachta, kotva, zberač dažďa, sušiak a harpúna; Ring 2.
+- [ ] Tier 3 expedičná loď: motor, kajuta, posteľ/respawn, stôl, chladnička, nabíjačka, reflektor, zadný dok/žeriav a obranné pulzné cievky.
 - [ ] Príliv a odliv podľa 12 herných hodín; zaplavovanie nízkych základní.
 - [ ] Generovanie susedných ostrovov a cestovanie medzi nimi.
 
@@ -244,6 +307,8 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 2. Overiť na Androide zber každého zdroja, dosah akcie a plný inventár.
 3. Overiť automatické ukladanie a obnovenie po návrate do hry.
 4. Po výsledkoch CI opraviť iba potvrdené problémy a znovu nasadiť.
+
+- Nový doplnený dizajn 2026-12-16: evolúcia plavidla Tier 1–3, 4-slotový hotbar, plávajúci joystick so šprintom, 50/50 One-Tap inventár, Smart Crafting, Ghost Placement, vizuálny zvukový radar a haptika sú zapísané ako požiadavky; implementácia zostáva nezaškrtnutá.
 
 ### Známe obmedzenia, ktoré nesmú byť vydávané za hotové
 - Reálny browser runtime a dotykové ovládanie ešte používateľ nezávisle nepotvrdil.
