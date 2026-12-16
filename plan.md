@@ -67,7 +67,7 @@ Kanonické číslovanie M2 sa obnovuje podľa schváleného dizajnu. Predchádza
 - [ ] Upraviť Ghost na cieľový Offset Ghost približne 2 dlaždice pred hráčom.
 - [ ] Umožniť pohyb hráča počas polohovania; oddeliť pohyb hráča od potvrdenia/rotácie stavebného dielu.
 - [ ] Zachovať dosah hráča, kontrolu terénu, materiálov, kolízií a červený/zelený náhľad.
-- [ ] Doplniť In-Place Upgrade existujúcich dielov bez zničenia a opätovného kladenia; definovať náklady, validáciu a zachovanie obsahu/ID.
+- [x] In-Place Upgrade drevených podláh a stien: podlaha 4 kamene, stena 3 kamene + 1 drevo; zachovanie ID/pozície/rotácie, dosah, ochrana pred opakovaním, vizuálne odlíšenie a Save/Load v10. Automatické testy doplnené; Android kontrola čaká.
 - [ ] Drag-to-build rady je sekundárna úloha až po stabilnom Offset Ghost a upgrade.
 
 **M2.2 — truhlice a skladovanie**
@@ -484,3 +484,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Validácia blokuje dvojité osadenie tej istej fyzickej hrany z opačných strán susedných dlaždíc.
 - [x] Regresné testy overujú zhodu susedných hrán, rozdielne hrany a zachovanie materiálov pri neplatnom pokuse.
 - [ ] Android kontrola napojenia stien a dverí v rohoch a medzi susednými podlahami zostáva otvorená.
+
+
+### M2.1 — spevnenie podláh a stien (Android)
+- [ ] Spevniť drevenú podlahu za 4 kamene bez zmeny ID, polohy a pôdorysu.
+- [ ] Spevniť stenu za 3 kamene + 1 drevo.
+- [ ] Overiť jasne odlišný sivý spevnený vzhľad.
+- [ ] Opakované spevnenie nespotrebuje suroviny; dvere, strechy a truhlice sa nedajú spevniť.
+- [ ] Po reload-e zostane úroveň spevnenia zachovaná.
