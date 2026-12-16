@@ -1332,3 +1332,15 @@ Táto stránka je izolovaný technický prototyp, nie súčasť bežného herné
 - [ ] GitHub screenshot workflow musí otvoriť Engine Lab, overiť canvas, zoom, drag kamery a neprítomnosť JS/console chýb.
 - [ ] Artifact musí obsahovať engine-lab-landscape.png a report bez chýb.
 - [ ] Automatický Chromium test nenahrádza fyzické Android FPS/GPU overenie.
+
+
+## Archipelago Engine Lab — Camera & Renderer precision pass
+Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
+- [ ] Pri zoome 0,5×, 1× a 2× zostávajú všetky dlaždice súvislé; nesmú sa objaviť škáry ani rozchádzajúce sa chunky.
+- [ ] Pri pomalom aj rýchlom pinchi zostáva rovnaký bod terénu pod stredom dvoch prstov.
+- [ ] Pri ťahaní jedným prstom sa kamera pohybuje prirodzene; v režime sledovania sa kamera plynulo vracia za hráčom s miernym predsadením.
+- [ ] Debug overlay ON: mriežka, súradnice, zvýraznená dlaždica pod prstom, viewport, chunky, červené pivoty a zelené hitboxy sú viditeľné a zodpovedajú polohe.
+- [ ] Debug overlay OFF: všetky debug kresby zmiznú a výkon sa vráti na bežný render.
+- [ ] Diagnostický panel ukazuje FPS, render operácie/entity, zoom, kameru a tile pod dotykom.
+- [ ] Overiť portrait aj landscape a porovnať FPS pri vypnutom/zapnutom overlayi; zaznamenať zariadenie a orientáciu.
+- Poznámka: CI/Chromium potvrdzuje matematiku a beh kódu, nie reálny GPU výkon ani stabilných 60 FPS na fyzickom Androide.

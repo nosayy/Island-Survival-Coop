@@ -106,3 +106,15 @@ Plánované moduly (zatiaľ nevznikli):
 ## 10. Aktuálne obmedzenia
 
 Prvý implementačný blok obsahuje iba core čas, event bus a projekciu. Neobsahuje renderer, fyziku, chunkovanie, editor ani multiplayer. Tieto funkcie sa nesmú prezentovať ako hotové.
+
+
+## 11. Engine Lab — kamera, render transform a diagnostika (2026-12-16)
+
+- Kamera pracuje s kontinuálnymi izometrickými súradnicami dlaždíc; projekcia world↔screen je súčasťou kamery a musí byť invertovateľná pri ľubovoľnom povolenom zoome a posune.
+- Camera position je stred v projektovaných world pixeloch; verejné `worldToScreen` a `screenToWorld` prijímajú/vracajú izometrické tile súradnice.
+- Pinch mení zoom okolo predchádzajúceho stredu gestá a následne presunie tento anchor na nový stred; tým sa zachová bod sveta pod prstami.
+- Všetky rozmery dlaždíc, výškové offsety a entity musia používať rovnaký zoom transform. Samotné posúvanie stredov bez škálovania geometrie je zakázané.
+- Canvas backing store používa DPR najviac 2; finálne vrcholy terénu sa snapujú na fyzickú pixelovú mriežku a povrchy majú 0,6 CSS px mikro-prekrytie.
+- Entity sa triedia podľa ground pivotu `worldX + worldY`, nikdy podľa stredu sprite obrázka. Kolízne tvary ostávajú samostatné dáta a debug overlay ich iba vizualizuje.
+- Debug overlay je opt-in; pri vypnutí sa nevykonáva kreslenie mriežky, hraníc chunkov, pivotov ani hitboxov.
+- Follow kamera používa exponenciálne lerp a predikciu smeru pohybu; free-pan gestá vypínajú follow režim.

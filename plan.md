@@ -845,3 +845,15 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Automaticky kontroluje inicializáciu Canvas, runtime/console chyby, reakciu zoom tlačidla, potiahnutie kamery a dostupnosť render/FPS metrík.
 - [x] Ukladá samostatný engine-lab-landscape.png; test nepredstiera fyzické Android GPU meranie.
 - [ ] Po úspešnom CI a deployi zostáva fyzické Android overenie plynulosti a kontinuity terénu.
+
+
+### Archipelago Engine Lab — Camera & Renderer precision pass (2026-12-16)
+- [x] Odstránená hlavná chyba zoomu: kamera a renderer teraz používajú rovnaký zoom aj pre geometriu dlaždíc, výškové steny a veľkosť entít; predtým sa menila iba poloha stredov dlaždíc.
+- [x] Kamera používa izometrické tile súradnice v API `worldToScreen` / `screenToWorld`; doplnená presná inverzia a `screenToTile`.
+- [x] Pinch zoom zachováva bod pod predchádzajúcim stredom prstov a presúva ho na nový stred; limity sú 0,5× až 2×.
+- [x] Free-pan jedným prstom; voliteľné follow s exponenciálnym lerp a look-ahead.
+- [x] DPR dynamicky obmedzené na 2; terénne vrcholy sa snapujú na fyzické pixely a povrch má 0,6 px mikro-prekrytie.
+- [x] Z-sort render entít vychádza z ground pivotu `worldX + worldY`; doplnené kolízne dáta pre debug zobrazenie.
+- [x] Pridaný prepínateľný debug overlay: izometrická mriežka a súradnice pri dotyku, aktívna bunka, viewport a hranice chunkov, pivot krížiky a zelené hitboxy.
+- [x] Diagnostika zobrazuje FPS, render operácie, viditeľné entity/celok, zoom, kameru a dlaždicu pod dotykom.
+- [ ] CI, automatické screenshoty a deploy musia potvrdiť tento commit; Android FPS a vizuálna presnosť zostávajú fyzickým testom.
