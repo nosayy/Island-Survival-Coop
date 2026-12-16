@@ -844,3 +844,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] V okolí štartu pozbierať 3 liany a 4 vlákna; skontrolovať ich samostatné počty v batohu.
 - [ ] Overiť, že recept plte vyžaduje 5 naplavených driev + 3 liany + 4 vlákna a obyčajné drevo ho nenahradí.
 - [ ] Vyrobiť plť; skontrolovať odpočítanie presných surovín a zachovanie 8 kg limitu.
+
+
+### M1 — nová počiatočná nosnosť 16 kg
+- [ ] Nová hra zobrazuje v batohu 0 / 16 kg.
+- [ ] Zbierať suroviny až nad pôvodných 8 kg; hra nesmie odmietnuť predmet, pokiaľ celková hmotnosť neprekročí 16 kg.
+- [ ] Vyrobiť plť s hmotnosťou 8 kg bez nutnosti odložiť celú výbavu.
+- [ ] Uložiť a znovu načítať hru; kapacita zostane 16 kg.
+- [ ] Starší save s kapacitou 8 kg sa po načítaní povýši na 16 kg a zachová obsah batohu.
