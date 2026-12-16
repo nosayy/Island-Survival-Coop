@@ -311,6 +311,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [~] Zabudnutý kufor s jednorazovou zásobou; pri plnom batohu zostane korisť dostupná.
 - [x] Nové typy landmarkov sú zahrnuté do validácie ID pri Save/Load.
 - [x] Automatické testy doplnené pre deterministické rozmiestnenie, odmeny, plný batoh a mapovú stopu.
+- [x] Výber kontextového cieľa uprednostňuje najbližší nepreskúmaný landmark; už preskúmaný bod tak neblokuje dostupnú korisť vedľa neho. Regresný test pokrýva aj fallback, keď sú všetky blízke body dokončené.
 - Android vizuálna a dotyková kontrola zostáva otvorená; M1-C sa nepovažuje za fyzicky potvrdený.
 
 
