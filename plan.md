@@ -302,10 +302,9 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - Nový blok inventára: validácia kladných celých množstiev, kapacity, ID predmetov a atomického odoberania; doplnené regresné testy.
 - Commit `9dcadc1` doplnil špecifikáciu evolúcie plavidla a mobilného UX do oboch dokumentácií.
 - Nový blok zberu: interakcia presunutá do `src/systems/foraging.js`; doplnených 7 regresných testov pre dosah, prioritu najbližšieho zdroja, plný inventár a bezpečné spracovanie množstva.
-- Nový blok mobilného ovládania: 5-slotový HUD zjednotený na 4 sloty; joystick má analógovú rýchlosť a dvojklikový šprint, pridaný úskok s kolíziami a cooldownom; doplnené 3 testy pohybových výpočtov.
-- Automatické M1 testy na GitHub Actions: úspešné na commite `ac371f1`; testy kolízneho pohybu v commite `9e0da64` čakajú na nový beh.
-- GitHub Pages deploy na commite `ac371f1`: úspešný.
-- GitHub Pages deploy na tomto commite: úspešný.
+- Nový blok mobilného ovládania: 5-slotový HUD zjednotený na 4 sloty; joystick má analógovú rýchlosť a dvojklikový šprint, pridaný úskok s kolíziami a cooldownom; doplnené 3 testy pohybových výpočtov. Opravená normalizácia smeru joysticku pred škálovaním rýchlosti.
+- GitHub Actions `M1 core checks` na commite `8e29fb2`: úspešné, 29 testov / 29 pass / 0 fail, Node.js 24.22.3 (run `49712736994`).
+- GitHub Pages deploy na commite `8e29fb2`: úspešný (run `49712737079`).
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ### Najbližšie presné úlohy
@@ -314,7 +313,7 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 3. Overiť automatické ukladanie a obnovenie po návrate do hry.
 4. Po výsledkoch CI opraviť iba potvrdené problémy a znovu nasadiť.
 
-- Nový doplnený dizajn 2026-12-16: evolúcia plavidla Tier 1–3, 4-slotový hotbar, plávajúci joystick so šprintom, 50/50 One-Tap inventár, Smart Crafting, Ghost Placement, vizuálny zvukový radar a haptika sú zapísané ako požiadavky; implementácia zostáva nezaškrtnutá.
+- Doplnený dizajn 2026-12-16: evolúcia plavidla Tier 1–3, One-Tap inventár, Smart Crafting, Ghost Placement, vizuálny zvukový radar a haptika zostávajú požiadavkami bez implementácie. Štyri sloty hotbaru, analógový joystick, šprint a úskok sú implementované, ale čakajú na fyzické Android overenie.
 
 ### Známe obmedzenia, ktoré nesmú byť vydávané za hotové
 - Reálny browser runtime a dotykové ovládanie (vrátane dvojitého ťuknutia, šprintu a úskoku) ešte používateľ nezávisle nepotvrdil.
