@@ -678,12 +678,12 @@ window.addEventListener("pageshow", () => {
 });
 
 const hudToggle = document.querySelector("#hud-toggle");
-hudToggle.addEventListener("click", () => {
-  toggleHudVisibility(document.body, hudToggle);
-});
-
 const radialToggle = document.querySelector("#radial-toggle");
 const radialMenu = document.querySelector("#radial-menu");
+hudToggle.addEventListener("click", () => {
+  const hidden = toggleHudVisibility(document.body, hudToggle);
+  if (hidden) setRadialMenuOpen(radialMenu, radialToggle, false);
+});
 radialToggle.addEventListener("click", () => {
   setRadialMenuOpen(radialMenu, radialToggle, radialMenu.hidden);
 });
