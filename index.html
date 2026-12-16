@@ -57,16 +57,22 @@
       <button type="button" data-debug-action="teleport">Teleport na štart ostrova</button>
       <p id="tutorial-metrics" class="debug-metrics">Aktívny čas: 00:00 · Časy míľnikov sa zaznamenajú počas hrania.</p>
     </section>
-    <section id="build-panel" class="build-panel" hidden aria-label="Stavebný režim">
-      <header><b>STAVBA ZÁKLADNE</b><button id="build-exit" type="button">Hotovo ✕</button></header>
-      <div class="build-options">
-        <button type="button" data-building-type="foundation" class="selected">Podlaha · 4 drevo</button>
-        <button type="button" data-building-type="wall">Stena · 2 drevo</button>
-        <button type="button" data-building-type="door">Dvere · 3 drevo</button>
-        <button type="button" data-building-type="roof">Strecha · 3 drevo</button>
-        <button type="button" data-building-type="chest">Truhlica · 5 drevo</button>
+    <button id="build-done" class="build-done" type="button" hidden>✓ HOTOVO / ZAVRIEŤ STAVBU</button>
+    <div id="build-camera-tools" class="build-camera-tools" hidden aria-label="Ovládanie kamery stavby">
+      <button id="build-zoom-out" type="button" aria-label="Oddialiť">−</button>
+      <button id="build-zoom-in" type="button" aria-label="Priblížiť">+</button>
+    </div>
+    <section id="build-panel" class="build-panel" hidden aria-label="Katalóg stavby">
+      <nav id="build-categories" class="build-categories" aria-label="Kategórie stavby"></nav>
+      <div id="build-cards" class="build-cards" aria-label="Dostupné stavebné diely"></div>
+      <div class="build-action-bar">
+        <span id="build-info" aria-live="polite">Vyber diel a ťukni na miesto na mape.</span>
+        <div class="build-actions">
+          <button id="build-place" class="build-action-place" type="button" disabled>✓ POSTAVIŤ</button>
+          <button id="build-rotate" type="button" aria-label="Otočiť o 90 stupňov">↻ OTOČIŤ</button>
+          <button id="build-demolish" type="button" disabled>🗑 ZBÚRAŤ / VYLEPŠIŤ</button>
+        </div>
       </div>
-      <div class="build-footer"><span id="build-info">Vyber miesto na stavbu.</span><button id="build-rotate" type="button">Otočiť ↻</button><button id="build-line" type="button" aria-pressed="false">Rad: VYP</button><button id="build-upgrade" type="button" aria-pressed="false">Spevniť</button><button id="build-place" type="button" disabled>POSTAVIŤ</button></div>
     </section>
     <div id="moodles" class="moodles" hidden aria-label="Varovania stavu postavy"></div>
     <section class="needs" aria-label="Stav postavy">
