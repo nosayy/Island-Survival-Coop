@@ -5,20 +5,23 @@
 ### Overené dokončené
 - [x] Základná HTML5 Canvas hra s ES modulmi.
 - [x] Procedurálne generovaný izometrický štartovací ostrov.
-- [x] Pohyb joystickom a klávesnicou.
-- [x] Zber dreva, kameňa, kokosov a vlákna.
-- [x] Inventár s hmotnostným limitom a základné recepty.
+- [x] Pohyb joystickom a klávesnicou (implementované; mobilný runtime test čaká).
+- [x] Zber dreva, kameňa, kokosov a vlákna (implementované; mobilný runtime test čaká).
+- [x] Inventár s hmotnostným limitom 8 kg a základné recepty.
 - [x] Lokálne uloženie postavy, inventára, ostrova a zozbieraných zdrojov.
-- [x] GitHub Pages workflow: posledný deployment prešiel úspešne.
 - [x] Herný cyklus 20 minút: 10 minút deň a 10 minút noc; čas sa ukladá a obnovuje.
-- [x] Plynulé stmavnutie pri súmraku a rozjasnenie pri svitaní.
+- [x] Opravené poradie súmraku a svitania: noc sa plynulo začína okolo 18:00 a končí okolo 06:00.
+- [x] Kontrola pevniny používa predpočítanú množinu dlaždíc namiesto lineárneho prehľadávania ostrova v každom frame.
+- [x] Automatizované základné testy M1: deterministický ostrov, spawn/pevnina, crafting plte, neúspešný crafting a denný/nočný cyklus.
+- [x] GitHub Actions kontrola používa Node.js 24.
+- [x] GitHub Pages deployment prešiel úspešne na commite 0ee68a5.
 
 ### Zostáva v M1 — podľa priority
 - [ ] Otestovať pohyb a kolízie na reálnom Android zariadení vrátane okrajov ostrova.
-- [ ] Otestovať zber všetkých zdrojov a správanie pri plnom inventári.
-- [x] Nosnosť bez batohu ostáva 8 kg podľa GDD; recept plte je upravený tak, aby sa zmestil do limitu a výsledná plť neprekročila nosnosť.
+- [ ] Otestovať zber všetkých zdrojov a správanie pri plnom inventári na mobile.
 - [ ] Overiť obnovenie uloženia po obnovení stránky a po zatvorení prehliadača.
 - [ ] Skontrolovať čitateľnosť HUD a ovládania v mobilnom landscape aj portrait.
+- [ ] Overiť automatizované testy v GitHub Actions na novom commite.
 
 ### Neskôr, až po dokončení M1
 - M2: stavba základne a plť.
@@ -30,8 +33,8 @@
 
 ## Známe technické obmedzenia
 - Reálny browser runtime a dotykové ovládanie ešte neboli nezávisle overené na zariadení používateľa.
-- [x] Pôvodný GAME_DESIGN_DOCUMENT.md bol obnovený priamo z používateľom dodaného dokumentu.
-- Kolízie momentálne kontrolujú prítomnosť dlaždice podľa zaokrúhlených súradníc; správanie na hranách ostrova potrebuje mobilný test.
+- Kolízie používajú zaokrúhlenú pozíciu na dlaždicu; presný pocit pri prechode hraníc treba overiť na mobile.
+- Save súbor má jednoduché spracovanie JSON; odolnosť voči poškodeniu dát a automatické ukladanie zostávajú samostatnou úlohou.
 
 ## Posledná aktualizácia
-- 2026-12-16: opravený 20-minútový denný/nočný cyklus, zobrazenie herných hodín a uloženie času do save dát.
+- 2026-12-16: opravený smer súmraku/svitania, zrýchlené zisťovanie pevniny cez Set, pridaných 5 automatizovaných Node testov a CI workflow na Node.js 24.

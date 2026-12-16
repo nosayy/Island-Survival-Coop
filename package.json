@@ -1,0 +1,8 @@
+{
+  "name": "archipelago-survival",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -6,18 +6,25 @@ const COLORS = {
   rock: "#777d70"
 };
 
-function getNightOpacity(worldTime) {
-  const cycleSeconds = worldTime % 1200;
+export function getNightOpacity(worldTime) {
+  const cycleSeconds = ((worldTime % 1200) + 1200) % 1200;
   const transitionSeconds = 45;
   const maximumOpacity = 0.48;
 
+  // Dawn: darkness fades out during the first 45 seconds of the new day.
+  if (cycleSeconds < transitionSeconds) {
+    return maximumOpacity * (1 - cycleSeconds / transitionSeconds);
+  }
+
+  // Full daylight between dawn and dusk.
+  if (cycleSeconds < 600 - transitionSeconds) return 0;
+
+  // Dusk: darkness fades in during the final 45 seconds of daytime.
   if (cycleSeconds < 600) {
-    if (cycleSeconds < 600 - transitionSeconds) return 0;
-    return ((cycleSeconds - (600 - transitionSeconds)) / transitionSeconds) * maximumOpacity;
+    return maximumOpacity * ((cycleSeconds - (600 - transitionSeconds)) / transitionSeconds);
   }
-  if (cycleSeconds < 600 + transitionSeconds) {
-    return (1 - (cycleSeconds - 600) / transitionSeconds) * maximumOpacity;
-  }
+
+  // Full night lasts until the next dawn.
   return maximumOpacity;
 }
 
