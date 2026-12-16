@@ -11,7 +11,7 @@ import { getMovementIntent, getMovementSpeed, getDodgeStep } from "./systems/mov
 import { craft } from "./systems/crafting.js";
 import { saveGame, loadGame } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
-import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
+import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialStatus, getTutorialMetrics } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
 import { getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
@@ -375,12 +375,30 @@ function updateTutorialUI() {
   message.textContent = status.title + " (" + status.step + "/" + status.total + ") · " + status.detail;
 }
 
+function formatElapsed(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "—";
+  const total = Math.floor(seconds);
+  return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+}
+
+function updateTutorialMetricsUI() {
+  const element = document.querySelector("#tutorial-metrics");
+  if (!element) return;
+  const metrics = getTutorialMetrics(state.tutorial);
+  const names = [["Sekera", "stone_axe"], ["Oštep", "spear"], ["Ohnisko", "campfire"], ["Plť", "raft"]];
+  const milestones = names.map(([label, id]) => label + ": " +
+    (Object.hasOwn(metrics.milestoneTimes, id) ? formatElapsed(metrics.milestoneTimes[id]) : "—"));
+  milestones.push("Spustenie plte: " + (metrics.raftLaunchedAt === null ? "—" : formatElapsed(metrics.raftLaunchedAt)));
+  element.textContent = "Aktívny čas: " + formatElapsed(metrics.elapsedSeconds) + " · " + milestones.join(" · ");
+}
+
 function handleCraftResult(result) {
   if (!result.ok) {
     toast(result.reason);
     return;
   }
-  const advanced = recordTutorialCraft(state.tutorial, result.item);
+  const advanced = recordTutorialCraft(state.tutorial, result.item, state.tutorial.elapsedSeconds);
+  updateTutorialMetricsUI();
   selectedInventoryItem = result.item;
   toast("Vyrobené: " + ITEM_DATA[result.item].name + " · predmet je vybraný, môžeš ho umiestniť alebo použiť.");
   if (advanced && getTutorialStatus(state.tutorial).complete) {
@@ -609,7 +627,9 @@ document.querySelector("#item-actions").addEventListener("click", (event) => {
     const result = placeInventoryObject(state, selectedInventoryItem);
     toast(result.ok ? (selectedInventoryItem === "raft" ? "Plť spustená pri brehu." : selectedInventoryItem === "crab_trap" ? "Krabia pasca umiestnená pri pobreží." : "Ohnisko rozložené.") : result.reason);
     if (result.ok) {
+      if (selectedInventoryItem === "raft") recordTutorialRaftLaunch(state.tutorial, state.tutorial.elapsedSeconds);
       selectedInventoryItem = state.inventory[selectedInventoryItem] > 0 ? selectedInventoryItem : null;
+      updateTutorialMetricsUI();
       saveSafely();
     }
   } else if (action === "drop") {
@@ -667,7 +687,10 @@ const debugPanel = document.querySelector("#debug-panel");
 const debugClose = document.querySelector("#debug-close");
 debugToggle.hidden = !debugEnabled;
 debugToggle.addEventListener("click", () => {
-  if (debugEnabled) debugPanel.hidden = !debugPanel.hidden;
+  if (debugEnabled) {
+    debugPanel.hidden = !debugPanel.hidden;
+    if (!debugPanel.hidden) updateTutorialMetricsUI();
+  }
 });
 debugClose.addEventListener("click", () => { debugPanel.hidden = true; });
 debugPanel.addEventListener("click", (event) => {
@@ -1004,7 +1027,9 @@ function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   state.worldTime += dt;
+  advanceTutorialTime(state.tutorial, dt);
   autosaveElapsed += dt;
+  if (debugEnabled && !debugPanel.hidden) updateTutorialMetricsUI();
 
   const { input, keys } = controls;
   const inventoryOpen = !document.querySelector("#inventory-screen").hidden;
