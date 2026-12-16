@@ -755,3 +755,10 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Ak je čo i len jeden diel neplatný alebo chýbajú materiály, potvrdenie radu je vypnuté.
 - [ ] Jedno potvrdenie postaví celý platný rad a odpočíta správny počet materiálov.
 - [ ] Po postavení sa dá režim radu vypnúť a samostatne postaviť jeden diel.
+
+
+### M2.1 — vizuál stavebných dielov (Android)
+- [ ] Skontroluj, či podlaha pôsobí ako hrubá drevená konštrukcia a či sú dosky dobre čitateľné.
+- [ ] Skontroluj stĺpiky, vrstvené dosky stien a či dvere správne ukazujú otvorený/zatvorený stav.
+- [ ] Skontroluj strechu z viacerých uhlov a jej spriehľadnenie pri postave.
+- [ ] Skontroluj prekrytie podlahy, stien, truhlice a strechy pri chôdzi okolo stavby.
