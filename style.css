@@ -24,3 +24,5 @@
 
 .action-button.has-target{background:#39785c;border-color:#b4efc7;box-shadow:0 0 0 2px #8bd5b044}
 .action-button:not(.has-target){background:#29434acb;border-color:#71858a}
+
+.message.tutorial-complete{border-color:#9bdab3;color:#d9f5e4;background:rgba(20,65,48,.94)}
