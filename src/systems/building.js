@@ -28,6 +28,30 @@ export function getOffsetBuildPosition(player, distance = 2) {
   };
 }
 
+export function getBuildLineTiles(start, end, maxTiles = 12) {
+  if (!start || !end || !Number.isFinite(start.x) || !Number.isFinite(start.y) ||
+      !Number.isFinite(end.x) || !Number.isFinite(end.y) ||
+      !Number.isSafeInteger(maxTiles) || maxTiles < 1 || maxTiles > 40) return [];
+  let x = Math.round(start.x);
+  let y = Math.round(start.y);
+  const targetX = Math.round(end.x);
+  const targetY = Math.round(end.y);
+  const dx = Math.abs(targetX - x);
+  const sx = x < targetX ? 1 : -1;
+  const dy = -Math.abs(targetY - y);
+  const sy = y < targetY ? 1 : -1;
+  let error = dx + dy;
+  const tiles = [];
+  while (tiles.length < maxTiles) {
+    tiles.push({ x, y });
+    if (x === targetX && y === targetY) break;
+    const doubled = 2 * error;
+    if (doubled >= dy) { error += dy; x += sx; }
+    if (doubled <= dx) { error += dx; y += sy; }
+  }
+  return tiles;
+}
+
 function cellBuildings(state, x, y) {
   return state.buildings.filter((piece) => piece.x === x && piece.y === y);
 }
