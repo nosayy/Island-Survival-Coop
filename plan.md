@@ -428,3 +428,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Automatický test overuje, že značka hráča zmení polohu po zmene súradníc.
 - Automatické CI overenie: **141/141 testov úspešných**, 0 zlyhaní, Node.js 24 (run `49843151141`, kód `c6914b6`). Pages deploy pre tento kód bol prerušený novším commitom; nasadenie aktuálneho `main` čaká na workflow `49843196244`.
 - Android kontrola plynulosti a spotreby batérie pri otvorenej mape: čaká na fyzický test.
+
+
+### M1-D — mapová stopa k skrytej skrýši (2026-12-16)
+- [x] Po prečítaní mapovej fľaše sa na mape zobrazí samostatný prerušovaný orientačný kruh na polohe skrytej skrýše.
+- [x] Kým skrýša nie je objavená, kruh neprezrádza jej vizuálny model ani odmenu; po objavení ho nahradí bežný marker objaveného landmarku.
+- [x] Text mapy vysvetľuje, že stopa označuje polohu skrytej zásobnej skrýše.
+- [x] Automatický test overuje zobrazenie stopy, jej súradnice a odstránenie po objavení skrýše.
+- Automatické CI overenie: čaká na aktuálny workflow Node.js 24.
+- Android kontrola čitateľnosti a pochopenia mapovej stopy: čaká na fyzický test.
