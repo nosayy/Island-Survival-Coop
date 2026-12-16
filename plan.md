@@ -460,3 +460,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Tlačidlo je vypnuté pri neplatnom náhľade a po položení sa náhľad aj validácia obnovia.
 - [x] Zachované sú serverovo nezávislé kontroly materiálov, dosahu, terénu a požadovanej podlahy.
 - [ ] Android akceptácia veľkosti tlačidla, presunu náhľadu a potvrdenia zostáva otvorená.
+
+
+### M2.1 — hromadné stavanie v rade
+- [x] Pridaný ohraničený Bresenhamov výber radu (max. 12 dlaždíc) s testami súvislosti a limitu.
+- [x] Režim Rad umožňuje potiahnuť po mape a zobraziť validáciu každého dielu.
+- [x] Celý rad sa potvrdí jedným tlačidlom; tlačidlo je aktívne len keď sú všetky diely platné a súčet materiálov postačuje.
+- [x] Renderer zobrazuje zelené/červené náhľady všetkých dielov radu.
+- [ ] Android akceptácia presného ťahania, náhľadu a potvrdenia zostáva otvorená.
