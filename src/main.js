@@ -34,7 +34,7 @@ const state = {
   tutorial: saved?.tutorial ?? createTutorial()
 };
 state.nextBuildingId = state.buildings.reduce((max, piece) => {
-  const match = /^building-(\\d+)$/.exec(piece.id);
+  const match = /^building-(\d+)$/.exec(piece.id);
   return match ? Math.max(max, Number(match[1]) + 1) : max;
 }, 1);
 state.nextPlacedObjectId = state.placedObjects.reduce((max, item) => {
