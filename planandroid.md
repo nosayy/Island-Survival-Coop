@@ -415,6 +415,16 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Nočné osvetlenie a čitateľnosť sveta sú prijateľné.
 
 ### M1-B: tutoriál, nástroje a pasca (po implementácii chýbajúcich funkcií)
+### M1-B: kamenná sekera — nová funkcia na otestovanie
+- [ ] Stromy sú vizuálne rozpoznateľné od naplaveného dreva na zemi.
+- [ ] Pri strome bez sekery kontextová akcia oznámi, že je potrebná kamenná sekera.
+- [ ] Po vyrobení/ získaní sekery sa pri strome zobrazí akcia VYRÚBAŤ STROM.
+- [ ] Vyrúbanie pridá presne 2 drevá.
+- [ ] Vyrúbaný strom zmizne a nedá sa získať druhýkrát.
+- [ ] Ak je batoh plný, strom zostane na mieste a drevo sa nestratí.
+- [ ] Po uložení a opätovnom načítaní zostane vyťažený strom vyťažený.
+- [ ] Akcia funguje dotykom v portrait aj landscape režime.
+
 - [ ] Tutoriál od začiatku po ukončenie trvá približne 2–3 minúty.
 - [ ] Prvá plť je pri bežnom hraní vyrobiteľná približne za 5–8 minút.
 - [ ] Kamenná sekera má funkčný účinok pri určených zdrojoch a správnu spätnú väzbu.
