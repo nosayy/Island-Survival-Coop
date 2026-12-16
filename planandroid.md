@@ -307,3 +307,16 @@ Príprava: spusti hru, vyrob plť a priblíž sa k nej; ovládanie kotvy je v in
 - Automatické CI: **115/115 úspešných**, run 49777759706.
 - GitHub Pages: deployment úspešný, run 49777759646.
 - Všetky položky vyššie zostávajú nezaškrtnuté až do osobného testu na Androide.
+
+
+### M2.6 — príprava obdĺžnikového trupu 3×4
+- [ ] Existujúca plť 2×2 a rozšírená 3×3 vyzerajú a pohybujú sa rovnako ako pred zmenou.
+- [ ] Pri testovacej plti 3×4 sa zobrazuje trup v správnom pomere, bez orezania pri okraji obrazovky.
+- [ ] Hráč zostáva v strede paluby počas plavby.
+- [ ] Plť 3×4 neprejde cez súš ani hranicu mapy.
+- [ ] Plť 3×4 rešpektuje všetkých 12 buniek vodného priestoru.
+- [ ] Vystupovanie funguje z celého obvodu obdĺžnikového trupu.
+- [ ] Save/Load zachová rozmery 3×4.
+- [ ] Staré uloženia s plťou 2×2 alebo 3×3 zostanú nezmenené.
+
+Poznámka: bežná hra zatiaľ nevyrába Tier 2. Test obdĺžnikového trupu je technická príprava; neobchádzaj chýbajúce materiálové a crafting závislosti.
