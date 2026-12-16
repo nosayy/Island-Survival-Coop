@@ -1,5 +1,5 @@
 const ICONS = Object.freeze({
-  foundation: "▱", wall: "▥", door: "▣", roof: "⌂", chest: "▤",
+  foundation: "▱", wall: "▥", door: "▣", window: "▣", roof: "⌂", chest: "▤", raft_log: "▱",
   campfire: "♨", crab_trap: "⌗", raft: "▰", drying_rack: "╫",
   water_collector: "♧", bed: "▰", rudder: "◢", sail: "△", anchor: "⚓",
   hut_2x2: "⌂", camp_corner: "♨", raft_2x2: "▰"
