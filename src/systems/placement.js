@@ -66,7 +66,8 @@ export function placeInventoryObject(state, type) {
     id: "placed-" + state.nextPlacedObjectId++,
     type,
     x: position.x,
-    y: position.y
+    y: position.y,
+    ...(type === "raft" ? { heading: { x: 1, y: 0 } } : {})
   };
   state.placedObjects.push(object);
   return { ok: true, object };
