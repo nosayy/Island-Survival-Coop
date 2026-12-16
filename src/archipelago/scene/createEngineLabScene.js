@@ -19,7 +19,9 @@ export function getTileCornerHeights(island, x, y) {
   ];
 }
 
-function hashDecoration(x,y,seed){let n=Math.imul(x^seed,0x45d9f3b);n=Math.imul(n^y,0x45d9f3b);n^=n>>>16;return (n>>>0)/4294967295}\n\nfunction seededShuffle(items, seed) {
+function hashDecoration(x,y,seed){let n=Math.imul(x^seed,0x45d9f3b);n=Math.imul(n^y,0x45d9f3b);n^=n>>>16;return (n>>>0)/4294967295}
+
+function seededShuffle(items, seed) {
   let state = seed >>> 0;
   for (let i = items.length - 1; i > 0; i -= 1) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;

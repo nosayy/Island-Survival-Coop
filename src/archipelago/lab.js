@@ -336,6 +336,9 @@ function draw(timestamp) {
     const visualPad = ["tree","palm","rock","bush","fern"].includes(entity.type) ? 48 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
     if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
+    else if (entity.type === "palm") renderer.drawPalm(screen.x, screen.y, entity.scale);
+    else if (entity.type === "bush") renderer.drawBush(screen.x, screen.y, entity.scale);
+    else if (entity.type === "fern") renderer.drawFern(screen.x, screen.y, entity.scale);
     else if (entity.type === "rock") renderer.drawRock(screen.x, screen.y, entity.scale);
     else if (entity.type === "test-entity") renderer.drawTestEntity(screen.x, screen.y, entity.phase);
     else if (entity.type === "wall") renderer.drawWall(screen.x, screen.y);
