@@ -457,3 +457,10 @@ Tento odsek zaznamenáva aktuálnu implementáciu, nie ďalšie rozšírenie cie
 - Mapa štartovacieho ostrova používa námorný atlasový vizuál; mapa súostrovia s ostrovmi, loďou a vzdialenými cieľmi ešte nie je implementovaná.
 - Dynamic Pill zobrazuje teplotu v °C mapovaním existujúcej tepelnej hodnoty 0–100; nejde ešte o simuláciu okolitej teploty a počasia.
 - Automatické overenie UI/crafting/mapa bloku na commite `c3ccb67`: 158/158 testov na Node.js 24; GitHub Pages deployment úspešný. Fyzické Android overenie zostáva otvorené.
+
+
+### 12.10 Presné náklady štartovacej plte — implementačné spresnenie (2026-12-16)
+- Prvá plť 2×2: **5 naplavených driev + 3 liany + 4 vlákna**.
+- Generátor štartovacieho ostrova garantuje päť naplavených driev na pláži a tri liany/štyri vlákna na blízkom teréne, aby recept nezávisel od náhodného spawnu.
+- Obyčajné drevo zostáva určené na kamennú sekeru, oštep, ohnisko a drevené stavby; nie je náhradou naplaveného dreva v recepte prvej plte.
+- Rozšírenie plte 2×2 → 3×3 si naďalej ponecháva samostatný náklad 4 naplavené drevá + 3 liany + 2 vlákna.
