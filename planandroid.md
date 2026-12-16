@@ -1133,3 +1133,12 @@ Pri každom vykonanom teste uviesť commit/verziu hry, zariadenie, orientáciu a
 - [x] Odstránená screen-space textúra vody, ktorá by sa nehýbala s kamerou.
 - [ ] Nový screenshot po commite `aa2f413`; pobrežie treba zachytiť osobitným záberom pred vizuálnym schválením.
 - [ ] Fyzické Android overenie stále čaká.
+
+
+## Oceán a pobrežná línia — druhý vizuálny prechod (2026-12-16)
+
+- [x] Screenshoty z commitu `aa2f413` otvorené; gradient oceánu je viditeľný na okrajoch portrait záberu.
+- [x] Browser report pre všetky štyri rozlíšenia/režimy má prázdne `errors` polia.
+- [x] Následný Pages deployment z commitu `a360db8` úspešne publikoval herný kód z `aa2f413`.
+- [x] Mierne zvýraznená pobrežná pena v `drawShoreline()`; iba renderovacia úprava.
+- [ ] Skontrolovať nové screenshoty po commite `1cc93d2`; Android zariadenie nie je fyzicky overené.
