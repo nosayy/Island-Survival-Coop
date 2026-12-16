@@ -1959,6 +1959,9 @@ test("isometric screen coordinates map back to the same build tile", () => {
 test("building catalog includes requested groups and explicitly marks unfinished mechanics", () => {
   assert.deepEqual(Object.keys(BUILD_CATALOG), ["base", "survival", "vessel", "templates"]);
   assert.ok(BUILD_CATALOG.base.some((entry) => entry.id === "door"));
+  assert.ok(BUILD_CATALOG.base.some((entry) => entry.id === "window" && entry.disabled));
+  assert.ok(BUILD_CATALOG.survival.some((entry) => entry.id === "chest" && !entry.disabled));
+  assert.ok(BUILD_CATALOG.vessel.some((entry) => entry.id === "anchor" && entry.disabled));
   assert.ok(BUILD_CATALOG.survival.some((entry) => entry.id === "water_collector" && entry.disabled));
   assert.ok(BUILD_CATALOG.vessel.some((entry) => entry.id === "sail" && entry.disabled));
 });
