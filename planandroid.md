@@ -555,3 +555,12 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Detaily terénu neprekážajú rozpoznaniu zdrojov ani landmarkov.
 - [ ] Pri dlhšom hraní nevzniká viditeľný pokles výkonu.
 - Všetky body zostávajú nezaškrtnuté do fyzickej Android kontroly.
+
+
+### M1-D — zberateľné zdroje a materiály (nová kontrola)
+- [ ] Všetky zdroje majú jednotný mäkký tieň pri kontakte so zemou.
+- [ ] Drevo je odlíšiteľné od naplaveného dreva aj pri menšom priblížení.
+- [ ] Kameň a kokos majú objemové svetlo/tieň a nestrácajú čitateľnosť na svetlom piesku.
+- [ ] Zdroje nevyzerajú ako ploché emoji alebo náhodné ikony položené na mape.
+- [ ] Zdroje sa vizuálne neprekrývajú s kontextovým tlačidlom a ich hitboxy sa nezmenili.
+- [ ] Pri pohybe kamery zostáva tieň priamo pod objektom.
