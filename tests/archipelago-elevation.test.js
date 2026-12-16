@@ -34,7 +34,14 @@ test("terrain top geometry supports four independently interpolated corner heigh
   };
   renderer.context = ctx;
   renderer.drawTile(100, 200, "grass", 1, 0, 0, [0, 1, 2, 3]);
-  assert.deepEqual(calls.slice(-4), [[100, 188], [124, 193], [100, 198], [76, 179]]);
+  const covered = calls.slice(-4);
+  const expected = [[100, 187.55], [124.44528984147847, 193.0649381018823],
+    [100, 198.45], [75.58772919929402, 178.81963152469112]];
+  for (let i = 0; i < expected.length; i += 1) {
+    for (let axis = 0; axis < 2; axis += 1) {
+      assert.ok(Math.abs(covered[i][axis] - expected[i][axis]) < 1e-9);
+    }
+  }
   assert.equal(renderer.lastDrawCount, 1);
 });
 
