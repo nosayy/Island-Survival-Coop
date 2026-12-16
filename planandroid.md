@@ -625,3 +625,10 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Pri výške displeja do 500 px sa hotbar neprekrýva s joystickom ani pravými akčnými tlačidlami.
 - [ ] V portrait režime na šírke 320–375 px sa čas, počasie a všetky horné tlačidlá zobrazia bez horizontálneho orezania.
 - [ ] Pri zalomení horného panelu sa HUD neprekrýva s ukazovateľmi potrieb ani debug tlačidlom.
+
+### M1-D — portrait HUD stabilizácia (nový Android test)
+- [ ] V portrait režime sa čas, počasie a tri horné tlačidlá zobrazujú v jednom riadku bez orezania pri šírke 320, 360 a 375 px.
+- [ ] Panel potrieb je pod horným stavovým panelom a neprekrýva ho.
+- [ ] Debug tlačidlo je vedľa panelu potrieb, neprekrýva ukazovatele a dá sa pohodlne stlačiť.
+- [ ] Otvorený debug panel neblokuje horné tlačidlá ani panel potrieb.
+- [ ] Safe-area inset hore nemení poradie ani nespôsobuje prekrytie prvkov.
