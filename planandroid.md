@@ -1213,3 +1213,29 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Hráč, truhlica a ohnisko sú zvnútra jasne viditeľné.
 - [ ] Po odchode od vchodu sa strecha plynulo obnoví.
 - [ ] Fyzické Android overenie zostáva povinné.
+
+
+### Game Feel — nové kontroly (2026-12-16)
+- [ ] Zber stromu zobrazí krátky zásahový impulz, drevené triesky a HP pás.
+- [ ] Zber kameňa zobrazí kamienky a odlišný zvuk úderu.
+- [ ] Strata zdravia zobrazí jemné červené okraje a miniatúrne zatrasenie kamery.
+- [ ] Pri nízkej teplote sa zobrazí jemná modrá námraza na okrajoch.
+- [ ] Pri chôdzi po mokrom piesku pri brehu zostávajú stopy, ktoré miznú.
+- [ ] Pohyb plte zanecháva rozširujúcu sa V-penovú brázdu.
+- [ ] Skontrolovať, že efekty neprekážajú HUD a nespôsobujú pokles FPS.
+
+### Zvuk — nové kontroly (2026-12-16)
+- [ ] Prvý dotyk odomkne Web Audio a prehrávanie funguje.
+- [ ] ZVUK/MUTE vypne a znovu zapne všetky zvuky.
+- [ ] Oceánsky šum je silnejší pri pobreží a slabší vo vnútrozemí.
+- [ ] Vietor, údery dreva/kameňa, stavba a búranie sú počuteľné a nie sú príliš hlasné.
+- [ ] Zvuk sa po prepnutí aplikácie na pozadie bezpečne pozastaví/obnoví bez chyby.
+- [ ] Fyzický Android test; Chromium screenshot nestačí.
+
+### X-ray interiéru — nové kontroly (2026-12-16)
+- [ ] Strecha zostáva nepriehľadná, keď hráč stojí vonku a dvere sú zatvorené.
+- [ ] Pri približovaní k otvorenému vchodu strecha plynulo mizne.
+- [ ] Po vstupe do miestnosti strecha dosiahne alpha 0.
+- [ ] Predné steny/dvere majú alpha 0.25, zadné steny zostávajú nepriehľadné.
+- [ ] Hráč, truhlica a ohnisko sú viditeľné vnútri.
+- [ ] Po odchode od vchodu sa strecha obnoví.
