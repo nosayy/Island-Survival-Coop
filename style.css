@@ -473,3 +473,45 @@
   outline: 2px solid #d8ffe5;
   outline-offset: 3px;
 }
+
+
+/* M1-D: optional clean-screen HUD mode; the restore control always stays visible. */
+.hud-toggle {
+  position: absolute;
+  z-index: 20;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 1px solid #83a89c;
+  border-radius: 12px;
+  background: #183b3beF;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  touch-action: manipulation;
+}
+.hud-toggle[aria-pressed="true"] {
+  background: #356e50;
+  border-color: #a6e2bf;
+}
+body.hud-hidden .topbar,
+body.hud-hidden .needs,
+body.hud-hidden .hotbar,
+body.hud-hidden .hotbar-use,
+body.hud-hidden .mobile-controls,
+body.hud-hidden .message,
+body.hud-hidden #debug-toggle,
+body.hud-hidden #debug-panel,
+body.hud-hidden #build-panel {
+  display: none !important;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .hud-toggle {
+    top: calc(4px + env(safe-area-inset-top, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
