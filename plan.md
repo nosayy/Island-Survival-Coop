@@ -270,3 +270,10 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [~] Android runtime testy plte zostávajú nezaškrtnuté a sú odložené na používateľa.
 - Ďalší presný krok: doladiť vodnú navigáciu podľa izometrických osí a otestovať prechod okolo pobrežia; potom dokončiť M2.3 a začať M2.4 — rozšírenie plte 2×2 na 3×3.
 - Súvisiace commity: `9f7581e` (fyzika 2×2 a nastupovanie/vystupovanie), `f76fb2b` (umiestnenie na 2×2 vode), `6e57aec` (render a pádlo), `871beba` a `5173481` (regresné testy), `f4e76d5` (zarovnanie izometrického stredu trupu), `0c87c59` (pracovný plán), `75fbd08` (Android testovací plán).
+
+
+## M2.3 — navigácia pozdĺž pobrežia
+- [x] Pri zablokovanom diagonálnom pohybe plť skúsi bezpečný pohyb po jednej osi a kĺže pozdĺž pobrežia.
+- [x] Prioritu osi volí podľa väčšej zložky vstupu; pri blokovaní oboch osí zostane stáť.
+- [x] Automatický regresný test overuje diagonálny náraz do ostrova a pokračovanie pozdĺž voľnej osi.
+- [~] Dotykové ovládanie a reálne obchádzanie pobrežia čaká na Android test.
