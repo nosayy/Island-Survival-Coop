@@ -234,7 +234,8 @@ try {
   await labPage.locator("#stress-toggle").click();
   await labPage.waitForTimeout(700);
   const stressStats = await labPage.locator("#stats").textContent();
-  if (!stressStats.includes("Grid: 500") || !stressStats.includes("Entity:") ||
+  const gridEntities = Number(stressStats.match(/Grid: (\\d+)/)?.[1] ?? 0);
+  if (gridEntities < 500 || !stressStats.includes("Entity:") ||
       !stressStats.includes("Update:") || !stressStats.includes("Render:")) {
     labErrors.push("Engine Lab 500-entity stress test did not populate the spatial grid and timing metrics.");
   }
