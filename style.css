@@ -410,3 +410,52 @@
   .needs { width: 112px; }
   .needs div { grid-template-columns: 34px 1fr; }
 }
+
+
+/* M1-D: keep the contextual action readable and tappable on compact screens. */
+.right-controls {
+  flex-shrink: 0;
+  align-items: flex-end;
+}
+.right-controls > button {
+  flex-shrink: 0;
+}
+.action-button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  line-height: 1.05;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.control-button,
+.action-button {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (max-width: 420px) {
+  .right-controls { gap: 4px; }
+  .action-button { font-size: 9px; }
+}
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 900px) {
+  .right-controls { gap: 5px; }
+  .right-controls > .action-button {
+    width: 68px;
+    min-width: 68px;
+    max-width: 68px;
+    height: 68px;
+    min-height: 68px;
+    max-height: 68px;
+    font-size: 8px;
+    padding: 3px;
+  }
+  .right-controls > .control-button {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+  }
+}
