@@ -11,7 +11,7 @@ import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPla
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./systems/tutorial.js";
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, resolveBuildingMovement } from "./systems/building.js";
+import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
@@ -103,6 +103,8 @@ function updateStorageUI() {
     sum + (Number.isSafeInteger(count) ? count : 0), 0
   );
   document.querySelector("#storage-capacity").textContent = total + " / 30 miest";
+  document.querySelector("#storage-deposit-all").disabled = !Object.keys(ITEM_DATA).some((id) => state.inventory[id] > 0) || total >= 30;
+  document.querySelector("#storage-withdraw-all").disabled = total < 1 || weightOf(state.inventory) >= state.inventory.capacity;
 }
 
 function openStorage(chest) {
@@ -333,24 +335,46 @@ document.querySelectorAll("[data-recipe]").forEach((button) => {
 
 document.querySelector("#storage-close").addEventListener("click", closeStorage);
 document.querySelector("#storage-screen").addEventListener("click", (event) => {
+  if (!activeStorage) return;
+  const depositAll = event.target.closest("#storage-deposit-all");
+  const withdrawAll = event.target.closest("#storage-withdraw-all");
   const deposit = event.target.closest("[data-storage-deposit]")?.dataset.storageDeposit;
   const withdraw = event.target.closest("[data-storage-withdraw]")?.dataset.storageWithdraw;
-  if (!activeStorage || (!deposit && !withdraw)) return;
-  const itemId = deposit || withdraw;
-  const result = deposit
-    ? transferToStorage(state, activeStorage, deposit)
-    : transferFromStorage(state, activeStorage, withdraw);
-  const messages = {
-    storage_full: "Truhlica je plná.",
-    inventory_full: "Batoh nemá dostatok voľného miesta.",
-    missing_item: "Tento predmet už nie je dostupný."
-  };
-  toast(result.ok
-    ? (deposit ? "Uložené: " : "Vybraté: ") + ITEM_DATA[itemId].name
-    : messages[result.reason] || "Presun predmetu sa nepodaril.");
+  if (!depositAll && !withdrawAll && !deposit && !withdraw) return;
+
+  let result;
+  let message = "";
+  if (depositAll) {
+    result = transferAllToStorage(state, activeStorage);
+    message = result.ok
+      ? "Uložené spolu: " + result.total + " ks."
+      : result.reason === "storage_full" ? "Truhlica je plná."
+      : "V batohu nie sú predmety na uloženie.";
+  } else if (withdrawAll) {
+    result = transferAllFromStorage(state, activeStorage);
+    message = result.ok
+      ? "Vybraté spolu: " + result.total + " ks."
+      : result.reason === "inventory_full" ? "V batohu nie je dostatok miesta."
+      : "Truhlica je prázdna.";
+  } else {
+    const itemId = deposit || withdraw;
+    result = deposit
+      ? transferToStorage(state, activeStorage, deposit)
+      : transferFromStorage(state, activeStorage, withdraw);
+    const messages = {
+      storage_full: "Truhlica je plná.",
+      inventory_full: "Batoh nemá dostatok voľného miesta.",
+      missing_item: "Tento predmet už nie je dostupný."
+    };
+    message = result.ok
+      ? (deposit ? "Uložené: " : "Vybraté: ") + ITEM_DATA[itemId].name
+      : messages[result.reason] || "Presun predmetu sa nepodaril.";
+  }
+
+  toast(message);
   updateStorageUI();
   updateInventoryUI();
-  saveSafely();
+  if (result.ok) saveSafely();
 });
 
 document.querySelector("#inventory-open").addEventListener("click", () => {
