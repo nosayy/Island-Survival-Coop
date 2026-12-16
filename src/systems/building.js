@@ -69,7 +69,8 @@ export function placeBuildingPiece(state, type, x, y, rotation = 0) {
     type,
     x: preview.x,
     y: preview.y,
-    rotation: preview.rotation
+    rotation: preview.rotation,
+    ...(type === "door" ? { open: false } : {})
   };
   state.buildings.push(piece);
   return { ok: true, piece };
@@ -89,14 +90,41 @@ function hasBlockingWall(buildings, fromX, fromY, toX, toY) {
   if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
   const edge = WALL_EDGE_FOR_STEP[dx + "," + dy];
   const opposite = (edge + 2) % 4;
-  return buildings.some((piece) => piece.type === "wall" && (
-    (piece.x === Math.round(fromX) && piece.y === Math.round(fromY) && piece.rotation === edge) ||
-    (piece.x === Math.round(toX) && piece.y === Math.round(toY) && piece.rotation === opposite)
-  ));
+  return buildings.some((piece) => {
+    const blocks = piece.type === "wall" || (piece.type === "door" && piece.open !== true);
+    return blocks && (
+      (piece.x === Math.round(fromX) && piece.y === Math.round(fromY) && piece.rotation === edge) ||
+      (piece.x === Math.round(toX) && piece.y === Math.round(toY) && piece.rotation === opposite)
+    );
+  });
 }
 
-// Keeps the existing coast-sliding movement while treating wall edges as solid.
-// Door pieces intentionally remain passable until door interaction is implemented.
+export function findNearbyDoor(state, range = 1.55) {
+  if (!state?.player || !Array.isArray(state.buildings) ||
+      !Number.isFinite(range) || range < 0) return null;
+  let nearest = null;
+  let nearestDistance = range;
+  for (const piece of state.buildings) {
+    if (piece.type !== "door") continue;
+    const distance = Math.hypot(piece.x - state.player.x, piece.y - state.player.y);
+    if (distance <= nearestDistance) {
+      nearest = piece;
+      nearestDistance = distance;
+    }
+  }
+  return nearest;
+}
+
+export function toggleBuildingDoor(state, door) {
+  if (!state || !Array.isArray(state.buildings) || !door ||
+      !state.buildings.includes(door) || door.type !== "door") {
+    return { ok: false, reason: "invalid_door" };
+  }
+  door.open = door.open !== true;
+  return { ok: true, open: door.open, door };
+}
+
+// Keeps coast sliding while closed walls and doors block their matching edge.
 export function resolveBuildingMovement(island, buildings, x, y, dx, dy) {
   const pieces = Array.isArray(buildings) ? buildings : [];
   let nextX = x;
