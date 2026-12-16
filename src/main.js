@@ -1,4 +1,4 @@
-import { createIsland, isLand } from "./world/islandGen.js";
+import { createIsland, isLand, resolveLandMovement } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
@@ -129,12 +129,15 @@ function frame(now) {
   }
 
   const speed = state.player.speed * (state.player.stealth ? 0.48 : 1);
-  const nextX = state.player.x + x * speed * dt;
-  const nextY = state.player.y + y * speed * dt;
-  if (isLand(state.island, nextX, nextY)) {
-    state.player.x = nextX;
-    state.player.y = nextY;
-  }
+  const movement = resolveLandMovement(
+    state.island,
+    state.player.x,
+    state.player.y,
+    x * speed * dt,
+    y * speed * dt
+  );
+  state.player.x = movement.x;
+  state.player.y = movement.y;
   if (length > 0.05) state.player.facing = { x, y };
 
   updateNeeds(state.player, dt);

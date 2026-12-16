@@ -42,3 +42,18 @@ export function createIsland(seed = 1847, size = 38) {
 export function isLand(island, x, y) {
   return island.landKeys.has(tileKey(Math.round(x), Math.round(y)));
 }
+
+// Resolve each axis separately so a blocked diagonal step can slide along the coast.
+export function resolveLandMovement(island, x, y, dx, dy) {
+  let nextX = x;
+  let nextY = y;
+
+  if (dx !== 0 && isLand(island, x + dx, y)) {
+    nextX = x + dx;
+  }
+  if (dy !== 0 && isLand(island, nextX, y + dy)) {
+    nextY = y + dy;
+  }
+
+  return { x: nextX, y: nextY };
+}

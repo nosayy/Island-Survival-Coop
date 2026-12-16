@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createIsland, isLand } from "../src/world/islandGen.js";
+import { createIsland, isLand, resolveLandMovement } from "../src/world/islandGen.js";
 import { createInventory, addItem, weightOf } from "../src/systems/inventory.js";
 import { craft } from "../src/systems/crafting.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
@@ -19,6 +19,26 @@ test("land lookup accepts the containing tile and rejects water", () => {
   const landTile = island.tiles[0];
   assert.equal(isLand(island, landTile.x + 0.2, landTile.y + 0.2), true);
   assert.equal(isLand(island, -100, -100), false);
+});
+
+test("movement slides along a blocked horizontal edge", () => {
+  const island = { landKeys: new Set(["1,1", "1,2"]) };
+  assert.deepEqual(resolveLandMovement(island, 1, 1, 1, 1), { x: 1, y: 2 });
+});
+
+test("movement slides along a blocked vertical edge", () => {
+  const island = { landKeys: new Set(["1,1", "2,1"]) };
+  assert.deepEqual(resolveLandMovement(island, 1, 1, 1, 1), { x: 2, y: 1 });
+});
+
+test("movement stops when both axes lead into water", () => {
+  const island = { landKeys: new Set(["1,1"]) };
+  assert.deepEqual(resolveLandMovement(island, 1, 1, 1, 1), { x: 1, y: 1 });
+});
+
+test("free diagonal movement advances on both axes", () => {
+  const island = { landKeys: new Set(["1,1", "2,1", "2,2"]) };
+  assert.deepEqual(resolveLandMovement(island, 1, 1, 1, 1), { x: 2, y: 2 });
 });
 
 test("raft crafting respects the 8 kg inventory limit", () => {
