@@ -686,3 +686,8 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Pri nízkej/vysokej teplote sa zobrazí správny indikátor chladu/prehriatia.
 - [ ] Upozornenia neprekrývajú potreby, horný panel, debug tlačidlo ani akčné ovládanie v portrait a landscape.
 - [ ] Skrytie HUD skryje aj Moodles a obnovenie HUD ich vráti podľa aktuálneho stavu postavy.
+
+
+### M1-D — výkon stavových upozornení (Android)
+- [ ] Pri bežnom hraní bez aktívnych upozornení HUD nebliká a nereaguje oneskorene.
+- [ ] Keď sa stav postavy zmení cez prah upozornenia, Moodles sa zobrazí/zmizne bez blikania.
