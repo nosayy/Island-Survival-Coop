@@ -2,7 +2,7 @@ import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
-import { toggleHudVisibility, setRadialMenuOpen } from "./ui/hud.js";
+import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel } from "./ui/hud.js";
 import { getActiveMoodles } from "./ui/moodles.js";
 import { drawIslandMap } from "./ui/islandMap.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
@@ -182,7 +182,7 @@ function updateContextActionUI() {
   lastContextTargetKey = key;
   updateRaftUpgradeUI(activeRaft || nearbyRaft);
   const button = document.querySelector("#action");
-  button.textContent = activeRaft ? "VYSTÚPIŤ"
+  setContextActionLabel(button, activeRaft ? "VYSTÚPIŤ"
     : nearbyRaft ? "NASTÚPIŤ NA PLŤ"
     : trap ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
     : door ? (door.open === true ? "ZATVORIŤ DVERE" : "OTVORIŤ DVERE")
@@ -190,7 +190,7 @@ function updateContextActionUI() {
     : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : landmark.type === "cache" ? "VYKOPAŤ SKRÝŠU" : landmark.type === "cave" ? "PRESKÚMAŤ JASKYŇU" : landmark.type === "map_bottle" ? "OTVORIŤ FĽAŠU" : landmark.type === "suitcase" ? "OTVORIŤ KUFOR" : "PREHĽADAŤ VRAK")
     : target ? (target.requiresTool === "stone_axe"
       ? (state.inventory.stone_axe > 0 ? "VYRÚBAŤ STROM" : "CHÝBA SEKERA")
-      : "ZOBRAŤ") : "HĽADAŤ";
+      : "ZOBRAŤ") : "HĽADAŤ");
   button.classList.toggle("has-target", Boolean(activeRaft || nearbyRaft || target || trap || door || chest || (landmark && !landmarkLooted)));
   button.setAttribute("aria-label", activeRaft ? "Vystúpiť z plte na blízky breh"
     : nearbyRaft ? "Nastúpiť na plť"
