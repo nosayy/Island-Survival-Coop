@@ -129,7 +129,7 @@ Tento súbor je živý plán implementácie. Obsahuje kompletný rozsah hry, roz
 - [x] Viewport culling v renderer-i.
 - [ ] Offscreen Canvas cache terénu.
 - [ ] Samostatný lighting/FOV systém.
-- [ ] Stabilný save/load vrátane kontroly poškodených alebo nekompatibilných dát.
+- [x] Save/load v1 normalizuje poškodené polia a odmieta poškodený alebo nepodporovaný JSON formát; automatické ukladanie každých 15 sekúnd, pri skrytí stránky a pri opustení stránky.
 - [ ] Cieľ výkonu 60 FPS na mobilných zariadeniach; merať výkon na reálnom Androide.
 - [x] GitHub Actions automatické M1 testy používajú Node.js 24.
 - [x] GitHub Pages deployment je nakonfigurovaný; úspešné nasadenie bolo potvrdené na commite 3407f5a.
@@ -157,7 +157,9 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 - [ ] Dokončiť a otestovať FOV.
 - [ ] Doplniť/overiť všetky požadované akčné tlačidlá na mobile.
 - [ ] Overiť kolízie, hranice ostrova, zber a plný inventár na Android zariadení.
-- [ ] Overiť save/load po obnovení stránky a zatvorení prehliadača.
+- [x] Ovládanie: zachytenie pointeru pri akčnom tlačidle, korektné uvoľnenie pri zrušení/strate pointer capture a vyčistenie kláves pri strate fokusu.
+- [x] Automatické testy save/load: round-trip pozície, inventára, seed, zozbieraných zdrojov a času; poškodený/nepodporovaný save; normalizácia poškodených polí; zlyhanie úložiska.
+- [ ] Používateľsky overiť save/load po obnovení stránky a zatvorení prehliadača.
 - [ ] Overiť HUD v landscape/portrait a stabilitu bez pádu na mobile.
 
 ### M2 — Stavba, plť, príliv a ďalšie ostrovy
@@ -225,15 +227,17 @@ Poradie zachováva pôvodnú špecifikáciu vrátane rozširujúcich vsuviek:
 
 ### Posledné overené zmeny
 - Commit `3407f5afc4b06fc24373833a45b95b89d78123bb`: oprava nočného cyklu/súmraku, rýchlejšia kontrola pevniny cez `Set`, 5 automatických testov jadra a CI na Node.js 24.
-- Automatické M1 testy na GitHub Actions: úspešné.
+- Commit `1667506779e0c46477f159b96c80560cdb16384f`: bezpečnejšie save/load, automatické ukladanie po 15 sekundách a pri opustení/skrytí stránky, odolnejšie pointer ovládanie a 4 nové testy ukladania.
+- Automatické M1 testy na GitHub Actions: predchádzajúci beh úspešný; nový beh po commite `1667506` čaká na výsledok.
+- Lokálne/CI testy ukladania v tomto commite: pridané 4 testovacie prípady; výsledok GitHub Actions zatiaľ neoverený.
 - GitHub Pages deploy na tomto commite: úspešný.
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ### Najbližšie presné úlohy
-1. Android test pohybu: voľný pohyb po ostrove, pobrežie, okraje mapy a blokovanie pohybu vo vode.
-2. Android test zberu: každý typ suroviny, dosah interakcie, opakované kliknutie a plný inventár bez straty predmetov.
-3. Android test uloženia: obnoviť stránku a znovu otvoriť hru; overiť pozíciu, čas, inventár a zozbierané zdroje.
-4. Opraviť iba potvrdené problémy, spustiť automatické testy a znovu nasadiť.
+1. Overiť na Androide pohyb, pobrežie, okraje ostrova a blokovanie vody.
+2. Overiť na Androide zber každého zdroja, dosah akcie a plný inventár.
+3. Overiť automatické ukladanie a obnovenie po návrate do hry.
+4. Po výsledkoch CI opraviť iba potvrdené problémy a znovu nasadiť.
 
 ### Známe obmedzenia, ktoré nesmú byť vydávané za hotové
 - Reálny browser runtime a dotykové ovládanie ešte používateľ nezávisle nepotvrdil.
