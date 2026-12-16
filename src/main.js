@@ -15,7 +15,7 @@ import { getBuildingPreview, placeBuildingPiece, findNearbyDoor, toggleBuildingD
 import { TILE_W, TILE_H } from "./engine/iso.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
-import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, expandRaft, RAFT_UPGRADE_COST, RAFT_SPEED } from "./systems/vehicles.js";
+import { findNearbyRaft, getActiveRaft, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST, RAFT_SPEED } from "./systems/vehicles.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -139,9 +139,20 @@ function updateRaftUpgradeUI(raft = findNearbyRaft(state)) {
     : "Rozšíriť plť na tri krát tri");
 }
 
+function updateRaftAnchorUI(raft = findNearbyRaft(state)) {
+  const panel = document.querySelector("#raft-anchor-panel");
+  const button = document.querySelector("#raft-anchor");
+  if (!panel || !button) return;
+  panel.hidden = !raft;
+  if (!raft) return;
+  button.textContent = raft.anchored ? "ODKOTVIŤ PLŤ" : "ZAKOTVIŤ PLŤ";
+  button.setAttribute("aria-label", raft.anchored ? "Uvoľniť kotvu plte" : "Spustiť kotvu plte");
+}
+
 function updateContextActionUI() {
   const activeRaft = getActiveRaft(state);
   const nearbyRaft = activeRaft ? null : findNearbyRaft(state);
+  updateRaftAnchorUI(activeRaft || nearbyRaft);
   const trap = activeRaft || nearbyRaft ? null : findNearbyCrabTrap(state);
   const door = activeRaft || nearbyRaft || trap ? null : findNearbyDoor(state);
   const chest = activeRaft || nearbyRaft || trap || door ? null : findNearbyStorage(state);
@@ -421,6 +432,22 @@ document.querySelector("#storage-screen").addEventListener("click", (event) => {
   updateStorageUI();
   updateInventoryUI();
   if (result.ok) saveSafely();
+});
+
+document.querySelector("#raft-anchor").addEventListener("click", () => {
+  const raft = findNearbyRaft(state);
+  const result = setRaftAnchored(state, raft);
+  const messages = {
+    too_far: "Priblíž sa k plti.",
+    invalid_raft: "Plť sa nenašla."
+  };
+  if (result.ok) {
+    toast(result.anchored ? "Plť je zakotvená. Pádlovanie je zablokované." : "Kotva uvoľnená. Môžeš pádlovať.");
+    saveSafely();
+  } else {
+    toast(messages[result.reason] || "Kotvu sa nepodarilo ovládať.");
+  }
+  updateRaftAnchorUI();
 });
 
 document.querySelector("#raft-upgrade").addEventListener("click", () => {
