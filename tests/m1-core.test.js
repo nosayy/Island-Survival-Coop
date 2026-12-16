@@ -10,7 +10,8 @@ import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
-import { placeInventoryObject } from "../src/systems/placement.js";\nimport { getBuildingPreview, placeBuildingPiece } from "../src/systems/building.js";
+import { placeInventoryObject } from "../src/systems/placement.js";
+import { getBuildingPreview, placeBuildingPiece } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
