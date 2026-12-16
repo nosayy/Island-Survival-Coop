@@ -18,7 +18,7 @@ import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST } from "../src/systems/vehicles.js";
-import { getBuildingPreview, getBuildingEdgeKey, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
+import { getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, getBuildingEdgeKey, getOffsetBuildPosition, getBuildLineTiles, placeBuildingPiece, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -1653,4 +1653,35 @@ test("island overview map draws terrain, discovered landmarks and player positio
   assert.equal(calls.strokes, 2, "a discovered cache must no longer add a dashed marker");
   assert.equal(calls.clear, 5);
   assert.equal(drawIslandMap(ctx, null, null), false);
+});
+
+test("reinforced building upgrades preserve piece identity and position", () => {
+  const state = { island: createIsland(1847), player: { x: 18, y: 18 }, inventory: createInventory(), buildings: [], nextBuildingId: 1 };
+  state.inventory.wood = 20;
+  state.inventory.stone = 20;
+  const floor = placeBuildingPiece(state, "foundation", 18, 18).piece;
+  const wall = placeBuildingPiece(state, "wall", 18, 18, 1).piece;
+  const count = state.buildings.length;
+  assert.equal(upgradeBuildingPiece(state, floor.id).ok, true);
+  assert.equal(upgradeBuildingPiece(state, wall.id).ok, true);
+  assert.equal(floor.upgradeLevel, 2);
+  assert.equal(wall.upgradeLevel, 2);
+  assert.equal(state.buildings.length, count);
+  assert.deepEqual([floor.id, floor.x, floor.y, floor.rotation], ["building-1", 18, 18, 0]);
+  assert.deepEqual([wall.id, wall.x, wall.y, wall.rotation], ["building-2", 18, 18, 1]);
+  assert.equal(upgradeBuildingPiece(state, floor.id).reason, "max_level");
+});
+
+test("reinforced upgrades reject unsupported, distant and unaffordable pieces", () => {
+  const state = { island: createIsland(1847), player: { x: 18, y: 18 }, inventory: createInventory(), buildings: [
+    { id: "building-1", type: "foundation", x: 18, y: 18, rotation: 0 },
+    { id: "building-2", type: "door", x: 18, y: 18, rotation: 1 }
+  ] };
+  assert.equal(getBuildingUpgradePreview(state, "building-2").reason, "unsupported_type");
+  assert.equal(upgradeBuildingPiece(state, "building-1").reason, "missing_materials");
+  assert.equal(state.inventory.stone, 0);
+  state.inventory.stone = 4;
+  state.player = { x: 30, y: 30 };
+  assert.equal(upgradeBuildingPiece(state, "building-1").reason, "out_of_reach");
+  assert.equal(state.buildings[0].upgradeLevel, undefined);
 });
