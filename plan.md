@@ -21,7 +21,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 
 ## Overené dokončené jadro
 - [x] Situačné kontextové tlačidlo pre zber: vyhľadá najbližší prírodný alebo položený predmet v dosahu 1,55 dlaždice, mení popis a stav podľa cieľa a zbiera ho jedným stlačením.
-- [x] Skrytý Debug/God-Mode panel cez `?debug=1`: +10 základných surovín, prepnutie dňa/noci, obnova potrieb a teleport na najbližšiu stredovú dlaždicu ostrova; pomocné funkcie majú regresné testy.
+- [x] Skrytý Debug/God-Mode panel cez `?debug=1`: +10 základných surovín, prepnutie dňa/noci, obnova potrieb a teleport na najbližšiu stredovú dlaždicu ostrova; pomocné funkcie majú regresné testy. Debug crafting môže prekročiť bežný limit nosnosti, normálny crafting ho naďalej rešpektuje.
 - [x] Pauza simulácie pri `visibilitychange` do hidden a pri `pagehide`, spolu s uložením; pri návrate sa časový základ obnoví bez simulovania času stráveného na pozadí.
 - [x] HTML5 Canvas aplikácia s ES modulmi; izometrické súradnice, renderer a deterministický generátor jedného štartovacieho ostrova.
 - [x] Viewport culling v renderer-i.
@@ -49,6 +49,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [~] Save/load: automatické testy existujú; treba potvrdiť obnovenie po reload a úplnom zatvorení prehliadača.
 - [~] Inventárne karty majú tematické ikony a kontextové akcie (zjesť kokos / priradiť do hotbaru / položiť); finálne vlastné ilustrácie a trvanlivosť potravín čakajú na príslušné potravinové systémy.
 - [ ] Otvorený inventár blokuje pohyb hráča, ale herný čas a potreby zatiaľ pokračujú.
+- [~] Portrétne rozloženie HUD-u a inventára upravené v M1.4; čaká na opakované Android overenie.
 - [~] Pauza pri skrytí stránky je implementovaná a automaticky pokrytá nepriamymi lifecycle hookmi; fyzické prepnutie aplikácie na Android zariadení ešte treba overiť.
 - [x] Kontextové tlačidlo v M1 prepína „ZOBRAŤ“/„HĽADAŤ“ podľa najbližšieho predmetu; zber podporuje prírodné zdroje aj položené predmety. Ostatné kontexty (zbrane, kormidlo, potápanie) čakajú na príslušné systémy.
 - [~] Hotbar má štyri priraditeľné a ukladateľné sloty; kokos sa dá použiť z inventára aj hotbaru. Sekera a oštep sú zatiaľ iba vybaviteľné položky bez bojových/ťažobných akcií.
@@ -156,4 +157,4 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ## Najbližší konkrétny krok
-**M1.4 – Android akceptačné overenie M1.2:** na mobile otvoriť inventár, vybrať kokos, použiť ho z karty aj hotbaru, priradiť a uložiť sekeru/oštep, položiť predmet a obnoviť hru po reload. Overiť portrait aj landscape a lifecycle po prepnutí aplikácie. Ak sa runtime správanie potvrdí, pokračovať v M1.3 obsahu štartovacieho ostrova (krabia pasca, orientačné body a vraky/kufre).
+**M1.4 – oprava a Android akceptačné overenie:** debug crafting ignoruje limit nosnosti iba pri `?debug=1`; normálny crafting ostáva obmedzený. Portrétne UI prešlo na kompaktný HUD a zvisle rolovateľný inventár. Zostáva potvrdiť na Androide portrait/landscape, dotykové ciele a reálne vyrábanie všetkých receptov. Potom pokračovať v M1.3 obsahu štartovacieho ostrova.
