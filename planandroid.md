@@ -739,3 +739,11 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Ťuknutie na iné miesto v dosahu presunie náhľad; zelená/červená farba zodpovedá možnosti stavby.
 - [ ] Náhľad mimo dosahu alebo nad vodou je označený ako neplatný a stavbu nemožno položiť.
 - [ ] Hráč sa počas režimu stavby nehýbe; režim sa dá bezpečne zavrieť a pohyb sa obnoví.
+
+
+### M2.1 — bezpečné potvrdenie stavby (Android)
+- [ ] Ťuknutie na terén iba presunie ghost; nesmie okamžite spotrebovať materiál.
+- [ ] Tlačidlo POSTAVIŤ položí diel presne na zobrazenú pozíciu.
+- [ ] Pri červenom/neplatnom náhľade je POSTAVIŤ vypnuté.
+- [ ] Po úspešnom položení sa materiál odpočíta iba raz a náhľad zostane pripravený.
+- [ ] Tlačidlo POSTAVIŤ má pohodlnú dotykovú plochu a neprekrýva výber dielov ani otočenie.
