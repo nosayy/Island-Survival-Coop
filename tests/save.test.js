@@ -218,7 +218,7 @@ test("save/load preserves building pieces and filters malformed structure record
   assert.deepEqual(loadGame().buildings, [
     ...state.buildings.slice(0, 3),
     { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: {
-      wood: 3, stone: 2, coconut: 0, fiber: 0, stone_axe: 0,
+      wood: 3, stone: 2, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0,
       spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
     } }
   ]);
@@ -250,7 +250,7 @@ test("save/load preserves chest contents and clamps storage capacity", () => {
   const loaded = loadGame();
   assert.equal(loaded.version, 9);
   assert.deepEqual(loaded.buildings[0].storage, {
-    wood: 30, stone: 0, coconut: 0, fiber: 0, stone_axe: 0,
+    wood: 30, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0,
     spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
   });
 });
@@ -264,7 +264,7 @@ test("save/load migrates version 7 saves and initializes empty chest storage", (
   }));
   assert.deepEqual(loadGame().buildings, [{
     id: "building-1", type: "chest", x: 2, y: 3, rotation: 0,
-    storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 }
+    storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 }
   }]);
 });
 
