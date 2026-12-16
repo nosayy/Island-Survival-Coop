@@ -12,7 +12,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "./system
 import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
-import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck } from "./systems/exploration.js";
+import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
 
 const canvas = document.querySelector("#world");
 const ctx = canvas.getContext("2d", { alpha: false });
@@ -84,12 +84,12 @@ function updateContextActionUI() {
   const button = document.querySelector("#action");
   button.textContent = trap
     ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
-    : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : "PREHĽADAŤ VRAK")
+    : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : "PREHĽADAŤ VRAK")
     : target ? "ZOBRAŤ" : "HĽADAŤ";
   button.classList.toggle("has-target", Boolean(target || trap || (landmark && !landmarkLooted)));
   button.setAttribute("aria-label", trap
     ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
-    : landmark ? (landmarkLooted ? "Už preskúmaný vrak" : "Prehľadať vrak")
+    : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : "Prehľadať vrak")
     : target ? "Zobrať: " + ITEM_DATA[target.type].name : "Hľadať predmety v okolí");
 }
 
@@ -115,18 +115,18 @@ function interact() {
   }
   const landmark = findNearbyLandmark(state);
   if (landmark) {
-    const result = searchWreck(state, landmark);
+    const result = searchLandmark(state, landmark);
     if (result.ok) {
       const rewardText = Object.entries(result.reward)
         .map(([id, amount]) => amount + "× " + ITEM_DATA[id].name.toLowerCase())
         .join(", ");
-      toast("Vo vraku si našiel: " + rewardText + ".");
+      toast((landmark.type === "camp" ? "V tábore si našiel: " : "Vo vraku si našiel: ") + rewardText + ".");
       updateInventoryUI();
       saveSafely();
     } else if (result.reason === "inventory_full") {
-      toast("V batohu potrebuješ aspoň 3 kg voľného miesta.");
+      toast("V batohu nemáš dosť voľného miesta. Zásoby tu zostanú.");
     } else {
-      toast("Tento vrak už bol preskúmaný.");
+      toast("Toto miesto už bolo preskúmané.");
     }
     lastContextTargetKey = null;
     updateContextActionUI();
