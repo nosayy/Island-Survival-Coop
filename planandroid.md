@@ -1104,3 +1104,5 @@ Pri každom vykonanom teste uviesť commit/verziu hry, zariadenie, orientáciu a
 - Zachytávajú mobilné rozlíšenia 834×375 a 375×812, vždy s debug panelom aj bez neho.
 - Ide o Chromium emuláciu rozlíšenia a touch vstupu, nie o fyzický Android test. Tieto obrázky nenahrádzajú potvrdenie výkonu ani správania na skutočnom zariadení.
 - Výsledky sa ukladajú ako artifact workflowu na 14 dní; Android checklist sa tým automaticky nezaškrtáva.
+
+- Prvý beh screenshot pipeline zlyhal ešte pred spustením hry pri inštalácii prehliadača; žiadny obrázok zatiaľ nie je k dispozícii. Opravený workflow skúša inštaláciu Playwright balíka a Chromium oddelene.
