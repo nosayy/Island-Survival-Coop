@@ -106,29 +106,44 @@ export function disembarkRaft(state) {
   return { ok: true, position: landing, raft };
 }
 
+function canMoveRaftTo(state, raft, x, y) {
+  if (!hasWaterFootprint(state, x, y)) return false;
+  return !state.placedObjects.some((object) =>
+    object.id !== raft.id && overlapsRaft(x, y, object)
+  );
+}
+
 export function moveRaft(state, raft, dx, dy) {
   if (!isValidRaft(state, raft) || getActiveRaft(state) !== raft ||
       !Number.isFinite(dx) || !Number.isFinite(dy)) {
     return { ok: false, reason: "invalid_raft" };
   }
-  const nextX = raft.x + dx;
-  const nextY = raft.y + dy;
-  if (!hasWaterFootprint(state, nextX, nextY)) {
-    return { ok: false, reason: "blocked" };
+
+  let movement = { x: dx, y: dy };
+  let nextX = raft.x + dx;
+  let nextY = raft.y + dy;
+  if (!canMoveRaftTo(state, raft, nextX, nextY)) {
+    const axes = Math.abs(dx) >= Math.abs(dy)
+      ? [{ x: dx, y: 0 }, { x: 0, y: dy }]
+      : [{ x: 0, y: dy }, { x: dx, y: 0 }];
+    const slide = axes.find((step) =>
+      Math.hypot(step.x, step.y) > 0.000001 &&
+      canMoveRaftTo(state, raft, raft.x + step.x, raft.y + step.y)
+    );
+    if (!slide) return { ok: false, reason: "blocked" };
+    movement = slide;
+    nextX = raft.x + movement.x;
+    nextY = raft.y + movement.y;
   }
-  const occupied = state.placedObjects.some((object) =>
-    object.id !== raft.id && overlapsRaft(nextX, nextY, object)
-  );
-  if (occupied) return { ok: false, reason: "blocked" };
 
   raft.x = nextX;
   raft.y = nextY;
-  if (Math.hypot(dx, dy) > 0.0001) {
-    const length = Math.hypot(dx, dy);
-    raft.heading = { x: dx / length, y: dy / length };
+  if (Math.hypot(movement.x, movement.y) > 0.0001) {
+    const length = Math.hypot(movement.x, movement.y);
+    raft.heading = { x: movement.x / length, y: movement.y / length };
   }
   const center = raftCenter(raft);
   state.player.x = center.x;
   state.player.y = center.y;
-  return { ok: true, x: center.x, y: center.y };
+  return { ok: true, x: center.x, y: center.y, slid: movement.x !== dx || movement.y !== dy };
 }
