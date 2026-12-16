@@ -28,7 +28,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Pohyb joystickom a klávesnicou; osovo oddelené kolízie umožňujú kĺzanie popri pobreží.
 - [x] Zber dreva, kameňa, kokosu a vlákna; najbližší zdroj v dosahu 1,55 dlaždice; zdroj sa nestratí pri odmietnutí inventárom.
 - [x] Inventár s hmotnostným limitom 8 kg; validácia ID, množstva, kapacity a atomické odoberanie surovín.
-- [x] Základné recepty: kamenná sekera, ohnisko a plť 2×2.
+- [x] Základné recepty: kamenná sekera, kamenný oštep, ohnisko a plť 2×2.
 - [x] Základné survival hodnoty HP, hlad, smäd a teplota; zatiaľ iba jednoduché pasívne znižovanie potrieb.
 - [x] Herný čas 10/10 minút a základný prechod deň/noc.
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
@@ -36,11 +36,12 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Štyri sloty hotbaru sú zobrazené; reálne použitie predmetu potiahnutím nahor ani plná správa výbavy zatiaľ nie sú hotové.
 - [x] One-Tap inventár: rozdelenie Okolie/Batoh 50/50, karty, presun jedným ťuknutím, zobrať užitočné a položiť jeden kus na zem.
 - [x] Položené predmety sa vykreslia vo svete a ukladajú sa.
-- [x] Save v2 s migráciou starých Save v1, normalizáciou poškodených dát a odmietnutím nepodporovaných/poškodených dát.
+- [x] Save v3 s migráciou Save v1/v2, normalizáciou poškodených dát, položených predmetov a postupu tutoriálu.
 - [x] Autosave každých 15 sekúnd, pri skrytí stránky a pri pagehide.
 - [x] GitHub Actions používa Node.js 24; automatické testy a GitHub Pages deployment sú nakonfigurované.
 
 ## Implementované, ale vyžaduje overenie alebo dokončenie
+- [~] Úvodný tutoriál: sekera → oštep → ohnisko → plť; postup sa ukladá v Save v3 a ochrana končí až po výrobe plte. Automatické testy logiky/migrácie prechádzajú; fyzické Android hranie ešte nebolo overené.
 - [~] Pohyb, kolízie, hranice ostrova a blokovanie vody: logické testy existujú, fyzický Android test chýba.
 - [~] Dotykový joystick, sprint, stealth, úskok a 4-slotový HUD: runtime/ergonómia na Androide neoverené.
 - [~] One-Tap inventár: základný tok je implementovaný; Android dotyk, orientácia a reálna použiteľnosť neoverené.
@@ -56,9 +57,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 
 ## Aktuálne priority — poradie sa nemení bez dôvodu
 1. **M1 stabilizácia a mobilné overenie.** Overiť pohyb, kolízie, zber, inventár a save/load na Androide; opraviť iba potvrdené chyby.
-2. **M1 situačné kontextové tlačidlo.** Nahradiť statický text akciou podľa najbližšieho objektu a aktuálnej výbavy; pridať testy.
-3. **M1 dokončenie hernej slučky.** Oštep a jeho recept, jasný krátky tutoriál, prvá plť a podmienka ukončenia ochrany; vizuálny zvukový radar podľa rozsahu M1.
-4. **M1 One-Tap UX dokončenie.** Kontextové akcie karty, ikony a príprava polí pre trvanlivosť; neimplementovať kazenie jedla skôr než existujú jedlá a časové pravidlá.
+2. **M1 One-Tap UX dokončenie.** Kontextové akcie karty, ikony a príprava polí pre trvanlivosť; neimplementovať kazenie jedla skôr než existujú jedlá a časové pravidlá.
 5. **M2 – stavba a plavba.** Ghost Placement, steny/dvere/truhlice, priehľadnosť interiéru, pohyblivá modulárna plť, more a ďalšie ostrovy, príliv/odliv; potom Tier 2 plachetnica.
 6. **M3 – fauna a RPG.** Zvieratá a AI zmysly (FOV/sluch/čuch/vietor), lov/koža/sušiak/batoh, zranenia, traits a skilly; potom Vsuvka A.
 7. **M4 – rybolov, potápanie, počasie a zvuk.** Plytké vraky, elektrický úhor, dynamické počasie a procedurálne Web Audio (`audio/synth.js`).
@@ -107,4 +106,4 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 
 ## Najbližší konkrétny krok
-**M1-3: dokončenie hernej slučky** — oštep a recept, krátky tutoriál, prvá plť a podmienka ukončenia ochrany. Situačné tlačidlo teraz rozpoznáva najbližší prírodný/položený predmet a zobrazuje stav „ZOBRAŤ“ alebo „HĽADAŤ“. Android overenie všetkých dotykových a lifecycle funkcií zostáva manuálnou kontrolou.
+**M1-4: One-Tap UX dokončenie** — doplniť kontextové akcie kariet, čitateľné ikony a dátové polia pre trvanlivosť bez predčasného kazenia jedla. Pred označením M1 ako hotového zostáva fyzické Android overenie pohybu, zberu, tutoriálu, plte, inventára a save/load.
