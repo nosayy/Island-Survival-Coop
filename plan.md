@@ -49,7 +49,7 @@ Posledný implementačný blok: kamenná sekera rúbe stromy a získava 2 drevá
 - [~] Prvá vizuálna úprava zberateľných surovín: jednotný mäkký tieň a jemný svetlý okraj pod drevom, kameňmi, kokosmi a vláknom; zachováva existujúce tvary a nezasahuje do zberu. Android čitateľnosť ešte čaká. Ďalší krok: zjednotiť podklad a siluety landmarkov.
 - [~] Druhý vizuálny pass landmarkov: jednotný jemný okraj a drobné terénne detaily pod vrakom, táborom, vyhliadkou, skrýšou, jaskyňou, mapovou fľašou a kufrom; jednotlivé siluety a odmenové stavy zostávajú zachované. CI a Android overenie tohto commitu čakajú.
 - [~] Nočná čitateľnosť objavených landmarkov: po nočnom stmavení sa kreslí veľmi jemný teplý obrys podkladu; skryté landmarky sa naďalej nevykresľujú. Automatické CI čaká, vizuálna kontrola na Androide čaká.
-- [ ] Zoom/pinch kontrola: aktuálny renderer ani main.js nemajú implementovaný zoom/pinch ovládač; túto akceptáciu nemožno označiť ako splnenú a samostatný krok zoomu treba naplánovať.
+- [~] Pinch zoom už existoval v `src/main.js` a `src/engine/camera.js`; spevnené spracovanie dotykov ignoruje tretí prst a herný canvas má explicitné `touch-action: none`. Automatické CI čaká, fyzické Android overenie čaká.
 - [ ] Sound radar sa zatiaľ neimplementuje ako izolovaná dekorácia: jeho podkladové zvukové udalosti a Web Audio patria do M4.4. V M1 sa overí iba existujúci FOV a stealth UI; sound radar zostáva plánovanou funkciou M4.4.
 
 **M1 akceptácia**
