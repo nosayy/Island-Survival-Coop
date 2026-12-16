@@ -32,6 +32,7 @@ let renderScale = 1.5;
 let inputX = 0, inputY = 0;
 const collisionCandidates = [];
 const visibleBounds = {}, cullBounds = {}, screenPoint = {}, centerWorld = {}, pointerWorld = {};
+const sortRenderables = (a,b)=>a.sortDepth-b.sortDepth;
 let visibleTileCount = 0;
 let visibleEntityCount = 0;
 let visibleChunkCount = 0;
@@ -74,7 +75,7 @@ function drawFrame(timestamp) {
       entity.elevation=scene.island.getTile(entity.x,entity.y)?.elevation??0;
     }
   }
-  if(scene.stressEnabled||inputX||inputY)scene.renderables.sort((a,b)=>a.sortDepth-b.sortDepth);
+  if(scene.stressEnabled||inputX||inputY)scene.renderables.sort(sortRenderables);
   lastUpdateMs=performance.now()-updateStarted;
   if (followEnabled) {
     const deltaSeconds = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 1000, 0.1) : 1 / 60;

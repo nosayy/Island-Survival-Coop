@@ -122,30 +122,12 @@ export class Canvas2DRenderer {
   drawRock(x,y,scale=1){const sprite=this.sprites?.get("rock");if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-20*n,y-24*n,40*n,28*n)}this.lastDrawCount++}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
 
-  drawWall(x, y) {
-    const ctx = this.context;
-    const size = this.zoom;
-    const left = [x - 12 * size, y - 6 * size];
-    const right = [x + 12 * size, y + 6 * size];
-    const rightTop = [right[0], right[1] - 12 * size];
-    const leftTop = [left[0], left[1] - 12 * size];
-    ctx.beginPath();
-    ctx.moveTo(left[0], left[1]);
-    ctx.lineTo(right[0], right[1]);
-    ctx.lineTo(rightTop[0], rightTop[1]);
-    ctx.lineTo(leftTop[0], leftTop[1]);
-    ctx.closePath();
-    ctx.fillStyle = "#79583b";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(25,28,24,.65)";
-    ctx.lineWidth = Math.max(0.7, size);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(leftTop[0], leftTop[1]);
-    ctx.lineTo(rightTop[0], rightTop[1]);
-    ctx.strokeStyle = "#c29a65";
-    ctx.stroke();
-    this.lastDrawCount += 1;
+  drawWall(x,y){
+    const c=this.context,n=this.zoom;
+    const lx=x-12*n,ly=y-6*n,rx=x+12*n,ry=y+6*n,rt=ry-12*n,lt=ly-12*n;
+    c.beginPath();c.moveTo(lx,ly);c.lineTo(rx,ry);c.lineTo(rx,rt);c.lineTo(lx,lt);c.closePath();
+    c.fillStyle="#79583b";c.fill();c.strokeStyle="rgba(25,28,24,.65)";c.lineWidth=Math.max(.7,n);c.stroke();
+    c.beginPath();c.moveTo(lx,lt);c.lineTo(rx,rt);c.strokeStyle="#c29a65";c.stroke();this.lastDrawCount++
   }
 
   drawPlayer(x, y, terrain = "grass", rippleTime = 0) {

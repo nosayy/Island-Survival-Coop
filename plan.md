@@ -903,3 +903,6 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 - [x] Hot path render prepočítava výškové culling bounds do znovupoužiteľného bufferu; kamera má `worldToScreenInto`, `screenToWorldInto` a `getVisibleWorldBoundsInto` bez alokovania dočasných bodov.
 - [x] Terénne diamanty sa kreslia skalárnymi súradnicami bez dočasných polí/bodových objektov; statické stromy a skaly sú sprite-cache drawImage.
+
+- [x] SpatialGrid používa vnorené Map riadkov/stĺpcov namiesto tvorby string kľúčov pri každom 3×3 dotaze; aktualizácia entity nemení bunky, ak ostáva v rovnakej bunke.
+- [x] Odstránené ďalšie dočasné polia z vykresľovania steny a comparator funkcia sa znovupoužíva pri Z-sortingu.
