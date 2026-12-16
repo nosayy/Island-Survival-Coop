@@ -2,7 +2,7 @@ import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
-import { toggleHudVisibility } from "./ui/hud.js";
+import { toggleHudVisibility, setRadialMenuOpen } from "./ui/hud.js";
 import { getActiveMoodles } from "./ui/moodles.js";
 import { drawIslandMap } from "./ui/islandMap.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
@@ -680,6 +680,35 @@ window.addEventListener("pageshow", () => {
 const hudToggle = document.querySelector("#hud-toggle");
 hudToggle.addEventListener("click", () => {
   toggleHudVisibility(document.body, hudToggle);
+});
+
+const radialToggle = document.querySelector("#radial-toggle");
+const radialMenu = document.querySelector("#radial-menu");
+radialToggle.addEventListener("click", () => {
+  setRadialMenuOpen(radialMenu, radialToggle, radialMenu.hidden);
+});
+radialMenu.addEventListener("click", (event) => {
+  const action = event.target.closest("[data-radial-action]")?.dataset.radialAction;
+  if (!action) return;
+  setRadialMenuOpen(radialMenu, radialToggle, false);
+  const actions = {
+    inventory: () => document.querySelector("#inventory-open").click(),
+    build: () => document.querySelector("#build-toggle").click(),
+    map: () => setMapOpen(mapPanel.hidden),
+    save: () => document.querySelector("#save-button").click()
+  };
+  actions[action]?.();
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!radialMenu.hidden && !radialMenu.contains(event.target) && !radialToggle.contains(event.target)) {
+    setRadialMenuOpen(radialMenu, radialToggle, false);
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !radialMenu.hidden) {
+    setRadialMenuOpen(radialMenu, radialToggle, false);
+    radialToggle.focus();
+  }
 });
 
 const debugToggle = document.querySelector("#debug-toggle");
