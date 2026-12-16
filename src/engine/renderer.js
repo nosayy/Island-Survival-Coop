@@ -239,7 +239,8 @@ export function render(ctx, canvas, state) {
     const point = toScreen(object.x, object.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
-    if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
+    const objectMargin = object.type === "raft" ? 115 : 55;
+    if (x < -objectMargin || y < -objectMargin || x > width + objectMargin || y > height + objectMargin) continue;
     ctx.save();
     if (object.type === "campfire") {
       ctx.fillStyle = "#263a36";
