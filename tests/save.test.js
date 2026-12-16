@@ -136,7 +136,7 @@ test("save/load preserves tutorial progress and filters invalid milestones", () 
 });
 
 
-test("save/load preserves hotbar assignments and migrates older saves to four empty slots", () => {
+test("save/load preserves hotbar assignments and migrates older saves to five empty slots", () => {
   const read = installStorage();
   const state = {
     player: createPlayer(), inventory: createInventory(),
@@ -152,7 +152,7 @@ test("save/load preserves hotbar assignments and migrates older saves to four em
     version: 3, player: createPlayer(), inventory: createInventory(),
     seed: 1847, collected: [], worldTime: 0, groundItems: []
   }));
-  assert.deepEqual(loadGame().hotbar, [null, null, null, null]);
+  assert.deepEqual(loadGame().hotbar, [null, null, null, null, null]);
 });
 
 test("save/load preserves discovered and looted landmarks and filters invalid IDs", () => {
@@ -174,7 +174,7 @@ test("save/load sanitizes invalid and duplicate hotbar assignments", () => {
     seed: 1847, collected: [], worldTime: 0,
     hotbar: ["wood", "wood", "unknown", "coconut", "stone"]
   }));
-  assert.deepEqual(loadGame().hotbar, ["wood", null, null, "coconut"]);
+  assert.deepEqual(loadGame().hotbar, ["wood", null, null, "coconut", "stone"]);
 });
 
 
