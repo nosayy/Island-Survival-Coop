@@ -665,3 +665,9 @@ Tieto funkcie sú implementované v kóde a majú automatické testy. Nižšie u
 - [ ] Plávajúce tlačidlo HUD zostane dostupné a obnoví celé rozhranie jedným ťuknutím.
 - [ ] Overiť tlačidlo pri bezpečných okrajoch v portrait aj landscape vrátane nízkej výšky.
 - [ ] Overiť, že skrytie HUD neblokuje inventár, ukladanie ani návrat z otvorených okien.
+
+
+### M1-D — HUD počas stavby a debug režimu (Android)
+- [ ] Zapnúť režim stavby, skryť HUD a overiť, že panel stavby aj tlačidlo ukončenia zostanú dostupné.
+- [ ] Počas skrytého HUD ukončiť režim stavby; hráč sa musí vedieť opäť voľne pohybovať.
+- [ ] V debug režime skryť HUD a overiť, že debug panel sa nestratí ani nezablokuje návrat.
