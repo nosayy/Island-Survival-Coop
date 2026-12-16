@@ -102,8 +102,10 @@
   }
   .slot { width: min(21vw, 48px); height: 43px; }
   .hotbar-use {
-    bottom: calc(57px + env(safe-area-inset-bottom, 0px));
+    /* Keep the use action above the right-side stealth/action/dodge row. */
+    bottom: calc(138px + env(safe-area-inset-bottom, 0px));
     height: 28px;
+    z-index: 4;
   }
   .message {
     left: 8px;
