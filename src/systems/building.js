@@ -74,6 +74,19 @@ function cellBuildings(state, x, y) {
   return state.buildings.filter((piece) => piece.x === x && piece.y === y);
 }
 
+function isBuildTileClear(state, x, y) {
+  const hasResource = (state.island?.resources || []).some((resource) =>
+    Math.round(resource.x) === x && Math.round(resource.y) === y && (resource.amount ?? 1) > 0);
+  const hasLandmark = (state.island?.landmarks || []).some((landmark) =>
+    Math.round(landmark.x) === x && Math.round(landmark.y) === y);
+  const hasObject = (state.placedObjects || []).some((object) => {
+    const width = object.type === "raft" ? (object.width || object.size || 2) : 1;
+    const height = object.type === "raft" ? (object.height || object.size || 2) : 1;
+    return x >= object.x && x < object.x + width && y >= object.y && y < object.y + height;
+  });
+  return !hasResource && !hasLandmark && !hasObject;
+}
+
 export function getBuildingPreview(state, type, x, y, rotation = 0) {
   if (!state?.island || !state?.player || !Array.isArray(state.buildings) ||
       !state?.inventory || !VALID_TYPES.has(type) ||
@@ -92,7 +105,7 @@ export function getBuildingPreview(state, type, x, y, rotation = 0) {
   }
 
   const existing = cellBuildings(state, tileX, tileY);
-  if (type === "foundation" && existing.length) {
+  if (type === "foundation" && (existing.length || !isBuildTileClear(state, tileX, tileY))) {
     return { valid: false, reason: "occupied", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
   }
   if (type !== "foundation" && !existing.some((piece) => piece.type === "foundation")) {
@@ -495,6 +508,7 @@ export function getBuildPlanPreview(state, plan) {
   if (plan.kind === "item") {
     const tile = plan.tiles[0];
     if (!isLand(state.island, tile.x, tile.y)) return { valid: false, reason: "not_land" };
+    if (!isBuildTileClear(state, tile.x, tile.y)) return { valid: false, reason: "occupied" };
     if (plan.itemType === "crab_trap") {
       const shoreline = !isLand(state.island, tile.x - 1, tile.y) || !isLand(state.island, tile.x + 1, tile.y) || !isLand(state.island, tile.x, tile.y - 1) || !isLand(state.island, tile.x, tile.y + 1);
       if (!shoreline) return { valid: false, reason: "not_shoreline" };
@@ -533,10 +547,7 @@ export function getBuildPlanPreview(state, plan) {
   }
   if (plan.tiles.some((tile) => !isLand(state.island, tile.x, tile.y))) return { valid: false, reason: "not_land" };
   for (const item of plan.placedItems || []) {
-    if ((state.placedObjects || []).some((object) =>
-      object.type === item.type && object.x === item.x && object.y === item.y)) {
-      return { valid: false, reason: "occupied" };
-    }
+    if (!isBuildTileClear(state, item.x, item.y)) return { valid: false, reason: "occupied" };
   }
   const simulated = { ...state, buildings: [...state.buildings] };
   for (const piece of plan.pieces) {
