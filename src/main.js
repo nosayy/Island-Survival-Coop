@@ -181,10 +181,10 @@ function updateInventoryUI() {
 function updateTutorialUI() {
   const status = getTutorialStatus(state.tutorial);
   const message = document.querySelector("#message");
-  message.textContent = status.complete
-    ? status.title + " · " + status.detail
-    : status.title + " (" + status.step + "/" + status.total + ") · " + status.detail;
-  message.classList.toggle("tutorial-complete", status.complete);
+  message.hidden = status.complete;
+  message.classList.remove("tutorial-complete");
+  if (status.complete) return;
+  message.textContent = status.title + " (" + status.step + "/" + status.total + ") · " + status.detail;
 }
 
 function handleCraftResult(result) {
