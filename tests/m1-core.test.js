@@ -704,7 +704,7 @@ test("island generation creates one deterministic shoreline wreck landmark", () 
   const first = createIsland(1847);
   const second = createIsland(1847);
   assert.deepEqual(first.landmarks, second.landmarks);
-  assert.equal(first.landmarks.length, 3);
+  assert.equal(first.landmarks.length, 4);
   assert.equal(first.landmarks[0].type, "wreck");
   assert.equal(first.landmarks[0].name, "Vrak na pobreží");
   assert.equal(first.landmarks[1].type, "lookout");
@@ -712,6 +712,10 @@ test("island generation creates one deterministic shoreline wreck landmark", () 
   assert.equal(first.landmarks[2].id, "camp-1");
   assert.equal(first.landmarks[2].type, "camp");
   assert.equal(first.landmarks[2].name, "Opustený tábor");
+  assert.equal(first.landmarks[3].id, "cache-1");
+  assert.equal(first.landmarks[3].type, "cache");
+  assert.equal(first.landmarks[3].requiresDiscovery, "lookout-1");
+  assert.equal(first.landmarks[3].name, "Zakopaná skrýša");
   assert.notDeepEqual(
     [first.landmarks[0].x, first.landmarks[0].y],
     [first.landmarks[1].x, first.landmarks[1].y]
@@ -728,6 +732,29 @@ test("lookout is a discoverable landmark but does not expose a wreck loot action
   };
   assert.deepEqual(discoverNearbyLandmarks(state), [lookout]);
   assert.equal(findNearbyLandmark(state), null);
+});
+
+test("hidden cache is revealed only after discovering the lookout and grants a one-time tool", () => {
+  const island = createIsland(1847);
+  const lookout = island.landmarks.find((point) => point.type === "lookout");
+  const cache = island.landmarks.find((point) => point.type === "cache");
+  const state = {
+    island, player: { x: cache.x, y: cache.y }, inventory: createInventory(),
+    discoveredLandmarks: new Set(), lootedLandmarks: new Set()
+  };
+  assert.deepEqual(discoverNearbyLandmarks(state), []);
+  assert.equal(findNearbyLandmark(state), null);
+  state.player = { x: lookout.x, y: lookout.y };
+  assert.deepEqual(discoverNearbyLandmarks(state), [lookout]);
+  state.player = { x: cache.x, y: cache.y };
+  assert.deepEqual(discoverNearbyLandmarks(state), [cache]);
+  assert.equal(findNearbyLandmark(state), cache);
+  assert.deepEqual(searchLandmark(state, cache), {
+    ok: true, reward: { stone_axe: 1, fiber: 2 }
+  });
+  assert.equal(state.inventory.stone_axe, 1);
+  assert.equal(state.inventory.fiber, 2);
+  assert.equal(searchLandmark(state, cache).reason, "already_looted");
 });
 
 test("abandoned camp is discoverable and grants its one-time supply cache", () => {
