@@ -324,7 +324,7 @@ export function render(ctx, canvas, state) {
       const marker = toScreen(cache.x, cache.y);
       const markerX = marker.x + offsetX;
       const markerY = marker.y + offsetY - 30;
-      if (markerX >= -24 && markerY >= -40 && markerX <= width + 24 && markerY <= height + 24) {
+      if (markerX >= viewLeft - 24 && markerY >= viewTop - 40 && markerX <= viewRight + 24 && markerY <= viewBottom + 24) {
         ctx.save();
         ctx.fillStyle = "rgba(244, 205, 112, 0.22)";
         ctx.beginPath(); ctx.arc(markerX, markerY, 17, 0, Math.PI * 2); ctx.fill();
