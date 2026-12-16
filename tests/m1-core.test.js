@@ -631,9 +631,10 @@ test("starting backpack can carry more than the previous 8 kg limit", () => {
   assert.equal(inventory.capacity, 16);
   assert.equal(addItem(inventory, "wood", 12), true);
   assert.equal(weightOf(inventory), 12);
-  assert.equal(addItem(inventory, "stone", 3), true);
-  assert.equal(weightOf(inventory), 16.5);
-  assert.equal(addItem(inventory, "fiber"), false);
+  assert.equal(addItem(inventory, "stone", 2), true);
+  assert.equal(weightOf(inventory), 15);
+  assert.equal(addItem(inventory, "fiber", 6), false);
+  assert.equal(weightOf(inventory), 15);
 });
 
 test("spear recipe consumes only its ingredients and respects inventory capacity", () => {
