@@ -75,6 +75,7 @@ export function placeInventoryObject(state, type) {
   const object = {
     id: "placed-" + state.nextPlacedObjectId++,
     type,
+    ...(type === "raft" ? { size: 2 } : {}),
     x: position.x,
     y: position.y,
     ...(type === "raft" ? { heading: { x: 1, y: 0 } } : {})
