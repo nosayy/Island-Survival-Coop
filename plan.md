@@ -407,5 +407,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Štyri horizontálne progress bary nahradené kompaktnými kruhovými ukazovateľmi HP, hladu, smädu a teploty.
 - [x] Každý ukazovateľ má vlastnú farbu, normalizovanú hodnotu 0–100 a zachovanú natívnu sémantiku progressbar.
 - [x] Popisy sú priradené k príslušným ovládacím prvkom; rozloženie portrait/landscape upravené pre kruhový rozmer.
-- Automatické CI overenie: čaká na aktuálny workflow Node.js 24.
+- Automatické CI overenie: **140/140 testov úspešných**, 0 zlyhaní, Node.js 24 (run `49841937411`). GitHub Pages prvý pokus zlyhal pri načítaní metadata artefaktu; neúspešný deploy job bol znovu spustený (attempt 2), čaká na výsledok.
 - Android vizuálna a dotyková akceptácia: čaká na fyzický test.
