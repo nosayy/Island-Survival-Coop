@@ -35,7 +35,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Mobilné vstupy: pointer capture, sprint pri dvojitom ťuknutí a podržaní, stealth prepínač a úskok s cooldownom.
 - [~] Štyri sloty hotbaru sú priraditeľné a ukladateľné; kokos sa používa tlačidlom. Potiahnutie slotu nahor ani nástroje s hernými akciami ešte nie sú hotové.
 - [x] One-Tap inventár – základ: rozdelenie Okolie/Batoh 50/50, karty, presun jedným ťuknutím, zobrať užitočné a položiť jeden kus na zem.
-- [x] Položené predmety sa vykreslia vo svete a ukladajú sa.
+- [x] Voľné predmety sa vykreslia vo svete a ukladajú sa. Ohnisko sa umiestňuje na súši a plť sa spúšťa na vodu pri brehu; oba typy majú samostatné vykreslenie a Save v5.
 - [x] Save v4 s migráciou Save v1/v2/v3, normalizáciou poškodených dát, položených predmetov, postupu tutoriálu a hotbaru.
 - [x] Autosave každých 15 sekúnd, pri skrytí stránky a pri pagehide.
 - [x] GitHub Actions používa Node.js 24; automatické testy a GitHub Pages deployment sú nakonfigurované.
@@ -164,3 +164,8 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Najbližší konkrétny krok
 **M1.4 – oprava a Android akceptačné overenie:** debug crafting ignoruje limit nosnosti iba pri `?debug=1`; normálny crafting ostáva obmedzený. Portrétne UI prešlo na kompaktný HUD a zvisle rolovateľný inventár. Zostáva potvrdiť na Androide portrait/landscape, dotykové ciele a reálne vyrábanie všetkých receptov. Potom pokračovať v M1.3 obsahu štartovacieho ostrova.
+
+
+- Follow-up M1.4: opravený tok hotbaru priamymi tlačidlami Slot 1–4 v inventári (výber slotu už nezávisí od ťuknutia na prekrytý hotbar).
+- Follow-up M1.4: nové umiestňovanie ohniska na súši a spúšťanie plte na vodu pri brehu; objekty sa vykresľujú a ukladajú v Save v5 s migráciou v1–v4.
+- Nasledujúce Android overenie: priradiť štyri rôzne predmety do štyroch slotov; umiestniť ohnisko na súš; postaviť sa na pobrežie a spustiť plť; reload a potvrdiť, že objekty zostanú na mieste.
