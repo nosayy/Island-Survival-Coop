@@ -1351,3 +1351,5 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 
 - [ ] Počas nepretržitého ťahania musí FPS panel ukazovať obnovovaciu frekvenciu render loopu (nie iba počet dotykových udalostí).
 - [ ] V portrait nesmie renderer kresliť všetkých 4096 buniek, ak sú mimo obrazovky; porovnať Tiles/Draw ops s landscape.
+
+- [ ] Porovnať počet vykreslených dlaždíc v portrait po presnejšom výškovom screen-space cullingu.

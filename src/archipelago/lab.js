@@ -1,5 +1,5 @@
 import { Camera2D } from "./camera/Camera2D.js";
-import { Canvas2DRenderer, intersectsViewportRect } from "./render/Canvas2DRenderer.js";
+import { Canvas2DRenderer, getTerrainCullVerticalBounds, intersectsViewportRect } from "./render/Canvas2DRenderer.js";
 import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngineLabScene.js";
 
 const canvas = document.querySelector("#lab");
@@ -90,11 +90,16 @@ function drawDebugOverlay(width, height, bounds) {
       const points = worldCorners.map(([worldX, worldY, elevation]) =>
         camera.worldToScreen(worldX, worldY, { elevation })
       );
-      const center = camera.worldToScreen(x, y, { elevation: tile?.elevation ?? 0 });
-      const verticalPad = renderer.tileHeight * zoom / 2 + renderer.elevationStep * 3.2 * zoom + 2;
+      const center = camera.worldToScreen(x, y);
+      const eastDrop = Math.max(0, (tile?.elevation ?? 0) - (scene.island.getTile(x + 1, y)?.elevation ?? 0));
+      const southDrop = Math.max(0, (tile?.elevation ?? 0) - (scene.island.getTile(x, y + 1)?.elevation ?? 0));
+      const verticalBounds = getTerrainCullVerticalBounds(
+        center.y, renderer.tileHeight, renderer.elevationStep, zoom, corners,
+        Math.max(eastDrop, southDrop)
+      );
       if (!intersectsViewportRect(
-        center.x, center.y, renderer.tileWidth * zoom / 2 + 2,
-        verticalPad, width, height
+        center.x, verticalBounds.centerY, renderer.tileWidth * zoom / 2 + 2,
+        verticalBounds.halfHeight, width, height
       )) continue;
       ctx.beginPath();
       points.forEach((point, index) => {
@@ -245,9 +250,13 @@ function draw(timestamp) {
       if (!item) continue;
       const screen = camera.worldToScreen(item.tileX, item.tileY);
       const halfWidth = renderer.tileWidth * camera.zoom / 2 + 2;
-      const halfHeight = renderer.tileHeight * camera.zoom / 2 +
-        renderer.elevationStep * 3.2 * camera.zoom + 2;
-      if (!intersectsViewportRect(screen.x, screen.y, halfWidth, halfHeight, width, height)) continue;
+      const verticalBounds = getTerrainCullVerticalBounds(
+        screen.y, renderer.tileHeight, renderer.elevationStep, camera.zoom, item.corners,
+        Math.max(item.eastDrop, item.southDrop)
+      );
+      if (!intersectsViewportRect(
+        screen.x, verticalBounds.centerY, halfWidth, verticalBounds.halfHeight, width, height
+      )) continue;
       renderer.drawTile(screen.x, screen.y, item.tile.material, item.tile.elevation,
         item.eastDrop, item.southDrop, item.corners);
       visibleTileCount += 1;

@@ -136,3 +136,14 @@ test("viewport culling rejects off-screen tiles and keeps intersecting edge tile
   assert.equal(intersectsViewportRect(110, 50, 20, 10, 100, 100), true);
   assert.equal(intersectsViewportRect(110.1, 50, 10, 10, 100, 100), false);
 });
+
+
+test("terrain viewport bounds are tight for flat cells and include elevated edges", async () => {
+  const { getTerrainCullVerticalBounds } = await import("../src/archipelago/render/Canvas2DRenderer.js");
+  const flat = getTerrainCullVerticalBounds(100, 24, 7, 1, [0, 0, 0, 0], 0);
+  assert.equal(flat.centerY, 100);
+  assert.equal(flat.halfHeight, 14);
+  const slope = getTerrainCullVerticalBounds(100, 24, 7, 1, [0, 1, 2, 3], 1);
+  assert.equal(slope.centerY, 93);
+  assert.equal(slope.halfHeight, 28);
+});

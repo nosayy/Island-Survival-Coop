@@ -3,6 +3,19 @@ export function intersectsViewportRect(x, y, halfWidth, halfHeight, viewportWidt
     y + halfHeight >= 0 && y - halfHeight <= viewportHeight;
 }
 
+export function getTerrainCullVerticalBounds(baseY, tileHeight, elevationStep, zoom, cornerElevations, sideDrop = 0) {
+  const maxCornerElevation = Array.isArray(cornerElevations) && cornerElevations.length
+    ? Math.max(0, ...cornerElevations.filter(Number.isFinite))
+    : 0;
+  const halfTileHeight = tileHeight * zoom / 2;
+  const topExtent = halfTileHeight + maxCornerElevation * elevationStep * zoom + 2;
+  const bottomExtent = halfTileHeight + Math.max(0, sideDrop) * elevationStep * zoom + 2;
+  return {
+    centerY: baseY + (bottomExtent - topExtent) / 2,
+    halfHeight: (topExtent + bottomExtent) / 2
+  };
+}
+
 const MATERIALS = Object.freeze({
   water: "#285f70", sand: "#bba778", grass: "#557d54", rock: "#777d7a"
 });

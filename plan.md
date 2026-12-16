@@ -885,3 +885,8 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 ### Engine Lab — pointer RAF a automatický FPS smoke test
 - [x] RAF pokračuje počas celého držania jedného alebo viacerých pointerov; po uvoľnení sa render vráti do úsporného event-driven režimu.
 - [x] Browser smoke test ťahá kameru mimo debug panelu a vyžaduje nameranú FPS hodnotu aspoň 10 počas emulovaného gesta.
+
+
+### Engine Lab — presnejšie výškové viewport bounds
+- [x] Screen-space culling používa asymetrické horné/dolné hranice podľa štyroch rohov terénu a odkrytých bočných stien; ploché bunky už nedostávajú zbytočne veľký vertikálny padding.
+- [x] Doplnený test presných culling hraníc pre rovný terén a svah.
