@@ -295,9 +295,11 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - [x] Fyzika plte, stred hráča, kolízie, obchádzanie brehu a vykreslenie používajú veľkosť 2×2 alebo 3×3.
 - [x] Save uchováva veľkosť plte; staršie uložené plte bez poľa `size` sa načítajú ako 2×2.
 - [x] Pridané automatické testy generovania surovín, upgradu, nedostatku materiálov, blokovanej vody, migrácie Save a vystredenia hráča pri upgradu na palube.
-- [x] CI: **111/111 testov úspešných**, run `49775569300`.
-- [x] GitHub Pages deployment: úspešný, run `49775569442`.
+- [x] CI: **112/112 testov úspešných**, run `49775807353`.
+- [x] GitHub Pages deployment: úspešný, run `49775807181`.
 - [~] Dotykové UX upgradu a reálna plavba 3×3 čakajú na Android overenie.
-- Ďalší krok: doplniť vizuálne odlišné brvná a stabilitu väčšej plte pri plavbe; následne dokončiť M2.4 a pokračovať kotvením plavidla.
+- Ďalší krok: M2.5 — kotvenie plavidla: prepínač kotvy, bezpečné zastavenie na mieste a ochrana pred nechceným odplávaním; Android overenie M2.3/M2.4 zostáva na používateľovi.
 
 - Súvisiace M2.4 commity: `802107d` (nové suroviny), `36b23b9` (generátor), `2e8afb1` (upgrade/fyzika), `ae51bc9` (UI), `46119f0` (umiestnenie), `d23feb6` (Save), `cc28e0e` a `6430398` (renderer), `ed364b4`, `072d1ad`, `3dde0c6` (testy).
+
+- Finálne M2.4 overenie po doplnení testu vystredenia: **112/112**, CI run `49775807353`, deployment `49775807181`, aktuálny commit `4b56e121f8582346fa5d56a08c99f05c6cea0c89`.
