@@ -94,7 +94,7 @@ test("save/load preserves dropped ground items and accepts legacy version 1 save
   }));
   const legacy = loadGame();
   assert.deepEqual(legacy.groundItems, []);
-  assert.deepEqual(legacy.tutorial, { crafted: [] });
+  assert.deepEqual(legacy.tutorial, { crafted: [], elapsedSeconds: 0, milestoneTimes: {}, raftLaunchedAt: null });
 });
 
 test("save/load migrates version 2 data and initializes tutorial progress", () => {
@@ -104,7 +104,7 @@ test("save/load migrates version 2 data and initializes tutorial progress", () =
   }));
   const loaded = loadGame();
   assert.equal(loaded.version, 11);
-  assert.deepEqual(loaded.tutorial, { crafted: [] });
+  assert.deepEqual(loaded.tutorial, { crafted: [], elapsedSeconds: 0, milestoneTimes: {}, raftLaunchedAt: null });
 });
 
 test("save/load rejects malformed dropped ground item records", () => {
@@ -131,7 +131,7 @@ test("save/load preserves tutorial progress and filters invalid milestones", () 
     groundItems: [], tutorial: { crafted: ["stone_axe", "spear", "unknown", "spear"], elapsedSeconds: 180, milestoneTimes: { stone_axe: 45, spear: 110, bad: 90 }, raftLaunchedAt: 170 }
   };
   assert.equal(saveGame(state), true);
-  assert.deepEqual(loadGame().tutorial, { crafted: ["stone_axe", "spear"], elapsedSeconds: 0, milestoneTimes: {}, raftLaunchedAt: null });
+  assert.deepEqual(loadGame().tutorial, { crafted: ["stone_axe", "spear"], elapsedSeconds: 180, milestoneTimes: { stone_axe: 45, spear: 110 }, raftLaunchedAt: 170 });
   assert.deepEqual(JSON.parse(read()).tutorial, { crafted: ["stone_axe", "spear"], elapsedSeconds: 180, milestoneTimes: { stone_axe: 45, spear: 110 }, raftLaunchedAt: 170 });
 });
 
