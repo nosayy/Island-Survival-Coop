@@ -34,6 +34,8 @@ export function findNearbyLandmark(state, range = INTERACTION_RANGE) {
       !Number.isFinite(range) || range <= 0) return null;
   let nearest = null;
   let nearestDistance = range;
+  let nearestUnlooted = null;
+  let nearestUnlootedDistance = range;
   for (const landmark of state.island.landmarks) {
     if (!landmark || !(Object.hasOwn(LANDMARK_REWARDS, landmark.type) || landmark.type === "map_bottle") ||
         !Number.isFinite(landmark.x) || !Number.isFinite(landmark.y) ||
@@ -44,8 +46,14 @@ export function findNearbyLandmark(state, range = INTERACTION_RANGE) {
       nearest = landmark;
       nearestDistance = distance;
     }
+    if (!state.lootedLandmarks?.has(landmark.id) && distance <= nearestUnlootedDistance) {
+      nearestUnlooted = landmark;
+      nearestUnlootedDistance = distance;
+    }
   }
-  return nearest;
+  // Prefer available loot so a nearby completed landmark cannot mask another interaction.
+  // Keep the nearest completed landmark as a fallback for the existing "already explored" feedback.
+  return nearestUnlooted || nearest;
 }
 
 export function searchLandmark(state, landmark) {
