@@ -341,3 +341,9 @@ Poznámka: táto etapa zatiaľ pridáva testované logické základy. Kým sa ne
 - [ ] Stealth zníži pravdepodobnosť/dosah odhalenia podľa neskoršej integrácie AI.
 - [ ] Pri otvorení inventára alebo pozastavení hry sa AI správa podľa pravidiel simulácie a nepreskakuje čas.
 
+
+
+### M3.1 — stav automatického overenia
+- Logické testy zmyslov: **122/122 úspešných** (run `49803553541`).
+- Zatiaľ nejde o Android runtime test; všetky položky M3.1 vyššie zostávajú nezaškrtnuté, kým nebudú pridané a viditeľné zvieratá.
+- GitHub Pages deploy run `49803553048` zlyhal pri opakovanom pokuse pre duplicitný artefakt `github-pages`; nasadenie tejto verzie preto zatiaľ nie je potvrdené.
