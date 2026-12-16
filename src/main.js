@@ -34,6 +34,7 @@ const state = {
   nextBuildingId: 1,
   discoveredLandmarks: new Set(saved?.discoveredLandmarks ?? []),
   lootedLandmarks: new Set(saved?.lootedLandmarks ?? []),
+  mapClue: saved?.mapClue === true,
   nextPlacedObjectId: 1,
   nextGroundItemId: 1,
   worldTime: Number.isFinite(saved?.worldTime) ? saved.worldTime : 0,
@@ -175,7 +176,7 @@ function updateContextActionUI() {
     : trap ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
     : door ? (door.open === true ? "ZATVORIŤ DVERE" : "OTVORIŤ DVERE")
     : chest ? "OTVORIŤ TRUHLICU"
-    : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : landmark.type === "cache" ? "VYKOPAŤ SKRÝŠU" : "PREHĽADAŤ VRAK")
+    : landmark ? (landmarkLooted ? "PRESKÚMANÉ" : landmark.type === "camp" ? "VYZDVIHNÚŤ ZÁSOBY" : landmark.type === "cache" ? "VYKOPAŤ SKRÝŠU" : landmark.type === "cave" ? "PRESKÚMAŤ JASKYŇU" : landmark.type === "map_bottle" ? "OTVORIŤ FĽAŠU" : landmark.type === "suitcase" ? "OTVORIŤ KUFOR" : "PREHĽADAŤ VRAK")
     : target ? (target.requiresTool === "stone_axe"
       ? (state.inventory.stone_axe > 0 ? "VYRÚBAŤ STROM" : "CHÝBA SEKERA")
       : "ZOBRAŤ") : "HĽADAŤ";
@@ -185,7 +186,7 @@ function updateContextActionUI() {
     : trap ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
     : door ? (door.open === true ? "Zatvoriť dvere" : "Otvoriť dvere")
     : chest ? "Otvoriť truhlicu"
-    : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : landmark.type === "cache" ? "Vykopať skrytú zásobnú skrýšu" : "Prehľadať vrak")
+    : landmark ? (landmarkLooted ? "Toto miesto už bolo preskúmané" : landmark.type === "camp" ? "Vyzdvihnúť zásoby z opusteného tábora" : landmark.type === "cache" ? "Vykopať skrytú zásobnú skrýšu" : landmark.type === "cave" ? "Preskúmať vchod do jaskyne" : landmark.type === "map_bottle" ? "Prečítať mapu z fľaše" : landmark.type === "suitcase" ? "Otvoriť zabudnutý kufor" : "Prehľadať vrak")
     : target ? (target.requiresTool === "stone_axe"
       ? (state.inventory.stone_axe > 0 ? "Vyrúbať strom a získať drevo" : "Na vyrúbanie stromu potrebuješ kamennú sekeru")
       : "Zobrať: " + ITEM_DATA[target.type].name) : "Hľadať predmety v okolí");
@@ -255,8 +256,10 @@ function interact() {
         .map(([id, amount]) => amount + "× " + ITEM_DATA[id].name.toLowerCase())
         .join(", ");
       const sourceName = landmark.type === "camp" ? "V tábore si našiel: "
-        : landmark.type === "cache" ? "V skrýši si našiel: " : "Vo vraku si našiel: ";
-      toast(sourceName + rewardText + ".");
+        : landmark.type === "cache" ? "V skrýši si našiel: "
+        : landmark.type === "cave" ? "V jaskyni si našiel: "
+        : landmark.type === "suitcase" ? "V kufri si našiel: " : "Vo vraku si našiel: ";
+      toast(result.mapClue ? "V mape máš nový orientačný záznam z fľaše." : sourceName + rewardText + ".");
       updateInventoryUI();
       saveSafely();
     } else if (result.reason === "inventory_full") {
