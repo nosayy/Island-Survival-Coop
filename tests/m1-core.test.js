@@ -563,13 +563,14 @@ import {
   createHotbar, normalizeHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem
 } from "../src/systems/hotbar.js";
 
-test("hotbar always normalizes to four unique valid item slots", () => {
-  assert.deepEqual(createHotbar(), [null, null, null, null]);
+test("hotbar always normalizes to five unique valid item slots and migrates four-slot saves", () => {
+  assert.deepEqual(createHotbar(), [null, null, null, null, null]);
   assert.deepEqual(
     normalizeHotbar(["wood", "wood", "unknown", "coconut", "stone"]),
-    ["wood", null, null, "coconut"]
+    ["wood", null, null, "coconut", "stone"]
   );
-  assert.deepEqual(normalizeHotbar("invalid"), [null, null, null, null]);
+  assert.deepEqual(normalizeHotbar(["coconut", "wood", null, null]), ["coconut", "wood", null, null, null]);
+  assert.deepEqual(normalizeHotbar("invalid"), [null, null, null, null, null]);
 });
 
 test("assigning an inventory item moves it to the active slot and normalizes duplicates", () => {
@@ -581,9 +582,9 @@ test("assigning an inventory item moves it to the active slot and normalizes dup
   const hotbar = ["wood", null, "wood", null];
   assert.equal(assignHotbarItem(hotbar, 2, "coconut", inventory), true);
   assert.deepEqual(hotbar, ["wood", null, "coconut", null]);
-  assert.equal(assignHotbarItem(hotbar, 4, "wood", inventory), false);
+  assert.equal(assignHotbarItem(hotbar, 4, "wood", inventory), true);
   assert.equal(assignHotbarItem(hotbar, 1, "stone", inventory), true);
-  assert.deepEqual(hotbar, ["wood", "stone", "coconut", null]);
+  assert.deepEqual(hotbar, ["wood", "stone", "coconut", null, "wood"]);
   assert.equal(assignHotbarItem(hotbar, 0, "stone", inventory), true);
   assert.deepEqual(hotbar, ["stone", null, "coconut", null]);
   assert.equal(assignHotbarItem(hotbar, 1, "wood", inventory), true);
