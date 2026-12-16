@@ -11,7 +11,7 @@ import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/s
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { placeInventoryObject } from "../src/systems/placement.js";
-import { getBuildingPreview, placeBuildingPiece } from "../src/systems/building.js";
+import { getBuildingPreview, placeBuildingPiece, resolveBuildingMovement } from "../src/systems/building.js";
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
@@ -919,4 +919,24 @@ test("building placement spends no materials when validation fails", () => {
   assert.equal(result.reason, "missing_materials");
   assert.equal(inventory.wood, 1);
   assert.equal(state.buildings.length, 0);
+});
+
+
+test("building walls block movement across their matching isometric edge", () => {
+  const island = { landKeys: new Set(["1,1", "2,1"]) };
+  const buildings = [{ id: "building-1", type: "wall", x: 1, y: 1, rotation: 1 }];
+  assert.deepEqual(resolveBuildingMovement(island, buildings, 1, 1, 0.4, 0), { x: 1, y: 1 });
+  assert.deepEqual(resolveBuildingMovement(island, buildings, 2, 1, -0.4, 0), { x: 2, y: 1 });
+});
+
+test("building walls preserve sliding movement along an unblocked axis", () => {
+  const island = { landKeys: new Set(["1,1", "2,1", "1,2", "2,2"]) };
+  const buildings = [{ id: "building-1", type: "wall", x: 1, y: 1, rotation: 1 }];
+  assert.deepEqual(resolveBuildingMovement(island, buildings, 1, 1, 0.4, 0.4), { x: 1, y: 1.4 });
+});
+
+test("door openings remain traversable while walls block the same edge", () => {
+  const island = { landKeys: new Set(["1,1", "2,1"]) };
+  const door = [{ id: "building-1", type: "door", x: 1, y: 1, rotation: 1 }];
+  assert.deepEqual(resolveBuildingMovement(island, door, 1, 1, 0.4, 0), { x: 1.4, y: 1 });
 });
