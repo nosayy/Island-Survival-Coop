@@ -209,6 +209,7 @@ try {
   await labPage.mouse.move(650, 250);
   await labPage.mouse.down();
   await labPage.mouse.move(690, 280, { steps: 8 });
+  await labPage.waitForTimeout(300);
   await labPage.mouse.up();
   await labPage.waitForTimeout(100);
   const statsText = await labPage.locator("#stats").textContent();
