@@ -1276,3 +1276,9 @@ Tento blok pridáva iba izolované jadro enginu a nemení aktuálnu hru.
 - [ ] Po CI overiť, že sa existujúca hra stále spúšťa bez regresie.
 - [ ] Overiť na Androide, že existujúca hra funguje rovnako ako pred začatím enginu; nejde o test nového rendereru.
 - [ ] Nový engine core nemá zatiaľ vizuálnu scénu ani Android výkonový test.
+
+
+## Archipelago Engine — E2 kamera a chunky (2026-12-16)
+
+- [ ] Nová kamera a ChunkGrid zatiaľ nie sú zapojené do aktuálnej hry; overiť ich jednotkové testy v CI.
+- [ ] Fyzický Android test pan/zoom a výkonu zatiaľ nebol vykonaný.

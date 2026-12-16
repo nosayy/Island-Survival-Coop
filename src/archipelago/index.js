@@ -1,3 +1,5 @@
+export { Camera2D } from "./camera/Camera2D.js";
+export { ChunkGrid } from "./world/ChunkGrid.js";
 export { FixedStepClock } from "./core/FixedStepClock.js";
 export { EventBus } from "./core/EventBus.js";
 export { GameLoop } from "./core/GameLoop.js";

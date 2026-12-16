@@ -782,3 +782,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [ ] Overiť GitHub Actions po tomto commite; úspech CI sa zapíše až po výsledku.
 - [ ] Nasleduje E2: kamera a minimálna testovacia scéna/chunky; renderer backend sa vyberie až po porovnávacom benchmarku na fyzickom Androide.
 - [ ] Fyzický Android výkon ani dotykové správanie zatiaľ neboli testované.
+
+
+## Archipelago Engine — E2 základ (2026-12-16)
+
+- [x] Pridaná renderer-agnostická kamera `Camera2D`: world/screen transformácie, pan, zoom s ukotvením bodu pod prstom a viditeľné hranice sveta.
+- [x] Pridané riedke úložisko `ChunkGrid`: záporné súradnice, world-to-chunk lookup, viditeľné chunky a padding.
+- [x] Pridané samostatné testy kamery a chunk gridu.
+- [ ] E2 stále nie je kompletné: chýba testovacia scéna, platform lifecycle adapter a vizuálny renderer.
+- [ ] Overiť CI a browser screenshoty; fyzické Android testy čakajú na používateľa.
