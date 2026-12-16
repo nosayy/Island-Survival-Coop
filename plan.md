@@ -169,7 +169,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Najbližší konkrétny krok
 
-**M2.3 – Android akceptačné overenie plte Tier 1.** Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **98/98 úspešných** (run `49770007544`). GitHub Pages deployment: úspešný (run `49770007925`). Reálna Android kontrola zatiaľ nie je potvrdená.
+**M2.3 – Android akceptačné overenie plte Tier 1.** Automatické CI: **105/105 testov úspešných**, run `49773824483`; GitHub Pages deployment: úspešný, run `49773824388`. Implementované sú podlahy, steny, dvere a strechy; stavebný režim s ghost preview a rotáciou; validácia dosahu/terénu/materiálov; Save v7; kolízie stien a zatvorených dverí; interaktívne otváranie/zatváranie dverí; spriehľadnenie strechy pri hráčovi pod ňou. Automatické testy: **98/98 úspešných** (run `49770007544`). GitHub Pages deployment: úspešný (run `49770007925`). Reálna Android kontrola zatiaľ nie je potvrdená.
 
 **Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa aj hromadné presúvanie sú implementované. M2.3 prvá etapa kódu je zapojená; po Android kontrole pokračovať kolíziou plte a plnohodnotným 2×2 trupom.
 
@@ -240,3 +240,9 @@ Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový
 - Save v9 uchováva polohu, smer plte a informáciu, či hráč zostal na palube; staršie verzie 1–8 sa migrujú.
 - Automatické testy pokrývajú nastúpenie, vystúpenie, riadenie, kolízie vody/súše a Save/Load.
 - Zatiaľ nejde o hotový systém plavidiel: chýba 2×2 fyzický trup, animácia pádlovania, vlny/búrky, Tier 2 upgrade a Android runtime potvrdenie.
+
+
+- M2.3 Tier 1 — prvá funkčná implementácia commitov: `2bd8239` (modul plavidiel), `06275f6` (integrácia), `2ff0473` (Save v9), `7332c69` (testovacia oprava).
+- CI: **105/105 testov úspešných**, run `49773824483`, commit `7332c69d72da98f0762c20500f718de632e11eea`.
+- GitHub Pages deployment: úspešný, run `49773824388`.
+- Android testy plte sú zatiaľ všetky nezaškrtnuté v `planandroid.md`; automatické testy nenahrádzajú ovládanie na dotykovom zariadení.
