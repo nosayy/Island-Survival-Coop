@@ -34,6 +34,15 @@ export function getTerrainPalette(tile) {
   return palettes[hash % palettes.length];
 }
 
+function drawGroundShadow(ctx, x, y, radiusX, radiusY, alpha = 0.3) {
+  ctx.save();
+  ctx.fillStyle = `rgba(18, 35, 29, ${alpha})`;
+  ctx.beginPath();
+  ctx.ellipse(x, y, radiusX, radiusY, -0.12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawTerrainTile(ctx, x, y, tile) {
   const palette = getTerrainPalette(tile);
   const gradient = ctx.createLinearGradient(x - TILE_W / 2, y - TILE_H / 2, x + TILE_W / 2, y + TILE_H / 2);
@@ -289,11 +298,8 @@ export function render(ctx, canvas, state) {
 
     ctx.save();
     ctx.translate(x, y);
+    drawGroundShadow(ctx, 0, 4, resource.type === "wood" && resource.requiresTool === "stone_axe" ? 14 : 10, 3.5, 0.28);
     if (resource.type === "wood" && resource.requiresTool === "stone_axe") {
-      ctx.fillStyle = "rgba(19, 38, 29, 0.38)";
-      ctx.beginPath();
-      ctx.ellipse(0, 5, 14, 4.5, -0.12, 0, Math.PI * 2);
-      ctx.fill();
 
       const trunkGradient = ctx.createLinearGradient(-3, -18, 4, 2);
       trunkGradient.addColorStop(0, "#a17a4d");
@@ -331,10 +337,19 @@ export function render(ctx, canvas, state) {
       ctx.fill();
     } else if (resource.type === "wood") {
       ctx.rotate(-0.35);
-      ctx.fillStyle = "#795332";
+      const woodGradient = ctx.createLinearGradient(-10, -3, 10, 3);
+      woodGradient.addColorStop(0, "#573b29");
+      woodGradient.addColorStop(0.45, "#b18a58");
+      woodGradient.addColorStop(1, "#68472f");
+      ctx.fillStyle = woodGradient;
       ctx.fillRect(-10, -3, 20, 6);
-      ctx.fillStyle = "#b18a58";
-      ctx.fillRect(-7, -3, 4, 6);
+      ctx.fillStyle = "#d1aa73";
+      ctx.fillRect(-7, -2, 4, 4);
+      ctx.strokeStyle = "#4d3526";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(10, 0, 2, 3, 0, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (resource.type === "driftwood") {
       ctx.rotate(-0.2);
       ctx.strokeStyle = "#795332"; ctx.lineWidth = 6; ctx.lineCap = "round";
@@ -346,7 +361,11 @@ export function render(ctx, canvas, state) {
       ctx.beginPath(); ctx.moveTo(-5, 5); ctx.quadraticCurveTo(8, -2, -2, -9); ctx.stroke();
       ctx.fillStyle = "#8ebd65"; ctx.beginPath(); ctx.ellipse(4, -4, 4, 2, -0.5, 0, Math.PI * 2); ctx.fill();
     } else if (resource.type === "stone") {
-      ctx.fillStyle = "#aeb6b1";
+      const stoneGradient = ctx.createLinearGradient(-8, -8, 8, 3);
+      stoneGradient.addColorStop(0, "#d0d5ca");
+      stoneGradient.addColorStop(0.55, "#929b92");
+      stoneGradient.addColorStop(1, "#59645e");
+      ctx.fillStyle = stoneGradient;
       ctx.beginPath();
       ctx.moveTo(-9, 2);
       ctx.lineTo(-5, -8);
@@ -354,11 +373,26 @@ export function render(ctx, canvas, state) {
       ctx.lineTo(10, 2);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = "rgba(225, 232, 216, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-5, -6);
+      ctx.lineTo(3, -7);
+      ctx.stroke();
     } else if (resource.type === "coconut") {
-      ctx.fillStyle = "#8b6138";
+      const coconutGradient = ctx.createRadialGradient(-2, -6, 1, 1, -2, 8);
+      coconutGradient.addColorStop(0, "#c49a5d");
+      coconutGradient.addColorStop(0.65, "#8b6138");
+      coconutGradient.addColorStop(1, "#4e3929");
+      ctx.fillStyle = coconutGradient;
       ctx.beginPath();
       ctx.arc(0, -3, 7, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = "rgba(224, 192, 132, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(-1, -4, 4.5, 3.8, 5.3);
+      ctx.stroke();
     } else {
       ctx.strokeStyle = "#b6c58a";
       ctx.lineWidth = 3;
