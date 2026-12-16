@@ -28,7 +28,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Pohyb joystickom a klávesnicou; osovo oddelené kolízie umožňujú kĺzanie popri pobreží.
 - [x] Zber dreva, kameňa, kokosu a vlákna; najbližší zdroj v dosahu 1,55 dlaždice; zdroj sa nestratí pri odmietnutí inventárom.
 - [x] Inventár s hmotnostným limitom 8 kg; validácia ID, množstva, kapacity a atomické odoberanie surovín.
-- [~] Základné recepty: kamenná sekera, kamenný oštep, ohnisko, plť 2×2 a krabia pasca; pasca má automatické testy, Android runtime ešte čaká.
+- [~] Základné recepty: kamenná sekera, kamenný oštep, ohnisko, plť 2×2 a krabia pasca; po výrobe sa predmet automaticky vyberie, pascu možno umiestniť na pobrežnú dlaždicu a obslúžiť kontextovou akciou. Umiestnenie má regresné testy; Android runtime ešte čaká.
 - [x] Základné survival hodnoty HP, hlad, smäd a teplota; zatiaľ iba jednoduché pasívne znižovanie potrieb.
 - [x] Herný čas 10/10 minút a základný prechod deň/noc.
 - [x] Nočná maska/lokálne osvetlenie hráča; samostatná FOV geometrická funkcia s testami. FOV nie je napojené na AI ani entity.
@@ -178,3 +178,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Portrait UI hotfix: tlačidlo `Použiť` presunuté nad pravý riadok ovládania, aby sa neprekrývalo s `Plíženie`, kontextovou akciou ani úskokom.
 
 - Hotfix hotbaru: doplnený chýbajúci obslužný kód kliknutia na tlačidlá Slot 1–4. Priradenie volá `assignHotbarItem`, aktualizuje aktívny slot, UI a Save; predchádzajúci HTML mal tlačidlá, ale kliknutie nebolo spracované.
+
+- Oprava M1.3 krabiej pasce: po craftingu sa pasca automaticky označí v inventári, takže sa hneď zobrazí tlačidlo „Umiestniť pascu“; doplnené testy pobrežného umiestnenia a odmietnutia vnútrozemia.
