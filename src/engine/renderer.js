@@ -1,5 +1,6 @@
 import { TILE_W, TILE_H, toScreen, drawDiamond } from "./iso.js";
 import { drawLightingOverlay, getNightOpacity } from "./lighting.js";
+import { getCameraViewBounds } from "./camera.js";
 export { getNightOpacity } from "./lighting.js";
 
 const COLORS = {
@@ -141,10 +142,8 @@ export function render(ctx, canvas, state) {
   ctx.fillRect(0, 0, width, height);
 
   const zoom = Number.isFinite(state.cameraZoom) ? Math.min(1.6, Math.max(0.75, state.cameraZoom)) : 1;
-  const viewLeft = width / 2 - width / (2 * zoom);
-  const viewRight = width / 2 + width / (2 * zoom);
-  const viewTop = height / 2 - height / (2 * zoom);
-  const viewBottom = height / 2 + height / (2 * zoom);
+  const viewBounds = getCameraViewBounds(width, height, zoom);
+  const { left: viewLeft, right: viewRight, top: viewTop, bottom: viewBottom } = viewBounds;
 
   ctx.save();
   ctx.translate(width / 2, height / 2);
