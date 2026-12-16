@@ -17,7 +17,7 @@
         <span id="daytime">DEŇ 1 · 08:00</span>
         <span id="weather">JASNO</span>
         <button id="inventory-open" class="small-button">Batoh</button>
-        <button id="save-button" class="small-button">Uložiť</button>
+        <button id="build-toggle" class="small-button">Stavať</button>\n        <button id="save-button" class="small-button">Uložiť</button>
       </div>
     </header>
     <button id="debug-toggle" class="debug-toggle" type="button" aria-label="Otvoriť vývojárske nástroje" hidden>⚙</button>
@@ -27,6 +27,16 @@
       <button type="button" data-debug-action="time">Prepnúť deň / noc</button>
       <button type="button" data-debug-action="heal">Uzdraviť a obnoviť potreby</button>
       <button type="button" data-debug-action="teleport">Teleport na štart ostrova</button>
+    </section>
+    <section id="build-panel" class="build-panel" hidden aria-label="Stavebný režim">
+      <header><b>STAVBA ZÁKLADNE</b><button id="build-exit" type="button">Hotovo ✕</button></header>
+      <div class="build-options">
+        <button type="button" data-building-type="foundation" class="selected">Podlaha · 4 drevo</button>
+        <button type="button" data-building-type="wall">Stena · 2 drevo</button>
+        <button type="button" data-building-type="door">Dvere · 3 drevo</button>
+        <button type="button" data-building-type="roof">Strecha · 3 drevo</button>
+      </div>
+      <div class="build-footer"><span id="build-info">Vyber miesto na stavbu.</span><button id="build-rotate" type="button">Otočiť ↻</button></div>
     </section>
     <section class="needs" aria-label="Stav postavy">
       <div><label>HP</label><progress id="health" max="100" value="100"></progress></div>
