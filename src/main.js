@@ -417,7 +417,7 @@ function updateClockUI() {
   document.querySelector("#daytime").textContent =
     "DEŇ " + day + " · " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
   document.querySelector("#pill-temperature").textContent =
-    "TEP " + Math.round(state.player.temperature) + "°";
+    "TEP " + Math.round(Number.isFinite(state.player.temperature) ? state.player.temperature : 75);
 }
 
 function updateIslandMap() {
@@ -438,6 +438,12 @@ function setMapOpen(open) {
 }
 mapToggle.addEventListener("click", () => setMapOpen(mapPanel.hidden));
 document.querySelector("#map-close").addEventListener("click", () => setMapOpen(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !mapPanel.hidden) {
+    setMapOpen(false);
+    mapToggle.focus();
+  }
+});
 
 document.querySelectorAll("[data-recipe]").forEach((button) => {
   button.addEventListener("click", () => {
