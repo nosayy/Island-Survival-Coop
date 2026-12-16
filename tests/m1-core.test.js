@@ -581,16 +581,16 @@ test("assigning an inventory item moves it to the active slot and normalizes dup
   inventory.fiber = 1;
   const hotbar = ["wood", null, "wood", null];
   assert.equal(assignHotbarItem(hotbar, 2, "coconut", inventory), true);
-  assert.deepEqual(hotbar, ["wood", null, "coconut", null]);
+  assert.deepEqual(hotbar, ["wood", null, "coconut", null, null]);
   assert.equal(assignHotbarItem(hotbar, 4, "wood", inventory), true);
   assert.equal(assignHotbarItem(hotbar, 1, "stone", inventory), true);
   assert.deepEqual(hotbar, ["wood", "stone", "coconut", null, "wood"]);
   assert.equal(assignHotbarItem(hotbar, 0, "stone", inventory), true);
-  assert.deepEqual(hotbar, ["stone", null, "coconut", null]);
+  assert.deepEqual(hotbar, ["stone", null, "coconut", null, null]);
   assert.equal(assignHotbarItem(hotbar, 1, "wood", inventory), true);
-  assert.deepEqual(hotbar, ["stone", "wood", "coconut", null]);
+  assert.deepEqual(hotbar, ["stone", "wood", "coconut", null, null]);
   assert.equal(assignHotbarItem(hotbar, 3, "fiber", inventory), true);
-  assert.deepEqual(hotbar, ["stone", "wood", "coconut", "fiber"]);
+  assert.deepEqual(hotbar, ["stone", "wood", "coconut", "fiber", null]);
 });
 
 test("coconut consumption restores hunger and thirst and consumes exactly one item", () => {
@@ -619,7 +619,7 @@ test("hotbar use only activates a supported consumable and safely rejects empty 
   };
   state.inventory.coconut = 1;
   state.inventory.stone_axe = 1;
-  const hotbar = ["stone_axe", "coconut", null, null];
+  const hotbar = ["stone_axe", "coconut", null, null, null];
   assert.deepEqual(useHotbarItem(state, hotbar, 1), { ok: true, item: "coconut" });
   assert.equal(state.inventory.coconut, 0);
   assert.equal(useHotbarItem(state, hotbar, 0).reason, "not_usable");
@@ -951,7 +951,7 @@ test("crab meat can be eaten from the hotbar and restores hunger", () => {
     player: { hunger: 40, thirst: 70 }
   };
   state.inventory.crab_meat = 1;
-  const result = useHotbarItem(state, ["crab_meat", null, null, null], 0);
+  const result = useHotbarItem(state, ["crab_meat", null, null, null, null], 0);
   assert.deepEqual(result, { ok: true, item: "crab_meat" });
   assert.equal(state.inventory.crab_meat, 0);
   assert.equal(state.player.hunger, 58);
