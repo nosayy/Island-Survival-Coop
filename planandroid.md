@@ -985,3 +985,13 @@ Príprava: otvor hru s `?debug=1`, otvor panel DEBUG / GOD MODE.
 - [ ] Bez parametra `?debug=1` nie je prepínač dostupný a bežná hra rešpektuje 16 kg.
 
 **Implementačný stav:** všetky suroviny a runtime prepínač sú implementované; CI 169/169 úspešných (Node.js 24). Fyzické Android overenie zostáva otvorené.
+
+
+### 2026-12-16 — HUD potreby (implementácia)
+- [ ] Zdravie zobrazuje správnu hodnotu a čitateľný indikátor.
+- [ ] Hlad zobrazuje správnu hodnotu a čitateľný indikátor.
+- [ ] Smäd zobrazuje správnu hodnotu a čitateľný indikátor.
+- [ ] Teplota zobrazuje °C a zodpovedajúci indikátor.
+- [ ] Štyri ukazovatele sa neprekrývajú s horným menu ani moodles v portrait.
+- [ ] V landscape sa ukazovatele a moodles neprekrývajú.
+- [ ] Po zmene potrieb sa čísla aj pruhy okamžite aktualizujú.
