@@ -4,7 +4,8 @@ export const RECIPES = {
   stone_axe: { label: "Kamenná sekera", costs: { wood: 3, stone: 2 }, result: "stone_axe" },
   spear: { label: "Kamenný oštep", costs: { wood: 2, stone: 1, fiber: 1 }, result: "spear" },
   campfire: { label: "Ohnisko", costs: { wood: 4, stone: 2 }, result: "campfire" },
-  raft: { label: "Plť 2×2", costs: { wood: 7, fiber: 4 }, result: "raft" }
+  raft: { label: "Plť 2×2", costs: { wood: 7, fiber: 4 }, result: "raft" },
+  crab_trap: { label: "Krabia pasca", costs: { wood: 3, fiber: 3 }, result: "crab_trap" }
 };
 
 export function craft(inventory, recipeId, options = {}) {
