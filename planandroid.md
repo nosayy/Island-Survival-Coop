@@ -1254,3 +1254,9 @@ Okno, sušiak na kožu, zberač vody, posteľ, samostatné brvno plte, kormidlo,
 - [ ] Pri otvorených dverách sa strecha začne skrývať až v tesnej blízkosti vchodu (približne 1,35 dlaždice).
 - [ ] Vo vnútri: predné steny alpha 0.25, zadné steny nepriehľadné, interiérové predmety viditeľné.
 - [ ] Po odchode: lokálne odkrytie hráča aj interiérový X-ray sa vypnú bez náhleho preskoku.
+
+
+### Screenshot QA — chatrč v normálnej hre (2026-12-16)
+- [ ] Po úspešnom screenshot workflow skontrolovať hut-landscape a hut-portrait po zatvorení Build Mode; musí byť viditeľná celá strecha, steny, vstup a hráč.
+- [ ] Predchádzajúci artifact 105 zachytával stavbu ešte v Build Mode s ghost overlay; nepovažuje sa za finálne vizuálne overenie chatrče ani X-ray.
+- [ ] Samostatné Android overenie priehľadnosti prednej steny a interiéru zostáva povinné.
