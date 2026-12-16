@@ -14,6 +14,6 @@ export function recordTutorialCraft(tutorial, recipeId) {
 export function getTutorialStatus(tutorial) {
   const crafted = Array.isArray(tutorial?.crafted) ? tutorial.crafted : [];
   const next = ORDER.find((recipeId) => !crafted.includes(recipeId));
-  if (!next) return { step: ORDER.length, total: ORDER.length, complete: true, protectionActive: false, title: "Úvodná ochrana skončila", detail: "Plť je pripravená. Od tejto chvíle sa spoliehaj na vlastné schopnosti." };
+  if (!next) return { step: ORDER.length, total: ORDER.length, complete: true, protectionActive: false, title: "Úvodná fáza skončila", detail: "Plť je pripravená. Ďalšie nebezpečenstvá už nebudú súčasťou tutoriálu." };
   return { step: ORDER.filter((recipeId) => crafted.includes(recipeId)).length, total: ORDER.length, complete: false, protectionActive: true, title: OBJECTIVES[next].title, detail: OBJECTIVES[next].detail };
 }
