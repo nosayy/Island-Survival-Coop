@@ -30,7 +30,7 @@ const state = {
   tutorial: saved?.tutorial ?? createTutorial()
 };
 state.nextPlacedObjectId = state.placedObjects.reduce((max, item) => {
-  const match = /^placed-(\\d+)$/.exec(item.id);
+  const match = /^placed-(\d+)$/.exec(item.id);
   return match ? Math.max(max, Number(match[1]) + 1) : max;
 }, 1);
 state.nextGroundItemId = state.groundItems.reduce((max, item) => {
