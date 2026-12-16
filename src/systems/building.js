@@ -570,6 +570,11 @@ export function demolishBuildingPiece(state, pieceId) {
   const index = state.buildings.findIndex((piece) => piece.id === pieceId);
   if (index < 0) return { ok: false, reason: "not_found" };
   const [piece] = state.buildings.splice(index, 1);
+  if (piece.type === "chest" && piece.storage) {
+    for (const [id, amount] of Object.entries(piece.storage)) {
+      if (Number.isSafeInteger(amount) && amount > 0) refundToStorageOrWorld(state, id, amount, piece.x, piece.y);
+    }
+  }
   const original = { ...(BUILDING_COSTS[piece.type] || {}) };
   if (piece.upgradeLevel === 2) {
     for (const [id, amount] of Object.entries(BUILDING_UPGRADE_COSTS[piece.type] || {})) {
