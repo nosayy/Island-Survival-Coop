@@ -3,6 +3,129 @@
 Posledná kontrola: 2026-12-16  
 Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md` uchováva úplnú víziu a pravidlá dizajnu. Git história je záznam zmien, nie náhrada plánu.
 
+## AKTÍVNY ZÁVÄZNÝ PLÁN — OPRAVA MEDZIER M1 → M2 (2026-12-16)
+
+**Toto je aktuálny zdroj ďalšieho postupu.** Staršie historické poznámky nižšie sa zachovávajú, ale ich staré „najbližšie kroky“ a číslovanie M2 sa považujú za superseded týmto plánom. Nezačíname nové M3 systémy, kým M1 a M2 nie sú uzavreté.
+
+### Aktuálny stav
+- M1: **čiastočne implementované, nie uzavreté**. Automatické testy pokrývajú veľa základných ciest; fyzické Android overenie a viacero požiadaviek finálneho dizajnu chýbajú.
+- M2: **čiastočne implementované, nie uzavreté**. Stavanie, truhlica, plť, kotvenie a rozšírenie existujú; skutočná slučka súostrovia a viacero cieľových funkcií chýbajú.
+- M3.1 `senses.js`: užitočný technický základ, ale živá fauna/AI je pozastavená do uzavretia M1/M2.
+- Android akceptácia: používateľ testuje fyzicky na Androide; žiadna položka sa neoznačí ako Android overená bez jeho potvrdenia.
+
+### PRIORITA 0 — M1 uzavretie: štartovací ostrov a základné prežitie
+
+**M1-A — Android baseline a regresie**
+- [ ] Používateľ otestuje novú hru od štartu po plť v portrait aj landscape.
+- [ ] Overiť joystick, pohyb, kolízie, hranice ostrova, interakcie, inventár a zatváranie všetkých okien.
+- [ ] Overiť autosave, reload, úplné zatvorenie/obnovenie prehliadača a stav tutoriálu.
+- [ ] Overiť nočné osvetlenie, pauzu pri skrytí aplikácie a návrat bez preskočenia herného času.
+- [ ] Zaznamenať konkrétne Android chyby; opravovať iba reprodukované problémy.
+
+**M1-B — úvodná slučka a nástroje**
+- [ ] Zmerať a vyvážiť tutoriál na cieľ 2–3 minúty.
+- [ ] Zmerať a vyvážiť prvú plť na cieľ 5–8 minút.
+- [ ] Dať kamennej sekere skutočnú hernú funkciu: vhodné zdroje, požiadavka na nástroj, spotreba/odolnosť a jasná spätná väzba.
+- [ ] Oštep ponechať ako vyrobiteľný predmet, ale jeho bojové použitie je podľa schváleného poradia M3.4; nesmie sa tváriť ako funkčná zbraň pred bojovým systémom.
+- [ ] Overiť, že krabia pasca, návnada, čas čakania, vyzdvihnutie a plný inventár fungujú aj v reálnom Android hraní.
+
+**M1-C — ostrovný obsah**
+- [ ] Doplniť prírodnú jaskyňu ako objaviteľné miesto s jasným vstupom, hranicami a odmenou.
+- [ ] Doplniť fľašu s mapou ako objaviteľnú stopu/objekt, ktorá odomkne alebo označí ďalší cieľ.
+- [ ] Doplniť kufor/zásobník s jednorazovou korisťou a ochranou proti opakovanému získaniu.
+- [ ] Prepojiť nové objavy s ukladaním, deterministickým generovaním a rendererom.
+- [ ] Skontrolovať rozmiestnenie všetkých landmarkov, aby sa neprekrývali, neobjavili vo vode a dali sa nájsť bez debug režimu.
+
+**M1-D — mobilný HUD**
+- [ ] Zmeniť 4-slotový hotbar na cieľových 5 slotov.
+- [ ] Doplniť swipe-up použitie predmetu; zachovať priradenie slotov a Save/Load migráciu.
+- [ ] Overiť minimálne dotykové plochy, landscape/portrait, bezpečné okraje a prekrytie joystickom.
+- [ ] Overiť, že kontextové tlačidlo a inventár nepokrývajú hotbar ani ovládanie.
+- [ ] Sound radar sa zatiaľ neimplementuje ako izolovaná dekorácia: jeho podkladové zvukové udalosti a Web Audio patria do M4.4. V M1 sa overí iba existujúci FOV a stealth UI; sound radar zostáva plánovanou funkciou M4.4.
+
+**M1 akceptácia**
+- [ ] Automatické testy prejdú.
+- [ ] Čistý štart a celá úvodná slučka prejdú.
+- [ ] Používateľ potvrdí Android ovládanie, vizuál, Save/Load a návrat do hry.
+- [ ] Až potom označiť M1 ako uzavretý.
+
+### PRIORITA 1 — M2 uzavretie: základňa a skutočné súostrovie
+
+Kanonické číslovanie M2 sa obnovuje podľa schváleného dizajnu. Predchádzajúce označenia rozšírenia plte/kotvenia/obdĺžnikového trupu boli implementačné podúlohy, nie náhrada obsahu M2.4–M2.6.
+
+**M2.1 — stavanie a Offset Ghost**
+- [~] Zachovať existujúce podlahy, steny, dvere, strechy, rotáciu, validáciu, kolízie, otváranie dverí, strešné fade a Save; čaká Android overenie.
+- [ ] Upraviť Ghost na cieľový Offset Ghost približne 2 dlaždice pred hráčom.
+- [ ] Umožniť pohyb hráča počas polohovania; oddeliť pohyb hráča od potvrdenia/rotácie stavebného dielu.
+- [ ] Zachovať dosah hráča, kontrolu terénu, materiálov, kolízií a červený/zelený náhľad.
+- [ ] Doplniť In-Place Upgrade existujúcich dielov bez zničenia a opätovného kladenia; definovať náklady, validáciu a zachovanie obsahu/ID.
+- [ ] Drag-to-build rady je sekundárna úloha až po stabilnom Offset Ghost a upgrade.
+
+**M2.2 — truhlice a skladovanie**
+- [~] Existujúca truhlica, limit 30, presun 1 kusu a hromadný presun; automatické testy existujú, Android overenie čaká.
+- [ ] Android otestovať vloženie/vybratie, čiastočný hromadný presun, kapacitu, hmotnosť, zatvorenie okna a zachovanie obsahu po Save/Load.
+- [ ] Overiť, že plná truhlica ani preťažený batoh nestratia predmety.
+- [ ] Ďalšie typy úložísk nepridávať, kým základná truhlica nie je spoľahlivá.
+
+**M2.3 — plť Tier 1 a základňa pri vode**
+- [~] Existuje plť 2×2, nastupovanie/vystupovanie, pádlovanie, kolízie, pobrežné kĺzanie, kotvenie a upgrade 3×3; čaká Android overenie.
+- [ ] Android otestovať celý cyklus: postaviť → nastúpiť → pádlovať → pristáť → vystúpiť → zakotviť/odkotviť → uložiť/načítať.
+- [ ] Implementovať vlečnú/zbernú sieť Tier 1 a jej cyklus: pripojenie, zber pri plavbe, kapacita, vyzdvihnutie úlovku.
+- [ ] Implementovať poškodenie trupu s čitateľným stavom, dôvodom poškodenia a opravou za suroviny.
+- [ ] Udržať kotvu, rozmery 2×2/3×3 a stav plte v Save/Load.
+
+**M2.4 — Ring 1 a príliv/odliv**
+- [ ] Zaviesť deterministické generovanie viacerých ostrovov Ring 1; každý ostrov musí mať seed, ID, biome, pobrežie a dostupné zdroje.
+- [ ] Doplniť minimálne tematické typy ostrovov: džungľa, útesy a mangrovy; nie iba farebné varianty jedného ostrova.
+- [ ] Implementovať navigáciu/plavbu medzi ostrovmi a návrat na už objavený ostrov.
+- [ ] Ukladať objavené ostrovy, ich seed a zmeny sveta bez duplikácie koristi.
+- [ ] Implementovať príliv/odliv podľa herného času: zmena každých 12 herných hodín, rozsah 1 dlaždica podľa dizajnu.
+- [ ] Príliv musí ovplyvniť pobrežnú priechodnosť, odkryté mušle/kraby/debny a pravidlá stavby v zaplaviteľnej zóne.
+- [ ] Overiť, že plť a hráč sa pri zmene hladiny nezaseknú ani nestratia.
+
+**M2.5 — hlavné menu a správa uložených svetov**
+- [ ] Vytvoriť živú scénu hlavného menu s ostrovom na pozadí.
+- [ ] Doplniť Pokračovať, Nová hra, Co-op vstupnú obrazovku a Nastavenia (co-op môže byť zatiaľ uzamknutý/placeholder obrazovky bez sieťovej implementácie).
+- [ ] Implementovať 3 nezávislé save sloty; prepínanie nesmie prepísať iný svet.
+- [ ] Doplniť JSON export a import s validáciou schémy, verzie, veľkosti a bezpečnou migráciou.
+- [ ] Otestovať poškodený/neplatný JSON, staršie save verzie, prázdny slot, plný slot a obnovu zálohy.
+- [ ] Zachovať existujúce single-save dáta migráciou do prvého slotu; nič automaticky nemaž.
+
+**M2.6 — Tier 2 plachetnica/katamarán 3×4**
+- [~] Obdĺžnikový pôdorys a rozmery 3×4 sú technicky podporené; nie je to hotová plachetnica.
+- [ ] Doplniť reťazec surovín: tvrdé drevo, kovové klince a plachtovina/koža podľa dizajnu.
+- [ ] Doplniť skutočný upgrade existujúcej plte na 3×4 bez resetovania jej identity, inventára a stavu.
+- [ ] Implementovať plachtu a ovládanie závislé od smeru/sily vetra.
+- [ ] Doplniť plaváky, kormidlo, kotvu, zberač dažďa, sušič rýb a držiak harpúny ako funkčné moduly.
+- [ ] Overiť 12-bunkový vodný pôdorys, kolízie, nastupovanie/vystupovanie, uloženie a vykreslenie na okraji viewportu.
+- [ ] Tier 2 nesmie byť dostupný skôr, než sú splnené materiálové a Ring 1 predpoklady.
+
+**M2 akceptácia**
+- [ ] Android: postaviť základňu a bezpečne použiť truhlicu.
+- [ ] Android: postaviť/rozšíriť plť, nastúpiť, plaviť sa, kotviť, pristáť a vystúpiť.
+- [ ] Android: navštíviť Ring 1 ostrov a bezpečne sa vrátiť.
+- [ ] Android: prežiť zmenu prílivu/odlivu bez zaseknutia alebo straty predmetov.
+- [ ] Android: overiť save sloty a JSON zálohu/obnovu.
+- [ ] Android: otestovať Tier 2 plachetnicu a jej moduly.
+- [ ] Až po CI a fyzickom Android potvrdení uzavrieť M2.
+
+### PRIORITA 2 — až po uzavretí M1 a M2
+- [ ] Obnoviť M3.1: živé deterministické zvieracie entity a AI využívajúce existujúci `src/systems/senses.js`.
+- [ ] Potom pokračovať M3.2–M3.4: fauna, lov, spracovanie, batohy, zranenia, liečba, traits a skilly.
+- [ ] M4.4: procedurálne Web Audio a vizuálny sound radar napojený na reálne herné zvukové udalosti.
+- [ ] M4 a ďalšie míľniky realizovať podľa závislostí v `GAME_DESIGN_DOCUMENT.md`; co-op zostáva až po stabilnom singleplayeri.
+
+### Kritické pravidlá plánovania
+- [ ] Nezačínať M3/M4, kým nie sú uzavreté M1 a M2, okrem opráv existujúcich základov a výslovne schválených výnimiek.
+- [ ] `[x]` len pre implementáciu s automatickým overením; `[~]` implementované bez Android potvrdenia; `[ ]` chýbajúce.
+- [ ] Každý implementačný blok aktualizuje `plan.md` aj `planandroid.md`.
+- [ ] Android checklist odškrtáva používateľ až po fyzickom teste.
+- [ ] Pred kódom skontrolovať závislosti a celé dotknuté moduly; po zmene testy → commit do main → CI → Pages.
+- [ ] Pri každom kroku zachovať staré save dáta a pridať migráciu/regresné testy.
+- [ ] Po dvoch neúspešných cielených opravách zvoliť bezpečný fallback, nie nekonečný opravný cyklus.
+
+---
+
 ## Stavové značky
 - [x] **Hotové – overené:** implementácia existuje a má primerané automatické overenie.
 - [~] **Implementované – čaká na runtime/Android overenie:** kód existuje, no skutočné ovládanie alebo správanie nebolo potvrdené na zariadení.
@@ -169,276 +292,4 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 
 ## Najbližší konkrétny krok
 
-**M2.3 – dokončiť vodnú navigáciu plte Tier 1 a následne Android akceptačné overenie.** Plť má fyzický pôdorys 2×2, štyri bunky kolíznej plochy, bezpečné nastupovanie/vystupovanie po obvode, izometrické vykreslenie a animáciu pádla. Automatické CI: **107/107 testov úspešných**, run `49774657744`; GitHub Pages deployment: úspešný, run `49774657923`. Android runtime ešte nie je potvrdený; kontrolný zoznam zostáva nezaškrtnutý v `planandroid.md`.
-
-**Testovací zdroj:** `planandroid.md`. Najdôležitejší nový test: postaviť dvere, otvoriť ich kontextovou akciou, prejsť cez ne, zatvoriť ich, overiť blokovanie a po reload-e skontrolovať zachovanie stavu. M2.2 prvá etapa aj hromadné presúvanie sú implementované. M2.3 fyzický trup 2×2 a kolízie sú implementované a automaticky otestované; ďalší krok je doladiť vodnú navigáciu a potom overiť Android.
-
-
-
-- Follow-up M1.4: opravený tok hotbaru priamymi tlačidlami Slot 1–4 v inventári (výber slotu už nezávisí od ťuknutia na prekrytý hotbar).
-- Follow-up M1.4: nové umiestňovanie ohniska na súši a spúšťanie plte na vodu pri brehu; objekty sa vykresľujú a ukladajú v Save v5 s migráciou v1–v4.
-- Nasledujúce Android overenie: priradiť štyri rôzne predmety do štyroch slotov; umiestniť ohnisko na súš; postaviť sa na pobrežie a spustiť plť; reload a potvrdiť, že objekty zostanú na mieste.
-- Portrait UI hotfix: tlačidlo `Použiť` presunuté nad pravý riadok ovládania, aby sa neprekrývalo s `Plíženie`, kontextovou akciou ani úskokom.
-
-- Hotfix hotbaru: doplnený chýbajúci obslužný kód kliknutia na tlačidlá Slot 1–4. Priradenie volá `assignHotbarItem`, aktualizuje aktívny slot, UI a Save; predchádzajúci HTML mal tlačidlá, ale kliknutie nebolo spracované.
-
-- Oprava M1.3 krabiej pasce: po craftingu sa pasca automaticky označí v inventári, takže sa hneď zobrazí tlačidlo „Umiestniť pascu“; doplnené testy pobrežného umiestnenia a odmietnutia vnútrozemia.
-- Hotfix úvodnej fázy: po dokončení všetkých štyroch tutoriálových receptov sa informačný panel skryje úplne; dokončený stav zostáva uložený a ochrana sa nevzťahuje na ďalšiu hru.
-
-- Follow-up M1.3/M1.4: UI lock pohybu je centralizovaný v movement intent; otvorený inventár/debug panel blokuje aj rozbehnutý úskok, bez pozastavenia herného času a potrieb. Automatické overenie doplní CI.
-
-- UI movement lock commit `2d116ec3e973604823d50eeeaa85372f0c327e15`: CI success (run `49757810953`), 85/85 tests. Prvý Pages deploy pokus zlyhal na dočasnej nekonzistencii artifact API; opakovanie vytvorilo duplicitný artifact, preto sa nasledujúci push použije na čistý deploy.
-\n- M2.1 prvá technická etapa: pridaný `src/systems/building.js` s validáciou stavebného dielu, nákladmi dreva, podmienkou podlahy pre steny/dvere/strechu a blokovaním duplicitnej hrany/strechy. Pridané vykreslenie štyroch greybox dielov a Save v7 s validáciou/migráciou; UI ghost placement zatiaľ nie je zapojený.\n
-- M2.1 druhá etapa: zapojený mobilný stavebný režim, ghost preview s farebnou validáciou, výber 4 dielov, rotácia a pokladanie ťuknutím do sveta. Pohyb hráča je v stavebnom režime zablokovaný, herný čas pokračuje. CI teraz kontroluje aj syntax `src/main.js` pred spustením testov.
-
-
-## Aktuálny handoff — 2026-12-16
-- M2.1: stavebný režim, podlaha/stena/dvere/strecha, rotácia, ghost preview, validačné pravidlá, Save v7, kolízie stien a zatvorených dverí, kontextové otváranie/zatváranie dverí a spriehľadnenie strechy.
-- M2.2 prvá etapa: drevená truhlica, 30-slotová kapacita, presun predmetov jedným ťuknutím, renderer a Save v8 s migráciou zo Save v7. Automatické testy pokrývajú umiestnenie, kapacitu, limit batohu a migráciu.
-- Dvere sa po postavení začínajú zatvorené. Stav `open` sa ukladá; staršie uložené dvere bez tejto vlastnosti sa migrujú ako zatvorené.
-- CI: **98/98 testov úspešných**, run `49770007544`, commit `675c7c006722fa1c9b1593b52f5e229d17f4e973`.
-- GitHub Pages: deployment úspešný, run `49770007925`.
-- Android runtime testy M2.1 a M2.2 ešte čakajú. Všetky kroky sú v `planandroid.md`; nové zmeny sa tam musia dopĺňať ako nezaškrtnuté položky.
-- Ďalší krok: Android akceptačné overenie M2.1 a truhlice M2.2 podľa `planandroid.md`; následne rozšíriť úložiská a pokračovať M2.3 – plť Tier 1.
-
-
-
-## Nový dizajnový dodatok — 2026-12-16
-Úplná nová špecifikácia je zapracovaná v `GAME_DESIGN_DOCUMENT.md`, sekcia 12. Zahŕňa:
-- 4 fázy progresie a cieľ prvej plte do 5–8 minút.
-- Jeden postupne vylepšovaný trup plavidla Tier 1/2/3; Tier 3 loď má kajutu a dok/žeriav pre ponorku.
-- Živé hlavné menu, 3 save sloty, JSON zálohu, grafické profily, zoom a Touch Customizer.
-- Finálny Zero-Clutter HUD, Dynamic Pill, moodles, vizuálny radar, haptiku, Radial Wheel a cieľový 5-slotový hotbar.
-- Split-Screen One-Tap inventár, filtre, „Vziať všetko užitočné“, „Uložiť zhodné“, Offset Ghost, In-Place Upgrade a Smart Pull do 5 dlaždíc.
-- Štyri tiery craftingu, rozšírené survival/RPG systémy, prírodnú a technologickú faunu a Abyssal Leviathan.
-- Procedurálne Web Audio, skrytý Debug/God-Mode a aktualizované poradie M1 → M2 → M3 → Vsuvka A → M4 → M5 → Vsuvka B → M6 → Vsuvka C → M7.
-
-Dôležité rozlíšenie: aktuálny hotbar má stále 4 sloty; 5 slotov je nový cieľový dizajn a musí sa implementovať a otestovať samostatne. Rovnako nové menu, nastavenia, crafting recepty a neskoré herné systémy sa nepovažujú za hotové len tým, že sú zapísané v dizajnovom dokumente.
-
-### Nové plánované akceptačné body
-- M1: živý úvod a prvá plť v cieľovom časovom okne 5–8 min; migrovaný 5-slotový hotbar so swipe-up; mobilný HUD podľa finálnej špecifikácie.
-- M2: plť Tier 1 skutočne pláva a dá sa na ňu nastúpiť/vystúpiť; plavidlo možno rozšíriť na Tier 2; ostrovy a príliv/odliv ovplyvňujú navigáciu.
-- M2 menu: pokračovanie podľa posledného save, nová hra/solo/co-op vstup, nastavenia, tri sloty a JSON import/export.
-- M3/M4: zvieracie zmysly musia využívať reálny hluk, vietor a pach; radar sa zobrazuje iba na základe udalostí; grafické a dotykové nastavenia musia byť merateľné a uložené.
-- M5/M6: Tier 3 expedičná loď a ponorka musia byť súčasťou jedného rozširovaného plavidla; ponorka sa spúšťa cez zadný žeriav.
-- M7: host-authoritative co-op, spoločná loď/ponorka, Radial Wheel pingy a test na dvoch Android zariadeniach.
-
-
-## M2.2 pokračovanie — hromadný presun truhlice
-- Implementované akcie „Uložiť všetko“ a „Vybrať všetko“.
-- Hromadné uloženie prenesie iba počet kusov, ktorý sa zmestí do zostávajúcej kapacity 30; zvyšok ostáva v batohu.
-- Hromadné vybratie rešpektuje hmotnostný limit batohu; nevyzdvihnuté kusy ostávajú v truhlici.
-- Automatické testy dopĺňajú čiastočné uloženie pri takmer plnej truhlici a čiastočné vybratie pri obmedzenej nosnosti.
-- Android kontrola je povinná podľa nových nezaškrtnutých bodov v `planandroid.md`; CI testy samy osebe nepotvrdzujú mobilné UX.
-
-
-## M2.3 — plť Tier 1, prvá funkčná etapa
-- Pridaný modul `src/systems/vehicles.js` pre nastupovanie, vystupovanie a riadenie plte.
-- Kontextová akcia pri plti sa mení na „NASTÚPIŤ NA PLŤ“; počas plavby na „VYSTÚPIŤ“.
-- Joystick/WASD pohybuje plťou rýchlosťou 2,15 dlaždice/s; hráč zostáva synchronizovaný s trupom.
-- Plť sa zastaví pred súšou, okrajom mapy a ďalšou plťou; vystúpenie je možné iba na bezpečnú susednú pevninu.
-- Save v9 uchováva polohu, smer plte a informáciu, či hráč zostal na palube; staršie verzie 1–8 sa migrujú.
-- Automatické testy pokrývajú nastúpenie, vystúpenie, riadenie, kolízie vody/súše a Save/Load.
-- Zatiaľ nejde o hotový systém plavidiel: chýba 2×2 fyzický trup, animácia pádlovania, vlny/búrky, Tier 2 upgrade a Android runtime potvrdenie.
-
-
-- M2.3 Tier 1 — prvá funkčná implementácia commitov: `2bd8239` (modul plavidiel), `06275f6` (integrácia), `2ff0473` (Save v9), `7332c69` (testovacia oprava).
-- CI: **105/105 testov úspešných**, run `49773824483`, commit `7332c69d72da98f0762c20500f718de632e11eea`.
-- GitHub Pages deployment: úspešný, run `49773824388`.
-- Android testy plte sú zatiaľ všetky nezaškrtnuté v `planandroid.md`; automatické testy nenahrádzajú ovládanie na dotykovom zariadení.
-
-
-## M2.3 pokračovanie — fyzický trup plte 2×2
-- [x] Plť má 2×2 pôdorys a vykreslenie väčšej drevenej plošiny v izometrickej perspektíve.
-- [x] Umiestnenie vyhľadá voľnú vodnú plochu 2×2 pri brehu; materiál sa spotrebuje až po úspešnom umiestnení.
-- [x] Nastupovanie a vystupovanie pracuje so stredom 2×2 trupu a bezpečným brehom po jeho obvode.
-- [x] Plavba kontroluje všetky štyri bunky trupu, okraje mapy a prekrytie s inou plťou.
-- [x] Vizuál obsahuje pohupovanie a animovaný záber pádla pri aktívnej plavbe.
-- [x] Pridané automatické testy plnej kolíznej plochy 2×2 a kolízie medzi plťami.
-- [~] Reálne umiestnenie, plavba a animácia čakajú na Android runtime overenie.
-- Ďalší krok: preveriť smerovanie plte podľa izometrických osí a upraviť vodnú navigáciu; potom dokončiť M2.3 a pokračovať M2.4 — rozšírenie plte 2×2 → 3×3.
-
-
-## M2.3 pokračovanie — stav po implementácii trupu 2×2 (2026-12-16)
-- [x] Rozšírený pôdorys plte na 2×2 dlaždice; renderer zobrazuje väčšiu izometrickú drevenú plošinu.
-- [x] Spustenie plte vyhľadáva súvislú voľnú vodnú plochu 2×2 pri pobreží.
-- [x] Nastupovanie presúva hráča do stredu plošiny; vystupovanie hľadá bezpečnú pevninu po jej obvode.
-- [x] Pohyb kontroluje všetky štyri bunky trupu, hranice mapy a prekrytie s inou plťou.
-- [x] Doplnená animácia pádla a pohupovanie trupu.
-- [x] CI: **107/107 testov úspešných**, run `49774657744`.
-- [x] GitHub Pages deployment: úspešný, run `49774657923`.
-- [~] Android runtime testy plte zostávajú nezaškrtnuté a sú odložené na používateľa.
-- Ďalší presný krok: doladiť vodnú navigáciu podľa izometrických osí a otestovať prechod okolo pobrežia; potom dokončiť M2.3 a začať M2.4 — rozšírenie plte 2×2 na 3×3.
-- Súvisiace commity: `9f7581e` (fyzika 2×2 a nastupovanie/vystupovanie), `f76fb2b` (umiestnenie na 2×2 vode), `6e57aec` (render a pádlo), `871beba` a `5173481` (regresné testy), `f4e76d5` (zarovnanie izometrického stredu trupu), `0c87c59` (pracovný plán), `75fbd08` (Android testovací plán).
-
-
-## M2.3 — navigácia pozdĺž pobrežia
-- [x] Pri zablokovanom diagonálnom pohybe plť skúsi bezpečný pohyb po jednej osi a kĺže pozdĺž pobrežia.
-- [x] Prioritu osi volí podľa väčšej zložky vstupu; pri blokovaní oboch osí zostane stáť.
-- [x] Automatický regresný test overuje diagonálny náraz do ostrova a pokračovanie pozdĺž voľnej osi.
-- [~] Dotykové ovládanie a reálne obchádzanie pobrežia čaká na Android test.
-
-
-## Povinný pracovný protokol — trvalé pravidlo
-- Po každom pracovnom bloku aktualizovať tento `plan.md`: zapísať vykonané zmeny, výsledky testov/CI, aktuálny stav míľnika a jeden presný ďalší krok.
-- Hotové a automaticky overené úlohy označiť `[x]`; implementované, ale čakajúce na Android/runtime potvrdenie označiť `[~]`; nedokončené úlohy nechať `[ ]`.
-- Po každej zmene hry aktualizovať aj `planandroid.md`: pridať konkrétne nové testovacie body. Android položky zostávajú nezaškrtnuté, kým ich používateľ osobne nevyskúša na zariadení.
-- Zachovať celú existujúcu projektovú pamäť a históriu; nové pravidlá a výsledky iba dopĺňať, neprepisovať staršie rozhodnutia.
-- Commity robiť priamo do `main`; pred hlásením úspechu overiť výsledok CI a nasadenie.
-
-
-## M2.4 — rozšírenie plte Tier 1 z 2×2 na 3×3 (prvá implementačná etapa)
-- [x] Pridané samostatné suroviny naplavené drevo a liana; staršie uložené inventáre ich bezpečne inicializujú na nule.
-- [x] Generátor ostrova umiestňuje naplavené drevo na pláž a liany do vnútrozemia.
-- [x] Plť možno rozšíriť na mieste za 4 naplavené drevá, 3 liany a 2 vlákna.
-- [x] Rozšírenie je atomické: vyžaduje voľnú vodnú plochu 3×3 a materiály sa spotrebujú až pri úspechu.
-- [x] Fyzika plte, stred hráča, kolízie, obchádzanie brehu a vykreslenie používajú veľkosť 2×2 alebo 3×3.
-- [x] Save uchováva veľkosť plte; staršie uložené plte bez poľa `size` sa načítajú ako 2×2.
-- [x] Pridané automatické testy generovania surovín, upgradu, nedostatku materiálov, blokovanej vody, migrácie Save a vystredenia hráča pri upgradu na palube.
-- [x] CI: **112/112 testov úspešných**, run `49775807353`.
-- [x] GitHub Pages deployment: úspešný, run `49775807181`.
-- [~] Dotykové UX upgradu a reálna plavba 3×3 čakajú na Android overenie.
-- Ďalší krok: M2.5 — kotvenie plavidla: prepínač kotvy, bezpečné zastavenie na mieste a ochrana pred nechceným odplávaním; Android overenie M2.3/M2.4 zostáva na používateľovi.
-
-- Súvisiace M2.4 commity: `802107d` (nové suroviny), `36b23b9` (generátor), `2e8afb1` (upgrade/fyzika), `ae51bc9` (UI), `46119f0` (umiestnenie), `d23feb6` (Save), `cc28e0e` a `6430398` (renderer), `ed364b4`, `072d1ad`, `3dde0c6` (testy).
-
-- Finálne M2.4 overenie po doplnení testu vystredenia: **112/112**, CI run `49775807353`, deployment `49775807181`, aktuálny commit `4b56e121f8582346fa5d56a08c99f05c6cea0c89`.
-
-
-## M2.5 — kotvenie plte (implementácia)
-- [x] Pridaný stav kotvy pre plte 2×2 aj 3×3; staršie uloženia sa bezpečne načítajú ako odkotvené.
-- [x] Kotvu možno zapnúť/vypnúť z paluby alebo z interakčnej vzdialenosti pri plti.
-- [x] Zakotvená plť odmieta pohyb; po odkotvení sa pádlovanie obnoví.
-- [x] Vystupovanie na breh zostáva povolené aj pri zakotvenej plti.
-- [x] Renderer zobrazuje reťaz a kotvu; pridaný samostatný dotykový ovládač v inventári.
-- [x] Pridané automatické testy kotvenia, zákazu pádlovania, vystúpenia, dosahu a Save/Load migrácie.
-- [~] Android overenie dotykového ovládača, vizuálu kotvy a plavby po odkotvení čaká na používateľa.
-- Ďalší presný krok po CI: M2.6 — doplniť kotvu do systémov interakcie/UX a rozpracovať Tier 2 plavidlo podľa roadmapy; predtým vyhodnotiť Android testy M2.3–M2.5.
-
-
-### M2.5 — výsledok automatického overenia
-- [x] Finálny CI run 49777759706: **115/115 testov úspešných**, 0 zlyhaní.
-- [x] GitHub Pages deployment run 49777759646: úspešný.
-- [x] Opravený testovací fixture pre bezpečné vystúpenie z ukotvenej plte; finálny beh je zelený.
-- [~] Reálne Android overenie stále čaká na používateľa.
-- Aktuálny implementačný commit: 4449d891e556fb4efab51bf078681fc6b594e489.
-- Ďalší presný krok: pokračovať M2.6 až po Android overení M2.3–M2.5; najbližšie pripraviť návrh a systém Tier 2 plavidla bez zásahu do stabilnej plte Tier 1.
-
-
-## M2.6 — technický základ obdĺžnikového trupu Tier 2
-- [x] Vozidlo už nepoužíva iba štvorcový rozmer; systém podporuje samostatnú šírku a dĺžku trupu.
-- [x] Kolízie, kontrola vodnej plochy a prekrytie ďalších pltí používajú celý obdĺžnikový footprint.
-- [x] Nastupovanie a vystupovanie počíta so stredom a celým obvodom trupu 3×4.
-- [x] Hráč zostáva pri plavbe na strede paluby aj pri obdĺžnikovom trupe.
-- [x] Renderer vykresľuje obdĺžnikový trup podľa šírky a dĺžky a rozširuje bezpečný okraj viewport cullingu.
-- [x] Save/Load uchováva rozmery 3×4; staršie uloženia sa migrujú podľa pôvodného štvorcového rozmeru.
-- [x] Pridané testy 12 vodných buniek, kolízie, pohybu, vystúpenia a Save/Load.
-- [ ] Tier 2 zatiaľ nie je odomykateľný ani vyrábateľný: chýbajú plnohodnotné zdroje tvrdého dreva, železných klincov a plachtoviny/kože. Nezavádzať náhradný crafting.
-- [~] Android vizuálne a dotykové overenie obdĺžnikového renderu čaká na používateľa.
-- Ďalší presný krok: dokončiť M3 závislosti pre získavanie kože a spracovanie materiálov; potom doplniť zdroje tvrdého dreva/železa a až následne aktivovať prestavbu Tier 2 na 3×4.
-
-
-### M2.6 — automatické overenie
-- [x] CI run 49802626182: **117/117 testov úspešných**, 0 zlyhaní.
-- [x] GitHub Pages deployment run 49802626889: úspešný.
-- [x] Opravený starý Save test fixture tak, aby zohľadňoval normalizované rozmery 2×2.
-- [~] Android kontrola renderu a ovládania zostáva otvorená.
-- Implementačný základ: obdĺžnikový footprint; Tier 2 zatiaľ nie je craftiteľný ani odomykateľný.
-
-
-## Vývojové štandardy — web.dev Learn (2026-12-16)
-Používať tieto tri kurzy ako priebežnú technickú referenciu pri každej zmene HTML/CSS/JavaScriptu. Neznamená to prepisovať existujúce moduly naraz; štandardy aplikovať postupne pri konkrétnych úlohách a bez regresií.
-
-### JavaScript
-- [x] Prejdený obsah kurzu a základné kapitoly o riadení toku, funkciách a objektoch.
-- Používať ES modules a jasné hranice zodpovednosti; malé funkcie s jedným účelom.
-- Uprednostňovať const, let iba pri opätovnom priradení; porovnávať hodnoty striktne (===).
-- Používať čitateľné bloky pre podmienky, bezpečné cykly a vhodnú iteráciu kolekcií.
-- Validovať vstupy a okrajové prípady; oddeliť logiku hry od DOM/UI a renderovania.
-- Vyhýbať sa globálnemu stavu, skrytým vedľajším účinkom a zbytočnej duplicite.
-
-### CSS
-- [x] Prejdené základy box modelu, kaskády, layoutu a custom properties.
-- Zjednotiť box sizing (border-box) a rozmery navrhovať cez flexibilné jednotky.
-- Používať CSS custom properties pre opakované farby, rozostupy, vrstvy a rozmery.
-- Layout riešiť vhodne cez Flexbox/Grid; vyhnúť sa náhodným absolútnym pozíciám.
-- Udržiavať nízku a predvídateľnú špecificitu; obmedziť konfliktné prepisovanie selektorov.
-- Navrhovať mobile-first, bezpečné oblasti displeja, dotykové ciele a stavy focus/hover/disabled.
-- Animovať prednostne transform/opacity a rešpektovať reduced-motion.
-
-### HTML
-- [x] Prejdené základy štruktúry dokumentu, sémantiky a formulárov.
-- Používať sémantické elementy a správnu hierarchiu nadpisov.
-- Tlačidlá musia mať správny type, prístupné názvy a jasné stavy.
-- Formulárové prvky prepájať s label; pri ikonových tlačidlách nastaviť prístupný názov.
-- Zachovať ovládanie klávesnicou, logické poradie fokusu a vhodné ARIA iba tam, kde natívna sémantika nestačí.
-- Dekoratívny obsah odlíšiť od informačného; obrázky s významom majú alternatívny text.
-
-### Kontrola pri každej zmene
-- Skontrolovať HTML štruktúru a sémantiku, CSS kaskádu/responzivitu a JS logiku.
-- Spustiť relevantné automatické testy; otestovať aspoň mobilný viewport a neprehlásiť Android kontrolu bez reálneho testu.
-- Nevykonávať veľký refaktor len kvôli štýlu; opravovať po malých overiteľných krokoch.
-
-Referencie:
-- https://web.dev/learn/javascript
-- https://web.dev/learn/css
-- https://web.dev/learn/html
-
-
-## M3.1 — základy zmyslov pre budúcu faunu (prvá implementačná etapa, 2026-12-16)
-- [x] Pridaný samostatný modul `src/systems/senses.js`; zmysly sú oddelené od DOM, UI a renderer-a.
-- [x] Zorné pole kombinuje existujúci kužeľ/range s kontrolou priechodnosti pohľadu.
-- [x] Steny a zatvorené dvere blokujú priamu viditeľnosť; otvorené dvere ju obnovia. Logika rešpektuje existujúce orientácie hrán zo stavebného systému.
-- [x] Sluch používa vzdialenosť a intenzitu udalosti; pevná prekážka znižuje dosah.
-- [x] Vietor má deterministický smer a silu odvodené od herného času a seedu; nevyžaduje samostatný Save stav.
-- [x] Čuch vyhodnocuje smer vetra, vzdialenosť, silu pachu a silu vetra; pach sa šíri po vetre.
-- [x] Pridaných 5 regresných testov pre prekážky, FOV, sluch, vietor a čuch.
-- [ ] Zmysly zatiaľ nie sú napojené na živé zvieracie entity; M3.1 preto nie je dokončený a zatiaľ nemení herné správanie.
-- [~] Android runtime kontrola čaká na neskoršie napojenie zvierat; položky sú v `planandroid.md`.
-- Ďalší presný krok: doplniť deterministické zvieracie entity a jednoduchý update AI, ktorý používa tieto zmysly bez zatiaľ spúšťania lovu/bojového systému M3.2/M3.4.
-
-
-### M3.1 — overenie prvej etapy
-- [x] CI na kóde zmyslov: **122/122 testov úspešných**, 0 zlyhaní; run `49803553541` (aktuálny docs commit `38034ebe6aec9439dbdbfb854cf2c86e3be4d5d8`).
-- [x] Päť nových testov zmyslov prešlo: LOS cez steny/dvere, FOV + LOS, hlasitosť zvuku a bariéry, deterministický vietor a šírenie pachu po vetre.
-- [ ] GitHub Pages deployment zatiaľ nepotvrdený: run `49803553048` zlyhal pri opakovanom deploy pokuse, pretože po retry existovali dva artefakty `github-pages`. Samotné nahratie statického artefaktu prešlo; chyba nastala pri výbere artefaktu v deploy akcii. Nový commit vytvorí čistý workflow run bez duplicitného artefaktu.
-- [~] Android runtime kontrola čaká na neskoršie napojenie zvierat; žiadne Android položky neboli odškrtnuté.
-- Ďalší presný krok: vytvoriť deterministické zvieracie entity a jednoduchý AI update využívajúci `canSee`, `canHear`, `canSmell` a vietor; zatiaľ bez lovu a bojového systému.
-
-
-## Web technické štandardy (2026-12-16)
-- [x] Preskúmané relevantné oficiálne zdroje pre JavaScript, HTML, CSS, Canvas, dotykové ovládanie, PWA/offline, výkon, IndexedDB, WebRTC a bezpečnosť.
-- [x] Vytvorený `WEB_TECHNICAL_STANDARDS.md` ako projektový referenčný dokument s pravidlami a zdrojmi.
-- [x] Zachovaný existujúci Vanilla JS + HTML Canvas prístup; žiadny framework ani herný engine sa nepridáva bez preukázanej potreby.
-- [x] Android plán doplnený o kontrolu mobilných rozhraní a fyzického zariadenia; žiadny Android test sa týmto štúdiom neoznačuje ako hotový.
-- Ďalší presný krok vývoja zostáva: deterministické zvieracie entity a AI využívajúca zmysly M3.1. Technické štandardy aplikovať postupne pri konkrétnych zmenách, nie plošným refaktorom.
-
-
-## Register externých webových služieb a herných API (2026-12-16)
-- [x] Skontrolovaný aktuálny `package.json`: hra nemá pridané npm runtime závislosti.
-- [x] Overené existujúce infraštruktúrne služby: GitHub repository, GitHub Pages (statický hosting) a GitHub Actions (CI/deploy).
-- [x] Potvrdená plánovaná sieťová technológia M7: PeerJS nad WebRTC pre dvojhráčový co-op; zaznamenané potreby signalizácie a možné TURN relay.
-- [x] Spísané browser API podľa účelu a stavu: Canvas 2D, Pointer Events, Web Audio, Page Visibility, localStorage; kandidáti IndexedDB, Service Worker/Cache, Web Workers/OffscreenCanvas a alternatíva WebSocket/server.
-- [x] Výslovne označené služby, ktoré NIE SÚ vybrané ani integrované: Firebase, Supabase, PlayFab, Photon, Nakama, analytika, reklamy, externé prihlasovanie a cloud save.
-- [x] Register je v `WEB_TECHNICAL_STANDARDS.md`, sekcia 13. Toto je výskumný inventár, nie tvrdenie, že všetky API už hra používa.
-- Ďalší presný krok: pokračovať v M3.1 zvieracej AI; pred M7 pripraviť protokol správ a otestovať PeerJS/WebRTC na dvoch Android zariadeniach. Nepridávať backend ani cloud databázu bez konkrétnej potreby.
-
-
-## Výskum survival hier a prenositeľných herných systémov (2026-12-16)
-- [x] Preskúmané verejné oficiálne/popredné zdroje pre Project Zomboid, Raft, Subnautica, Don't Starve Together, Stranded Deep, The Survivalists, Valheim a DYSMANTLE.
-- [x] Doplnené Android referencie Last Day on Earth a X Survive; oddelené vhodné touch-first vzory od nevhodných monetizačných/energy loopov.
-- [x] Porovnané survival potreby, crafting/progression, stavanie, lode, podmorský prieskum, zvieratá/AI, farmárčenie, kooperácia a mobilné UX.
-- [x] Vytvorený `SURVIVAL_GAMEPLAY_RESEARCH.md` s konkrétnym mapovaním na existujúce moduly a prioritami; žiadne nové herné funkcie týmto výskumom neboli implementované.
-- [x] Potvrdený ďalší vývojový krok: M3.1 deterministické zvieracie entity a základná AI využívajúca `src/systems/senses.js`.
-- Ďalší presný krok: implementovať prvé 2–3 archetypy zvierat a testovať stavy idle/wander/forage/alert/flee/investigate; až potom rozširovať lov a odmeny.
-
-
-## M1–M2 audit proti finálnemu dizajnu (2026-12-16)
-- [x] Porovnané `GAME_DESIGN_DOCUMENT.md`, `plan.md`, `planandroid.md` a aktuálne implementované moduly M1/M2.
-- [x] Vytvorený `M1_M2_GAP_AUDIT.md` s inventárom hotových základov, chýbajúcich požiadaviek, odchýlok a odporúčaným poradím.
-- [x] Potvrdené: M1 ani M2 nie sú uzavreté; Android akceptácia oboch zostáva otvorená.
-- [x] Identifikovaný rozpor v číslovaní: kanonické M2.4=Ring 1/tides, M2.5=menu/save slots/JSON, M2.6=Tier 2; implementačné poznámky používali tieto čísla pre raft expansion/anchor/rectangular hull. Staré záznamy sa nemažú; treba obnoviť kanonické názvy a evidovať kotvu/geometriu ako podúlohy.
-- [x] Identifikované kľúčové medzery M1: 5-slotový Smart Hotbar/swipe-up, reálna funkcia sekery, rozhodnutie o funkcii oštepu, chýbajúca jaskyňa/mapová fľaša/kufor, sound radar a neoverené časovanie tutoriálu/plte.
-- [x] Identifikované kľúčové medzery M2: Offset Ghost 2 dlaždice pred hráčom a pohyb počas náhľadu, in-place upgrade, Ring 1 ostrovy, príliv/odliv, vlečná sieť, poškodenie/oprava plte, živé menu, 3 save sloty/JSON, funkčná Tier 2 plachetnica.
-- **Rozhodnutie:** zastaviť pridávanie nových M3 systémov po aktuálnej základnej etape; najprv uzavrieť M1 Android gate, potom M2 podľa kanonickej roadmapy. Existujúci kód sa nemaže.
-- Ďalší presný krok: používateľ vykoná M1 Android checklist; potom opravíme iba potvrdené problémy a chýbajúce M1 požiadavky. M1 neoznačiť za hotový pred fyzickým testom.
+**Aktuálny krok:** postupovať podľa sekcie `AKTÍVNY ZÁVÄZNÝ PLÁN` vyššie. Najbližšie je M1-A Android baseline a následne M1-B/M1-C/M1-D; M2 a M3 nezačínať mimo stanoveného poradia.
