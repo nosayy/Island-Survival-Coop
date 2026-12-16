@@ -769,3 +769,5 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 ### X-ray — exteriérová stena (2026-12-16)
 - [x] Doplnená kontrola susednej svetovej bunky pre prednú stenu: avatar na dlaždici bezprostredne pred stenou spustí lokálne zosvetlenie/priehľadnosť aj vtedy, keď sa jeho projekčný stred netrafí do úzkeho pixelového prahu segmentu.
 - [ ] Overiť screenshotom pri postavenej chatrči z exteriéru; interiér musí zostať skrytý.
+
+- [x] Vizuálna kontrola artifactu 108: hut-landscape obsahuje reálne postavenú chatrč a bez chýb JS; screenshot však ešte prekrývala hláška o úspešnom umiestnení. Portrétna chatrč bola mimo záberu, preto sa odstránil zavádzajúci portrait hut scenár a krajinný záber čaká na 2,6 s po zatvorení Build Mode.
