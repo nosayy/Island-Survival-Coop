@@ -1109,7 +1109,12 @@ function setBuildMode(enabled) {
   setBuildButtonState(document.querySelector("#build-toggle"), buildMode);
   if (buildMode) {
     state.cameraTarget = { x: state.player.x, y: state.player.y };
-    const facing = state.player.facing || { x: 0, y: 1 };
+    let facing = state.player.facing;
+    if (!facing || !Number.isFinite(facing.x) || !Number.isFinite(facing.y) || Math.hypot(facing.x, facing.y) < 0.01) {
+      facing = { x: 0, y: 1 };
+    }
+    const facingLength = Math.hypot(facing.x, facing.y);
+    facing = { x: facing.x / facingLength, y: facing.y / facingLength };
     buildingRotation = 0;
     buildCategory = "base";
     selectedBuildId = "foundation";
