@@ -101,12 +101,12 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     ["shelter",playerX-4,playerY-2,1.05,1.65,1.15],["workbench",playerX+2,playerY-3,.9,.95,.55],
     ["chest",playerX+4,playerY-1,.9,.55,.45],["campfire",playerX-1,playerY+2,.9,.5,.5],
     ["collector",playerX+4,playerY+3,.9,.75,.75],["drying-rack",playerX-4,playerY+4,.9,1,.45],
-    ["raft",playerX-1,playerY+7,.9,1.8,.9]
+    ["raft",playerX-1,playerY+16,.9,1.8,.9]
   ];
   const campObjects=[];
   for(const [type,targetX,targetY,scale,footprintW,footprintH] of campSpecs){
     let chosen=null,best=Infinity;
-    for(let radius=0;radius<=5&&!chosen;radius++)for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){
+    for(let radius=0;radius<=(type==="raft"?10:5)&&!chosen;radius++)for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){
       if(Math.max(Math.abs(ox),Math.abs(oy))!==radius)continue;
       const x=Math.round(targetX+ox),y=Math.round(targetY+oy),tile=island.getTile(x,y);
       if(!tile||(type==="raft"?!["sand","shallow"].includes(tile.material):tile.material!=="grass"))continue;
