@@ -11,7 +11,7 @@ import { getMovementIntent, getMovementSpeed, getDodgeStep } from "../src/system
 import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "../src/systems/foraging.js";
 import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
-import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
+import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialMetrics, getTutorialStatus } from "../src/systems/tutorial.js";
 import { render, getNightOpacity, getTerrainPalette } from "../src/engine/renderer.js";
 import { clampCameraZoom, getPinchZoom, getCameraViewBounds, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
@@ -606,13 +606,20 @@ test("tutorial advances through axe, spear, campfire and raft in order", () => {
   const tutorial = createTutorial();
   assert.equal(getTutorialStatus(tutorial).title, "Vyrob kamennú sekeru");
   assert.equal(getTutorialStatus(tutorial).protectionActive, true);
-  assert.equal(recordTutorialCraft(tutorial, "stone_axe"), true);
+  assert.equal(advanceTutorialTime(tutorial, 32), false);
+  assert.equal(advanceTutorialTime(tutorial, 32 / 10), false);
+  assert.equal(advanceTutorialTime(tutorial, 0.05), true);
+  assert.equal(recordTutorialCraft(tutorial, "stone_axe", 12), true);
+  assert.equal(getTutorialMetrics(tutorial).milestoneTimes.stone_axe, 12);
   assert.equal(getTutorialStatus(tutorial).title, "Vyrob oštep");
   assert.equal(recordTutorialCraft(tutorial, "spear"), true);
   assert.equal(recordTutorialCraft(tutorial, "spear"), false);
   assert.equal(recordTutorialCraft(tutorial, "campfire"), true);
   assert.equal(getTutorialStatus(tutorial).title, "Priprav prvú plť");
-  assert.equal(recordTutorialCraft(tutorial, "raft"), true);
+  assert.equal(recordTutorialCraft(tutorial, "raft", 245), true);
+  assert.equal(recordTutorialRaftLaunch(tutorial, 300), true);
+  assert.equal(recordTutorialRaftLaunch(tutorial, 310), false);
+  assert.equal(getTutorialMetrics(tutorial).raftLaunchedAt, 300);
   assert.equal(getTutorialStatus(tutorial).complete, true);
   assert.equal(getTutorialStatus(tutorial).protectionActive, false);
 });
@@ -1701,4 +1708,16 @@ test("reinforced upgrade rejects malformed coordinates and levels without spendi
   assert.equal(getBuildingUpgradePreview(state, "building-3").reason, "invalid_level");
   assert.equal(state.inventory.stone, 10);
   assert.equal(state.buildings[0].upgradeLevel, undefined);
+});
+
+test("tutorial timing rejects invalid deltas and records each milestone only once", () => {
+  const tutorial = createTutorial();
+  assert.equal(advanceTutorialTime(tutorial, -1), false);
+  assert.equal(advanceTutorialTime(tutorial, 0.3), false);
+  assert.equal(advanceTutorialTime(tutorial, 0.1), true);
+  assert.equal(recordTutorialCraft(tutorial, "stone_axe", NaN), false);
+  assert.equal(recordTutorialCraft(tutorial, "stone_axe", 20), true);
+  assert.equal(recordTutorialCraft(tutorial, "stone_axe", 30), false);
+  assert.deepEqual(getTutorialMetrics(tutorial).milestoneTimes, { stone_axe: 20 });
+  assert.equal(recordTutorialRaftLaunch(tutorial, 25), false);
 });
