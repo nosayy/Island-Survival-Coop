@@ -7,6 +7,7 @@ import { getMovementSpeed, getDodgeStep } from "../src/systems/movement.js";
 import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "../src/systems/foraging.js";
 import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
+import { createTutorial, recordTutorialCraft, getTutorialStatus } from "../src/systems/tutorial.js";
 import { getNightOpacity } from "../src/engine/renderer.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 
@@ -429,4 +430,51 @@ test("context action can target a dropped item and rejects items outside reach",
   assert.equal(findNearbyItem(state).key, "ground:drop-2");
   state.groundItems[0].x = 12;
   assert.equal(findNearbyItem(state), null);
+});
+
+
+test("spear recipe consumes only its ingredients and respects inventory capacity", () => {
+  const inventory = createInventory();
+  assert.equal(addItem(inventory, "wood", 2), true);
+  assert.equal(addItem(inventory, "stone", 1), true);
+  assert.equal(addItem(inventory, "fiber", 1), true);
+  const result = craft(inventory, "spear");
+  assert.deepEqual(result, { ok: true, item: "spear" });
+  assert.equal(inventory.spear, 1);
+  assert.equal(inventory.wood, 0);
+  assert.equal(inventory.stone, 0);
+  assert.equal(inventory.fiber, 0);
+  assert.equal(weightOf(inventory), 1.5);
+});
+
+test("spear recipe failure preserves every ingredient", () => {
+  const inventory = createInventory();
+  inventory.wood = 2;
+  inventory.stone = 1;
+  const before = { ...inventory };
+  assert.equal(craft(inventory, "spear").ok, false);
+  assert.deepEqual(inventory, before);
+});
+
+test("tutorial advances through axe, spear, campfire and raft in order", () => {
+  const tutorial = createTutorial();
+  assert.equal(getTutorialStatus(tutorial).title, "Vyrob kamennú sekeru");
+  assert.equal(getTutorialStatus(tutorial).protectionActive, true);
+  assert.equal(recordTutorialCraft(tutorial, "spear"), true);
+  assert.equal(getTutorialStatus(tutorial).title, "Vyrob kamennú sekeru");
+  assert.equal(recordTutorialCraft(tutorial, "stone_axe"), true);
+  assert.equal(getTutorialStatus(tutorial).title, "Vyrob oštep");
+  assert.equal(recordTutorialCraft(tutorial, "spear"), false);
+  assert.equal(recordTutorialCraft(tutorial, "campfire"), true);
+  assert.equal(getTutorialStatus(tutorial).title, "Priprav prvú plť");
+  assert.equal(recordTutorialCraft(tutorial, "raft"), true);
+  assert.equal(getTutorialStatus(tutorial).complete, true);
+  assert.equal(getTutorialStatus(tutorial).protectionActive, false);
+});
+
+test("tutorial rejects unknown milestones and tolerates malformed state", () => {
+  const tutorial = createTutorial();
+  assert.equal(recordTutorialCraft(tutorial, "unknown"), false);
+  assert.equal(getTutorialStatus(null).complete, false);
+  assert.equal(getTutorialStatus({ crafted: ["unknown"] }).step, 0);
 });
