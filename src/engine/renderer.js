@@ -239,7 +239,7 @@ export function render(ctx, canvas, state) {
     const point = toScreen(object.x, object.y);
     const x = point.x + offsetX;
     const y = point.y + offsetY;
-    const objectMargin = object.type === "raft" ? 115 : 55;
+    const objectMargin = object.type === "raft" ? 180 : 55;
     if (x < -objectMargin || y < -objectMargin || x > width + objectMargin || y > height + objectMargin) continue;
     ctx.save();
     if (object.type === "campfire") {
@@ -287,16 +287,19 @@ export function render(ctx, canvas, state) {
       ctx.arc(x, y - 2, 3, 0, Math.PI * 2);
       ctx.fill();
     } else if (object.type === "raft") {
-      const raftSize = object.size === 3 ? 3 : 2;
-      const raftScale = raftSize / 2;
+      const fallbackSize = object.size === 3 ? 3 : 2;
+      const raftWidth = Number.isSafeInteger(object.width) && object.width >= 2 && object.width <= 6 ? object.width : fallbackSize;
+      const raftHeight = Number.isSafeInteger(object.height) && object.height >= 2 && object.height <= 6 ? object.height : fallbackSize;
       const bob = Math.sin(state.worldTime * 2.4 + object.x + object.y) * 1.5;
       const heading = object.heading || { x: 1, y: 0 };
       const screenX = heading.x - heading.y;
       const screenY = heading.x + heading.y;
       const angle = Math.atan2(screenY, screenX);
-      ctx.translate(x, y + TILE_H * raftSize / 2 + bob);
+      const centerOffsetX = TILE_W * (raftWidth - raftHeight) / 4;
+      const centerOffsetY = TILE_H * (raftWidth + raftHeight) / 4;
+      ctx.translate(x + centerOffsetX, y + centerOffsetY + bob);
       ctx.rotate(angle);
-      ctx.scale(raftScale, raftScale);
+      ctx.scale(raftWidth / 2, raftHeight / 2);
       ctx.fillStyle = "rgba(10, 34, 39, 0.38)";
       ctx.beginPath();
       ctx.ellipse(0, 8, 67, 25, 0, 0, Math.PI * 2);
