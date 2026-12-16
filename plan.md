@@ -357,3 +357,13 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Zachované samostatné rozloženie landscape pri výške do 500 px.
 - Automatické overenie: čaká na CI aktuálneho commitu.
 - Android dotyková a vizuálna akceptácia: čaká na fyzický test.
+
+
+### M1-D — dotykové ovládanie a viacdotykové udalosti (2026-12-16)
+- [x] Kontextová akcia a úskok prijímajú len jeden aktívny pointer; sekundárny prst nemôže predčasne uvoľniť držané tlačidlo.
+- [x] Uvoľnenie spracuje iba pointer, ktorý tlačidlo stlačil; ošetrené pointerup, pointercancel aj lostpointercapture.
+- [x] Pri strate fokusu okna sa držané akcie bezpečne resetujú.
+- [x] Pridaná vizuálna odozva stlačenia a klávesnicový focus outline.
+- [x] Pridaný automatický test pre sekundárny pointer, nesprávne uvoľnenie a reset.
+- Automatické overenie: čaká na CI aktuálneho commitu.
+- Android akceptácia: čaká na fyzický test.
