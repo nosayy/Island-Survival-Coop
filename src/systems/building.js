@@ -1,0 +1,76 @@
+import { isLand } from "../world/islandGen.js";
+import { spendItems, hasItems } from "./inventory.js";
+
+export const BUILDING_COSTS = Object.freeze({
+  foundation: Object.freeze({ wood: 4 }),
+  wall: Object.freeze({ wood: 2 }),
+  door: Object.freeze({ wood: 3 }),
+  roof: Object.freeze({ wood: 3 })
+});
+
+const VALID_TYPES = new Set(Object.keys(BUILDING_COSTS));
+const BUILD_RANGE = 3.5;
+
+function cellBuildings(state, x, y) {
+  return state.buildings.filter((piece) => piece.x === x && piece.y === y);
+}
+
+export function getBuildingPreview(state, type, x, y, rotation = 0) {
+  if (!state?.island || !state?.player || !Array.isArray(state.buildings) ||
+      !state?.inventory || !VALID_TYPES.has(type) ||
+      !Number.isFinite(x) || !Number.isFinite(y) ||
+      !Number.isSafeInteger(rotation) || rotation < 0 || rotation > 3) {
+    return { valid: false, reason: "invalid_input", cost: BUILDING_COSTS[type] ?? null };
+  }
+
+  const tileX = Math.round(x);
+  const tileY = Math.round(y);
+  if (Math.hypot(tileX - state.player.x, tileY - state.player.y) > BUILD_RANGE) {
+    return { valid: false, reason: "out_of_reach", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+  }
+  if (!isLand(state.island, tileX, tileY)) {
+    return { valid: false, reason: "not_land", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+  }
+
+  const existing = cellBuildings(state, tileX, tileY);
+  if (type === "foundation" && existing.length) {
+    return { valid: false, reason: "occupied", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+  }
+  if (type !== "foundation" && !existing.some((piece) => piece.type === "foundation")) {
+    return { valid: false, reason: "needs_foundation", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+  }
+  if ((type === "wall" || type === "door") &&
+      existing.some((piece) => (piece.type === "wall" || piece.type === "door") && piece.rotation === rotation)) {
+    return { valid: false, reason: "edge_occupied", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+  }
+  if (type === "roof" && existing.some((piece) => piece.type === "roof")) {
+    return { valid: false, reason: "roof_exists", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+  }
+  if (!hasItems(state.inventory, BUILDING_COSTS[type])) {
+    return { valid: false, reason: "missing_materials", x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+  }
+
+  return { valid: true, reason: null, x: tileX, y: tileY, rotation, cost: BUILDING_COSTS[type] };
+}
+
+export function placeBuildingPiece(state, type, x, y, rotation = 0) {
+  if (!state || !Array.isArray(state.buildings) ||
+      !Number.isSafeInteger(state.nextBuildingId) || state.nextBuildingId < 1) {
+    return { ok: false, reason: "invalid_state" };
+  }
+  const preview = getBuildingPreview(state, type, x, y, rotation);
+  if (!preview.valid) return { ok: false, reason: preview.reason, preview };
+  if (!spendItems(state.inventory, preview.cost)) {
+    return { ok: false, reason: "missing_materials", preview };
+  }
+
+  const piece = {
+    id: "building-" + state.nextBuildingId++,
+    type,
+    x: preview.x,
+    y: preview.y,
+    rotation: preview.rotation
+  };
+  state.buildings.push(piece);
+  return { ok: true, piece };
+}
