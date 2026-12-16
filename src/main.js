@@ -2,6 +2,7 @@ import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
+import { toggleHudVisibility } from "./ui/hud.js";
 import { createInventory, weightOf, ITEM_DATA } from "./systems/inventory.js";
 import { findNearbyItem, listNearbyItems, collectNearbyItem, takeUsefulNearbyItems, dropInventoryItem } from "./systems/foraging.js";
 import { getMovementIntent, getMovementSpeed, getDodgeStep } from "./systems/movement.js";
@@ -594,6 +595,11 @@ window.addEventListener("pageshow", () => {
     last = performance.now();
     gamePaused = false;
   }
+});
+
+const hudToggle = document.querySelector("#hud-toggle");
+hudToggle.addEventListener("click", () => {
+  toggleHudVisibility(document.body, hudToggle);
 });
 
 const debugToggle = document.querySelector("#debug-toggle");
