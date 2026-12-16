@@ -14,6 +14,7 @@ import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialMetrics, getTutorialStatus } from "../src/systems/tutorial.js";
 import { render, getNightOpacity, getTerrainPalette, drawGroundContact } from "../src/engine/renderer.js";
+import { compareIsoDepth } from "../src/engine/iso.js";
 import { clampCameraZoom, getPinchZoom, getCameraViewBounds, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
@@ -23,6 +24,14 @@ import { getBuildingPreview, getBuildingUpgradePreview, upgradeBuildingPiece, ge
 import { baitCrabTrap, collectCrabTrap, findNearbyCrabTrap } from "../src/systems/crabTrap.js";
 import { discoverNearbyLandmarks, findNearbyLandmark, searchWreck, searchLandmark } from "../src/systems/exploration.js";
 
+
+test("building render depth follows isometric screen Y rather than grid Y alone", () => {
+  const northWest = { x: 1, y: 3 };
+  const southEast = { x: 3, y: 2 };
+  assert.ok(compareIsoDepth(northWest, southEast) < 0);
+  assert.equal(compareIsoDepth({ x: 2, y: 2 }, { x: 2, y: 2 }), 0);
+  assert.ok(compareIsoDepth({ x: 1, y: 4 }, { x: 2, y: 3 }) < 0);
+});
 
 test("building ghost starts two tiles ahead of the player's facing direction", () => {
   assert.deepEqual(getOffsetBuildPosition({ x: 18, y: 18, facing: { x: 1, y: 0 } }), { x: 20, y: 18 });
