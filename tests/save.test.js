@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { saveGame, loadGame } from "../src/systems/save.js";
+import { saveGame, loadGame, clearGameSave } from "../src/systems/save.js";
 import { createPlayer } from "../src/entities/player.js";
 import { createInventory } from "../src/systems/inventory.js";
 
@@ -13,6 +13,11 @@ function installStorage(initial = null, shouldThrow = false) {
       assert.equal(key, KEY);
       if (shouldThrow) throw new Error("storage unavailable");
       value = next;
+    },
+    removeItem(key) {
+      assert.equal(key, KEY);
+      if (shouldThrow) throw new Error("storage unavailable");
+      value = null;
     }
   };
   return () => value;
@@ -359,4 +364,16 @@ test("save/load migrates tutorial timing from version 10 and clamps invalid metr
     crafted: ["stone_axe", "raft"], elapsedSeconds: 90,
     milestoneTimes: { stone_axe: 30, raft: 90 }, raftLaunchedAt: 90
   });
+});
+
+
+test("starting a new game clears the previous local save", () => {
+  installStorage(JSON.stringify({ version: 11, seed: 777 }));
+  assert.equal(clearGameSave(), true);
+  assert.equal(loadGame(), null);
+});
+
+test("clearing a save reports unavailable storage without crashing", () => {
+  installStorage(null, true);
+  assert.equal(clearGameSave(), false);
 });
