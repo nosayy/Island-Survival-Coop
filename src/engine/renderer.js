@@ -41,6 +41,44 @@ export function render(ctx, canvas, state) {
     const y = point.y + offsetY;
     if (x < -55 || y < -55 || x > width + 55 || y > height + 55) continue;
     ctx.save();
+    if (landmark.type === "camp") {
+      ctx.fillStyle = "#263b32";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 9, 25, 8, -0.12, 0, Math.PI * 2);
+      ctx.fill();
+      // Weathered shelter made from two leaning poles and a torn canvas.
+      ctx.strokeStyle = "#76563a";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x - 17, y + 5);
+      ctx.lineTo(x - 3, y - 20);
+      ctx.lineTo(x + 18, y + 5);
+      ctx.stroke();
+      ctx.fillStyle = "#8b7652";
+      ctx.beginPath();
+      ctx.moveTo(x - 16, y + 3);
+      ctx.lineTo(x - 3, y - 19);
+      ctx.lineTo(x + 17, y + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#c0a77a";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x - 3, y - 19);
+      ctx.lineTo(x + 2, y - 7);
+      ctx.lineTo(x + 17, y + 3);
+      ctx.stroke();
+      // Supply chest; its lid changes after the one-time reward is claimed.
+      ctx.fillStyle = state.lootedLandmarks?.has(landmark.id) ? "#5d655b" : "#b17b3f";
+      ctx.fillRect(x + 7, y - 1, 13, 9);
+      ctx.strokeStyle = "#493522";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 7, y - 1, 13, 9);
+      ctx.fillStyle = "#e0c58d";
+      ctx.fillRect(x + 12, y + 2, 3, 3);
+      ctx.restore();
+      continue;
+    }
     if (landmark.type === "lookout") {
       ctx.fillStyle = "#263b3b";
       ctx.beginPath();
