@@ -391,3 +391,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] V nízkom landscape má samostatnú pozíciu pod horným riadkom; zachováva 44 px minimálny cieľ.
 - Automatické overenie: čaká na CI aktuálneho commitu.
 - Android vizuálna kontrola: čaká na fyzický test.
+
+
+### M1-D — podmienené survival Moodles (2026-12-16)
+- [x] Pridané nenápadné stavové upozornenia iba pri nízkom zdraví, hlade, smäde alebo kritickej teplote; pri normálnych hodnotách sa nezobrazujú.
+- [x] Upozornenia používajú iba existujúce survival hodnoty; nepridávajú neexistujúce stavy zranenia ani otravy.
+- [x] Pridané automatické testy prahov, chýbajúcich hodnôt a teplotných extrémov.
+- [x] Rozloženie upravené pre portrait/landscape a upozornenia sa skryjú spolu s HUD.
+- Automatické CI overenie: čaká na aktuálny workflow.
+- Android vizuálna kontrola: čaká na fyzický test.
