@@ -11,7 +11,7 @@ test("screen-space occlusion detects a player hidden behind the north-east villa
   const building=createThreeStoreyVilla({x:10,y:10}),player={x:15.5,y:8.5,floorLevel:0,wz:0,elevation:0};
   const occlusion=getPlayerBuildingOcclusion(building,player);
   assert.equal(occlusion.occluded,true,"The player sprite intersects a camera-facing wall polygon.");
-  assert.ok(occlusion.occludedPieceIds.size>0);updateBuildingXRay(building,player,.2,false,occlusion);
+  assert.ok(occlusion.occludedPieceIds.size>0);updateBuildingXRay(building,player,.2,false,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
   assert.ok([...occlusion.occludedPieceIds].every(id=>building.pieces.find(piece=>piece.id===id)?.targetAlpha===0));
 });
 test("screen-space occlusion does not trigger for a player standing in front of the villa",()=>{
