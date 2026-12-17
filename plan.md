@@ -1051,3 +1051,11 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Pridané automatické testy anatomických kresliacich operácií a ôsmich smerov.
 - [ ] Fyzické Android vizuálne potvrdenie pri bežnom zoome a pri všetkých smeroch; screenshoty sa nerobia automaticky.
 - [ ] Po schválení vlka pripraviť samostatný animačný plán; jelenia grafika zatiaľ zostáva placeholder.
+
+
+## Engine Lab — oprava mobilného menu a viditeľného spawnovania vlka (2026-12-17)
+
+- [x] Ovládací panel má teraz vyhradenú výšku a vnútorný zoznam akcií s natívnym vertikálnym touch scrollom; hlavička, kategórie a päta zostávajú na mieste.
+- [x] Spawn vlka používa najbližšie voľné miesto k hráčovi namiesto núteného presunu na vzdialený roh vily.
+- [x] Tlačidlo jasne uvádza, že vlk sa vytvorí pri hráčovi; spawn vypíše aj súradnice.
+- [ ] Android manuálne overenie: rolovanie karty Zvieratá prstom, spawn vlka pri hráčovi, viditeľnosť pri aktuálnom zoome a pri otočení zariadenia.
