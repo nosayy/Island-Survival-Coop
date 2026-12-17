@@ -1,52 +1,87 @@
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
 
-const outputDir = "artifacts/screenshots";
-await mkdir(outputDir, { recursive: true });
-const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-const errors = [];
-page.on("pageerror", error => errors.push(error.message));
-await page.addInitScript(() => {
-  Object.defineProperty(navigator, "clipboard", {
-    configurable: true,
-    value: { writeText: async text => { window.__archipelagoDiagnostic = text; } }
-  });
+const outputDir="artifacts/screenshots";
+await mkdir(outputDir,{recursive:true});
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+const page=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
+const errors=[];
+page.on("pageerror",error=>errors.push(error.message));
+await page.addInitScript(()=>{
+  Object.defineProperty(navigator,"clipboard",{configurable:true,value:{
+    writeText:async text=>{window.__archipelagoDiagnostic=text;}
+  }});
 });
-
-async function readDiagnostics() {
-  await page.evaluate(() => { window.__archipelagoDiagnostic = ""; });
+async function diagnostics() {
+  await page.evaluate(()=>{window.__archipelagoDiagnostic="";});
   await page.locator("#copy-report").click();
-  await page.waitForFunction(() => Boolean(window.__archipelagoDiagnostic), null, { timeout: 3000 });
-  return JSON.parse(await page.evaluate(() => window.__archipelagoDiagnostic));
+  await page.waitForFunction(()=>Boolean(window.__archipelagoDiagnostic),null,{timeout:3000});
+  return JSON.parse(await page.evaluate(()=>window.__archipelagoDiagnostic));
 }
+const waitForFade=()=>page.waitForTimeout(1250);
+function assert(condition,message){if(!condition)errors.push(message);}
 
 try {
-  await page.goto("http://127.0.0.1:4173/engine-lab.html", { waitUntil: "networkidle" });
-  await page.waitForFunction(() => document.querySelector("#stats")?.textContent.includes("Entity:"), null, { timeout: 10000 });
-  await page.waitForTimeout(150);
+  await page.goto("http://127.0.0.1:4173/engine-lab.html",{waitUntil:"networkidle"});
+  await page.waitForFunction(()=>document.querySelector("#stats")?.textContent.includes("Floor:"),null,{timeout:10000});
+  await waitForFade();
 
-  const active = await readDiagnostics();
-  if (active.building.buildingPiecesCount < 100) errors.push("Engine Lab did not create the expected large room building.");
-  if (active.building.activeRoomId === null || !active.building.isInsideBuilding) errors.push("Player did not start inside a flood-filled room.");
-  if (active.building.roofCulledCount <= 0) errors.push("X-ray did not hide any roof pieces in the active room.");
-  if (active.building.visible !== true) errors.push("Building should be visible by default.");
+  const ground=await diagnostics();
+  assert(ground.player.playerFloorLevel===0,"Player should start on the ground floor.");
+  assert(ground.player.playerWZ===0,"Ground-floor WZ should be zero.");
+  assert(ground.building.buildingPiecesCount>=150,"Three-storey villa has too few building pieces.");
+  assert(ground.building.isInside===true&&ground.building.activeRoomId!==null,"Ground-floor room Flood-Fill was not assigned.");
+  assert(ground.building.floorCutouts===2,"Both stairwell cutouts should be present.");
+  assert(ground.building.hiddenUpperFloors===2,"Ground-floor X-ray should hide both upper floors.");
+  assert(ground.building.visibleFloors===1,"Only the ground floor should remain visible.");
+  assert(ground.building.roofCulledCount>0,"X-ray did not fade out the roof.");
+  assert(ground.building.fadedWallsCount>0,"Front walls did not fade.");
+  assert(ground.building.floorCacheSurfaces>=4,"Per-floor/per-room static cache was not built.");
+  await page.screenshot({path:`${outputDir}/engine-lab-villa-ground-floor.png`,animations:"disabled"});
 
-  await page.screenshot({ path: `${outputDir}/engine-lab-xray-active-room.png`, animations: "disabled" });
+  await page.locator("#door-toggle").click();
+  await waitForFade();
+  const doorOpen=await diagnostics();
+  assert(doorOpen.building.doorsOpen===1,"Nearby door did not open.");
+  await page.locator("#door-toggle").click();
+  await waitForFade();
+  const doorClosed=await diagnostics();
+  assert(doorClosed.building.doorsOpen===0,"Nearby door did not close.");
+
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(760);
+  await page.keyboard.up("ArrowRight");
+  await waitForFade();
+  const first=await diagnostics();
+  assert(first.player.playerFloorLevel===1,"Player did not traverse the lower staircase to floor 1.");
+  assert(Math.abs(first.player.playerWZ-68)<2,"Stair interpolation did not finish at 68 px.");
+  assert(first.building.hiddenUpperFloors===1,"Floor 1 should hide only floor 2.");
+  assert(first.building.visibleFloors===2,"Ground and first floors should remain visible.");
+  assert(first.building.isInside===true&&first.building.activeRoomId!==null,"Room ID was not recalculated after stair traversal.");
+  await page.screenshot({path:`${outputDir}/engine-lab-villa-first-floor.png`,animations:"disabled"});
 
   await page.locator("#building-toggle").click();
-  const hidden = await readDiagnostics();
-  if (hidden.building.visible !== false) errors.push("Building visibility toggle did not switch off.");
-  if (hidden.building.roofCulledCount !== 0) errors.push("Roof X-ray count should be zero while the whole building is hidden.");
+  await waitForFade();
+  const hidden=await diagnostics();
+  assert(hidden.building.visible===false,"Whole-building visibility toggle did not switch off.");
+  assert(hidden.building.visibleFloors===0,"Hidden building should report zero visible floors.");
+  assert(hidden.building.roofCulledCount===0,"Whole-building toggle must not be counted as X-ray roof culling.");
 
   await page.locator("#building-toggle").click();
-  const restored = await readDiagnostics();
-  if (restored.building.visible !== true) errors.push("Building visibility toggle did not restore the building.");
-  if (restored.building.roofCulledCount <= 0) errors.push("X-ray roof culling did not resume after restoring the building.");
+  await waitForFade();
+  const restored=await diagnostics();
+  assert(restored.building.visible===true,"Whole-building visibility toggle did not restore the villa.");
+  assert(restored.building.hiddenUpperFloors===1,"X-ray state did not resume after restoring the villa.");
 
-  await page.screenshot({ path: `${outputDir}/engine-lab-xray-restored.png`, animations: "disabled" });
-  if (errors.length) throw new Error(errors.join("\n"));
-  process.stdout.write("Engine Lab X-ray browser verification passed.\n");
+  await page.locator("#spawn-villa").click();
+  await waitForFade();
+  const respawned=await diagnostics();
+  assert(respawned.player.playerFloorLevel===0,"Spawn villa action did not reset the player to ground floor.");
+  assert(respawned.building.buildingPiecesCount>=150,"Spawn villa action lost building parts.");
+  await page.screenshot({path:`${outputDir}/engine-lab-villa-respawned.png`,animations:"disabled"});
+
+  if(errors.length) throw new Error(errors.join("\n"));
+  process.stdout.write("Three-storey villa, room flood-fill, doors, stair traversal, X-ray fade and floor cache checks passed.\n");
 } finally {
   await browser.close();
 }

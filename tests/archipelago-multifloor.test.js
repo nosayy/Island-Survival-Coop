@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { FLOOR_HEIGHT_PX } from "../src/archipelago/math/isometric.js";
+import {
+  createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,
+  updatePlayerVerticalTraversal,toggleBuildingDoor,canOccupyBuildingCell,
+  isSafeFloorEdge,updateBuildingXRay,canPlaceFloorTile
+} from "../src/archipelago/world/building/MultiFloorBuilding.js";
+
+test("villa contains three exact grid floors, directional pieces and stairwell cutouts",()=>{
+ const b=createThreeStoreyVilla({x:4,y:6});
+ assert.equal(b.floorCount,3);
+ assert.equal(b.windows.length,2);
+ assert.ok(b.roofs.length<b.floors.filter(tile=>tile.floorLevel===2).length);
+ assert.ok(b.pieces.every(p=>Number.isInteger(p.gx)&&Number.isInteger(p.gy)&&Number.isInteger(p.floorLevel)&&["N","E","S","W"].includes(p.orientation)));
+ const lower=b.stairs.find(s=>s.floorLevel===0),upper=b.stairs.find(s=>s.floorLevel===1);
+ assert.equal(getFloorTile(b,1,lower.gx,lower.gy),null);
+ assert.equal(getFloorTile(b,2,upper.gx,upper.gy),null);
+ assert.equal(canPlaceFloorTile(b,lower.gx,lower.gy,1),false);
+ assert.equal(canPlaceFloorTile(b,upper.gx,upper.gy,2),false);
+ assert.ok(b.floors.some(t=>t.floorLevel===0));
+});
+
+test("stairs interpolate continuous wz and switch floor ownership at progress 0.5",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0];
+ const p={x:stair.gx+.5+stair.length*.25,y:stair.gy+.5,floorLevel:0,wz:0};
+ assert.equal(getStairProgress(stair,p.x,p.y),.25);
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*.25);
+ assert.equal(p.floorLevel,0);
+ p.x=stair.gx+.5+stair.length*.5;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*.5);
+ assert.equal(p.floorLevel,1);
+ assert.notEqual(b.activeRoomId,null);
+ p.x=stair.gx+.5+stair.length;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX);
+ assert.equal(p.floorLevel,1);
+});
+
+test("closed doors block movement and opening a door merges flood-filled rooms",()=>{
+ const b=createThreeStoreyVilla(),door=b.doors.find(d=>d.label==="living-to-store");
+ const left=getRoomId(b,0,door.gx,door.gy),right=getRoomId(b,0,door.gx+1,door.gy);
+ assert.notEqual(left,right);
+ assert.equal(canOccupyBuildingCell(b,door.gx+1,door.gy,0,door.gx,door.gy),false);
+ const revision=b.roomRevision;
+ assert.equal(toggleBuildingDoor(b,door.id,true),true);
+ assert.ok(b.roomRevision>revision);
+ assert.equal(canOccupyBuildingCell(b,door.gx+1,door.gy,0,door.gx,door.gy),true);
+ assert.equal(getRoomId(b,0,door.gx,door.gy),getRoomId(b,0,door.gx+1,door.gy));
+});
+
+test("upper-floor perimeter has safe railing edges while unprotected openings stay unsafe",()=>{
+ const b=createThreeStoreyVilla();
+ assert.equal(isSafeFloorEdge(b,4,0,2,"N"),true);
+ assert.equal(isSafeFloorEdge(b,7,4,2,"E"),true);
+ assert.equal(isSafeFloorEdge(b,0,4,2,"W"),true);
+ assert.equal(isSafeFloorEdge(b,4,7,2,"S"),true);
+ assert.equal(isSafeFloorEdge(b,4,4,2,"N"),false);
+});
+
+test("X-ray eases roof and upper-floor alpha while fading front walls and dimming lower levels",()=>{
+ const b=createThreeStoreyVilla(),p={x:2.5,y:2.5,floorLevel:0,wz:0};
+ updatePlayerVerticalTraversal(p,b);
+ updateBuildingXRay(b,p,.1,true);
+ assert.ok(b.roofs.every(piece=>piece.targetAlpha===0));
+ assert.ok(b.pieces.some(piece=>piece.type==="floor"&&piece.floorLevel===1&&piece.targetAlpha===0));
+ assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="S"&&piece.targetAlpha===.22));
+ assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="N"&&piece.targetAlpha===1));
+ assert.ok(b.pieces.every(piece=>piece.currentAlpha>0&&piece.currentAlpha<=1));
+});
+
+test("outside behind-building fade and restore are gradual",()=>{
+ const b=createThreeStoreyVilla(),p={floorLevel:0};
+ updateBuildingXRay(b,p,.1,false,{behindBuilding:true});
+ assert.ok(b.pieces.every(piece=>piece.targetAlpha===.35&&piece.currentAlpha<1));
+ updateBuildingXRay(b,p,.1,false,{behindBuilding:false});
+ assert.ok(b.pieces.every(piece=>piece.targetAlpha===1));
+});
+
+test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0];
+ const p={x:stair.gx+.5+stair.length*.55,y:stair.gy+.5,floorLevel:0,wz:0};
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,1);
+ assert.notEqual(b.activeRoomId,null);
+});
+
+test("wall and door collision edges are isolated by floorLevel",()=>{
+ const b=createThreeStoreyVilla(),x=b.x,y=b.y;
+ assert.equal(canOccupyBuildingCell(b,x+1,y+4,0,x+1,y+3),true);
+ assert.equal(canOccupyBuildingCell(b,x+1,y+4,1,x+1,y+3),false);
+});
+
+test("second staircase carries the player from floor 1 to floor 2 with continuous WZ",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.floorLevel===1);
+ const p={x:stair.gx+.5,y:stair.gy+.5-stair.length*.25,floorLevel:1,wz:FLOOR_HEIGHT_PX};
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,1);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*1.25);
+ p.y=stair.gy+.5-stair.length*.5;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,2);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
+ assert.notEqual(b.activeRoomId,null);
+ p.y=stair.gy+.5-stair.length;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,2);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*2);
+});

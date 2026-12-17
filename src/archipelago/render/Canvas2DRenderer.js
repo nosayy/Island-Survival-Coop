@@ -134,9 +134,41 @@ export class Canvas2DRenderer {
   drawShoreline(x,y,material,time=0){const c=this.context,n=this.zoom,p=(time*.8+x*.013+y*.017)%1;c.save();c.strokeStyle=material==="shallow"?"rgba(226,255,247,"+(.2+(1-p)*.35)+")":"rgba(244,231,190,.25)";c.lineWidth=Math.max(.6,n*.8);c.beginPath();c.ellipse(x,y+3*n,(8+p*8)*n,(2+p*2)*n,0,0,Math.PI*2);c.stroke();c.restore();this.lastDrawCount++}
   drawRoomFloor(x,y){this.drawDiamond(x,y,"#8b7456","rgba(43,32,22,.55)")}
   drawRoomRoof(x,y){this.drawDiamond(x,y,"#9a7951","rgba(48,34,24,.75)")}
-  drawRoomWall(x,y,side,alpha=1,windowed=false){const c=this.context,n=this.zoom;let ax,ay,bx,by;if(side==="south"){ax=x-12*n;ay=y+6*n;bx=x+12*n;by=y+18*n}else if(side==="north"){ax=x-12*n;ay=y-6*n;bx=x+12*n;by=y+6*n}else if(side==="west"){ax=x-12*n;ay=y+6*n;bx=x;by=y-6*n}else{ax=x+12*n;ay=y+6*n;bx=x+24*n;by=y-6*n}c.save();c.globalAlpha=alpha;c.fillStyle="#765139";c.strokeStyle="#392d24";c.lineWidth=Math.max(.8,n);c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(bx,by-17*n);c.lineTo(ax,ay-17*n);c.closePath();c.fill();c.stroke();if(windowed){c.fillStyle="#78b8c0";c.fillRect((ax+bx)/2-3*n,(ay+by)/2-12*n,6*n,6*n)}c.restore();this.lastDrawCount++}
-  drawRoomDoor(x,y,side){const c=this.context,n=this.zoom;c.save();c.fillStyle="#a77a4b";c.strokeStyle="#493322";c.lineWidth=Math.max(.8,n);if(side==="east")c.fillRect(x-3*n,y-12*n,6*n,17*n);else c.fillRect(x-10*n,y-7*n,20*n,5*n);c.restore();this.lastDrawCount++}
-  drawRoomFurniture(x,y,type){const c=this.context,n=this.zoom;c.fillStyle=type==="bed"?"#a8b7b0":type==="table"?"#8e623c":"#65452e";c.fillRect(x-8*n,y-7*n,16*n,8*n);c.fillStyle="rgba(0,0,0,.2)";c.fillRect(x-7*n,y+1*n,3*n,5*n);c.fillRect(x+4*n,y+1*n,3*n,5*n);this.lastDrawCount++}
+  drawRoomWall(x,y,side,alpha=1,windowed=false){const c=this.context,n=this.zoom;let ax,ay,bx,by;if(side==="south"){ax=x-12*n;ay=y+6*n;bx=x+12*n;by=y+18*n}else if(side==="north"){ax=x-12*n;ay=y-6*n;bx=x+12*n;by=y+6*n}else if(side==="west"){ax=x-12*n;ay=y+6*n;bx=x;by=y-6*n}else{ax=x+12*n;ay=y+6*n;bx=x+24*n;by=y-6*n}c.save();c.globalAlpha=alpha;c.fillStyle="#765139";c.strokeStyle="#392d24";c.lineWidth=Math.max(.8,n);c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(bx,by-17*n);c.lineTo(ax,ay-17*n);c.closePath();c.fill();c.stroke();if(windowed){const wx=(ax+bx)/2,wy=(ay+by)/2-9*n;c.fillStyle="#78b8c0";c.fillRect(wx-3*n,wy-3*n,6*n,6*n);c.fillStyle="rgba(255,225,164,.13)";c.beginPath();c.moveTo(wx-2*n,wy+2*n);c.lineTo(wx-18*n,wy+30*n);c.lineTo(wx+18*n,wy+30*n);c.lineTo(wx+2*n,wy+2*n);c.closePath();c.fill()}c.restore();this.lastDrawCount++}
+  drawRoomDoor(x,y,side,isOpen=false){const c=this.context,n=this.zoom;c.save();c.fillStyle="#a77a4b";c.strokeStyle="#493322";c.lineWidth=Math.max(.8,n);if(side==="east"||side==="west"){c.translate(x,y);if(isOpen)c.rotate(-.65);c.fillRect(-3*n,-12*n,6*n,17*n)}else{c.translate(x,y);if(isOpen)c.rotate(.65);c.fillRect(-10*n,-7*n,20*n,5*n)}c.restore();this.lastDrawCount++}
+  drawRoomFurniture(x,y,type){const c=this.context,n=this.zoom;c.fillStyle=type==="bed"?"#a8b7b0":type==="table"?"#8e623c":type==="generator"?"#68777b":"#65452e";c.fillRect(x-8*n,y-7*n,16*n,8*n);c.fillStyle="rgba(0,0,0,.2)";c.fillRect(x-7*n,y+1*n,3*n,5*n);c.fillRect(x+4*n,y+1*n,3*n,5*n);this.lastDrawCount++}
+  drawRoomStairs(x,y,direction="E",indicator="up"){
+    const c=this.context,n=this.zoom;
+    c.save();c.fillStyle="#765b40";c.strokeStyle="#d4b78b";c.lineWidth=Math.max(.7,n);
+    c.beginPath();
+    if(direction==="E"){c.moveTo(x-15*n,y+5*n);c.lineTo(x+15*n,y-5*n);c.lineTo(x+15*n,y+5*n);c.lineTo(x-15*n,y+15*n)}
+    else if(direction==="W"){c.moveTo(x+15*n,y+5*n);c.lineTo(x-15*n,y-5*n);c.lineTo(x-15*n,y+5*n);c.lineTo(x+15*n,y+15*n)}
+    else if(direction==="N"){c.moveTo(x,y-16*n);c.lineTo(x+15*n,y-6*n);c.lineTo(x,y+5*n);c.lineTo(x-15*n,y-6*n)}
+    else{c.moveTo(x,y+16*n);c.lineTo(x+15*n,y+6*n);c.lineTo(x,y-5*n);c.lineTo(x-15*n,y+6*n)}
+    c.closePath();c.fill();c.stroke();
+    for(let i=1;i<=4;i++){const t=i/5;c.beginPath();c.moveTo(x-10*n+t*20*n,y+8*n-t*12*n);c.lineTo(x+10*n-t*20*n,y+8*n-t*12*n);c.strokeStyle="rgba(35,25,18,.75)";c.stroke()}
+    c.fillStyle="#f1dfb6";c.font="bold "+(11*n)+"px system-ui";c.textAlign="center";c.fillText(indicator==="up"?"↑":"↓",x,y-12*n);
+    c.restore();this.lastDrawCount++;
+  }
+  drawRoomRailing(x,y,side="north"){
+    const c=this.context,n=this.zoom;let ax=x-12*n,ay=y, bx=x+12*n,by=y;
+    if(side==="south"){ay+=12*n;by+=12*n}
+    else if(side==="west"){ax-=12*n;bx-=12*n;ay+=6*n;by-=6*n}
+    else if(side==="east"){ax+=12*n;bx+=12*n;ay+=6*n;by-=6*n}
+    c.save();c.strokeStyle="#d7d1bc";c.lineWidth=Math.max(1.5,n*1.6);c.beginPath();c.moveTo(ax,ay-13*n);c.lineTo(bx,by-13*n);c.stroke();
+    for(let i=0;i<=2;i++){const t=i/2;c.beginPath();c.moveTo(ax+(bx-ax)*t,ay-13*n+(by-ay)*t);c.lineTo(ax+(bx-ax)*t,ay+2*n+(by-ay)*t);c.stroke()}
+    c.restore();this.lastDrawCount++;
+  }
+  drawRoomLight(x,y,radius=3,intensity=.5){
+    const c=this.context,n=this.zoom,r=radius*18*n,a=Math.max(0,Math.min(.5,intensity));
+    c.save();c.globalAlpha=a;c.fillStyle="rgba(255,215,132,.16)";
+    c.beginPath();c.arc(x,y-10*n,r,0,Math.PI*2);c.fill();
+    c.globalAlpha=a*.55;c.fillStyle="rgba(255,225,164,.2)";
+    c.beginPath();c.arc(x,y-10*n,r*.58,0,Math.PI*2);c.fill();
+    c.globalAlpha=a*.25;c.fillStyle="rgba(255,238,197,.3)";
+    c.beginPath();c.arc(x,y-10*n,r*.24,0,Math.PI*2);c.fill();
+    c.restore();this.lastDrawCount++;
+  }
 
   drawWall(x,y){
     const c=this.context,n=this.zoom;

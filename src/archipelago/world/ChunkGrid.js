@@ -53,24 +53,25 @@ export class ChunkGrid {
     return this.chunks.delete(this.key(chunkX, chunkY));
   }
 
-  getVisible(bounds, paddingChunks = 0) {
-    const values = ["minX", "minY", "maxX", "maxY"].map(key => bounds?.[key]);
-    if (!values.every(Number.isFinite) || bounds.maxX < bounds.minX ||
-        bounds.maxY < bounds.minY || !Number.isInteger(paddingChunks) || paddingChunks < 0) {
-      throw new RangeError("Invalid visible bounds or chunk padding");
+  getVisibleInto(out, bounds, paddingChunks = 0) {
+    const values=["minX","minY","maxX","maxY"].map(key=>bounds?.[key]);
+    if(!Array.isArray(out)||!values.every(Number.isFinite)||bounds.maxX<bounds.minX||
+      bounds.maxY<bounds.minY||!Number.isInteger(paddingChunks)||paddingChunks<0) {
+      throw new RangeError("Invalid visible bounds, output buffer or chunk padding");
     }
-    const minX = ChunkGrid.chunkCoordinate(bounds.minX, this.chunkSize) - paddingChunks;
-    const minY = ChunkGrid.chunkCoordinate(bounds.minY, this.chunkSize) - paddingChunks;
-    const maxX = ChunkGrid.chunkCoordinate(bounds.maxX, this.chunkSize) + paddingChunks;
-    const maxY = ChunkGrid.chunkCoordinate(bounds.maxY, this.chunkSize) + paddingChunks;
-    const visible = [];
-    for (let y = minY; y <= maxY; y += 1) {
-      for (let x = minX; x <= maxX; x += 1) {
-        const chunk = this.chunks.get(this.key(x, y));
-        if (chunk) visible.push(chunk);
-      }
+    out.length=0;
+    const minX=ChunkGrid.chunkCoordinate(bounds.minX,this.chunkSize)-paddingChunks;
+    const minY=ChunkGrid.chunkCoordinate(bounds.minY,this.chunkSize)-paddingChunks;
+    const maxX=ChunkGrid.chunkCoordinate(bounds.maxX,this.chunkSize)+paddingChunks;
+    const maxY=ChunkGrid.chunkCoordinate(bounds.maxY,this.chunkSize)+paddingChunks;
+    for(let y=minY;y<=maxY;y++) for(let x=minX;x<=maxX;x++) {
+      const chunk=this.chunks.get(this.key(x,y));if(chunk)out.push(chunk);
     }
-    return visible;
+    return out;
+  }
+
+  getVisible(bounds,paddingChunks=0) {
+    return this.getVisibleInto([],bounds,paddingChunks);
   }
 
   clear() {

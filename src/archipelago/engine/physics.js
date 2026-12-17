@@ -1,5 +1,45 @@
-export function terrainSpeedMultiplier(island,x,y){const t=island.getTile(x,y);if(!t||t.material==="water")return 0;return t.material==="shallow"?.65:1}
-function overlaps(e,x,y,r){if(e.collisionShape==="box"){const hw=(e.collisionWidth??.8)/2,hh=(e.collisionHeight??.8)/2,nx=Math.max(e.x-hw,Math.min(x,e.x+hw)),ny=Math.max(e.y-hh,Math.min(y,e.y+hh)),dx=x-nx,dy=y-ny;return dx*dx+dy*dy<r*r}const d=r+(e.collisionRadius??.25),dx=x-e.x,dy=y-e.y;return dx*dx+dy*dy<d*d}
-function blocked(x,y,r,self,island,grid,out){if(terrainSpeedMultiplier(island,x,y)===0)return true;grid.queryNeighborhood(x,y,out);for(let i=0;i<out.length;i++){const e=out[i];if(e!==self&&e.solid&&overlaps(e,x,y,r))return true}return false}
-export function moveWithSliding(e,dx,dy,island,grid,out,radius=e.collisionRadius??.22){const sx=e.x,sy=e.y,nx=sx+dx,ny=sy;if(!blocked(nx,ny,radius,e,island,grid,out))e.x=nx;const tx=e.x,ty=sy+dy;if(!blocked(tx,ty,radius,e,island,grid,out))e.y=ty;e.velocityX=e.x-sx;e.velocityY=e.y-sy;const tile=island.getTile(e.x,e.y);e.elevation=tile?.elevation??0;e.terrain=tile?.material??"water";return e.x!==sx||e.y!==sy}
-export function stepEntity(e,ix,iy,dt,island,grid,out,speed=3.2){const n=Math.hypot(ix,iy);if(n>1){ix/=n;iy/=n}const m=terrainSpeedMultiplier(island,e.x,e.y);moveWithSliding(e,ix*speed*m*dt,iy*speed*m*dt,island,grid,out);e.moving=Math.abs(e.velocityX)+Math.abs(e.velocityY)>.0001;return e.moving}
+export function terrainSpeedMultiplier(island,x,y,entity=null) {
+  if(entity?.insideBuilding) return 1;
+  const tile=island.getTile(x,y);
+  if(!tile||tile.material==="water") return 0;
+  return tile.material==="shallow"?.65:1;
+}
+function overlaps(entity,x,y,radius) {
+  if(entity.collisionShape==="box") {
+    const hw=(entity.collisionWidth??.8)/2,hh=(entity.collisionHeight??.8)/2;
+    const nx=Math.max(entity.x-hw,Math.min(x,entity.x+hw));
+    const ny=Math.max(entity.y-hh,Math.min(y,entity.y+hh));
+    const dx=x-nx,dy=y-ny;return dx*dx+dy*dy<radius*radius;
+  }
+  const combined=radius+(entity.collisionRadius??.25),dx=x-entity.x,dy=y-entity.y;
+  return dx*dx+dy*dy<combined*combined;
+}
+function blocked(x,y,radius,self,island,grid,out) {
+  if(terrainSpeedMultiplier(island,x,y,self)===0) return true;
+  grid.queryNeighborhood(x,y,out,self.floorLevel??0);
+  for(let i=0;i<out.length;i++) {
+    const entity=out[i];
+    if(entity!==self&&entity.solid&&(entity.floorLevel??0)===(self.floorLevel??0)&&
+      overlaps(entity,x,y,radius)) return true;
+  }
+  return false;
+}
+export function moveWithSliding(entity,dx,dy,island,grid,out,radius=entity.collisionRadius??.22) {
+  const sx=entity.x,sy=entity.y,nx=sx+dx;
+  if(!blocked(nx,sy,radius,entity,island,grid,out)) entity.x=nx;
+  const tx=entity.x,ty=sy+dy;
+  if(!blocked(tx,ty,radius,entity,island,grid,out)) entity.y=ty;
+  entity.velocityX=entity.x-sx;entity.velocityY=entity.y-sy;
+  const tile=island.getTile(entity.x,entity.y);
+  entity.elevation=tile?.elevation??0;entity.terrain=tile?.material??"water";
+  return entity.x!==sx||entity.y!==sy;
+}
+export function stepEntity(entity,inputX,inputY,dt,island,grid,out,speed=3.2) {
+  const length=Math.hypot(inputX,inputY);
+  if(length>1){inputX/=length;inputY/=length;}
+  const multiplier=terrainSpeedMultiplier(island,entity.x,entity.y,entity);
+  moveWithSliding(entity,inputX*speed*multiplier*dt,inputY*speed*multiplier*dt,
+    island,grid,out,entity.collisionRadius??.22);
+  entity.moving=Math.abs(entity.velocityX)+Math.abs(entity.velocityY)>.0001;
+  return entity.moving;
+}

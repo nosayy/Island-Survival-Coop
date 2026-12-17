@@ -1,6 +1,6 @@
 # Archipelago Survival — pracovný plán
 
-Posledná kontrola: 2026-12-16  
+Posledná kontrola: 2026-12-17  
 Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md` uchováva úplnú víziu a pravidlá dizajnu. Git história je záznam zmien, nie náhrada plánu.
 
 ## AKTÍVNY ZÁVÄZNÝ PLÁN — OPRAVA MEDZIER M1 → M2 (2026-12-16)
@@ -981,3 +981,20 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Automatické screenshoty pre tento commit ešte bežia.
 - GitHub Pages deploy zlyhal kvôli duplicitnému `github-pages` artefaktu po opakovanom pokuse, nie kvôli chybe buildu; čistý deploy sa spustí novým workflow behom.
 - Android vizuál a FPS nie sú potvrdené.
+
+
+## Engine Lab — viacposchodová architektúra a X-ray (2026-12-17)
+
+Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gameplay ani do Save/Load.
+
+- [x] Samostatný model 8×8 vily s poschodiami `floorLevel 0, 1, 2`, orientáciami N/E/S/W a prvkami floor/wall/door/window/stairs/railing/roof/furniture/light.
+- [x] Pevná výška poschodia `FLOOR_HEIGHT_PX = 68`; projekcia podporuje diskrétne poschodie aj plynulé `wz`.
+- [x] Schodiskové šachty automaticky odstránia podlahový diel na vyššom poschodí; pohyb interpoluje výšku a prepína poschodie od progress 0.5.
+- [x] Flood-Fill miestností je oddelený pre každé poschodie; zatvorené dvere blokujú prechod, otvorené dvere obnovia priechod a prepočítajú miestnosti.
+- [x] Kolízny SpatialGrid používa samostatné bunky podľa floorLevel; horné poschodia sa nekolidujú s prízemím.
+- [x] Vyššie okraje terasy majú zábradlia a pohyb hráča sa na hornom poschodí zastaví na chýbajúcej podlahovej bunke.
+- [x] Statické podlahy sa kreslia cez cache rozdelenú podľa poschodia a miestnosti; po zmene dverí sa cache obnoví podľa roomRevision.
+- [x] X-ray používa currentAlpha/targetAlpha, exponenciálne vyhladzovanie, horný cutaway, stmavenie nižších podlaží a fog susedných miestností.
+- [x] Lab obsahuje spawn tlačidlo, prepínanie najbližších dverí a rozšírený diagnostický JSON.
+- [~] CI jednotkové a Playwright overenie čaká na výsledok nového commitu; fyzické Android vizuálne/FPS overenie zostáva otvorené.
+- [ ] Potvrdiť stabilných 60 FPS na konkrétnom Androide; CI ani desktopový browser to nenahrádzajú.

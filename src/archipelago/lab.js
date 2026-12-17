@@ -4,7 +4,11 @@ import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngine
 import { SpriteCache } from "./engine/spriteCache.js";
 import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
-import { getRoomRenderState } from "./systems/roomRenderState.js";
+import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
+import {
+  updatePlayerVerticalTraversal, updateBuildingXRay, toggleBuildingDoor,
+  getFloorTile
+} from "./world/building/MultiFloorBuilding.js";
 
 const canvas = document.querySelector("#lab");
 const stats = document.querySelector("#stats");
@@ -35,6 +39,7 @@ let lastUpdateMs = 0;
 let renderScale = 1.5;
 let inputX = 0, inputY = 0;
 const collisionCandidates = [];
+const visibleChunks = [];
 const visibleBounds = {}, cullBounds = {}, screenPoint = {}, centerWorld = {}, pointerWorld = {};
 const sortRenderables = (a,b)=>a.sortDepth-b.sortDepth;
 let visibleTileCount = 0;
@@ -59,8 +64,8 @@ function buildDiagnosticReport(){
     device:{viewportCSS:{width:window.innerWidth,height:window.innerHeight},screen:{width:screen.width,height:screen.height,orientation:screen.orientation?.type??"unknown"},devicePixelRatio:window.devicePixelRatio??1,renderScale,canvasBacking:{width:canvas.width,height:canvas.height},touchPoints:navigator.maxTouchPoints??0,hardwareConcurrency:navigator.hardwareConcurrency??"unknown",deviceMemoryGB:navigator.deviceMemory??"not exposed",online:navigator.onLine,memory},
     performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
     camera:{zoom:Number(camera.zoom.toFixed(4)),worldCenter:[Number(center.x.toFixed(3)),Number(center.y.toFixed(3))],followEnabled,activePointers:pointers.size,lastPointer:lastPointer?{x:Number(lastPointer.x.toFixed(1)),y:Number(lastPointer.y.toFixed(1))}:null,pointerTile,debugOverlay:debugEnabled},
-    player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3))},
-    building:{visible:scene.buildingVisible,buildingPiecesCount:scene.buildingEntities.length,activeRoomId:scene.activeRoomId??null,isInsideBuilding:scene.isInsideBuilding??false,roofCulledCount:scene.roofCulledCount??0,terrainChunkCacheCount:terrainCache.count},
+    player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3)),playerFloorLevel:scene.player.floorLevel,playerWZ:Number(scene.player.wz.toFixed(2)),onStairs:scene.player.onStairs,stairProgress:Number(scene.player.stairProgress.toFixed(3))},
+    building:{visible:scene.buildingVisible,buildingPiecesCount:scene.building.pieces.length,activeRoomId:scene.building.activeRoomId??null,isInside:scene.building.playerInside,visibleFloors:scene.building.visibleFloors,hiddenUpperFloors:scene.building.hiddenUpperFloors,fadedWallsCount:scene.building.fadedWallsCount,roofCulledCount:scene.building.roofCulledCount,roomCount:[0,1,2].reduce((sum,floor)=>sum+(scene.building.roomsByFloor.get(floor)?.length??0),0),floorCutouts:scene.building.stairs.length,floorCacheSurfaces:scene.buildingFloorCache.surfaces,doorsOpen:scene.building.doors.filter(door=>door.isOpen).length,terrainChunkCacheCount:terrainCache.count,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),drawCalls:renderer.lastDrawCount},
     stressTest:{active:scene.stressEnabled,staticObstacles:scene.stressStaticEntities.length,dynamicEntities:scene.dynamicEntities.length,expectedTotal:scene.stressEntityCount,scenario:scene.stressEntityCount===2000?"heavy":scene.stressEntityCount===500?"standard":"custom"},
     instructions:"Vlož celý tento JSON do ChatGPT. Ak testuješ problém, pridaj jednu vetu čo si práve urobil (napr. rýchly pinch, pohyb pri pobreží, 500 alebo 2 000 entít)."
   };
@@ -95,15 +100,38 @@ function updateButtons() {
 
 function drawFrame(timestamp) {
   frameHandle = 0;
-  if (!dirty && !followEnabled && pointers.size === 0 && !scene.stressEnabled && !inputX && !inputY) return;
+  const needsBuildingFade=scene.building.pieces.some(piece=>
+    Math.abs(piece.currentAlpha-piece.targetAlpha)>.004||
+    Math.abs(piece.darkenAlpha-piece.targetDarkenAlpha)>.004);
+  if (!dirty && !followEnabled && pointers.size === 0 && !scene.stressEnabled && !inputX && !inputY && !needsBuildingFade) return;
   const updateStarted = performance.now();
   const dt = lastFrameTime ? Math.min((timestamp-lastFrameTime)/1000,0.033) : 1/60;
+  const previousPlayer={x:scene.player.x,y:scene.player.y,floorLevel:scene.player.floorLevel,wz:scene.player.wz};
   if (inputX || inputY) scene.player.update(inputX,inputY,dt,scene.island,scene.spatialGrid,collisionCandidates);
+  updatePlayerVerticalTraversal(scene.player,scene.building);
+  if(scene.player.floorLevel>0&&!scene.player.onStairs&&
+    !getFloorTile(scene.building,scene.player.floorLevel,Math.floor(scene.player.x),Math.floor(scene.player.y))) {
+    scene.player.x=previousPlayer.x;scene.player.y=previousPlayer.y;
+    scene.player.floorLevel=previousPlayer.floorLevel;scene.player.wz=previousPlayer.wz;
+    scene.player.velocityX=0;scene.player.velocityY=0;
+    updatePlayerVerticalTraversal(scene.player,scene.building);
+  }
+  scene.activeRoomId=scene.building.activeRoomId;
+  scene.isInsideBuilding=scene.building.playerInside;
+  const behindBuilding=!scene.isInsideBuilding&&scene.player.x>scene.building.x+scene.building.size/2&&
+    scene.player.y>scene.building.y+scene.building.size/2;
+  updateBuildingXRay(scene.building,scene.player,dt,scene.isInsideBuilding,{behindBuilding});
   const playerDraw = scene.playerRenderable;
-  playerDraw.x=scene.player.x;playerDraw.y=scene.player.y;playerDraw.pivotWorldX=scene.player.x;playerDraw.pivotWorldY=scene.player.y;
-  playerDraw.sortDepth=scene.player.x+scene.player.y;playerDraw.elevation=scene.player.elevation;
-  scene.activeRoomId=scene.building.rooms.getRoomId(Math.floor(scene.player.x),Math.floor(scene.player.y));
-  scene.isInsideBuilding=scene.activeRoomId!==null;
+  playerDraw.x=scene.player.x;playerDraw.y=scene.player.y;
+  playerDraw.pivotWorldX=scene.player.x;playerDraw.pivotWorldY=scene.player.y;
+  playerDraw.sortDepth=scene.player.x+scene.player.y+scene.player.floorLevel*.001;
+  playerDraw.elevation=scene.player.elevation;playerDraw.floorLevel=scene.player.floorLevel;playerDraw.wz=scene.player.wz;
+  for(const entity of scene.buildingEntities) {
+    const piece=entity.modelPiece;
+    entity.roomId=piece.roomId;
+    entity.solid=piece.type==="wall"||piece.type==="window"||piece.type==="railing"||(piece.type==="door"&&!piece.isOpen)||
+      (piece.type==="furniture"&&piece.collision);
+  }
   if(scene.stressEnabled){
     for(const entity of scene.dynamicEntities){
       entity.phase+=dt*2;
@@ -125,7 +153,10 @@ function drawFrame(timestamp) {
   }
   lastFrameTime = timestamp;
   draw(timestamp);
-  if ((followEnabled || pointers.size > 0 || scene.stressEnabled || inputX || inputY) && !document.hidden) {
+  const buildingFading=scene.building.pieces.some(piece=>
+    Math.abs(piece.currentAlpha-piece.targetAlpha)>.004||
+    Math.abs(piece.darkenAlpha-piece.targetDarkenAlpha)>.004);
+  if ((followEnabled || pointers.size > 0 || scene.stressEnabled || inputX || inputY || buildingFading) && !document.hidden) {
     frameHandle = requestAnimationFrame(drawFrame);
   }
 }
@@ -307,9 +338,10 @@ function draw(timestamp) {
   const bounds = camera.getVisibleWorldBoundsInto(visibleBounds,2);
   visibleTileCount = 0;
   visibleEntityCount = 0;
-  visibleChunkCount = scene.island.chunks.getVisible(bounds, 0).length;
+  visibleChunkCount = 0;
 
-  const chunks=scene.island.chunks.getVisible(bounds,0).slice().sort((a,b)=>a.x+a.y-b.x-b.y);
+  const chunks=scene.island.chunks.getVisibleInto(visibleChunks,bounds,0);
+  chunks.sort((a,b)=>a.x+a.y-b.x-b.y);
   visibleChunkCount=chunks.length;
   for(const chunk of chunks)terrainCache.draw(renderer.context,camera,chunk);
   for(const item of scene.renderTiles){
@@ -320,23 +352,30 @@ function draw(timestamp) {
     visibleTileCount++;
   }
 
-  scene.roofCulledCount = 0;
-  for (const entity of scene.renderables) {
-    const roomState = getRoomRenderState(entity, scene.activeRoomId, scene.buildingVisible);
-    if (!roomState.visible) {
-      if (roomState.roofHidden) scene.roofCulledCount += 1;
-      continue;
-    }
+  for(let renderFloor=0;renderFloor<=2;renderFloor++) {
+    renderer.lastDrawCount+=scene.buildingFloorCache.draw(renderer.context,camera,renderFloor);
+    for (const entity of scene.renderables) {
+    if((entity.floorLevel??0)!==renderFloor) continue;
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const screen = camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
+    const verticalOffset=entity.type==="player"?scene.player.wz:(entity.floorLevel??0)*FLOOR_HEIGHT_PX;
+    screen.y-=verticalOffset*camera.zoom;
+    const piece=entity.modelPiece;
+    if(piece&&piece.currentAlpha<=.005) continue;
     const visualPad = ["tree","palm","rock","bush","fern","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type) ? 58 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
+    if(piece) renderer.context.save();
+    if(piece) renderer.context.globalAlpha=piece.currentAlpha*(1-piece.darkenAlpha);
     if(entity.type==="room-floor")renderer.drawRoomFloor(screen.x,screen.y);
     else if(entity.type==="room-roof")renderer.drawRoomRoof(screen.x,screen.y);
-    else if(entity.type==="room-wall")renderer.drawRoomWall(screen.x,screen.y,entity.side,roomState.wallAlpha,entity.windowed,entity.door);
+    else if(entity.type==="room-wall")renderer.drawRoomWall(screen.x,screen.y,entity.side,1,entity.windowed);
     else if(entity.type==="room-furniture")renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
-    else if(entity.type==="room-door")renderer.drawRoomDoor(screen.x,screen.y,entity.side);
+    else if(entity.type==="room-door")renderer.drawRoomDoor(screen.x,screen.y,entity.side,piece?.isOpen??false);
+    else if(entity.type==="room-stairs")renderer.drawRoomStairs(screen.x,screen.y,entity.orientation,piece?.indicatorDirection??"up");
+    else if(entity.type==="room-railing")renderer.drawRoomRailing(screen.x,screen.y,entity.side);
+    else if(entity.type==="room-light")renderer.drawRoomLight(screen.x,screen.y,piece?.radius??3,piece?.intensity??.5);
+    if(piece) renderer.context.restore();
     else if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
     else if (entity.type === "palm") renderer.drawPalm(screen.x, screen.y, entity.scale);
     else if (entity.type === "bush") renderer.drawBush(screen.x, screen.y, entity.scale);
@@ -354,6 +393,7 @@ function draw(timestamp) {
     else if (entity.type === "wall") renderer.drawWall(screen.x, screen.y);
     else if (entity.type === "player") renderer.drawPlayer(screen.x, screen.y, scene.player.terrain, scene.player.rippleTime);
     visibleEntityCount += 1;
+    }
   }
 
   if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
@@ -377,6 +417,9 @@ function draw(timestamp) {
     "FPS: " + (fps ? fps.toFixed(0) : "—") + " · Update: " + lastUpdateMs.toFixed(2) + " ms · Render: " + lastDrawMs.toFixed(2) + " ms\n" +
     "Draw ops: " + renderer.lastDrawCount + " (Canvas draw calls)" + " · Entity: " + visibleEntityCount + "/" + scene.renderables.length + " · Grid: " + scene.spatialGrid.count + " · Scale: " + renderScale.toFixed(1) + "×" +
     " · Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + " · Stress: " + scene.stressEntityCount + "\n" +
+    "Floor: " + scene.player.floorLevel + " · WZ: " + scene.player.wz.toFixed(1) +
+    " px · Room: " + (scene.building.activeRoomId??"outside") + " · Visible floors: " + scene.building.visibleFloors +
+    " · Faded walls: " + scene.building.fadedWallsCount + "\n" +
     "Zoom: " + camera.zoom.toFixed(2) + "× · Camera: [" + center.x.toFixed(1) + ", " + center.y.toFixed(1) +
     "] · Tile: " + pointerTile;
   dirty = false;
@@ -492,6 +535,23 @@ copyReportButton.addEventListener("click",copyDiagnostics);
 scene.buildingVisible=true;
 const buildingButton=document.querySelector("#building-toggle");
 buildingButton.addEventListener("click",()=>{scene.buildingVisible=!scene.buildingVisible;buildingButton.setAttribute("aria-pressed",String(scene.buildingVisible));buildingButton.textContent=scene.buildingVisible?"Veľká budova: ON":"Veľká budova: OFF";requestDraw()});
+document.querySelector("#spawn-villa").addEventListener("click",()=>{scene.spawnVilla();updatePlayerVerticalTraversal(scene.player,scene.building);requestDraw()});
+document.querySelector("#door-toggle").addEventListener("click",()=>{
+  let nearest=null,best=Infinity;
+  for(const door of scene.building.doors) {
+    if(door.floorLevel!==scene.player.floorLevel) continue;
+    const distance=Math.hypot(door.gx+.5-scene.player.x,door.gy+.5-scene.player.y);
+    if(distance<best){best=distance;nearest=door;}
+  }
+  const status=document.querySelector("#door-status");
+  if(!nearest||best>3.5){status.textContent="Žiadne dvere v dosahu.";return;}
+  toggleBuildingDoor(scene.building,nearest.id,!nearest.isOpen);
+  const entity=scene.buildingEntities.find(item=>item.modelPiece===nearest);
+  if(entity){entity.solid=!nearest.isOpen;scene.spatialGrid.update(entity);}
+  for(const item of scene.buildingEntities)item.roomId=item.modelPiece.roomId;
+  status.textContent=(nearest.label??"Dvere")+" · "+(nearest.isOpen?"otvorené":"zatvorené");
+  requestDraw();
+});
 for(const [id,scale] of [["scale-1",1],["scale-15",1.5],["scale-2",2]]){
   document.querySelector("#"+id).addEventListener("click",()=>{renderScale=scale;renderer.setRenderScale(scale);resize();for(const b of ["scale-1","scale-15","scale-2"])document.querySelector("#"+b).setAttribute("aria-pressed",String(b===id))});
 }

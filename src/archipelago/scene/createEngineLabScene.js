@@ -2,7 +2,8 @@ import { createTestIsland } from "../world/createTestIsland.js";
 import { worldToScreen } from "../math/isometric.js";
 import { SpatialGrid } from "../engine/spatialGrid.js";
 import { Player } from "../entities/player.js";
-import { createLargeBuildingLayout } from "../systems/RoomSystem.js";
+import { createThreeStoreyVilla } from "../world/building/MultiFloorBuilding.js";
+import { BuildingFloorCache } from "../render/BuildingFloorCache.js";
 
 export function getTileCornerHeights(island, x, y) {
   const cornerHeight = (cornerX, cornerY) => {
@@ -126,12 +127,43 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
 
   const buildingX=Math.max(2,Math.min(width-10,Math.floor(playerX-4)));
   const buildingY=Math.max(2,Math.min(height-10,Math.floor(playerY-4)));
-  const building=createLargeBuildingLayout({x:buildingX,y:buildingY,size:8});
-  const buildingEntities=[];
-  for(const [x,y] of building.floors){const tile=island.getTile(x,y);if(!tile)continue;const roomId=building.rooms.getRoomId(x,y);buildingEntities.push({type:"room-floor",x:x+.5,y:y+.5,elevation:tile.elevation,roomId,sortDepth:x+y+.01,solid:false});buildingEntities.push({type:"room-roof",x:x+.5,y:y+.5,elevation:tile.elevation,roomId,sortDepth:x+y+.03,solid:false})}
-  for(const w of building.walls){const side=w.direction;const x=side==="east"?w.x+1:side==="west"?w.x:w.x+.5,y=side==="south"?w.y+1:side==="north"?w.y:w.y+.5,tile=island.getTile(w.x,w.y);if(!tile)continue;const roomId=building.rooms.getRoomId(w.x,w.y);buildingEntities.push({type:"room-wall",x,y,elevation:tile.elevation,roomId,side,isFront:side==="south"||side==="east",windowed:(w.x+w.y)%5===0,sortDepth:x+y+.025,solid:true,collisionShape:"box",collisionWidth:side==="east"||side==="west"?.14:.9,collisionHeight:side==="south"||side==="north"?.14:.9})}
-  for(const d of building.doorways){const x=d.x+(d.direction==="east"?1:.5),y=d.y+(d.direction==="south"?1:.5),tile=island.getTile(d.x,d.y);if(tile)buildingEntities.push({type:"room-door",x,y,elevation:tile.elevation,roomId:building.rooms.getRoomId(d.x,d.y),side:d.direction,sortDepth:x+y+.026,solid:false})}
-  for(const [kind,x,y] of [["table",buildingX+2,buildingY+2],["chest",buildingX+5,buildingY+2],["bed",buildingX+2,buildingY+5],["table",buildingX+5,buildingY+5],["chest",buildingX+4,buildingY+4]]){const tile=island.getTile(x,y);if(tile)buildingEntities.push({type:"room-furniture",furniture:kind,x:x+.5,y:y+.5,elevation:tile.elevation,roomId:building.rooms.getRoomId(x,y),sortDepth:x+y+.02,solid:true,collisionShape:"box",collisionWidth:.65,collisionHeight:.55})}
+  const buildingElevation=island.getTile(buildingX,buildingY)?.elevation??0;
+  let building=createThreeStoreyVilla({x:buildingX,y:buildingY,size:8,terrainElevation:buildingElevation});
+  player.x=buildingX+1.5;player.y=buildingY+1.5;player.floorLevel=0;player.wz=0;player.elevation=buildingElevation;
+  player.pivotWorldX=player.x;player.pivotWorldY=player.y;player.sortDepth=player.x+player.y;
+
+  const buildingFloorCache=new BuildingFloorCache(building,{tileWidth,tileHeight});
+  function createBuildingEntities(model) {
+    const mapped=[];
+    for(const piece of model.pieces) {
+      if(piece.type==="floor") continue;
+      const type=piece.type==="roof"?"room-roof":piece.type==="wall"||piece.type==="window"?"room-wall":
+        piece.type==="door"?"room-door":piece.type==="furniture"?"room-furniture":
+        piece.type==="stairs"?"room-stairs":piece.type==="railing"?"room-railing":"room-light";
+      let worldX=piece.x,worldY=piece.y;
+      if(["wall","door","railing"].includes(piece.type)) {
+        worldX=piece.gx+(piece.orientation==="E"?1:piece.orientation==="W"?0:.5);
+        worldY=piece.gy+(piece.orientation==="S"?1:piece.orientation==="N"?0:.5);
+      }
+      const entity={
+        type,modelPiece:piece,gx:piece.gx,gy:piece.gy,floorLevel:piece.floorLevel,
+        orientation:piece.orientation,side:piece.orientation.toLowerCase(),
+        x:worldX,y:worldY,pivotWorldX:worldX,pivotWorldY:worldY,
+        elevation:piece.terrainElevation??model.terrainElevation,sortDepth:piece.x+piece.y+piece.floorLevel*.001,
+        roomId:piece.roomId,isFront:piece.orientation==="S"||piece.orientation==="E",
+        windowed:Boolean(piece.windowed)||piece.type==="window",furniture:piece.furniture,
+        collisionShape:"box",collisionWidth:piece.orientation==="E"||piece.orientation==="W"?.16:.82,
+        collisionHeight:piece.orientation==="N"||piece.orientation==="S"?.16:.82,
+        solid:piece.type==="wall"||piece.type==="window"||piece.type==="railing"||(piece.type==="door"&&!piece.isOpen)||
+          (piece.type==="furniture"&&piece.collision),
+        collisionRadius:.2
+      };
+      if(piece.type==="door") entity.solid=!piece.isOpen;
+      mapped.push(entity);
+    }
+    return mapped;
+  }
+  let buildingEntities=createBuildingEntities(building);
   const spatialGrid = new SpatialGrid({ cellSize: 4 });
   const staticEntities = [], dynamicEntities = [], stressStaticEntities = [];
   const renderables = objects.map(object => ({
@@ -145,7 +177,6 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     collisionRadius: (object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" ? 0.28 : 0.18) * object.scale,
     scale: object.scale, solid: !["shell","pebble","grass-tuft","root"].includes(object.type)
   }));
-  for(const entity of buildingEntities){entity.pivotWorldX=entity.x;entity.pivotWorldY=entity.y;}
   renderables.push(...buildingEntities);
   if (wall) {
     renderables.push({
@@ -180,6 +211,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     }
   }
   const playerRenderable = renderables.find(entity => entity.type === "player");
+  const buildingEntitySet = new Set(buildingEntities);
   const stressLand = [];
   for (let y = 3; y < height - 3; y += 1) {
     for (let x = 3; x < width - 3; x += 1) {
@@ -261,9 +293,34 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     return total;
   }
 
-  return {
-    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables, building, buildingEntities,
-    spatialGrid, staticEntities, dynamicEntities, stressStaticEntities, playerRenderable,
+  const scene = {
+    island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables, buildingEntities,
+    buildingFloorCache, spatialGrid, staticEntities, dynamicEntities, stressStaticEntities, playerRenderable,
+    spawnVilla() {
+      for(const entity of buildingEntities) {
+        spatialGrid.remove(entity);
+        const renderIndex=renderables.indexOf(entity);if(renderIndex>=0)renderables.splice(renderIndex,1);
+        const staticIndex=staticEntities.indexOf(entity);if(staticIndex>=0)staticEntities.splice(staticIndex,1);
+      }
+      building=createThreeStoreyVilla({x:buildingX,y:buildingY,size:8,terrainElevation:buildingElevation});
+      buildingFloorCache.setBuilding(building);
+      const nextEntities=createBuildingEntities(building);
+      buildingEntities.length=0;buildingEntities.push(...nextEntities);
+      for(const entity of buildingEntities) {
+        renderables.push(entity);
+        if(entity.solid){staticEntities.push(entity);spatialGrid.insert(entity)}
+      }
+      player.x=buildingX+1.5;player.y=buildingY+1.5;player.floorLevel=0;player.wz=0;player.elevation=buildingElevation;
+      player.velocityX=0;player.velocityY=0;player.onStairs=false;
+      playerRenderable.x=player.x;playerRenderable.y=player.y;
+      playerRenderable.pivotWorldX=player.x;playerRenderable.pivotWorldY=player.y;
+      playerRenderable.floorLevel=0;playerRenderable.wz=0;
+      renderables.sort((a,b)=>a.sortDepth-b.sortDepth||a.pivotWorldX-b.pivotWorldX||a.pivotWorldY-b.pivotWorldY);
+      return building;
+    },
+    get building(){return building;},
+    get buildingVisible(){return building.buildingVisible;},
+    set buildingVisible(value){building.buildingVisible=Boolean(value);},
     get stressEnabled() { return stressEnabled; },
     get stressEntityCount() { return stressEntityCount; },
     createStressTest,
@@ -272,4 +329,5 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       return worldToScreen(x, y, { ...options, elevation, tileWidth, tileHeight, elevationStep: 7 });
     }
   };
+  return scene;
 }

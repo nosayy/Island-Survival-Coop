@@ -1419,3 +1419,19 @@ Príprava: vyrob ohnisko, vyber ho v inventári a použi „Rozložiť ohnisko�
 - [ ] V noci je okolie ohniska viditeľne teplejšie osvetlené než vzdialený terén.
 - [ ] Ohnisko neblokuje pohyb hráča ani iné bežné interakcie.
 - Poznámka: palivo, zhasínanie a varenie zatiaľ nie sú implementované a netestujú sa.
+
+
+## Engine Lab — 3-poschodová vila a X-ray (Android overenie čaká)
+
+Po nasadení novej verzie otvor `/engine-lab.html` a over:
+- [ ] Stlač `SPAWN 3-POSCHODOVÁ BUDOVA`; zobrazia sa tri úrovne a čiastočná strecha.
+- [ ] Na prízemí sú viditeľné miestnosti, okná, nábytok a schodisko; horné poschodia plynulo zmiznú.
+- [ ] Prejdi schodiskom; `playerFloorLevel` sa prepne pri polovici a `playerWZ` plynulo dosiahne 68 px.
+- [ ] Na prvom poschodí ostane otvor nad schodiskom; druhé poschodie sa skryje.
+- [ ] Otvor a zatvor najbližšie dvere; prechod a miestnosti sa aktualizujú.
+- [ ] Na terase skontroluj zábradlia a okraje; hráč nesmie prepadnúť cez chýbajúcu podlahu.
+- [ ] Vypni/zapni budovu; alpha musí plynulo prejsť bez blikania.
+- [ ] Spusť STRESS 500 a STRESS 2 000; porovnaj Update ms, Render ms, drawCalls a FPS.
+- [ ] Skopíruj JSON diagnostiku a pošli ju; screenshot nie je potrebný.
+
+Diagnostika musí obsahovať `playerFloorLevel`, `playerWZ`, `activeRoomId`, `isInside`, `visibleFloors`, `hiddenUpperFloors`, `fadedWallsCount`, `buildingPiecesCount`, `updateMs`, `renderMs` a `drawCalls`.

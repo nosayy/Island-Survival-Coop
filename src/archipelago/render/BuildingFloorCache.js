@@ -1,0 +1,76 @@
+import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
+
+function createCanvas(width,height) {
+  if(typeof OffscreenCanvas==="function") return new OffscreenCanvas(width,height);
+  if(typeof document!=="undefined") {
+    const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;return canvas;
+  }
+  throw new Error("BuildingFloorCache requires Canvas support");
+}
+
+export class BuildingFloorCache {
+  constructor(building,{tileWidth=48,tileHeight=24,canvasFactory=createCanvas}={}) {
+    this.tileWidth=tileWidth;this.tileHeight=tileHeight;this.canvasFactory=canvasFactory;
+    this.marginX=building.size*tileWidth/2+24;this.marginY=building.size*tileHeight/2+32;
+    this.width=Math.ceil(building.size*tileWidth+48);this.height=Math.ceil(building.size*tileHeight+64);
+    this.entries=new Map();this.origin={x:0,y:0};this.buildCount=0;this.lastDrawCount=0;
+    this.setBuilding(building);
+  }
+  setBuilding(building) {
+    this.building=building;this.build();this.revision=building.roomRevision;
+  }
+  build() {
+    this.entries.clear();
+    const groups=new Map();
+    for(const tile of this.building.floors) {
+      const key=tile.floorLevel+":"+tile.roomId;
+      let group=groups.get(key);
+      if(!group) groups.set(key,group={floorLevel:tile.floorLevel,roomId:tile.roomId,tiles:[]});
+      group.tiles.push(tile);
+    }
+    const halfW=this.tileWidth/2,halfH=this.tileHeight/2;
+    for(const [key,group] of groups) {
+      const canvas=this.canvasFactory(this.width,this.height),shade=this.canvasFactory(this.width,this.height);
+      const ctx=canvas.getContext("2d"),shadeCtx=shade.getContext("2d");
+      for(const tile of group.tiles) {
+        const lx=tile.gx-this.building.x+.5,ly=tile.gy-this.building.y+.5;
+        const px=(lx-ly)*halfW+this.marginX,py=(lx+ly)*halfH+this.marginY;
+        for(const target of [ctx,shadeCtx]) {
+          target.beginPath();target.moveTo(px,py-halfH);target.lineTo(px+halfW,py);
+          target.lineTo(px,py+halfH);target.lineTo(px-halfW,py);target.closePath();
+        }
+        ctx.fillStyle=group.floorLevel===0?"#887052":group.floorLevel===1?"#9c8668":"#b3a17e";
+        ctx.fill();ctx.strokeStyle="rgba(35,27,22,.55)";ctx.lineWidth=1;ctx.stroke();
+        shadeCtx.fillStyle="rgba(5,10,16,.48)";shadeCtx.fill();
+        if(group.floorLevel>0) {
+          ctx.strokeStyle="rgba(232,213,173,.2)";ctx.beginPath();
+          ctx.moveTo(px-halfW*.5,py);ctx.lineTo(px,py-halfH*.5);ctx.stroke();
+        }
+      }
+      this.entries.set(key,{canvas,shade,floorLevel:group.floorLevel,roomId:group.roomId,tiles:group.tiles});
+    }
+    this.buildCount++;
+  }
+  draw(ctx,camera,floorLevelFilter=null) {
+    if(this.revision!==this.building.roomRevision){this.build();this.revision=this.building.roomRevision;}
+    this.lastDrawCount=0;
+    for(const entry of this.entries.values()) {
+      if(floorLevelFilter!==null&&entry.floorLevel!==floorLevelFilter) continue;
+      const sample=entry.tiles[0],alpha=sample.currentAlpha,darken=sample.darkenAlpha;
+      if(alpha>.005) {
+        camera.worldToScreenInto(this.origin,this.building.x,this.building.y,this.building.terrainElevation);
+        const x=this.origin.x-this.marginX*camera.zoom;
+        const y=this.origin.y-this.marginY*camera.zoom-entry.floorLevel*FLOOR_HEIGHT_PX*camera.zoom;
+        ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(entry.canvas,x,y,this.width*camera.zoom,this.height*camera.zoom);ctx.restore();
+        this.lastDrawCount++;
+        if(darken>.005) {
+          ctx.save();ctx.globalAlpha=darken;ctx.drawImage(entry.shade,x,y,this.width*camera.zoom,this.height*camera.zoom);ctx.restore();
+          this.lastDrawCount++;
+        }
+      }
+    }
+    return this.lastDrawCount;
+  }
+  get count(){return this.entries.size;}
+  get surfaces(){return this.entries.size;}
+}

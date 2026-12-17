@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Camera2D, ChunkGrid } from "../src/archipelago/index.js";
+import { Camera2D, ChunkGrid, FLOOR_HEIGHT_PX, worldToScreen, screenToWorld } from "../src/archipelago/index.js";
 
 test("camera transforms isometric tile coordinates and screen coordinates reversibly", () => {
   const camera = new Camera2D({ x: 120, y: 430, zoom: 1.5 });
@@ -107,4 +107,27 @@ test("camera Into methods reuse caller-owned output objects",()=>{
  assert.equal(returned,out);const back={x:0,y:0};c.screenToWorldInto(back,out.x,out.y,1.2);
  assert.ok(Math.abs(back.x-12.25)<1e-10);assert.ok(Math.abs(back.y-8.75)<1e-10);
  const bounds={};assert.equal(c.getVisibleWorldBoundsInto(bounds,1),bounds);assert.ok(bounds.minX<bounds.maxX&&bounds.minY<bounds.maxY)
+});
+
+test("world projection supports fixed floor heights and continuous stair WZ",()=>{
+ const base=worldToScreen(4,7);
+ const upper=worldToScreen(4,7,{floorLevel:1});
+ assert.equal(base.y-upper.y,FLOOR_HEIGHT_PX);
+ const half=worldToScreen(4,7,FLOOR_HEIGHT_PX*.5);
+ assert.equal(base.y-half.y,FLOOR_HEIGHT_PX*.5);
+ const back=screenToWorld(half.x,half.y,{wz:FLOOR_HEIGHT_PX*.5});
+ assert.ok(Math.abs(back.x-4)<1e-10&&Math.abs(back.y-7)<1e-10);
+ const camera=new Camera2D({x:0,y:0,zoom:1});camera.resize(400,300);
+ const cameraGround=camera.worldToScreen(4,7),cameraUpper=camera.worldToScreen(4,7,FLOOR_HEIGHT_PX);
+ assert.equal(cameraGround.y-cameraUpper.y,FLOOR_HEIGHT_PX);
+ const inverse=camera.screenToWorld(cameraUpper.x,cameraUpper.y,FLOOR_HEIGHT_PX);
+ assert.ok(Math.abs(inverse.x-4)<1e-10&&Math.abs(inverse.y-7)<1e-10);
+});
+
+test("chunk visibility can reuse a caller-owned buffer without changing result order",()=>{
+ const grid=new ChunkGrid({chunkSize:8});
+ grid.set(0,0,"a");grid.set(1,0,"b");grid.set(0,1,"c");
+ const buffer=[{stale:true}],returned=grid.getVisibleInto(buffer,{minX:0,minY:0,maxX:15,maxY:15});
+ assert.equal(returned,buffer);
+ assert.deepEqual(buffer.map(chunk=>chunk.value),["a","b","c"]);
 });

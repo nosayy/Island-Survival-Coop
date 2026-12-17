@@ -118,3 +118,25 @@ Prvý implementačný blok obsahuje iba core čas, event bus a projekciu. Neobsa
 - Entity sa triedia podľa ground pivotu `worldX + worldY`, nikdy podľa stredu sprite obrázka. Kolízne tvary ostávajú samostatné dáta a debug overlay ich iba vizualizuje.
 - Debug overlay je opt-in; pri vypnutí sa nevykonáva kreslenie mriežky, hraníc chunkov, pivotov ani hitboxov.
 - Follow kamera používa exponenciálne lerp a predikciu smeru pohybu; free-pan gestá vypínajú follow režim.
+
+
+## 12. Engine Lab — viacposchodové budovy a vertikálny cutaway (2026-12-17)
+
+### Vlastníctvo dát
+- `world/building/MultiFloorBuilding.js` vlastní stavebný model, presné grid súradnice, orientáciu, poschodia, dvere, okná, schodiská, zábradlia, flood-fill miestností a X-ray ciele.
+- Každý stavebný diel má `gx`, `gy`, `floorLevel`, `orientation`, `currentAlpha` a `targetAlpha`; priebežná výška hráča je samostatné `wz`.
+- `FLOOR_HEIGHT_PX = 68` je jediná konštanta výšky poschodia. Kamera a čistá izometrická matematika podporujú `floorLevel` aj spojité `wz`.
+- Dvere sú jediným vlastníkom svojho `isOpen` stavu. Zmena stavu upraví hranu kolízie, zvýši `roomRevision` a znovu vypočíta flood-fill na príslušnom poschodí.
+
+### Renderovanie a výkon
+- `BuildingFloorCache` cachuje statické podlahy podľa dvojice poschodie/miestnosť. Cache sa invaliduje cez `roomRevision`, nie pri každom frame.
+- Renderovací poriadok ide od prízemia smerom nahor: podlaha daného poschodia, objekty daného poschodia, potom ďalšie poschodie. Tým sa obmedzí presvitanie svetla a objektov cez pevnú podlahu.
+- X-ray používa exponenciálne vyhladzovanie `1 - exp(-10 * dt)`; neprepína alpha priamo medzi nulou a jednotkou.
+- SpatialGrid je rozdelený podľa `floorLevel`; query fyziky číta iba aktívne poschodie.
+- Chýbajúca podlahová bunka na vyššom poschodí je nepriechodná, okrem pohybu, ktorý je práve v stave schodiskového prechodu.
+
+### Overenie a hranice
+- Jednotkové testy pokrývajú schodiskové cutouty, interpoláciu `wz`, prepnutie poschodia v polovici, dvere/Flood-Fill, zábradlia, X-ray a izoláciu SpatialGrid.
+- Playwright test má overiť 3-poschodovú vilu, dvere, prechod na prvé poschodie, X-ray fade, spawn a podlahovú cache.
+- Engine Lab je samostatný prototyp. Tento systém zatiaľ nemení herné budovy, save dáta ani sieťový model.
+- 60 FPS nie je garantované bez merania na fyzickom Androide; treba zaznamenať zariadenie, rozlíšenie, FPS a frame-time.

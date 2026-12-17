@@ -32,13 +32,17 @@
       <button id="follow-toggle" type="button" aria-pressed="false">Sledovať hráča: OFF</button>
       <button id="debug-toggle" type="button" aria-pressed="false">Debug overlay: OFF</button>
       <button id="stress-500" type="button" aria-pressed="false">STRESS 500</button><button id="stress-2000" type="button" aria-pressed="false">STRESS 2 000</button>
-      <button id="copy-report" type="button">Kopírovať diagnostiku</button><button id="building-toggle" type="button" aria-pressed="true">Veľká budova: ON</button>
+      <button id="copy-report" type="button">Kopírovať diagnostiku</button>
+      <button id="spawn-villa" type="button">SPAWN 3-POSCHODOVÁ BUDOVA</button>
+      <button id="door-toggle" type="button">Otvoriť/zavrieť najbližšie dvere</button>
+      <button id="building-toggle" type="button" aria-pressed="true">Veľká budova: ON</button>
       <button id="scale-1" type="button">Render 1.0×</button><button id="scale-15" type="button" aria-pressed="true">Render 1.5×</button><button id="scale-2" type="button">Render 2.0×</button>
       <button data-move="0,-1" type="button">↑</button><button data-move="-1,0" type="button">←</button><button data-move="0,1" type="button">↓</button><button data-move="1,0" type="button">→</button>
     </div>
     <div id="copy-status" role="status" aria-live="polite">Po teste stlač „Kopírovať diagnostiku“ a vlož text do chatu.</div>
+    <div id="door-status" role="status" style="font:11px/1.4 ui-monospace,monospace;color:#c5d8c8;margin-top:5px">Dvere: pripravené</div>
   </section>
-  <div id="hint">WASD/šípky: pohyb · 1 prst: kamera · 2 prsty: pinch · budova 8×8: miestnosti / X-ray · stress 500/2 000</div>
+  <div id="hint">WASD/šípky: pohyb · schodisko: plynulý prechod poschodí · dvere: tlačidlo · 1 prst: kamera · 2 prsty: pinch</div>
   <script type="module" src="./src/archipelago/lab.js"></script>
 </body>
 </html>
