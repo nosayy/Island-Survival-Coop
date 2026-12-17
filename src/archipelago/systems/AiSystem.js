@@ -66,6 +66,16 @@ export class AiSystem {
       species,
       senses: animalProfile ? { visionRange: 9, visionHalfAngle: Math.PI * 0.31, hearingRange: 10, smellRange: 13, ...(senses ?? {}) } : null,
       perception: null,
+      animalPerception: null,
+      targetEntity: null,
+      reactionTimer: 0,
+      reactionStartedAt: 0,
+      pendingReactionTargetId: null,
+      pendingReactionState: null,
+      lastDetectionAt: 0,
+      lastDetectionChannel: "",
+      lastDetectionTarget: null,
+      stateChangedAt: 0,
       alertTimer: 0,
       investigateTimer: 0,
       lastSeenTimer: 0,
@@ -141,6 +151,7 @@ export class AiSystem {
     if (agent.state === nextState) return;
     const prev = agent.state;
     agent.state = nextState;
+    agent.stateChangedAt = this.elapsedTime;
     this.eventBus?.emit("ai:stateChanged", { agentId: agent.id, from: prev, to: nextState });
   }
 
@@ -184,35 +195,159 @@ export class AiSystem {
   }
 
   _updateAnimalBehavior(agent, dt, context) {
-    const player = context.player;
-    if (!player) return;
-    const perception = getAnimalPerception(agent, player, {
-      building: context.building, worldTime: this.elapsedTime, windSeed: context.island.seed ?? 1847
-    });
-    agent.perception = perception;
+    const windOptions = {
+      building: context.building,
+      worldTime: this.elapsedTime,
+      windSeed: context.island.seed ?? 1847
+    };
+    const playerPerception = getAnimalPerception(agent, context.player, windOptions);
+    agent.perception = playerPerception;
+
+    // Animals perceive one another through the exact same sight/hearing/smell model.
+    const wantedProfile = agent.animalProfile === "shy" ? "threat" : "shy";
+    let animalTarget = null;
+    let animalPerception = null;
+    let animalScore = -Infinity;
+    for (const candidate of context.agents ?? []) {
+      if (candidate === agent || candidate.animalProfile !== wantedProfile ||
+          (candidate.floorLevel ?? 0) !== (agent.floorLevel ?? 0)) continue;
+      const sensed = getAnimalPerception(agent, candidate, windOptions);
+      if (!sensed.detected) continue;
+      const score = (sensed.sight ? 100 : 0) + (sensed.hearing ? 20 : 0) +
+        (sensed.smell ? 10 : 0) - (sensed.distance ?? 99);
+      if (score > animalScore) {
+        animalScore = score;
+        animalTarget = candidate;
+        animalPerception = sensed;
+      }
+    }
+    agent.animalPerception = animalTarget ? {
+      ...animalPerception,
+      targetId: animalTarget.id,
+      targetSpecies: animalTarget.species ?? animalTarget.type,
+      targetState: animalTarget.state
+    } : null;
+
     const animalTrack = agent.species === "wolf"
-      ? context.trailSystem?.findNextTrack(agent, "deer", agent.senses?.smellRange ?? 13, perception.wind)
+      ? context.trailSystem?.findNextTrack(agent, "deer", agent.senses?.smellRange ?? 13, playerPerception.wind)
       : null;
+
+    // Deer prioritize a detected wolf; wolves prioritize a detected deer over the player.
+    if (animalTarget) {
+      const targetChannels = [
+        animalPerception.sight ? "zrak" : null,
+        animalPerception.hearing ? "sluch" : null,
+        animalPerception.smell ? "čuch" : null
+      ].filter(Boolean);
+      agent.lastDetectionAt = this.elapsedTime;
+      agent.lastDetectionChannel = targetChannels.join(" + ");
+      agent.lastDetectionTarget = animalTarget.id;
+
+      const requiredState = agent.animalProfile === "shy" ? "flee" :
+        (animalPerception.sight ? "chase" : "track");
+      if (agent.pendingReactionTargetId !== animalTarget.id &&
+          !(agent.state === requiredState && agent.targetEntity === animalTarget)) {
+        agent.pendingReactionTargetId = animalTarget.id;
+        agent.pendingReactionState = requiredState;
+        agent.reactionTimer = agent.animalProfile === "shy" ? 0.18 : 0.28;
+        agent.reactionStartedAt = this.elapsedTime;
+      }
+      if (agent.reactionTimer > 0) agent.reactionTimer = Math.max(0, agent.reactionTimer - dt);
+
+      if (agent.reactionTimer <= 0) {
+        agent.pendingReactionTargetId = null;
+        agent.pendingReactionState = null;
+        if (agent.animalProfile === "shy") {
+          agent.targetEntity = animalTarget;
+          agent.alertTimer = 2.5;
+          if (agent.state !== "flee") {
+            this._setState(agent, "flee");
+            agent.path = [];
+            agent.repathTimer = 0;
+          }
+          if (needsPathRefresh(agent)) {
+            this._setFleePath(agent, animalTarget, context);
+            agent.repathTimer = 0.8;
+          }
+        } else if (animalPerception.sight) {
+          agent.targetEntity = animalTarget;
+          agent.lastKnownTarget = {
+            x: animalTarget.x, y: animalTarget.y,
+            floorLevel: animalTarget.floorLevel ?? 0
+          };
+          agent.lastSeenTimer = 2.4;
+          if (agent.state !== "chase" || agent.targetEntity !== animalTarget) {
+            this._setState(agent, "chase");
+            agent.path = [];
+            agent.repathTimer = 0;
+          }
+        } else if (animalTrack) {
+          agent.targetEntity = null;
+          if (agent.state !== "track") {
+            this._setState(agent, "track");
+            agent.path = [];
+            agent.repathTimer = 0;
+          }
+          agent.lastKnownTarget = {
+            x: animalTrack.x, y: animalTrack.y,
+            floorLevel: animalTrack.floorLevel
+          };
+          agent.trackSourceId = animalTrack.sourceId;
+          agent.trackLostTimer = 2.2;
+        } else {
+          agent.targetEntity = null;
+          agent.lastKnownTarget = {
+            x: animalTarget.x, y: animalTarget.y,
+            floorLevel: animalTarget.floorLevel ?? 0
+          };
+          if (agent.state !== "investigate") {
+            this._setState(agent, "investigate");
+            agent.path = [];
+            agent.repathTimer = 0;
+          }
+          agent.investigateTimer = Math.max(agent.investigateTimer, 2.5);
+        }
+      }
+      return;
+    }
+
+    agent.pendingReactionTargetId = null;
+    agent.pendingReactionState = null;
+    agent.reactionTimer = 0;
+
     if (agent.animalProfile === "shy") {
-      if (perception.detected) {
+      if (playerPerception.detected) {
         agent.alertTimer = 2.5;
-        if (agent.state !== "flee") { this._setState(agent, "flee"); agent.path = []; agent.repathTimer = 0; }
+        agent.targetEntity = null;
+        if (agent.state !== "flee") {
+          this._setState(agent, "flee");
+          agent.path = [];
+          agent.repathTimer = 0;
+        }
         if (needsPathRefresh(agent)) {
-          this._setFleePath(agent, player, context);
+          this._setFleePath(agent, context.player, context);
           agent.repathTimer = 0.8;
         }
       } else if (agent.state === "flee") {
         agent.alertTimer = Math.max(0, agent.alertTimer - dt);
         if (agent.alertTimer <= 0 && agent.pathIndex >= agent.path.length) {
-          this._setState(agent, "patrol"); agent.path = []; agent.fleeTarget = null;
+          this._setState(agent, "patrol");
+          agent.path = [];
+          agent.fleeTarget = null;
+          agent.targetEntity = null;
         }
       }
       return;
     }
+
     if (agent.animalProfile === "threat") {
-      const hasTrail = (perception.hearing || perception.smell) && agent.ignoreTrailTimer <= 0;
-      if (perception.sight) {
-        agent.lastKnownTarget = { x: player.x, y: player.y, floorLevel: player.floorLevel ?? 0 };
+      const hasTrail = (playerPerception.hearing || playerPerception.smell) && agent.ignoreTrailTimer <= 0;
+      if (playerPerception.sight) {
+        agent.targetEntity = null;
+        agent.lastKnownTarget = {
+          x: context.player.x, y: context.player.y,
+          floorLevel: context.player.floorLevel ?? 0
+        };
         agent.lastSeenTimer = 2.4;
         if (agent.state !== "chase") {
           this._setState(agent, "chase");
@@ -220,12 +355,16 @@ export class AiSystem {
           agent.repathTimer = 0;
         }
       } else if (animalTrack && agent.ignoreTrailTimer <= 0) {
+        agent.targetEntity = null;
         if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId) {
           this._setState(agent, "track");
           agent.path = [];
           agent.repathTimer = 0;
         }
-        agent.lastKnownTarget = { x: animalTrack.x, y: animalTrack.y, floorLevel: animalTrack.floorLevel };
+        agent.lastKnownTarget = {
+          x: animalTrack.x, y: animalTrack.y,
+          floorLevel: animalTrack.floorLevel
+        };
         agent.trackSourceId = animalTrack.sourceId;
         agent.trackLostTimer = 2.2;
       } else if (agent.state === "track") {
@@ -240,16 +379,18 @@ export class AiSystem {
       } else if (agent.state === "chase") {
         agent.lastSeenTimer = Math.max(0, agent.lastSeenTimer - dt);
         if (agent.lastSeenTimer <= 0) {
+          agent.targetEntity = null;
           this._setState(agent, "investigate");
           agent.investigateTimer = 3.5;
           agent.path = [];
           agent.repathTimer = 0;
         }
       } else if (agent.state === "investigate") {
-        // A continuing scent or sound updates the last known position, but
-        // never refreshes the investigation timer forever.
-        if (hasTrail) {
-          agent.lastKnownTarget = { x: player.x, y: player.y, floorLevel: player.floorLevel ?? 0 };
+        if (hasTrail && context.player) {
+          agent.lastKnownTarget = {
+            x: context.player.x, y: context.player.y,
+            floorLevel: context.player.floorLevel ?? 0
+          };
         }
         agent.investigateTimer = Math.max(0, agent.investigateTimer - dt);
         if (agent.investigateTimer <= 0) {
@@ -259,8 +400,11 @@ export class AiSystem {
           agent.lastKnownTarget = null;
           agent.ignoreTrailTimer = 4;
         }
-      } else if (hasTrail) {
-        agent.lastKnownTarget = { x: player.x, y: player.y, floorLevel: player.floorLevel ?? 0 };
+      } else if (hasTrail && context.player) {
+        agent.lastKnownTarget = {
+          x: context.player.x, y: context.player.y,
+          floorLevel: context.player.floorLevel ?? 0
+        };
         agent.investigateTimer = 3.5;
         this._setState(agent, "investigate");
         agent.path = [];
@@ -268,7 +412,6 @@ export class AiSystem {
       }
     }
   }
-
   update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null } = {}) {
     if (!island || !Number.isFinite(dt) || dt <= 0) return;
     this.elapsedTime += dt;
@@ -278,7 +421,10 @@ export class AiSystem {
       agent.ignoreTrailTimer = Math.max(0, agent.ignoreTrailTimer - dt);
       agent.rippleTime += dt;
 
-      if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player, trailSystem });
+      if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, {
+        island, building, spatialGrid, player, trailSystem,
+        agents: [...this.agents.values()]
+      });
 
       if (!agent.animalProfile && agent.aggroRadius > 0 && player && (player.floorLevel ?? 0) === agent.floorLevel) {
         const distPlayer = Math.hypot(player.x - agent.x, player.y - agent.y);
@@ -297,9 +443,10 @@ export class AiSystem {
         continue;
       }
 
-      if (agent.state === "chase" && player) {
+      if (agent.state === "chase" && (agent.targetEntity || player)) {
+        const chaseTarget = agent.targetEntity ?? player;
         if (needsPathRefresh(agent)) {
-          this.setTargetPath(agent, player, { island, building, spatialGrid, maxNodes: 650, approach: true });
+          this.setTargetPath(agent, chaseTarget, { island, building, spatialGrid, maxNodes: 650, approach: true });
           agent.repathTimer = 0.55;
         }
       } else if ((agent.state === "investigate" || agent.state === "track") && agent.lastKnownTarget) {
@@ -363,6 +510,8 @@ export class AiSystem {
         agent.facingIndex = getFacingIndexFromWorldVector(dx, dy);
         moveWithSliding(agent, mx, my, island, spatialGrid, this.collisionScratch, agent.collisionRadius);
         const actualMove = Math.hypot(agent.x - beforeX, agent.y - beforeY);
+        agent.velocityX = dt > 0 ? (agent.x - beforeX) / dt : 0;
+        agent.velocityY = dt > 0 ? (agent.y - beforeY) / dt : 0;
         if (actualMove < Math.max(0.008, step * 0.12) && dist > 0.3) {
           agent.stuckTimer += dt;
         } else {

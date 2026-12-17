@@ -446,3 +446,14 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Stopy sa kreslia na príslušnej výške terénu po podlahe a pred entitami, aby ich objekty prirodzene prekrývali.
 - [x] Zväčšené a zvýšený kontrast odtlačkov; vlk má labku, jeleň má rozdelené kopýtka.
 - [ ] Fyzicky overiť na Androide, či sú odtlačky dobre čitateľné pri bežnom zoome a či sa prirodzene strácajú pod vegetáciou/objektmi.
+
+
+## 23. Vzájomné vnímanie zvierat a diagnostika zmyslov (2026-12-17)
+
+- [x] Vlk vyhodnocuje jeleňa ako korisť cez zrak, sluch a čuch; pri priamom videní prejde do chase a uprednostní jeleňa pred hráčom.
+- [x] Jeleň vyhodnocuje vlka ako hrozbu a po krátkej reakčnej pauze spustí útek.
+- [x] Pohyb zvierat produkuje rýchlostne odvodený zvukový podnet.
+- [x] Reakčné oneskorenie je zobrazené v diagnostike (predbežné hodnoty: jeleň 0,18 s, vlk 0,28 s).
+- [x] Engine Lab zobrazuje zorný kužeľ, maximálny dosah sluchu a smer vetra pre čuch.
+- [x] Live inspector zobrazuje stav AI, zachytené kanály, cieľ, dosahy a zostávajúci čas reakcie.
+- [ ] Fyzicky overiť vzájomné správanie a viditeľnosť kužeľov na Androide; potom upraviť rozsahy a reakčné časy podľa testu.

@@ -8,6 +8,7 @@ import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { LightingLayer, getDaylightState, collectSceneLights, normalizeTimeOfDay } from "./render/LightingSystem.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
+import { getAnimalFacingVector } from "./systems/AnimalPerceptionSystem.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import { EventBus } from "./core/EventBus.js";
 import { GameLoop } from "./core/GameLoop.js";
@@ -58,6 +59,8 @@ let lastLightingInfo = { phase: "day", activeLights: 0, ambientAlpha: 0 };
 
 let dirty = true;
 let debugEnabled = false;
+let showAnimalSenses = true;
+let lastAnimalInspectorUpdate = 0;
 let followEnabled = false;
 let buildingTestScenario = "inside";
 let fps = 0;
@@ -94,6 +97,94 @@ function getCurrentBuildingOcclusion() {
 
 function getElevationAtWorld(wx, wy) {
   return scene.island.getTile(Math.round(wx), Math.round(wy))?.elevation ?? 0;
+}
+
+function drawAnimalSensesOverlay(agent) {
+  if (!showAnimalSenses || !agent?.senses) return;
+  const ctx = renderer.context;
+  const floor = agent.floorLevel ?? 0;
+  const elevation = getElevationAtWorld(agent.x, agent.y);
+  const center = camera.worldToScreen(agent.x, agent.y, { elevation, floorLevel: floor });
+  const facing = getAnimalFacingVector(agent);
+  const halfAngle = agent.senses.visionHalfAngle ?? Math.PI * .31;
+  const baseAngle = Math.atan2(facing.y, facing.x);
+  const range = agent.senses.visionRange ?? 9;
+  const color = agent.species === "wolf" ? "255,95,85" : "245,210,105";
+  const point = {};
+  ctx.save();
+  ctx.lineWidth = Math.max(1, camera.zoom * 1.1);
+  ctx.fillStyle = `rgba(${color},.12)`;
+  ctx.strokeStyle = `rgba(${color},.48)`;
+  ctx.beginPath();
+  ctx.moveTo(center.x, center.y);
+  for (let i = 0; i <= 20; i++) {
+    const angle = baseAngle - halfAngle + (halfAngle * 2 * i / 20);
+    const wx = agent.x + Math.cos(angle) * range;
+    const wy = agent.y + Math.sin(angle) * range;
+    camera.worldToScreenInto(point, wx, wy, getElevationAtWorld(wx, wy), floor);
+    ctx.lineTo(point.x, point.y);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Hearing radius (maximum range); wall attenuation is shown in the live readout.
+  ctx.beginPath();
+  for (let i = 0; i <= 32; i++) {
+    const angle = Math.PI * 2 * i / 32;
+    const wx = agent.x + Math.cos(angle) * (agent.senses.hearingRange ?? 10);
+    const wy = agent.y + Math.sin(angle) * (agent.senses.hearingRange ?? 10);
+    camera.worldToScreenInto(point, wx, wy, getElevationAtWorld(wx, wy), floor);
+    if (i === 0) ctx.moveTo(point.x, point.y); else ctx.lineTo(point.x, point.y);
+  }
+  ctx.closePath();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = "rgba(100,205,245,.55)";
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Wind direction indicates the scent plume direction; its length is the configured smell range.
+  const wind = agent.perception?.wind ?? agent.animalPerception?.wind;
+  if (wind && Math.hypot(wind.x, wind.y) > 1e-6) {
+    const endX = agent.x + wind.x * (agent.senses.smellRange ?? 13) * wind.strength;
+    const endY = agent.y + wind.y * (agent.senses.smellRange ?? 13) * wind.strength;
+    const end = camera.worldToScreen(endX, endY, { elevation: getElevationAtWorld(endX, endY), floorLevel: floor });
+    ctx.strokeStyle = "rgba(130,235,170,.8)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(end.x, end.y); ctx.stroke();
+    const angle = Math.atan2(end.y-center.y, end.x-center.x);
+    ctx.beginPath();
+    ctx.moveTo(end.x, end.y);
+    ctx.lineTo(end.x-Math.cos(angle-.45)*7, end.y-Math.sin(angle-.45)*7);
+    ctx.moveTo(end.x, end.y);
+    ctx.lineTo(end.x-Math.cos(angle+.45)*7, end.y-Math.sin(angle+.45)*7);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function updateAnimalInspector(timestamp) {
+  if (timestamp - lastAnimalInspectorUpdate < 250) return;
+  lastAnimalInspectorUpdate = timestamp;
+  const panel = document.querySelector("#animal-inspector");
+  if (!panel) return;
+  const animals = scene.aiAgents.map(item => item.agent).filter(agent => agent.animalProfile);
+  if (!animals.length) {
+    panel.textContent = "Zatiaľ bez zvierat. Spawnni vlka a jeleňa.";
+    return;
+  }
+  panel.textContent = animals.map(agent => {
+    const isWolf = agent.species === "wolf";
+    const name = isWolf ? "🐺 Vlk" : "🦌 Jeleň";
+    const p = agent.animalPerception;
+    const channels = p
+      ? [p.sight ? "ZRAK" : null, p.hearing ? "SLUCH" : null, p.smell ? "ČUCH" : null].filter(Boolean).join(" + ") || "nič"
+      : "žiadny živočíšny podnet";
+    const target = p ? (p.targetSpecies === "deer" ? "jeleň" : "vlk") : "—";
+    const player = agent.perception
+      ? [agent.perception.sight ? "hráč: zrak" : null, agent.perception.hearing ? "hráč: sluch" : null, agent.perception.smell ? "hráč: čuch" : null].filter(Boolean).join(", ")
+      : "";
+    const reaction = agent.reactionTimer > 0 ? `reakcia za ${agent.reactionTimer.toFixed(2)} s` : "bez čakania";
+    return `${name} · ${agent.state.toUpperCase()}\nZachytil: ${target} / ${channels}\nHráč: ${player || "nezachytený"}\nDosah Z/S/Č: ${agent.senses.visionRange}/${agent.senses.hearingRange}/${agent.senses.smellRange} · ${reaction}`;
+  }).join("\n\n");
 }
 
 function buildDiagnosticReport(){
@@ -576,6 +667,11 @@ function draw(timestamp) {
     if(scene.isInsideBuilding&&renderFloor>activeVisualFloor) continue;
     // 1. Complete floor surface for this level.
     renderer.lastDrawCount+=scene.buildingFloorCache.draw(renderer.context,camera,renderFloor);
+    // Perception overlays show the actual configured sight/hearing/smell ranges.
+    for (const item of scene.aiAgents) {
+      const animal = item.agent;
+      if ((animal.floorLevel ?? 0) === renderFloor) drawAnimalSensesOverlay(animal);
+    }
     // Animal tracks are ground decals: draw them after terrain/floor and before entities.
     // This keeps prints visible while allowing trees, rocks and animals to overlap them naturally.
     if (!scene.isInsideBuilding || renderFloor === activeVisualFloor) {
@@ -631,6 +727,7 @@ function draw(timestamp) {
   });
   const activeLights = lightingLayer.render(renderer.context, camera, width, height, daylight, sceneLights);
   lastLightingInfo = { phase: daylight.phase, activeLights, ambientAlpha: daylight.ambientAlpha };
+  updateAnimalInspector(timestamp);
 
   if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
   const center = camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
@@ -930,6 +1027,12 @@ buildingButton.addEventListener("click",()=>{scene.buildingVisible=!scene.buildi
 document.querySelector("#spawn-villa").addEventListener("click",()=>{scene.spawnVilla();updatePlayerVerticalTraversal(scene.player,scene.building);requestDraw()});
 document.querySelector("#spawn-ai-scout").addEventListener("click",()=>{const agent=scene.spawnAiAgent({type:"scout",x:scene.player.x+2.5,y:scene.player.y+1,floorLevel:scene.player.floorLevel,state:"patrol"});document.querySelector("#scenario-status").textContent=agent?`AI Vyzvedač vytvorený na pozícii ${agent.x.toFixed(1)}, ${agent.y.toFixed(1)}.`:"Nenašlo sa voľné miesto pre AI Vyzvedača.";requestDraw()});
 document.querySelector("#spawn-ai-guard").addEventListener("click",()=>{const agent=scene.spawnAiAgent({type:"guard",x:scene.player.x-2.5,y:scene.player.y-1,floorLevel:scene.player.floorLevel,state:"chase"});document.querySelector("#scenario-status").textContent=agent?`AI Strážnik vytvorený na pozícii ${agent.x.toFixed(1)}, ${agent.y.toFixed(1)}.`:"Nenašlo sa voľné miesto pre AI Strážnika.";requestDraw()});
+document.querySelector("#animal-senses-toggle").addEventListener("click",event=>{
+  showAnimalSenses=!showAnimalSenses;
+  event.currentTarget.setAttribute("aria-pressed",String(showAnimalSenses));
+  event.currentTarget.textContent=showAnimalSenses?"Zmysly: ZAPNUTÉ":"Zmysly: VYPNUTÉ";
+  requestDraw();
+});
 document.querySelector("#spawn-animal-threat").addEventListener("click",()=>{const agent=scene.spawnAiAgent({type:"wolf",species:"wolf",animalProfile:"threat",x:scene.player.x+5,y:scene.player.y+2,floorLevel:0,state:"patrol"});document.querySelector("#scenario-status").textContent=agent?"Predátor (vlk) spawnnutý · zrak, sluch a čuch aktívne.":"Nenašlo sa voľné miesto pre vlka.";requestDraw()});
 document.querySelector("#spawn-animal-shy").addEventListener("click",()=>{const agent=scene.spawnAiAgent({type:"deer",species:"deer",animalProfile:"shy",x:scene.player.x-5,y:scene.player.y+2,floorLevel:0,state:"patrol"});document.querySelector("#scenario-status").textContent=agent?"Plaché zviera (jeleň) spawnnuté · zrak, sluch a čuch aktívne.":"Nenašlo sa voľné miesto pre jeleňa.";requestDraw()});
 document.querySelector("#clear-ai").addEventListener("click",()=>{scene.clearAiAgents();document.querySelector("#scenario-status").textContent="Všetky AI agenty vymazané.";requestDraw()});

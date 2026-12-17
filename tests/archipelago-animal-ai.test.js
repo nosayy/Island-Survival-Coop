@@ -167,3 +167,39 @@ test("animal tracks fade and are removed after the configurable lifetime",()=>{
   trails.update(11,[]);
   assert.equal(trails.tracks.length,0);
 });
+
+
+test("wolf detects and prioritizes a visible deer over the player after its reaction delay",()=>{
+  const island={width:40,height:40,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const wolf=ai.createAgent({id:"wolf-hunt",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol",senses:{visionRange:12,visionHalfAngle:Math.PI*.5,hearingRange:12,smellRange:15}});
+  const deer=ai.createAgent({id:"deer-prey",type:"deer",species:"deer",animalProfile:"shy",x:8.5,y:5.5,floorLevel:0,state:"patrol"});
+  wolf.facingIndex=getFacingIndexFromWorldVector(deer.x-wolf.x,deer.y-wolf.y);
+  const player={x:5.5,y:12.5,floorLevel:0,velocityX:0,velocityY:0};
+  grid.insert(wolf);grid.insert(deer);
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(.1,{island,player,spatialGrid:grid});
+  assert.equal(wolf.state,"patrol");
+  assert.ok(wolf.reactionTimer>0);
+  ai.update(.2,{island,player,spatialGrid:grid});
+  assert.equal(wolf.state,"chase");
+  assert.equal(wolf.targetEntity,deer);
+  assert.equal(wolf.animalPerception.sight,true);
+});
+
+test("deer detects a visible wolf and flees after a short reaction delay",()=>{
+  const island={width:40,height:40,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const deer=ai.createAgent({id:"deer-flee",type:"deer",species:"deer",animalProfile:"shy",x:8.5,y:5.5,floorLevel:0,state:"patrol",senses:{visionRange:12,visionHalfAngle:Math.PI*.5,hearingRange:12,smellRange:15}});
+  const wolf=ai.createAgent({id:"wolf-threat",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol"});
+  deer.facingIndex=getFacingIndexFromWorldVector(wolf.x-deer.x,wolf.y-deer.y);
+  grid.insert(deer);grid.insert(wolf);
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:agent.x+1,y:agent.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(.1,{island,player:null,spatialGrid:grid});
+  assert.equal(deer.state,"patrol");
+  assert.ok(deer.reactionTimer>0);
+  ai.update(.12,{island,player:null,spatialGrid:grid});
+  assert.equal(deer.state,"flee");
+  assert.equal(deer.targetEntity,wolf);
+  assert.equal(deer.animalPerception.sight,true);
+});
