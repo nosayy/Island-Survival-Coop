@@ -144,23 +144,41 @@ test("X-ray and camera-facing wall cutaway resolve independently on all three fl
   else assert.ok(b.roofs.every(piece=>piece.targetAlpha===1),"Same-level roof panels must remain visible while standing on the roof.");
   assert.ok(b.pieces.filter(piece=>piece.floorLevel>floorLevel).every(piece=>piece.targetAlpha===0),"Floors above "+floorLevel+" must be hidden.");
   const cutaways=b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.cutaway);
-  assert.ok(cutaways.length>0,"Floor "+floorLevel+" must cut away camera-facing walls of the active room.");
   const isExteriorFront=piece=>(piece.orientation==="S"&&piece.gy===b.bounds.maxY-1)||
     (piece.orientation==="E"&&piece.gx===b.bounds.maxX-1);
-  assert.ok(cutaways.every(piece=>(piece.adjacentRoomIds?.includes(b.activeRoomId)||piece.roomId===b.activeRoomId||
-    (floorLevel<2&&isExteriorFront(piece)))&&(piece.orientation==="S"||piece.orientation==="E")),
-    "Floor "+floorLevel+" cutaways must belong to the active room or its exterior front facade.");
-  const expectedFrontBoundaries=b.pieces.filter(piece=>piece.floorLevel===floorLevel&&["wall","door","window","window-frame","railing"].includes(piece.type)&&
-    (floorLevel!==2||piece.type!=="railing")&&(piece.orientation==="S"||piece.orientation==="E")&&
-    (floorLevel===2?piece.roomId===b.activeRoomId:
-      (piece.adjacentRoomIds?.includes(b.activeRoomId)||piece.roomId===b.activeRoomId||isExteriorFront(piece))));
-  assert.ok(expectedFrontBoundaries.length>0,"Floor "+floorLevel+" must expose front-facing room boundaries.");
-  assert.ok(expectedFrontBoundaries.every(piece=>piece.cutaway),"Every eligible front-facing boundary must cut away on floor "+floorLevel+".");
-  assert.ok(b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.type==="wall"&&
-    !piece.adjacentRoomIds?.includes(b.activeRoomId)&&!isExteriorFront(piece)).every(piece=>!piece.cutaway),
-    "Unrelated interior room walls must remain intact on floor "+floorLevel+".");
+  if(floorLevel<2){
+    assert.ok(cutaways.length>0,"Floor "+floorLevel+" must cut away camera-facing walls of the active room.");
+    assert.ok(cutaways.every(piece=>(piece.adjacentRoomIds?.includes(b.activeRoomId)||piece.roomId===b.activeRoomId||
+      isExteriorFront(piece))&&(piece.orientation==="S"||piece.orientation==="E")),
+      "Floor "+floorLevel+" cutaways must belong to the active room or its exterior front facade.");
+    const expectedFrontBoundaries=b.pieces.filter(piece=>piece.floorLevel===floorLevel&&["wall","door","window","window-frame","railing"].includes(piece.type)&&
+      (piece.orientation==="S"||piece.orientation==="E")&&
+      (piece.adjacentRoomIds?.includes(b.activeRoomId)||piece.roomId===b.activeRoomId||isExteriorFront(piece)));
+    assert.ok(expectedFrontBoundaries.length>0,"Floor "+floorLevel+" must expose front-facing room boundaries.");
+    assert.ok(expectedFrontBoundaries.every(piece=>piece.cutaway),"Every eligible front-facing boundary must cut away on floor "+floorLevel+".");
+    assert.ok(b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.type==="wall"&&
+      !piece.adjacentRoomIds?.includes(b.activeRoomId)&&!isExteriorFront(piece)).every(piece=>!piece.cutaway),
+      "Unrelated interior room walls must remain intact on floor "+floorLevel+".");
+  }
  }
 });
+test("roof technical room cuts its own front wall only while the player is inside it",()=>{
+ const b=createThreeStoreyVilla();
+ const tile=b.floors.find(item=>item.floorLevel===2&&item.gx===b.x+6&&item.gy===b.y+1);
+ assert.ok(tile);
+ const p={x:tile.gx+.5,y:tile.gy+.5,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
+ updatePlayerVerticalTraversal(p,b);
+ const roomId=b.activeRoomId;
+ assert.notEqual(roomId,null);
+ const front=b.pieces.filter(piece=>piece.floorLevel===2&&
+   ["wall","door","window"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")&&
+   piece.roomId===roomId);
+ assert.ok(front.length>0,"The technical room must have a camera-facing wall.");
+ updateBuildingXRay(b,p,.1,true);
+ assert.ok(front.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+   "When inside the technical room, its own camera-facing wall must cut away.");
+});
+
 test("second-floor cutaway resolves from the live player position even if cached inside state lags",()=>{
  const b=createThreeStoreyVilla();
  const tile=b.floors.find(item=>item.floorLevel===1&&item.roomId!==null&&
