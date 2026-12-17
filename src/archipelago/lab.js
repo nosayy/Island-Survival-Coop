@@ -123,9 +123,8 @@ function drawFrame(timestamp) {
   }
   scene.activeRoomId=scene.building.activeRoomId;
   scene.isInsideBuilding=scene.building.playerInside;
-  const behindBuilding=!scene.isInsideBuilding&&scene.player.x>scene.building.x+scene.building.size/2&&
-    scene.player.y>scene.building.y+scene.building.size/2;
-  updateBuildingXRay(scene.building,scene.player,dt,scene.isInsideBuilding,{behindBuilding});
+  // X-ray is interior-only; keep the complete exterior opaque while outside.
+  updateBuildingXRay(scene.building,scene.player,dt,scene.isInsideBuilding);
   const playerDraw = scene.playerRenderable;
   playerDraw.x=scene.player.x;playerDraw.y=scene.player.y;
   playerDraw.pivotWorldX=scene.player.x;playerDraw.pivotWorldY=scene.player.y;
@@ -518,6 +517,15 @@ function pointerUp(event) {
   requestDraw();
 }
 
+function setScreenMovement(screenX,screenY){
+  const magnitude=Math.hypot(screenX,screenY);
+  if(magnitude>1){screenX/=magnitude;screenY/=magnitude}
+  let worldX=screenX+2*screenY;
+  let worldY=2*screenY-screenX;
+  const worldLength=Math.hypot(worldX,worldY)||1;
+  inputX=worldX/worldLength*Math.min(1,magnitude);
+  inputY=worldY/worldLength*Math.min(1,magnitude);
+}
 function stopMove(){inputX=0;inputY=0;moveKnob.style.transform="translate(0px,0px)";requestDraw()}
 let stickPointerId=null;
 function updateStick(event){
@@ -527,7 +535,7 @@ function updateStick(event){
   let dy=event.clientY-(rect.top+rect.height/2);
   const distance=Math.hypot(dx,dy);
   if(distance>radius){dx=dx/distance*radius;dy=dy/distance*radius}
-  inputX=dx/radius;inputY=dy/radius;
+  setScreenMovement(dx/radius,dy/radius);
   moveKnob.style.transform="translate("+dx+"px,"+dy+"px)";
   requestDraw();
 }
@@ -557,11 +565,17 @@ window.addEventListener("pointerup",releaseStick);
 window.addEventListener("pointercancel",releaseStick);
 for(const button of document.querySelectorAll("[data-move]")){
   const values=button.dataset.move.split(",");const x=Number(values[0]),y=Number(values[1]);
-  button.addEventListener("pointerdown",e=>{e.preventDefault();inputX=x;inputY=y;button.setPointerCapture(e.pointerId);requestDraw()});
+  button.addEventListener("pointerdown",e=>{e.preventDefault();setScreenMovement(x,y);button.setPointerCapture(e.pointerId);requestDraw()});
   button.addEventListener("pointerup",stopMove);button.addEventListener("pointercancel",stopMove);button.addEventListener("lostpointercapture",stopMove);
 }
-window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k==="w"||k==="arrowup")inputY=-1;else if(k==="s"||k==="arrowdown")inputY=1;else if(k==="a"||k==="arrowleft")inputX=-1;else if(k==="d"||k==="arrowright")inputX=1;else return;requestDraw()});
-window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="w"||k==="arrowup"||k==="s"||k==="arrowdown")inputY=0;if(k==="a"||k==="arrowleft"||k==="d"||k==="arrowright")inputX=0;requestDraw()});
+const movementKeys=new Set();
+function updateKeyboardMovement(){
+  const x=(movementKeys.has("d")||movementKeys.has("arrowright")?1:0)-(movementKeys.has("a")||movementKeys.has("arrowleft")?1:0);
+  const y=(movementKeys.has("s")||movementKeys.has("arrowdown")?1:0)-(movementKeys.has("w")||movementKeys.has("arrowup")?1:0);
+  setScreenMovement(x,y);requestDraw();
+}
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){movementKeys.add(k);updateKeyboardMovement()}});
+window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(movementKeys.delete(k))updateKeyboardMovement()});
 function activateStressTest(staticCount, dynamicCount, button) {
   scene.createStressTest({ staticCount, dynamicCount });
   for (const id of ["stress-500", "stress-2000"]) {

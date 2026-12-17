@@ -6,7 +6,7 @@ export class Player {
     this.floorLevel=floorLevel;this.wz=floorLevel*68;
     this.onStairs=false;this.stairProgress=0;this.stairFromFloor=floorLevel;this.stairToFloor=floorLevel;
     this.velocityX=0;this.velocityY=0;this.collisionShape="circle";this.collisionRadius=.22;
-    this.solid=false;this.speed=3.2;this.moving=false;this.terrain="grass";this.rippleTime=0;
+    this.solid=false;this.speed=4.2;this.moving=false;this.terrain="grass";this.rippleTime=0;
     this.pivotWorldX=x;this.pivotWorldY=y;this.sortDepth=x+y;
   }
   update(ix,iy,dt,island,grid,out) {
