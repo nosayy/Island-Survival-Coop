@@ -455,22 +455,22 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     return true;
   }
 
-  function findVisibleAiSpawnPosition(requestedX, requestedY, floorLevel) {
+  function findVisibleAiSpawnPosition(requestedX, requestedY, floorLevel, preferNearest = false) {
     if (isAiSpawnPositionAvailable(requestedX, requestedY, floorLevel)) {
       return { x: requestedX, y: requestedY };
     }
     const requestedInsideVilla = floorLevel === 0 &&
       requestedX >= buildingClearance.minX && requestedX <= buildingClearance.maxX &&
       requestedY >= buildingClearance.minY && requestedY <= buildingClearance.maxY;
-    const anchorX = requestedInsideVilla ? Math.ceil(buildingClearance.maxX) + 0.5 : requestedX;
-    const anchorY = requestedInsideVilla ? Math.ceil(buildingClearance.maxY) + 0.5 : requestedY;
+    const anchorX = requestedInsideVilla && !preferNearest ? Math.ceil(buildingClearance.maxX) + 0.5 : requestedX;
+    const anchorY = requestedInsideVilla && !preferNearest ? Math.ceil(buildingClearance.maxY) + 0.5 : requestedY;
     for (let radius = 0; radius <= 10; radius += 1) {
       for (let oy = -radius; oy <= radius; oy += 1) {
         for (let ox = -radius; ox <= radius; ox += 1) {
           if (Math.max(Math.abs(ox), Math.abs(oy)) !== radius) continue;
           const x = Math.floor(anchorX) + ox + 0.5;
           const y = Math.floor(anchorY) + oy + 0.5;
-          if (requestedInsideVilla && (x <= buildingClearance.maxX + 0.22 || y <= buildingClearance.maxY + 0.22)) continue;
+          if (requestedInsideVilla && !preferNearest && (x <= buildingClearance.maxX + 0.22 || y <= buildingClearance.maxY + 0.22)) continue;
           if (isAiSpawnPositionAvailable(x, y, floorLevel)) return { x, y };
         }
       }
@@ -478,8 +478,8 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     return null;
   }
 
-  function spawnAiAgent({ type = "scout", x = player.x + 2, y = player.y + 2, floorLevel = player.floorLevel, state = "patrol", animalProfile = null, species = null } = {}) {
-    const spawn = findVisibleAiSpawnPosition(x, y, floorLevel);
+  function spawnAiAgent({ type = "scout", x = player.x + 2, y = player.y + 2, floorLevel = player.floorLevel, state = "patrol", animalProfile = null, species = null, preferNearestSpawn = false } = {}) {
+    const spawn = findVisibleAiSpawnPosition(x, y, floorLevel, preferNearestSpawn);
     if (!spawn) return null;
     x = spawn.x;
     y = spawn.y;
