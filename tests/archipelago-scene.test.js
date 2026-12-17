@@ -176,10 +176,10 @@ test("building entrance is blocked by a closed door and passable when the door i
   const start={x:door.gx+.5,y:door.gy+1.5,floorLevel:0,collisionRadius:.22};
   const island={getTile:()=>({material:"grass",elevation:0})};
   const closed={...start};
-  moveWithSliding(closed,0,-1,island,grid,[],closed.collisionRadius);
+  for(let i=0;i<20;i++) moveWithSliding(closed,0,-.05,island,grid,[],closed.collisionRadius);
   assert.ok(closed.y>door.gy+1.2,"closed entrance door must stop the player outside");
   door.isOpen=true;entity.solid=false;grid.update(entity);
   const open={...start};
-  moveWithSliding(open,0,-1,island,grid,[],open.collisionRadius);
+  for(let i=0;i<20;i++) moveWithSliding(open,0,-.05,island,grid,[],open.collisionRadius);
   assert.ok(open.y<door.gy+.8,"opened entrance must allow the player to cross the doorway");
 });
