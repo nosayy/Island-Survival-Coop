@@ -18,22 +18,29 @@ function polygonIntersectsRect(polygon,rect){
 export function getPlayerBuildingOcclusion(building,player,{tileWidth=48,tileHeight=24,elevationStep=16,floorHeight=FLOOR_HEIGHT_PX,playerHalfWidth=6,playerTop=16,playerBottom=4}={}){
   const occludedPieceIds=new Set();if(!building||!player)return {occluded:false,occludedPieceIds};
   const bounds=building.bounds;if(bounds&&player.x>=bounds.minX&&player.x<bounds.maxX&&player.y>=bounds.minY&&player.y<bounds.maxY)return {occluded:false,occludedPieceIds};
-  const floorLevel=player.floorLevel??0,project=(x,y,elevation,wz)=>[(x-y)*tileWidth*.5,(x+y)*tileHeight*.5-elevation*elevationStep-wz];
+  const floorLevel=player.floorLevel??0,playerDepth=player.x+player.y;
+  const project=(x,y,elevation,wz)=>[(x-y)*tileWidth*.5,(x+y)*tileHeight*.5-elevation*elevationStep-wz];
   const pp=project(player.x,player.y,player.elevation??building.terrainElevation??0,player.wz??floorLevel*floorHeight);
   const rect={left:pp[0]-playerHalfWidth,right:pp[0]+playerHalfWidth,top:pp[1]-playerTop,bottom:pp[1]+playerBottom},hw=tileWidth*.5,hh=tileHeight*.5;
   for(const piece of building.pieces){
-    // Test every same-floor boundary orientation: rear (N/W) walls can
-    // occlude the player too. Higher floors/roof surfaces remain candidates.
     const boundary=["wall","window","door","railing"].includes(piece.type);
     const surface=piece.type==="floor"||piece.type==="roof";
-    const above=piece.floorLevel>floorLevel;
-    const sameFloorBoundary=piece.floorLevel===floorLevel&&boundary;
-    if(!above&&!sameFloorBoundary)continue;
-    if(surface&&!above)continue;
-    const base=project(piece.x,piece.y,piece.terrainElevation??building.terrainElevation??0,piece.floorLevel*floorHeight);
+    if(!boundary&&!surface)continue;
+    // In this fixed isometric camera, larger x+y is closer to the camera.
+    // Ignore geometry behind the player: only an actual foreground blocker
+    // can trigger exterior X-ray.
+    const pieceX=Number.isFinite(piece.x)?piece.x:piece.gx+.5;
+    const pieceY=Number.isFinite(piece.y)?piece.y:piece.gy+.5;
+    if(pieceX+pieceY<=playerDepth+.05)continue;
+    if(surface&&piece.floorLevel<=floorLevel)continue;
+    const base=project(pieceX,pieceY,piece.terrainElevation??building.terrainElevation??0,piece.floorLevel*floorHeight);
     let polygon=null;
-    if(piece.type==="floor"||piece.type==="roof")polygon=[[base[0],base[1]-hh],[base[0]+hw,base[1]],[base[0],base[1]+hh],[base[0]-hw,base[1]]];
-    else if(["wall","window","door","railing"].includes(piece.type)){const [a,b]=getRoomBoundaryEndpoints(base[0],base[1],piece.orientation.toLowerCase(),hw,hh),h=piece.type==="railing"?13:piece.type==="door"?floorHeight*.82:floorHeight;polygon=[a,b,[b[0],b[1]-h],[a[0],a[1]-h]];}
+    if(surface)polygon=[[base[0],base[1]-hh],[base[0]+hw,base[1]],[base[0],base[1]+hh],[base[0]-hw,base[1]]];
+    else {
+      const [a,b]=getRoomBoundaryEndpoints(base[0],base[1],piece.orientation.toLowerCase(),hw,hh);
+      const h=piece.type==="railing"?13:piece.type==="door"?floorHeight*.82:floorHeight;
+      polygon=[a,b,[b[0],b[1]-h],[a[0],a[1]-h]];
+    }
     if(polygon&&polygonIntersectsRect(polygon,rect))occludedPieceIds.add(piece.id);
   }
   return {occluded:occludedPieceIds.size>0,occludedPieceIds};
