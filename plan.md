@@ -1041,17 +1041,3 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 
 
 - [x] Engine Lab: pohyb s kolíziami teraz kontroluje diagonálnu trajektóriu po krátkych krokoch a pri blokovaní skúsi voľnú os. Odstránené pevné poradie X→Y, ktoré mohlo zachytiť hráča o rám pri šikmom vstupe do otvorených dverí. Pridaný test vstupu z oboch strán osi dverí; čaká na CI.
-
-## VIZUÁL TESTOVACEJ VILY — STRECHA (2026-12-17)
-
-- [x] Strecha technickej miestnosti má teraz izometrickú hrúbku, samostatné bočné plochy a jemné spoje strešnej membrány; pôdorys, výšky dielov, kolízie a X-ray zostali bez zmeny. Renderer: `e36fcb6`.
-- [x] Regresný test kontroluje samostatné plochy, orezanie detailov do pôvodného diamantového pôdorysu a jeden render item na strešný diel. Test: `c00a5fc`.
-- [ ] Vizuálne potvrdenie na Androide čaká na používateľa; automatické screenshoty sa nespúšťajú.
-- Ďalší vizuálny blok: kontrola napojenia stien, rohových stĺpikov a odkrytých vrstiev bez zmeny stavebnej alebo kolíznej logiky.
-
-## VIZUÁL TESTOVACEJ VILY — NAPOJENIE STIEN (2026-12-17)
-
-- [x] Steny majú samostatnú nízku základovú lištu/plintus s tmavším materiálom a jemnou hornou hranou; nadväzuje na existujúcu geometriu steny a nemení pôdorys, kolízie ani výšku.
-- [x] Plintus sa vykresľuje v rámci existujúceho wall render itemu a rešpektuje jeho X-ray alpha; regresný test overuje obe vlastnosti.
-- [ ] Vizuálne potvrdenie na Androide čaká na používateľa.
-- Ďalší blok po nasadení: kontrola rohových stĺpikov a napojenia stien v miestach okien/dverí; bez zmeny stavebného systému alebo kolíznej logiky.
