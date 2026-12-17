@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FLOOR_HEIGHT_PX } from "../src/archipelago/math/isometric.js";
+import { screenToWorldMovement } from "../src/archipelago/entities/playerMovement.js";
 import { createEngineLabScene } from "../src/archipelago/scene/createEngineLabScene.js";
 import {
   createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,
@@ -159,9 +160,16 @@ test("the upper staircase can also be climbed and holds the player inside its ra
 
 test("physical movement can climb and descend both staircases without furniture blocking the upper entry",()=>{
  const scene=createEngineLabScene(),p=scene.player,b=scene.building,obstacles=[];
- const moveUntilFloor=(inputX,inputY,targetFloor)=>{
+ const joystickForWorldDirection=(worldX,worldY)=>{
+  // Convert the desired world axis back to the real screen-space joystick direction.
+  const screenX=worldX-worldY,screenY=(worldX+worldY)*.5;
+  const length=Math.hypot(screenX,screenY)||1;
+  return screenToWorldMovement(screenX/length,screenY/length);
+ };
+ const moveUntilFloor=(worldX,worldY,targetFloor)=>{
+  const input=joystickForWorldDirection(worldX,worldY);
   for(let i=0;i<240&&p.floorLevel!==targetFloor;i++){
-   p.update(inputX,inputY,1/60,scene.island,scene.spatialGrid,obstacles);
+   p.update(input.x,input.y,1/60,scene.island,scene.spatialGrid,obstacles);
    updatePlayerVerticalTraversal(p,b);
   }
   assert.equal(p.floorLevel,targetFloor,"The player must reach floor "+targetFloor+" through normal collision-aware movement.");
