@@ -67,6 +67,9 @@ export class AiSystem {
       senses: animalProfile ? { visionRange: 9, visionHalfAngle: Math.PI * 0.31, hearingRange: 10, smellRange: 13, ...(senses ?? {}) } : null,
       perception: null,
       animalPerception: null,
+      animalSightTarget: null,
+      animalSightAssessment: null,
+      animalTrackDebug: null,
       targetEntity: null,
       reactionTimer: 0,
       reactionStartedAt: 0,
@@ -205,32 +208,38 @@ export class AiSystem {
 
     // Animals perceive one another through the exact same sight/hearing/smell model.
     const wantedProfile = agent.animalProfile === "shy" ? "threat" : "shy";
-    let animalTarget = null;
-    let animalPerception = null;
-    let animalScore = -Infinity;
+    let animalTarget = null, animalPerception = null, animalScore = -Infinity;
+    let nearestAnimal = null, nearestAnimalPerception = null, nearestAnimalDistance = Infinity;
     for (const candidate of context.agents ?? []) {
       if (candidate === agent || candidate.animalProfile !== wantedProfile ||
           (candidate.floorLevel ?? 0) !== (agent.floorLevel ?? 0)) continue;
       const sensed = getAnimalPerception(agent, candidate, windOptions);
+      const distance = sensed.distance ?? Math.hypot(candidate.x-agent.x,candidate.y-agent.y);
+      if (distance < nearestAnimalDistance) {
+        nearestAnimalDistance = distance; nearestAnimal = candidate; nearestAnimalPerception = sensed;
+      }
       if (!sensed.detected) continue;
       const score = (sensed.sight ? 100 : 0) + (sensed.hearing ? 20 : 0) +
-        (sensed.smell ? 10 : 0) - (sensed.distance ?? 99);
-      if (score > animalScore) {
-        animalScore = score;
-        animalTarget = candidate;
-        animalPerception = sensed;
-      }
+        (sensed.smell ? 10 : 0) - distance;
+      if (score > animalScore) { animalScore = score; animalTarget = candidate; animalPerception = sensed; }
     }
+    agent.animalSightTarget = nearestAnimal;
+    agent.animalSightAssessment = nearestAnimalPerception?.sightAssessment
+      ? {...nearestAnimalPerception.sightAssessment,targetId:nearestAnimal.id,targetSpecies:nearestAnimal.species??nearestAnimal.type}
+      : null;
     agent.animalPerception = animalTarget ? {
-      ...animalPerception,
-      targetId: animalTarget.id,
-      targetSpecies: animalTarget.species ?? animalTarget.type,
-      targetState: animalTarget.state
+      ...animalPerception,targetId:animalTarget.id,
+      targetSpecies:animalTarget.species??animalTarget.type,targetState:animalTarget.state
     } : null;
 
     const animalTrack = agent.species === "wolf"
-      ? context.trailSystem?.findNextTrack(agent, "deer", agent.senses?.smellRange ?? 13, playerPerception.wind)
+      ? context.trailSystem?.findNextTrack(agent,"deer",agent.senses?.smellRange??13,playerPerception.wind)
       : null;
+    agent.animalTrackDebug = agent.species === "wolf" ? {
+      found:Boolean(animalTrack),distance:animalTrack?.distance??null,age:animalTrack?.age??null,
+      downwindDot:animalTrack?.downwindDot??null,sourceId:animalTrack?.sourceId??null,
+      markId:animalTrack?.markId??null,remainingMarks:animalTrack?.remainingMarks??0
+    } : null;
 
     // Deer prioritize a detected wolf; wolves prioritize a detected deer over the player.
     if (animalTarget) {
@@ -355,7 +364,7 @@ export class AiSystem {
           agent.path = [];
           agent.repathTimer = 0;
         }
-      } else if (animalTrack && agent.ignoreTrailTimer <= 0) {
+      } else if (animalTrack) {
         agent.targetEntity = null;
         if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId) {
           this._setState(agent, "track");
@@ -452,7 +461,8 @@ export class AiSystem {
         }
       } else if ((agent.state === "investigate" || agent.state === "track") && agent.lastKnownTarget) {
         const targetDistance = Math.hypot(agent.x - agent.lastKnownTarget.x, agent.y - agent.lastKnownTarget.y);
-        if (targetDistance < 1.45) {
+        const arrivalRadius = agent.state === "track" ? 0.32 : 1.45;
+        if (targetDistance < arrivalRadius) {
           agent.path = [];
           agent.pathIndex = 0;
           agent.velocityX = 0;
