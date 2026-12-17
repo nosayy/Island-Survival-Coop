@@ -55,7 +55,7 @@ try {
   await page.mouse.move(stick.x+stick.width/2+stickRadius*.894427,
     stick.y+stick.height/2+stickRadius*.447214);
   await page.mouse.down();
-  await page.waitForTimeout(465);
+  await page.waitForTimeout(500);
   await page.mouse.up();
   await waitForFade();
   const first=await diagnostics();

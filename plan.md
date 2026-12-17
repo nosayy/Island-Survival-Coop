@@ -12,6 +12,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Engine Lab: za budovou sa selektívne skrývajú iba strešné/horné diely, ktorých izometrická projekcia prekrýva hráča; vzdialené časti budovy zostávajú viditeľné. Počet skrytých dielov je v diagnostike. Automatický test používa konkrétnu pozíciu hráča a kontroluje skryté aj ponechané diely.
 - [x] Engine Lab: prvá geometrická detekcia hráča za budovou v izometrickom priestore (projekcia U=X−Y, hĺbka V=X+Y); výsledok sa odovzdáva do X-ray aktualizácie a diagnostiky. Zatiaľ ide o prototyp pre jednu pevnú izometrickú kameru a jednu testovaciu budovu.
 - [x] Engine Lab: testovacie scenáre budovy používajú celočíselné súradnice ostrovných dlaždíc a vyhľadávajú pevninu na správnej strane budovy; pri neplatnej oblasti zobrazia jasnú diagnostiku.
+- [x] Engine Lab screenshot QA: kalibrácia joystickového testu schodiska upravená na 500 ms podľa neúspešného merania (465 ms nedosiahlo cieľové WZ 68 px); opakované CI overenie čaká na výsledok.
 - M1: **čiastočne implementované, nie uzavreté**. Automatické testy pokrývajú veľa základných ciest; fyzické Android overenie a viacero požiadaviek finálneho dizajnu chýbajú.
 - M2: **čiastočne implementované, nie uzavreté**. Stavanie, truhlica, plť, kotvenie a rozšírenie existujú; skutočná slučka súostrovia a viacero cieľových funkcií chýbajú.
 - M3.1 `senses.js`: užitočný technický základ, ale živá fauna/AI je pozastavená do uzavretia M1/M2.
