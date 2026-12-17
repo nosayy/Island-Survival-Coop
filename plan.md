@@ -130,7 +130,10 @@ Toto je kontrola existujúcej implementácie podľa kódu na `main`, nie tvrdeni
 - [x] Teplotná simulácia prijíma voliteľný zdroj tepla; bez ohniska zachováva pôvodné správanie a neplatné hodnoty sú bezpečne ohraničené.
 - [x] V noci sa okolo položeného ohniska vykresľuje lokálna teplá svetelná aura; denné vykresľovanie zostáva bez dodatočného svetelného gradientu.
 - [x] Pridané samostatné regresné testy vzdialenosti, ignorovania iných objektov, bezpečných vstupov a reakcie teploty.
-- [~] Ohnisko zatiaľ nemá spotrebu paliva, zhasínanie ani varenie; tieto funkcie sa nesmú považovať za hotové. Android vizuál a dosah tepla čakajú na fyzické overenie.
+- [x] Palivo a životný cyklus ohniska: 1 drevo = 180 s, 1 naplavené drevo = 120 s, zásoba najviac 600 s; oheň horí iba pri palive, možno ho zapáliť/uhasiť a pri minutí paliva sa sám vypne. Uhasenie zachová zvyšné palivo.
+- [x] Varenie krabieho mäsa: 24 s aktívneho horenia, pri zhasnutí sa čas pozastaví; hotové pečené mäso zostáva v ohnisku, ak je batoh plný. Pečené mäso obnoví 28 bodov hladu, surové 18.
+- [x] Save v12 ukladá palivo, stav ohňa a priebeh varenia; staré Save v11 migrujú existujúce ohniská na zapálený oheň s 180 s paliva. Regresné testy: **394/394 úspešných** (run `50184418790`, Node.js 24); GitHub Pages deploy úspešný (run `50184418817`).
+- [~] Mobilný panel ohniska a celý dotykový tok sú implementované; fyzické Android overenie ovládania, dosahu tepla a Save/Load ešte čaká.
 
 **M1-B — úvodná slučka a nástroje**
 
