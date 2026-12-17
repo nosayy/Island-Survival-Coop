@@ -18,3 +18,12 @@ test("screen-space occlusion does not trigger for a player standing in front of 
   const building=createThreeStoreyVilla({x:10,y:10}),player={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
   assert.equal(getPlayerBuildingOcclusion(building,player).occluded,false);
 });
+
+test("screen-space occlusion also detects the rear north wall",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const player={x:14.5,y:8.5,floorLevel:0,wz:0,elevation:0};
+  const result=getPlayerBuildingOcclusion(building,player);
+  assert.equal(result.occluded,true,"The rear north wall must not leave the player hidden.");
+  assert.ok([...result.occludedPieceIds].some(id=>building.pieces.find(piece=>piece.id===id)?.orientation==="N"),
+    "At least one north-facing wall must be identified as an occluder.");
+});
