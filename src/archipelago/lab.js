@@ -698,6 +698,61 @@ function setBuildingTestScenario(scenario) {
   requestDraw();
 }
 
+function teleportToFloor(floorLevel) {
+  if (floorLevel !== 1 && floorLevel !== 2) return;
+  const building = scene.building;
+  const preferred = floorLevel === 1
+    ? { x: building.x + 3.5, y: building.y + 5.5 }
+    : { x: building.x + 3.5, y: building.y + 4.5 };
+  const candidates = building.floors.filter(tile =>
+    tile.floorLevel === floorLevel &&
+    tile.roomId !== null &&
+    !building.furniture.some(piece => piece.collision && piece.floorLevel === floorLevel &&
+      piece.gx === tile.gx && piece.gy === tile.gy)
+  );
+  candidates.sort((a, b) =>
+    Math.hypot(a.gx + 0.5 - preferred.x, a.gy + 0.5 - preferred.y) -
+    Math.hypot(b.gx + 0.5 - preferred.x, b.gy + 0.5 - preferred.y)
+  );
+  const landing = candidates[0];
+  if (!landing) {
+    document.querySelector("#scenario-status").textContent = "Teleport sa nepodaril: bezpečné miesto sa nenašlo.";
+    return;
+  }
+
+  stopMove();
+  scene.player.x = landing.gx + 0.5;
+  scene.player.y = landing.gy + 0.5;
+  scene.player.velocityX = 0;
+  scene.player.velocityY = 0;
+  scene.player.floorLevel = floorLevel;
+  scene.player.wz = floorLevel * FLOOR_HEIGHT_PX;
+  scene.player.elevation = landing.terrainElevation ?? building.terrainElevation ?? 0;
+  updatePlayerVerticalTraversal(scene.player, building);
+  scene.playerRenderable.pivotWorldX = scene.player.x;
+  scene.playerRenderable.pivotWorldY = scene.player.y;
+  scene.playerRenderable.sortDepth = scene.player.x + scene.player.y;
+  scene.renderables.sort(sortRenderables);
+
+  updateBuildingVisibilityState(0);
+  followEnabled = true;
+  camera.updateFollow(scene.player, 0.5, { smoothing: 30, lookAhead: 0 });
+  updateButtons();
+  document.querySelector("#scenario-status").textContent =
+    "Teleport: " + (floorLevel + 1) + ". podlažie · dlaždica [" + landing.gx + ", " + landing.gy + "]";
+  for (const id of ["teleport-floor-1", "teleport-floor-2"]) {
+    document.querySelector("#" + id).setAttribute("aria-pressed", String(
+      id === "teleport-floor-" + floorLevel
+    ));
+  }
+  lastFrameTime = 0;
+  fixedStepClock.reset();
+  requestDraw();
+}
+
+document.querySelector("#teleport-floor-1").addEventListener("click", () => teleportToFloor(1));
+document.querySelector("#teleport-floor-2").addEventListener("click", () => teleportToFloor(2));
+
 function activateStressTest(staticCount, dynamicCount, button) {
   scene.createStressTest({ staticCount, dynamicCount });
   for (const id of ["stress-500", "stress-2000"]) {
