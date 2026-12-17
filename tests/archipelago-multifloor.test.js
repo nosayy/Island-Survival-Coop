@@ -186,7 +186,7 @@ test("roof terrace keeps its full perimeter railing and visually covers the stai
  assert.equal(getFloorTile(b,2,stair.gx,stair.gy),null,"The stairwell collision opening must remain empty.");
  const visualCap=b.floors.find(tile=>tile.visualOnly&&tile.floorLevel===2&&tile.gx===stair.gx&&tile.gy===stair.gy);
  assert.ok(visualCap,"A visual-only roof tile must cover the exposed triangular stairwell gap.");
- const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
+ const p={x:stair.gx+.5,y:stair.gy+.5-stair.length,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
  updatePlayerVerticalTraversal(p,b);
  updateBuildingXRay(b,p,.5,true);
  const perimeter=b.railings.filter(piece=>piece.floorLevel===2);
