@@ -85,7 +85,7 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 - **Zostáva:** render interpolácia nie je implementovaná; fyzické Android meranie nie je vykonané.
 
 ### LAB-003 — WebGL2 depth map a chunk render cache
-**Stav: izolovaný prototyp automaticky overený v CI; zatiaľ nie je integrovaný do hry.**
+**Stav: izolovaný prototyp; CI overuje depth occlusion, obnovu kontextu a LRU cache. Nie je integrovaný do hry.**
 
 - Statický chunk sa vykreslí do RGBA8 color a DEPTH_COMPONENT24 depth textúr; pri kompozícii sa depth prenesie cez `gl_FragDepth`.
 - Cache podporuje reuse podľa `version`, rebuild pri zmene verzie a explicitnú invalidáciu.
@@ -93,12 +93,14 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 - Canvas2D zostáva nedotknutý ako fallback.
 - Pixelový Playwright test overuje čiastočné prekrytie postavy stenou.
 - CI benchmark (SwiftShader, 640×480, 20 warmup + 120 frame): 500 objektov — Canvas2D median/P95 CPU submit 0.70/1.10 ms, WebGL2 0.00/0.10 ms, chunk build 62.3 ms; 2 000 objektov — Canvas2D 1.40/3.80 ms, WebGL2 0.00/0.10 ms, chunk build 141 ms. Canvas2D vykonal 500/2 000 draw calls, WebGL2 jeden kompozitný draw call. Odhad color+depth cache je 2 457 600 B na 640×480 chunk.
-- **Interpretácia:** iba CPU submission time v headless SwiftShader teste; nie GPU čas, FPS ani Android meranie. Scéna je statická a zjednodušená.
-- **Obmedzenia:** chunk geometria používa clip-space; renderer nie je napojený na `TerrainChunkCache` ani herný loop. Cache zatiaľ nemá rozpočet/evikciu; benchmark nepokrýva realistický viac-chunkový workload.
+- **Interpretácia benchmarku:** iba CPU submission time v headless SwiftShader teste; nie GPU čas, FPS ani Android meranie. Scéna je statická a zjednodušená.
+- **Obmedzenia:** chunk geometria používa clip-space; renderer nie je napojený na `TerrainChunkCache` ani herný loop. World transformácia a realistický viac-chunkový benchmark chýbajú.
 
-**LAB-003B — Obnova WebGL kontextu:** renderer teraz počúva `webglcontextlost/restored`, pri strate pozastaví kreslenie a po obnove znovu vytvorí programy/buffery a obnoví GPU chunk cache z uchovaných CPU vertex dát. Pri neúspešnej obnove zaznamená `lastError` a ostane nepodporovaný. `dispose()` odpojí listenery a bezpečne pracuje aj po strate kontextu.
+**LAB-003B — Obnova WebGL kontextu:** renderer reaguje na `webglcontextlost/restored`, pri strate pozastaví kreslenie a po obnove znovu vytvorí programy/buffery a GPU chunk cache z uchovaných CPU vertex dát. Pri neúspešnej obnove zaznamená `lastError` a uvoľní čiastočne obnovenú cache. `dispose()` odpojí listenery a bezpečne pracuje aj po strate kontextu.
 
-**Akceptačné kritériá:** po simulovanej strate a obnove musí chunk cache znovu obsahovať pôvodný chunk a pixelový test musí potvrdiť správne depth occlusion; po invalidácii nesmie zostať žiadny chunk. CI test používa `WEBGL_lose_context`. Fyzický Android test je stále potrebný.
+**LAB-003C — GPU cache budget + LRU:** predvolený limit je 64 MiB a možno ho nastaviť cez `maxCacheBytes`. Veľkosť chunku sa odhaduje ako 8 bajtov/pixel (RGBA8 + 32-bit alokácia depth texture). Použitie chunku ho presunie na koniec LRU poradia; pri prekročení limitu sa najstaršie chunky uvoľnia. Dostupné je `cacheUsageBytes`; invalidácia a clear cache aktualizujú účtovanie. CI browser test kontroluje eviction, zachovanie nedávno použitého chunku a nulové využitie po invalidácii.
+
+**Zostáva:** fyzický Android test; GPU pamäťové odhady sa môžu líšiť podľa ovládača. Renderer zatiaľ neprepájať do hlavnej hry.
 ### LAB-004 — Budovy: oddeliť roof collapse a room cutaway
 
 **Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`, renderer, testy budov.
@@ -190,7 +192,7 @@ Kroky:
 
 ## 6. Ďalší presný krok (Next Action)
 
-**LAB-003C:** doplniť limit GPU cache s LRU evikciou a testy pamäťového rozpočtu. Potom rozšíriť benchmark na viac chunkov, pohyb kamery a dynamické/transparentné entity. Renderer zatiaľ neprepájať do hry; predtým treba fyzicky overiť Android kompatibilitu.
+**LAB-003D:** rozšíriť benchmark na viac chunkov, pohyb kamery a dynamické/transparentné entity; následne navrhnúť world/chunk transformáciu a integračný adaptér bez zásahu do Canvas2D fallbacku. Pred integráciou treba fyzicky overiť Android kompatibilitu.
 
 ## 7. Dôležité súbory / cesty
 

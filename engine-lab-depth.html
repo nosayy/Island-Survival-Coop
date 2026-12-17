@@ -19,7 +19,11 @@
   <script type="module">
     import { WebGL2DepthMapRenderer } from "./src/archipelago/render/WebGL2DepthMapRenderer.js";
     const canvas = document.querySelector("#depth-test");
-    const renderer = new WebGL2DepthMapRenderer(canvas, { chunkWidth: 320, chunkHeight: 240 });
+    const renderer = new WebGL2DepthMapRenderer(canvas, {
+      chunkWidth: 320,
+      chunkHeight: 240,
+      maxCacheBytes: 2 * 320 * 240 * 8
+    });
     const output = document.querySelector("#result");
     if (!renderer.supported) {
       window.__depthTestResult = { supported: false, reason: "WebGL2 is unavailable" };
@@ -35,6 +39,11 @@
       const cacheReuse = renderer.buildChunk("depth-wall", { vertices: wall, version: 1 }) === false;
       const versionRebuild = renderer.buildChunk("depth-wall", { vertices: wall, version: 2 });
       const stats = renderer.render({ chunks: [{ key: "depth-wall" }], dynamicVertices: player });
+      renderer.buildChunk("lru-b", { vertices: wall, version: 1 });
+      renderer.buildChunk("lru-c", { vertices: wall, version: 1 });
+      const lruEvictedOldest = !renderer.chunks.has("lru-b");
+      const lruKeptRecentlyUsed = renderer.chunks.has("depth-wall");
+      const cacheWithinBudget = renderer.cacheUsageBytes === 2 * 320 * 240 * 8;
       const gl = canvas.getContext("webgl2");
       const left = new Uint8Array(4), right = new Uint8Array(4);
       gl.readPixels(100, 120, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, left);
@@ -63,7 +72,7 @@
         await lost;
         extension.restoreContext();
         await restored;
-        contextRestored = renderer.supported && renderer.chunkCount === 1;
+        contextRestored = renderer.supported && renderer.chunkCount === 2;
         if (contextRestored) {
           renderer.render({ chunks: [{ key: "depth-wall" }], dynamicVertices: player });
           const restoredRight = new Uint8Array(4);
@@ -72,8 +81,11 @@
         }
       }
       const invalidated = renderer.invalidateChunk("depth-wall");
+      renderer.invalidateChunk("lru-c");
       const result = {
         supported: true, firstBuild, cacheReuse, versionRebuild, invalidated,
+        lruEvictedOldest, lruKeptRecentlyUsed, cacheWithinBudget,
+        cacheUsageAfterInvalidation: renderer.cacheUsageBytes,
         chunkCountAfterInvalidate: renderer.chunkCount, stats,
         leftPixel: Array.from(left), rightPixel: Array.from(right),
         leftWallVisible, rightPlayerVisible,

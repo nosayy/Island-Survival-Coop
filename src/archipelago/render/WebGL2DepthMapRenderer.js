@@ -79,15 +79,20 @@ function createTexture(gl, width, height, internalFormat, format, type) {
 }
 
 export class WebGL2DepthMapRenderer {
-  constructor(canvas, { gl = null, chunkWidth = 256, chunkHeight = 256 } = {}) {
+  constructor(canvas, { gl = null, chunkWidth = 256, chunkHeight = 256, maxCacheBytes = 64 * 1024 * 1024 } = {}) {
     if (!canvas || typeof canvas.getContext !== "function") throw new TypeError("WebGL2DepthMapRenderer requires a canvas");
     if (!Number.isInteger(chunkWidth) || !Number.isInteger(chunkHeight) || chunkWidth < 1 || chunkHeight < 1) {
       throw new RangeError("Chunk texture dimensions must be positive integers");
+    }
+    if (!Number.isSafeInteger(maxCacheBytes) || maxCacheBytes < 1) {
+      throw new RangeError("GPU cache budget must be a positive safe integer");
     }
     this.canvas = canvas;
     this.gl = gl || canvas.getContext("webgl2", { alpha: true, antialias: false, depth: true, premultipliedAlpha: false });
     this.chunkWidth = chunkWidth;
     this.chunkHeight = chunkHeight;
+    this.maxCacheBytes = maxCacheBytes;
+    this.cacheBytes = 0;
     this.chunks = new Map();
     this.supported = Boolean(this.gl);
     this.lastStats = { drawCalls: 0, chunks: 0, dynamicDrawCalls: 0, transparentDrawCalls: 0 };
@@ -104,6 +109,7 @@ export class WebGL2DepthMapRenderer {
       if (this.disposed) return;
       const cachedChunks = [...this.chunks.entries()];
       this.chunks.clear();
+      this.cacheBytes = 0;
       try {
         this.initialize();
         this.supported = true;
@@ -120,7 +126,11 @@ export class WebGL2DepthMapRenderer {
       } catch (error) {
         this.supported = false;
         this.lastError = error;
-        this.chunks.clear();
+        if (this.supported && !this.gl.isContextLost?.()) this.clearCache();
+        else {
+          this.chunks.clear();
+          this.cacheBytes = 0;
+        }
       }
     };
     canvas.addEventListener("webglcontextlost", this.handleContextLost);
@@ -165,7 +175,14 @@ export class WebGL2DepthMapRenderer {
       throw new TypeError("Chunk key, version and dimensions are invalid");
     }
     const current = this.chunks.get(key);
-    if (current?.version === version && current.width === width && current.height === height) return false;
+    if (current?.version === version && current.width === width && current.height === height) {
+      this.touchChunk(key, current);
+      return false;
+    }
+    const estimatedBytes = width * height * 8;
+    if (!Number.isSafeInteger(estimatedBytes) || estimatedBytes > this.maxCacheBytes) {
+      throw new RangeError("Chunk texture exceeds the configured GPU cache budget");
+    }
     const data = validateDepthGeometry(vertices);
     const gl = this.gl;
     let framebuffer = null;
@@ -199,8 +216,20 @@ export class WebGL2DepthMapRenderer {
       if (depthTexture) gl.deleteTexture(depthTexture);
       throw error;
     }
-    if (current) this.deleteChunkResources(current);
+    if (current) {
+      this.deleteChunkResources(current);
+      this.chunks.delete(key);
+      this.cacheBytes -= current.width * current.height * 8;
+    }
+    while (this.cacheBytes + estimatedBytes > this.maxCacheBytes && this.chunks.size) {
+      const oldestKey = this.chunks.keys().next().value;
+      const oldest = this.chunks.get(oldestKey);
+      this.deleteChunkResources(oldest);
+      this.chunks.delete(oldestKey);
+      this.cacheBytes -= oldest.width * oldest.height * 8;
+    }
     this.chunks.set(key, { framebuffer, colorTexture, depthTexture, width, height, version, vertices: data.slice() });
+    this.cacheBytes += estimatedBytes;
     return true;
   }
 
@@ -244,6 +273,7 @@ export class WebGL2DepthMapRenderer {
     for (const item of chunks) {
       const entry = this.chunks.get(item.key);
       if (!entry) continue;
+      this.touchChunk(item.key, entry);
       const rect = item.rect || [-1, -1, 2, 2];
       if (!Array.isArray(rect) || rect.length !== 4 || !rect.every(Number.isFinite) || rect[2] <= 0 || rect[3] <= 0) {
         throw new TypeError("Chunk screen rect must be [x, y, width, height] in clip space");
@@ -276,11 +306,17 @@ export class WebGL2DepthMapRenderer {
     return this.lastStats;
   }
 
+  touchChunk(key, entry) {
+    this.chunks.delete(key);
+    this.chunks.set(key, entry);
+  }
+
   invalidateChunk(key) {
     const entry = this.chunks.get(key);
     if (!entry) return false;
     this.deleteChunkResources(entry);
     this.chunks.delete(key);
+    this.cacheBytes -= entry.width * entry.height * 8;
     return true;
   }
 
@@ -294,6 +330,7 @@ export class WebGL2DepthMapRenderer {
   clearCache() {
     for (const entry of this.chunks.values()) this.deleteChunkResources(entry);
     this.chunks.clear();
+    this.cacheBytes = 0;
   }
 
   dispose() {
@@ -316,5 +353,9 @@ export class WebGL2DepthMapRenderer {
 
   get chunkCount() {
     return this.chunks.size;
+  }
+
+  get cacheUsageBytes() {
+    return this.cacheBytes;
   }
 }
