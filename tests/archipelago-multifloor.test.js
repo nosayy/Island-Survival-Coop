@@ -55,7 +55,7 @@ test("stairs interpolate continuous wz and switch floor ownership at progress 0.
  assert.equal(p.wz,FLOOR_HEIGHT_PX*.5);
  assert.equal(p.floorLevel,1);
  assert.notEqual(b.activeRoomId,null);
- p.x=stair.gx+.5+stair.length;
+ p.x=stair.gx+.5;
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.wz,FLOOR_HEIGHT_PX);
  assert.equal(p.floorLevel,1);
