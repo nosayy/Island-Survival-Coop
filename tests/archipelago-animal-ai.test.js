@@ -294,3 +294,36 @@ test("wolf continues to the next print when it is less than one tile away",()=>{
   ai.update(1/60,{island,player:null,trailSystem,spatialGrid:grid});
   assert.equal(wolf.state,"track");assert.equal(pathCalls,1);
 });
+
+
+test("wolf tracking advances after reaching a deer footprint instead of selecting it forever",()=>{
+  const trails=new AnimalTrailSystem({lifetimeSeconds:30});
+  const marks=[1,2,3,4].map((x,index)=>({
+    id:index+1,sourceId:"deer-chain",species:"deer",x,y:0,
+    floorLevel:0,createdAt:0,facingX:1,facingY:0
+  }));
+  trails.tracks.push(...marks);
+  trails.sources.set("deer-chain",marks);
+  const wolf={x:2,y:0,floorLevel:0};
+  const first=trails.findNextTrack(wolf,"deer",8,null);
+  assert.equal(first.x,3);
+  assert.equal(first.markId,3);
+  wolf.x=3;
+  const second=trails.findNextTrack(wolf,"deer",8,null);
+  assert.equal(second.x,4);
+  assert.equal(second.markId,4);
+});
+
+test("wolf walks directly to the selected footprint instead of stopping on an adjacent tile",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem();
+  const wolf=ai.createAgent({id:"wolf-track-direct",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"track"});
+  wolf.trackScanTimer=1;
+  wolf.trackLostTimer=2;
+  wolf.lastKnownTarget={x:8.5,y:5.5,floorLevel:0};
+  let approachValue=null;
+  ai.setTargetPath=(agent,target,context)=>{approachValue=context.approach;agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(1/60,{island,player:null});
+  assert.equal(approachValue,false);
+  assert.equal(wolf.path.at(-1).x,8.5);
+});
