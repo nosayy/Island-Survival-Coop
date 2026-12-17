@@ -119,6 +119,32 @@ test("exterior X-ray uses a slightly wider player coverage area",()=>{
   assert.equal(expanded.occluded,true,"The existing exterior occlusion case must remain covered.");
 });
 
+test("exterior X-ray restores every faded piece after the player leaves the occlusion area",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const hiddenPlayer={x:15.5,y:8.5,floorLevel:0,wz:0,elevation:0};
+  const hidden=getPlayerBuildingOcclusion(building,hiddenPlayer);
+  assert.equal(hidden.occluded,true,"The behind-villa position must detect a real foreground overlap.");
+  assert.ok(hidden.occludedPieceIds.size>0);
+  updateBuildingXRay(building,hiddenPlayer,.2,false,{
+    behindBuilding:hidden.occluded,
+    occludedPieceIds:hidden.occludedPieceIds
+  });
+  const faded=building.pieces.filter(piece=>piece.targetAlpha===.25);
+  assert.equal(faded.length,hidden.occludedPieceIds.size,
+    "Only pieces returned by the occlusion query may fade.");
+  assert.ok(faded.every(piece=>hidden.occludedPieceIds.has(piece.id)));
+
+  const clearPlayer={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
+  const clear=getPlayerBuildingOcclusion(building,clearPlayer);
+  assert.equal(clear.occluded,false,"The front-side position must no longer be occluded.");
+  updateBuildingXRay(building,clearPlayer,.2,false,{
+    behindBuilding:clear.occluded,
+    occludedPieceIds:clear.occludedPieceIds
+  });
+  assert.ok(building.pieces.every(piece=>piece.targetAlpha===1),
+    "Leaving the overlap must restore every building piece to full opacity.");
+});
+
 test("screen-space occlusion ignores building geometry that is behind the player",()=>{
   const building=createThreeStoreyVilla({x:10,y:10});
   const player={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
