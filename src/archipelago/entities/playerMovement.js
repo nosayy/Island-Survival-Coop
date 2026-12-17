@@ -11,7 +11,6 @@ export function screenToWorldMovement(screenX, screenY, deadzone = JOYSTICK_DEAD
   if (rawLength <= deadzone || rawLength === 0) return { x: 0, y: 0 };
 
   const strength = Math.min(1, (Math.min(1, rawLength) - deadzone) / (1 - deadzone));
-  const screenLength = Math.min(1, rawLength);
   const sx = screenX / rawLength * strength;
   const sy = screenY / rawLength * strength;
 

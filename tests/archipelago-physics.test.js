@@ -51,8 +51,9 @@ test("joystick keeps continuous angles instead of snapping movement to eight dir
  const v=screenToWorldMovement(.37,-.61);
  const expectedX=.37+2*(-.61),expectedY=2*(-.61)-.37;
  const expectedLength=Math.hypot(expectedX,expectedY);
- assert.ok(Math.abs(v.x-expectedX/expectedLength*Math.hypot(.37,-.61))<1e-10);
- assert.ok(Math.abs(v.y-expectedY/expectedLength*Math.hypot(.37,-.61))<1e-10);
+ const expectedStrength=(Math.hypot(.37,-.61)-.12)/.88;
+ assert.ok(Math.abs(v.x-expectedX/expectedLength*expectedStrength)<1e-10);
+ assert.ok(Math.abs(v.y-expectedY/expectedLength*expectedStrength)<1e-10);
 });
 
 test("all eight facing directions select five frames and mirror the remaining three",()=>{
