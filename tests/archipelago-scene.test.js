@@ -286,3 +286,25 @@ test("every exterior wall and window blocks entry from both sides with the full 
     }
   }
 });
+
+test("building exterior corners cannot be entered diagonally through wall junctions",async()=>{
+  const {moveWithSliding}=await import("../src/archipelago/engine/physics.js");
+  const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const grid=new SpatialGrid({cellSize:4});
+  for(const entity of scene.buildingEntities) if(entity.solid) grid.insert(entity);
+  const island={getTile:()=>({material:"grass",elevation:0})};
+  const {x,y,size}=scene.building;
+  const cases=[
+    {name:"north-west",startX:x-.55,startY:y-.55,dx:.04,dy:.04,insideX:x+.25,insideY:y+.25},
+    {name:"north-east",startX:x+size+.55,startY:y-.55,dx:-.04,dy:.04,insideX:x+size-.25,insideY:y+.25},
+    {name:"south-west",startX:x-.55,startY:y+size+.55,dx:.04,dy:-.04,insideX:x+.25,insideY:y+size-.25},
+    {name:"south-east",startX:x+size+.55,startY:y+size+.55,dx:-.04,dy:-.04,insideX:x+size-.25,insideY:y+size-.25}
+  ];
+  for(const corner of cases) {
+    const player={x:corner.startX,y:corner.startY,floorLevel:0,collisionRadius:.22};
+    for(let i=0;i<40;i++) moveWithSliding(player,corner.dx,corner.dy,island,grid,[],player.collisionRadius);
+    const entered=player.x>=x&&player.x<x+size&&player.y>=y&&player.y<y+size;
+    assert.equal(entered,false,corner.name+" corner must not allow diagonal entry; stopped at "+player.x+","+player.y);
+  }
+});
