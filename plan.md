@@ -90,6 +90,13 @@ Toto je kontrola existujúcej implementácie podľa kódu na `main`, nie tvrdeni
 - [ ] Overiť nočné osvetlenie, pauzu pri skrytí aplikácie a návrat bez preskočenia herného času.
 - [ ] Zaznamenať konkrétne Android chyby; opravovať iba reprodukované problémy.
 
+### M1-B — prvá funkčná verzia ohniska (2026-12-17)
+- [~] Vyrobené ohnisko sa dá položiť na súš; po položení poskytuje lokálne teplo podľa vzdialenosti hráča (plný účinok pri ohnisku, plynulý pokles do 5,5 dlaždice).
+- [x] Teplotná simulácia prijíma voliteľný zdroj tepla; bez ohniska zachováva pôvodné správanie a neplatné hodnoty sú bezpečne ohraničené.
+- [x] V noci sa okolo položeného ohniska vykresľuje lokálna teplá svetelná aura; denné vykresľovanie zostáva bez dodatočného svetelného gradientu.
+- [x] Pridané samostatné regresné testy vzdialenosti, ignorovania iných objektov, bezpečných vstupov a reakcie teploty.
+- [~] Ohnisko zatiaľ nemá spotrebu paliva, zhasínanie ani varenie; tieto funkcie sa nesmú považovať za hotové. Android vizuál a dosah tepla čakajú na fyzické overenie.
+
 **M1-B — úvodná slučka a nástroje**
 
 Posledný implementačný blok: kamenná sekera rúbe stromy a získava 2 drevá. Štartovací generátor teraz garantuje 3 kusy dreva do 4,5 dlaždice a 2 kamene do 6 dlaždíc od spawn bodu, aby výroba prvej sekery nezávisela od náhodného rozloženia. Regresné testy kontrolujú drevo na 6 seedoch, kamene na 100 seedoch a dostatočný súhrnný rozpočet dreva/kameňa/vlákna pre celý prvý crafting reťazec na 100 seedoch. CI: **133/133 úspešných**, 0 zlyhaní (run `49831161574`, Node.js 24). Android runtime potvrdenie čaká.
