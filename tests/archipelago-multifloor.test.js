@@ -309,3 +309,20 @@ test("roof-level player keeps the complete roof surface and does not cut a trian
  assert.ok(roofPanels.every(piece=>piece.targetAlpha===1),
    "Roof-level roof panels must remain visible when the player is on the roof.");
 });
+
+
+test("second-floor exterior facade cuts away even when the cached inside flag is stale",()=>{
+ const b=createThreeStoreyVilla();
+ const tile=b.floors.find(item=>item.floorLevel===1&&item.roomId!==null);
+ assert.ok(tile);
+ const p={x:tile.gx+.5,y:tile.gy+.5,floorLevel:1,wz:FLOOR_HEIGHT_PX};
+ updatePlayerVerticalTraversal(p,b);
+ b.playerInside=false;
+ updateBuildingXRay(b,p,.1,false);
+ const facade=b.pieces.filter(piece=>piece.floorLevel===1&&piece.type==="wall"&&
+   ((piece.orientation==="S"&&piece.gy===b.bounds.maxY-1)||
+    (piece.orientation==="E"&&piece.gx===b.bounds.maxX-1)));
+ assert.ok(facade.length>0);
+ assert.ok(facade.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+   "The occupied second-floor exterior facade must not depend on a stale playerInside flag.");
+});
