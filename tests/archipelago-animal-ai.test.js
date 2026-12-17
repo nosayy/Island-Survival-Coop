@@ -38,6 +38,27 @@ test("smell depends on wind direction, not distance alone",()=>{
   assert.equal(canAnimalSmell({x:9,y:5,floorLevel:0},source,wind,{range:8}),true);
   assert.equal(canAnimalSmell({x:1,y:5,floorLevel:0},source,wind,{range:8}),false);
 });
+test("AI animal perception uses the Engine Lab wind override for downwind scent only",()=>{
+  const island={width:20,height:20,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const wolf=ai.createAgent({
+    id:"wolf-wind-override",type:"wolf",species:"wolf",animalProfile:"threat",
+    x:8.5,y:5.5,floorLevel:0,senses:{visionRange:0,visionHalfAngle:Math.PI/2,hearingRange:0,smellRange:8}
+  });
+  const deer=ai.createAgent({
+    id:"deer-wind-source",type:"deer",species:"deer",animalProfile:"shy",
+    x:4.5,y:5.5,floorLevel:0,senses:{visionRange:0,hearingRange:0,smellRange:0}
+  });
+  wolf.facingX=-1;wolf.facingY=0;
+  grid.insert(wolf);grid.insert(deer);
+  ai.update(.1,{island,player:null,spatialGrid:grid,wind:{x:1,y:0,strength:1}});
+  assert.equal(wolf.animalPerception?.smell,true);
+  assert.equal(wolf.animalPerception?.sight,false);
+  assert.equal(wolf.lastDetectionChannel,"čuch");
+  ai.update(.1,{island,player:null,spatialGrid:grid,wind:{x:-1,y:0,strength:1}});
+  assert.equal(wolf.animalPerception,null);
+});
+
 test("perception keeps sight, hearing and smell as separate channels",()=>{
   const observer={x:4.5,y:4.5,floorLevel:0,facingIndex:2,senses:{visionRange:9,visionHalfAngle:Math.PI/2,hearingRange:10,smellRange:12}};
   const player={x:6.5,y:2.5,floorLevel:0,velocityX:2,velocityY:0};
@@ -156,6 +177,18 @@ test("wolf can follow a downwind deer trail toward its newer prints",()=>{
   assert.ok(target);
   assert.ok(target.x>wolf.x);
   assert.equal(target.species,"deer");
+});
+
+test("animal trail clear resets prints, source cursors and movement history",()=>{
+  const trails=new AnimalTrailSystem({stepDistance:.4});
+  const deer={id:"deer-clear",species:"deer",animalProfile:"shy",x:1,y:1,floorLevel:0};
+  trails.update(1,[deer]);deer.x=2;trails.update(1,[deer]);
+  assert.ok(trails.tracks.length>0);
+  trails.clear();
+  assert.equal(trails.tracks.length,0);
+  assert.equal(trails.sources.size,0);
+  assert.equal(trails.lastPositions.size,0);
+  assert.equal(trails.elapsed,0);
 });
 
 test("animal tracks use an 18-second default lifetime and begin fading before expiry",()=>{
