@@ -232,6 +232,15 @@ test("large animal movement records every crossed footfall interval",()=>{
 });
 
 
+test("animal sight trace identifies the exact wall or door blocking the target",()=>{
+  const observer={x:.5,y:1.5,floorLevel:0,facingIndex:2,senses:{visionRange:8,visionHalfAngle:Math.PI/2}};
+  const target={x:2.5,y:1.5,floorLevel:0};
+  const wall={walls:[{id:"north-wall-7",label:"Severná stena",type:"wall",gx:1,gy:1,floorLevel:0,orientation:"E"}],windows:[],doors:[]};
+  const blocked=getAnimalSightAssessment(observer,target,{building:wall});
+  assert.equal(blocked.visible,false);assert.equal(blocked.reason,"blocked");
+  assert.equal(blocked.blocker?.type,"wall");assert.equal(blocked.blocker?.id,"north-wall-7");
+  assert.equal(blocked.blocker?.direction,"E");
+});
 test("animal sight assessment reports cone and wall occlusion separately",()=>{
   const observer={x:.5,y:1.5,floorLevel:0,facingIndex:2,senses:{visionRange:8,visionHalfAngle:Math.PI/4}};
   const target={x:2.5,y:1.5,floorLevel:0};
