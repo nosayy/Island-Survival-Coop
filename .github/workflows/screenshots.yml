@@ -46,6 +46,9 @@ jobs:
       - name: Verify Engine Lab dynamic depth across chunk seams
         run: node scripts/verify-engine-lab-depth-seam-occlusion.mjs
 
+      - name: Verify Engine Lab elevation and WZ projection in WebGL2
+        run: node scripts/verify-engine-lab-depth-elevation.mjs
+
       - name: Benchmark Engine Lab Canvas2D vs WebGL2
         run: node scripts/benchmark-engine-lab-depth.mjs
 

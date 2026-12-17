@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engine Lab — elevation and WZ projection</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#101820;color:#eef4f7;font:14px system-ui}main{display:grid;place-items:center;min-height:100%;gap:12px}canvas{width:640px;height:480px;max-width:96vw;max-height:80vh;background:#000}output{font:12px ui-monospace,monospace;white-space:pre-wrap}</style></head>
+<body><main><canvas id="elevation-test" width="640" height="480"></canvas><output id="result">Running elevation/WZ pixel test…</output></main>
+<script type="module">
+import { Camera2D } from "./src/archipelago/camera/Camera2D.js";
+import { WebGL2DepthMapRenderer } from "./src/archipelago/render/WebGL2DepthMapRenderer.js";
+import { worldToChunkClip,getChunkCompositeRect } from "./src/archipelago/render/WebGL2ChunkProjection.js";
+const canvas=document.querySelector("#elevation-test"),output=document.querySelector("#result");
+const camera=new Camera2D({x:0,y:0,zoom:1,minZoom:.5,maxZoom:2,tileWidth:48,tileHeight:24,elevationStep:7});camera.resize(640,480);
+const textureWidth=224,textureHeight=128,marginX=112,marginY=16,chunkSize=4;
+const renderer=new WebGL2DepthMapRenderer(canvas,{chunkWidth:textureWidth,chunkHeight:textureHeight,maxCacheBytes:textureWidth*textureHeight*8});
+const markers=[
+ {key:"ground",worldX:1,worldY:1,elevation:0,wz:0,color:[.95,.08,.04,1],channel:0},
+ {key:"raised",worldX:2,worldY:1,elevation:1,wz:0,color:[.05,.9,.15,1],channel:1},
+ {key:"continuous-wz",worldX:3,worldY:1,elevation:0,wz:20,color:[.05,.2,.95,1],channel:2}
+];
+function marker(item){
+ const p=worldToChunkClip({worldX:item.worldX,worldY:item.worldY,chunkX:0,chunkY:0,chunkSize,tileWidth:48,tileHeight:24,elevation:item.elevation,elevationStep:7,wz:item.wz,marginX,marginY,textureWidth,textureHeight});
+ const hw=5/textureWidth,hh=5/textureHeight,l=p.x-hw,r=p.x+hw,b=p.y-hh,t=p.y+hh,d=.4,c=item.color;
+ return [l,b,d,...c,r,b,d,...c,l,t,d,...c,l,t,d,...c,r,b,d,...c,r,t,d,...c];
+}
+function sample(item){
+ const point=camera.worldToScreen(item.worldX,item.worldY,{elevation:item.elevation,wz:item.wz});
+ const x=Math.round(point.x),y=Math.round(point.y),pixel=new Uint8Array(4);
+ renderer.gl.finish();renderer.gl.readPixels(x,canvas.height-y,1,1,renderer.gl.RGBA,renderer.gl.UNSIGNED_BYTE,pixel);
+ const channels=[...pixel],visible=channels[item.channel]>180&&channels.filter((v,i)=>i<3&&i!==item.channel).every(v=>v<80);
+ return {screen:{x,y},pixel:channels,visible};
+}
+function stage(){
+ const rect=getChunkCompositeRect({camera,chunkX:0,chunkY:0,chunkSize,textureWidth,textureHeight,marginX,marginY});
+ renderer.render({chunks:[{key:"elevation-wz-chunk",rect}]});
+ return Object.fromEntries(markers.map(item=>[item.key,sample(item)]));
+}
+try{
+ if(!renderer.supported)throw new Error("WebGL2 is unavailable");
+ renderer.buildChunk("elevation-wz-chunk",{vertices:markers.flatMap(marker),version:1});
+ const initial=stage();
+ camera.panScreen(23,-17);const panned=stage();
+ camera.setZoom(1.25);const zoomed=stage();
+ const valid=scene=>markers.every(item=>scene[item.key].visible);
+ const result={supported:true,initial,panned,zoomed,initialPassed:valid(initial),panPassed:valid(panned),zoomPassed:valid(zoomed),allPassed:[initial,panned,zoomed].every(valid),cacheBytes:renderer.cacheUsageBytes};
+ renderer.dispose();window.__elevationWzResult=result;output.textContent=JSON.stringify(result,null,2);
+}catch(error){renderer.dispose();window.__elevationWzResult={error:error.message,stack:error.stack||""};output.textContent=JSON.stringify(window.__elevationWzResult,null,2)}
+</script></body></html>
