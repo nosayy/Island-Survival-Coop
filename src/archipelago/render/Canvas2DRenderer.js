@@ -13,6 +13,8 @@ export function getTerrainCullVerticalBoundsInto(out,baseY,tileHeight,elevationS
   out.centerY=baseY+(bottom-top)/2;out.halfHeight=(top+bottom)/2;return out
 }
 
+import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
+
 const MATERIALS = Object.freeze({water:"#164b64",shallow:"#37aeb0",wetSand:"#9e946f",sand:"#d0b77f",grass:"#5b8955",forest:"#356b45",rock:"#777d7a"});
 
 export function buildElevationFaces(
@@ -144,7 +146,7 @@ export class Canvas2DRenderer {
   drawRoomRoof(x,y){this.drawDiamond(x,y,"#9a7951",null)}
   drawRoomWall(x,y,side,alpha=1,windowed=false){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
-    const floorHeight=68*n;
+    const floorHeight=FLOOR_HEIGHT_PX*n;
     const edges={
       north:[[x,y-hh],[x+hw,y]],
       east:[[x+hw,y],[x,y+hh]],
@@ -205,7 +207,7 @@ export class Canvas2DRenderer {
     c.restore();this.lastDrawCount++;
   }
   drawRoomDoor(x,y,side,isOpen=false){
-    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,h=68*n;
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,h=FLOOR_HEIGHT_PX*n;
     const edges={north:[[x,y-hh],[x+hw,y]],east:[[x+hw,y],[x,y+hh]],south:[[x,y+hh],[x-hw,y]],west:[[x-hw,y],[x,y-hh]]};
     const [a,b]=edges[side]??edges.south;
     const mid=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dx=(b[0]-a[0])*.22,dy=(b[1]-a[1])*.22;
