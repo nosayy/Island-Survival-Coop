@@ -1,8 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createThreeStoreyVilla, updateBuildingXRay } from "../src/archipelago/world/building/MultiFloorBuilding.js";
-import { getBuildingWallCornerPosts } from "../src/archipelago/scene/createEngineLabScene.js";
+import { getBuildingWallCornerPosts, getVisibleBuildingWallCornerPosts } from "../src/archipelago/scene/createEngineLabScene.js";
 import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints } from "../src/archipelago/render/Canvas2DRenderer.js";
+
+test("corner posts are visible outside but hidden from interior views",()=>{
+  const posts={start:true,end:false};
+  assert.equal(getVisibleBuildingWallCornerPosts(posts,false),posts,
+    "Exterior views must retain the assigned structural corner posts.");
+  assert.equal(getVisibleBuildingWallCornerPosts(posts,true),null,
+    "Interior views must hide exterior-only corner posts.");
+});
 
 test("villa corner posts are assigned once per perpendicular wall junction",()=>{
   const building=createThreeStoreyVilla({x:10,y:10});
