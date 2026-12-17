@@ -57,12 +57,26 @@ try {
   await page.mouse.down();
   // Wait for the simulation to reach the stair endpoint instead of assuming
   // a fixed input duration; CI frame scheduling can vary between runners.
-  await page.waitForFunction(
-    () => /Floor: 1 · WZ: 68\\.0 px/.test(document.querySelector("#stats")?.textContent ?? ""),
-    null,
-    { timeout: 2000 }
-  ).catch(() => {});
-  await page.mouse.up();
+  let stickPressed=false;
+  try {
+    await page.mouse.move(stick.x+stick.width/2+stickRadius*.894427,
+      stick.y+stick.height/2+stickRadius*.447214);
+    await page.mouse.down();
+    stickPressed=true;
+    await page.waitForFunction(
+      () => /Floor: 1 · WZ: 68\.0 px/.test(document.querySelector("#stats")?.textContent ?? ""),
+      null,
+      { timeout: 10000 }
+    );
+  } catch (error) {
+    const hud=await page.locator("#stats").innerText();
+    throw new Error(
+      `Stair traversal did not reach Floor 1 / WZ 68.0 px within 10 seconds. HUD: ${hud}`,
+      { cause:error }
+    );
+  } finally {
+    if(stickPressed) await page.mouse.up();
+  }
   await waitForFade();
   const first=await diagnostics();
   assert(first.player.playerFloorLevel===1,"Player did not traverse the lower staircase to floor 1.");

@@ -165,7 +165,7 @@ Kroky:
 
 ## 5. Známe chyby a blokery
 
-1. **Potvrdený bug v screenshot teste:** nesprávne escapovaný regex pre `WZ: 68.0 px`; zároveň sa ignoruje timeout cez `.catch(() => {})`. Riešiť ako prvé.
+1. **LAB-001 — opravené v kóde, čaká na CI:** regex teraz zodpovedá HUD textu `WZ: 68.0 px`; timeout už nie je ignorovaný a joystick sa uvoľní aj pri chybe. Úspech potvrdí až nový screenshot workflow.
 2. **Obmedzenie renderera:** Canvas2D painter sorting podľa `x+y` a ručné vrstvenie nie sú všeobecné per-pixel occlusion.
 3. **Obmedzenie X-ray:** behind-building logika je odhad pre jednu kameru a jednu vilu, nie všeobecný visibility systém.
 4. **Obmedzenie budov:** iba úrovne 0–2; žiadne pivnice.
@@ -177,9 +177,9 @@ Kroky:
 
 ## 6. Ďalší presný krok (Next Action)
 
-**Začať iba LAB-001:** opraviť regex v `scripts/capture-engine-lab-xray.mjs`, odstrániť ignorovanie timeoutu a bezpečne uvoľniť joystick pri zlyhaní. Potom spustiť `Automated game screenshots` workflow a overiť, že test skutočne čaká na Floor 1 / WZ 68.0 px.
+**Dokončiť iba LAB-001:** oprava je commitnutá v `scripts/capture-engine-lab-xray.mjs`. Teraz overiť nový `Automated game screenshots` workflow: musí potvrdiť Floor 1 / WZ 68.0 px a nesmie prejsť pri timeout-e.
 
-Nerobiť súčasne fixed timestep, WebGL, dvere ani ďalšie zmeny. Po potvrdení LAB-001 aktualizovať stav tejto úlohy a až potom začať LAB-002.
+Nerobiť súčasne fixed timestep, WebGL, dvere ani ďalšie zmeny. LAB-002 začne až po úspešnom overení LAB-001.
 
 ## 7. Dôležité súbory / cesty
 
