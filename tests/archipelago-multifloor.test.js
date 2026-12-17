@@ -195,6 +195,24 @@ test("second-floor cutaway resolves from the live player position even if cached
  assert.ok(front.every(piece=>piece.cutaway&&piece.targetAlpha===1),
    "Second-floor front walls must cut away from the active floor, not only on ground level.");
 });
+test("second-floor X-ray lowers every camera-facing boundary of the active room, including doors and windows",()=>{
+ const b=createThreeStoreyVilla();
+ const tile=b.floors.find(item=>item.floorLevel===1&&item.roomId!==null&&
+   b.pieces.some(piece=>piece.floorLevel===1&&
+     ["wall","door","window"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")&&
+     (piece.adjacentRoomIds?.includes(item.roomId)||piece.roomId===item.roomId)));
+ assert.ok(tile);
+ const p={x:tile.gx+.5,y:tile.gy+.5,floorLevel:1,wz:FLOOR_HEIGHT_PX};
+ updatePlayerVerticalTraversal(p,b);
+ const roomId=b.activeRoomId;
+ updateBuildingXRay(b,p,.1,true);
+ const boundaries=b.pieces.filter(piece=>piece.floorLevel===1&&
+   ["wall","door","window"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")&&
+   (piece.adjacentRoomIds?.includes(roomId)||piece.roomId===roomId));
+ assert.ok(boundaries.length>0);
+ assert.ok(boundaries.every(piece=>piece.cutaway&&piece.targetAlpha===1),
+   "Second-floor front walls, doors and windows must all use the same low cutaway geometry as the ground floor.");
+});
 test("second-floor X-ray lowers the complete exterior front facade, including segments outside the active room",()=>{
  const b=createThreeStoreyVilla();
  const tile=b.floors.find(item=>item.floorLevel===1&&item.roomId!==null);

@@ -52,3 +52,18 @@ test("Canvas2D wall drawing preserves the X-ray alpha supplied by the building m
     "A low cutaway wall should remain opaque while its height is reduced.");
   assert.ok(assignedStyles.includes("#211710"),"The top edge of the cutaway wall must have a dark cut line.");
 });
+
+test("second-floor cutaway wall geometry is rendered as a low opaque rail",()=>{
+  const points=[];
+  const context=new Proxy({globalAlpha:1},{
+    get(target,key){return key in target?target[key]:(()=>{});},
+    set(target,key,value){target[key]=value;return true;}
+  });
+  context.moveTo=(x,y)=>points.push([x,y]);
+  context.lineTo=(x,y)=>points.push([x,y]);
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  renderer.drawRoomWall(100,100,"south",.2,false,true);
+  const ys=points.map(point=>point[1]);
+  assert.ok(Math.max(...ys)-Math.min(...ys)<=8,
+    "The cutaway wall body must be reduced to a low rail, not the full 68px storey.");
+});

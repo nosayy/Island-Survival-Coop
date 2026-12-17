@@ -97,7 +97,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ## 6. Ďalší presný krok
 
-**Aktuálny krok:** počkať na M1, screenshot/X-ray a Pages workflow po opravách. Až po úspešnom deploy používateľ opätovne otestuje X-ray na 2. podlaží, zákryt zo zadnej strany a strešnú podlahu/zábradlie. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2.
+**Aktuálny krok:** opraviť a overiť druhopodlažnú nízku lištu a strešný render pass; potom používateľ potvrdí výsledok na Androide. Miestnosti/dvere a schody/kolízie nezačínať bez jeho potvrdenia.
 
 **Pravidlo proti nekonečnému vývoju:** po splnení akceptačných kritérií v LAB-003 označiť Engine Lab za uzavretý prototypový základ. Nepridávať nové LAB úlohy ani nerozširovať engine len preto, že existujú ďalšie možné technológie.
 
