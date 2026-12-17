@@ -263,9 +263,13 @@ export class AiSystem {
       agent.lastDetectionTarget = animalTarget.id;
 
       const requiredState = agent.animalProfile === "shy" ? "flee" :
-        (animalPerception.sight ? "chase" : "track");
-      if (agent.pendingReactionTargetId !== animalTarget.id &&
-          !(agent.state === requiredState && agent.targetEntity === animalTarget)) {
+        (animalPerception.sight ? "chase" : animalTrack ? "track" : "investigate");
+      const alreadyResponding = agent.state === requiredState && (
+        agent.targetEntity === animalTarget ||
+        (requiredState === "track" && agent.trackSourceId === animalTrack?.sourceId) ||
+        (requiredState === "investigate" && Boolean(agent.lastKnownTarget))
+      );
+      if (agent.pendingReactionTargetId !== animalTarget.id && !alreadyResponding) {
         agent.pendingReactionTargetId = animalTarget.id;
         agent.pendingReactionState = requiredState;
         agent.reactionTimer = agent.animalProfile === "shy" ? 0.18 : 0.28;
