@@ -24,7 +24,7 @@
 - [ ] CI a produkčné Pages nasadenie pre nový rig potvrdiť podľa workflow; fyzické vizuálne potvrdenie používateľom na Androide/tablete čaká.
 - [ ] Po vizuálnom schválení dopracovať realistickejšiu kĺbovú mechaniku labiek, idle/chôdza/beh a potom útok; zatiaľ nejde o hotovú animačnú sadu.
 
-Posledná kontrola: 2026-12-17  
+Posledná kontrola: 2026-12-18  
 Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md` uchováva úplnú víziu a pravidlá dizajnu. Git história je záznam zmien, nie náhrada plánu.
 
 ## AKTÍVNY ZÁVÄZNÝ PLÁN — OPRAVA MEDZIER M1 → M2 (2026-12-16)
@@ -132,7 +132,7 @@ Toto je kontrola existujúcej implementácie podľa kódu na `main`, nie tvrdeni
 - [x] Pridané samostatné regresné testy vzdialenosti, ignorovania iných objektov, bezpečných vstupov a reakcie teploty.
 - [x] Palivo a životný cyklus ohniska: 1 drevo = 180 s, 1 naplavené drevo = 120 s, zásoba najviac 600 s; oheň horí iba pri palive, možno ho zapáliť/uhasiť a pri minutí paliva sa sám vypne. Uhasenie zachová zvyšné palivo.
 - [x] Varenie krabieho mäsa: 24 s aktívneho horenia, pri zhasnutí sa čas pozastaví; hotové pečené mäso zostáva v ohnisku, ak je batoh plný. Pečené mäso obnoví 28 bodov hladu, surové 18.
-- [x] Save v12 ukladá palivo, stav ohňa a priebeh varenia; staré Save v11 migrujú existujúce ohniská na zapálený oheň s 180 s paliva. Regresné testy: **394/394 úspešných** (run `50184418790`, Node.js 24); GitHub Pages deploy úspešný (run `50184418817`).
+- [x] Save v12 ukladá palivo, stav ohňa a priebeh varenia; staré Save v11 migrujú existujúce ohniská na zapálený oheň s 180 s paliva. Regresné testy: **394/394 úspešných** (run `50184765545`, Node.js 24); GitHub Pages deploy úspešný (run `50184765537`, commit `dbcea9b`).
 - [~] Mobilný panel ohniska a celý dotykový tok sú implementované; fyzické Android overenie ovládania, dosahu tepla a Save/Load ešte čaká.
 
 **M1-B — úvodná slučka a nástroje**
