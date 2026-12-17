@@ -271,7 +271,13 @@ export function updatePlayerVerticalTraversal(player,building) {
   }
   if(onStair) {
     const continuing=player.onStairs&&player.stairId===onStair.stairId;
-    const startFloor=continuing?player.stairStartFloor:player.floorLevel;
+    let startFloor=continuing?player.stairStartFloor:player.floorLevel;
+    // If the player turns around after reaching an endpoint, begin a new
+    // traversal from the floor they are standing on rather than retaining
+    // the previous direction's ownership.
+    if(continuing&&((player.stairProgress>=1&&progress<1)||(player.stairProgress<=0&&progress>0))) {
+      startFloor=player.floorLevel;
+    }
     player.onStairs=true;player.stairId=onStair.stairId;player.stairStartFloor=startFloor;
     player.stairProgress=progress;
     player.stairFromFloor=onStair.floorLevel;player.stairToFloor=onStair.toFloor;
