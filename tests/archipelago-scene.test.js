@@ -142,3 +142,44 @@ test("X-ray diagnostics count only active-room roofs hidden by the X-ray policy"
   assert.equal(hidden, 3);
   assert.equal(roofs.filter(entity => getRoomRenderState(entity, 1, false).roofHidden).length, 0);
 });
+
+
+test("building collision geometry aligns windows with wall edges and gives furniture a real footprint",()=>{
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const windows=scene.buildingEntities.filter(entity=>entity.modelPiece.type==="window");
+  assert.ok(windows.length>0);
+  for(const entity of windows) {
+    const piece=entity.modelPiece;
+    const expectedX=piece.gx+(piece.orientation==="E"?1:piece.orientation==="W"?0:.5);
+    const expectedY=piece.gy+(piece.orientation==="S"?1:piece.orientation==="N"?0:.5);
+    assert.equal(entity.x,expectedX,"window collision must sit on its structural edge");
+    assert.equal(entity.y,expectedY,"window collision must sit on its structural edge");
+    assert.equal(entity.solid,true);
+  }
+  const furniture=scene.buildingEntities.filter(entity=>entity.modelPiece.type==="furniture");
+  assert.ok(furniture.length>0);
+  for(const entity of furniture) {
+    assert.ok(entity.collisionWidth>=.6&&entity.collisionHeight>=.6,
+      "furniture must block its footprint instead of an orientation-derived thin strip");
+  }
+});
+
+test("building entrance is blocked by a closed door and passable when the door is opened",async()=>{
+  const {moveWithSliding}=await import("../src/archipelago/engine/physics.js");
+  const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const door=scene.building.doors.find(item=>item.label==="entrance");
+  const entity=scene.buildingEntities.find(item=>item.modelPiece.id===door.id);
+  assert.ok(entity);
+  const grid=new SpatialGrid({cellSize:4});
+  for(const obstacle of scene.buildingEntities) if(obstacle.solid) grid.insert(obstacle);
+  const start={x:door.gx+.5,y:door.gy+1.5,floorLevel:0,collisionRadius:.22};
+  const island={getTile:()=>({material:"grass",elevation:0})};
+  const closed={...start};
+  moveWithSliding(closed,0,-1,island,grid,[],closed.collisionRadius);
+  assert.ok(closed.y>door.gy+1.2,"closed entrance door must stop the player outside");
+  door.isOpen=true;entity.solid=false;grid.update(entity);
+  const open={...start};
+  moveWithSliding(open,0,-1,island,grid,[],open.collisionRadius);
+  assert.ok(open.y<door.gy+.8,"opened entrance must allow the player to cross the doorway");
+});

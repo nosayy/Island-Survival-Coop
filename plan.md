@@ -1016,3 +1016,10 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Engine Lab X-ray: boundary pieces now store both adjacent room IDs; a shared wall/door/window can cut away from either room side, while unrelated rooms remain opaque. Regression test covers entry from the opposite side of an upper-floor partition.
 
 - [ ] Engine Lab screenshot QA: po predĺžení joystickového testu na 500 ms stále nedosahuje schodisko WZ 68 px; ďalší beh vypíše presnú polohu hráča a stair progress, aby sa opravila príčina namiesto slepého predlžovania pohybu.
+
+
+### Engine Lab — oprava geometrie kolízií budovy (2026-12-17)
+- [x] Okná sa umiestňujú na skutočnú hranu steny podľa orientácie N/E/S/W; ich hitbox už neleží v strede dlaždice.
+- [x] Nábytok používa plnohodnotný pôdorysný hitbox namiesto tenkého obdĺžnika odvodeného od orientácie steny.
+- [x] Pridané regresné testy zarovnania okien, pôdorysov nábytku a priechodnosti vstupných dverí v zatvorenom/otvorenom stave.
+- [ ] Overiť M1 testy, browser screenshot QA a deploy; následne samostatne odstrániť zostávajúci blok schodiskového testu podľa jeho presnej kolíznej polohy.

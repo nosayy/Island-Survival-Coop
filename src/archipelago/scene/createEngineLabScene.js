@@ -141,10 +141,14 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
         piece.type==="door"?"room-door":piece.type==="furniture"?"room-furniture":
         piece.type==="stairs"?"room-stairs":piece.type==="railing"?"room-railing":"room-light";
       let worldX=piece.x,worldY=piece.y;
-      if(["wall","door","railing"].includes(piece.type)) {
+      // Every structural boundary occupies its actual grid edge. Windows are
+      // solid wall segments too; leaving them at the tile center creates gaps.
+      if(["wall","door","window","railing"].includes(piece.type)) {
         worldX=piece.gx+(piece.orientation==="E"?1:piece.orientation==="W"?0:.5);
         worldY=piece.gy+(piece.orientation==="S"?1:piece.orientation==="N"?0:.5);
       }
+      const isFurniture=piece.type==="furniture";
+      const isVerticalEdge=piece.orientation==="E"||piece.orientation==="W";
       const entity={
         type,modelPiece:piece,gx:piece.gx,gy:piece.gy,floorLevel:piece.floorLevel,
         orientation:piece.orientation,side:piece.orientation.toLowerCase(),
@@ -152,8 +156,11 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
         elevation:piece.terrainElevation??model.terrainElevation,sortDepth:piece.x+piece.y+piece.floorLevel*.001,
         roomId:piece.roomId,isFront:piece.orientation==="S"||piece.orientation==="E",
         windowed:Boolean(piece.windowed)||piece.type==="window",furniture:piece.furniture,
-        collisionShape:"box",collisionWidth:piece.orientation==="E"||piece.orientation==="W"?.16:.82,
-        collisionHeight:piece.orientation==="N"||piece.orientation==="S"?.16:.82,
+        collisionShape:"box",
+        // Furniture occupies a real 2D footprint; boundary pieces are thin
+        // segments aligned to their N/E/S/W edge.
+        collisionWidth:isFurniture?(piece.collisionWidth??.72):(isVerticalEdge?.16:.82),
+        collisionHeight:isFurniture?(piece.collisionHeight??.72):(!isVerticalEdge?.16:.82),
         solid:piece.type==="wall"||piece.type==="window"||piece.type==="railing"||(piece.type==="door"&&!piece.isOpen)||
           (piece.type==="furniture"&&piece.collision),
         collisionRadius:.2
