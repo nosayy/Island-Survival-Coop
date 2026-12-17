@@ -1014,3 +1014,5 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Engine Lab: strengthen X-ray regression checks so cutaway geometry must exist and belong only to camera-facing boundaries in the active room.
 - [x] Engine Lab screenshot regression: drive the lower staircase with a calibrated isometric joystick vector and stop before overshooting the stair endpoint.
 - [x] Engine Lab X-ray: boundary pieces now store both adjacent room IDs; a shared wall/door/window can cut away from either room side, while unrelated rooms remain opaque. Regression test covers entry from the opposite side of an upper-floor partition.
+
+- [ ] Engine Lab screenshot QA: po predĺžení joystickového testu na 500 ms stále nedosahuje schodisko WZ 68 px; ďalší beh vypíše presnú polohu hráča a stair progress, aby sa opravila príčina namiesto slepého predlžovania pohybu.

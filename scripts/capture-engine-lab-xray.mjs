@@ -60,7 +60,7 @@ try {
   await waitForFade();
   const first=await diagnostics();
   assert(first.player.playerFloorLevel===1,"Player did not traverse the lower staircase to floor 1.");
-  assert(Math.abs(first.player.playerWZ-68)<2,"Stair interpolation did not finish at 68 px.");
+  assert(Math.abs(first.player.playerWZ-68)<2,`Stair interpolation stopped at ${first.player.playerWZ} px (progress ${first.player.stairProgress}, position ${first.player.x}, ${first.player.y}, onStairs ${first.player.onStairs}).`);
   assert(first.building.hiddenUpperFloors===1,"Floor 1 should hide only floor 2.");
   assert(first.building.visibleFloors===2,"Ground and first floors should remain visible.");
   assert(first.building.isInside===true&&first.building.activeRoomId!==null,"Room ID was not recalculated after stair traversal.");
