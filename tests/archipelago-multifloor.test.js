@@ -70,7 +70,14 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="E"&&piece.targetAlpha===.22));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="N"&&piece.targetAlpha===1));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="W"&&piece.targetAlpha===1));
- assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.roomId===b.activeRoomId&&piece.type==="wall"&&(piece.orientation==="S"||piece.orientation==="E")).every(piece=>piece.cutaway===true),"only active-room camera-facing walls carry explicit cutaway geometry");
+ const activeRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.roomId===b.activeRoomId&&piece.type==="wall"&&(piece.orientation==="S"||piece.orientation==="E"));
+ assert.ok(activeRoomFrontWalls.length>0,"active room must contain camera-facing wall geometry");
+ assert.ok(activeRoomFrontWalls.every(piece=>piece.cutaway===true),"all active-room camera-facing walls carry explicit cutaway geometry");
+ const activeRoomCutaways=b.pieces.filter(piece=>piece.cutaway);
+ assert.ok(activeRoomCutaways.length>0,"the active room must produce actual cutaway pieces");
+ assert.ok(activeRoomCutaways.every(piece=>piece.floorLevel===0&&piece.roomId===b.activeRoomId&&
+   ["wall","door","window","window-frame"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")),
+   "cutaway geometry must belong only to camera-facing boundaries of the active room");
  assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.roomId!==b.activeRoomId&&piece.type==="wall").every(piece=>piece.cutaway===false),"other rooms must not inherit cutaway geometry");
  const otherRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.type==="wall"&&
    (piece.orientation==="S"||piece.orientation==="E")&&piece.roomId!==b.activeRoomId);
