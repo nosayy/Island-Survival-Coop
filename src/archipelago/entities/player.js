@@ -13,10 +13,14 @@ export class Player {
     this.pivotWorldX=x;this.pivotWorldY=y;this.sortDepth=x+y;
   }
   updateFacing(ix,iy) {
-    const inputLength=Math.hypot(ix,iy);
-    if(inputLength>0.0001) {
-      this.updateFacing(ix,iy);
-    }
+    if(Math.hypot(ix,iy)<=0.0001) return;
+    const facingIndex=getFacingIndexFromWorldVector(ix,iy);
+    if(facingIndex<0) return;
+    this.facingIndex=facingIndex;
+    const sprite=getFacingSprite(facingIndex);
+    this.facingDirection=sprite.direction;
+    this.facingFrame=sprite.frame;
+    this.facingMirror=sprite.flipX;
   }
   updateOnStairs(ix,iy,dt,ascentX,ascentY) {
     const inputLength=Math.hypot(ix,iy);
