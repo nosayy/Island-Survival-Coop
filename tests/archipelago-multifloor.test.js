@@ -23,8 +23,8 @@ test("villa contains three exact grid floors, directional pieces and stairwell c
  assert.equal(upperLanding.floorLevel,2);assert.equal(upperLanding.indicatorDirection,"down");
  assert.deepEqual([lower.gx,lower.gy],[5,11],"Ground-to-first cutout must occupy the documented one-tile opening.");
  assert.deepEqual([upper.gx,upper.gy],[10,12],"First-to-roof cutout must occupy the documented one-tile opening.");
- assert.equal(getFloorTile(b,1,lower.gx,lower.gy),null);
- assert.equal(getFloorTile(b,2,upper.gx,upper.gy),null);
+ const lowerCutout=getFloorTile(b,1,lower.gx,lower.gy);assert.ok(lowerCutout?.isStairwellCutout);
+ const upperCutout=getFloorTile(b,2,upper.gx,upper.gy);assert.ok(upperCutout?.isStairwellCutout);
  assert.equal(canPlaceFloorTile(b,lower.gx,lower.gy,1),false);
  assert.equal(canPlaceFloorTile(b,upper.gx,upper.gy,2),false);
  assert.ok(b.floors.some(t=>t.floorLevel===0));
@@ -156,7 +156,7 @@ test("physical movement can climb and descend both staircases without furniture 
    } else p.update(input.x,input.y,1/60,scene.island,scene.spatialGrid,obstacles);
    updatePlayerVerticalTraversal(p,b);
   }
-  assert.equal(p.floorLevel,targetFloor,"The player must reach floor "+targetFloor+" through normal collision-aware movement.");
+  assert.equal(p.floorLevel,targetFloor,"The player must reach floor "+targetFloor+" through normal collision-aware movement. State: "+JSON.stringify({x:p.x,y:p.y,floorLevel:p.floorLevel,onStairs:p.onStairs,stairId:p.stairId,progress:p.stairProgress,cooldown:p.stairTransitionCooldown,landing:p.stairLandingId,intent:p.stairMoveIntent}));
   assert.equal(p.onStairs,false,"The player must be released safely at the destination landing.");
  };
  const resetAt=(stair,floor,x,y)=>{
@@ -201,7 +201,7 @@ test("ramp movement keeps collision checks while ignoring lateral joystick input
  const scene=createEngineLabScene(),p=scene.player,stair=scene.building.stairs[0],g=stair.stairGeometry;
  p.x=g.x+g.length*.5;p.y=g.y;p.floorLevel=0;p.insideBuilding=true;p.onStairs=true;p.stairId=stair.stairId;
  const obstacle={x:p.x-.55,y:p.y,floorLevel:0,collisionShape:"circle",collisionRadius:.25,solid:true};
- scene.spatialGrid.insert(obstacle);const beforeX=p.x;
+ scene.spatialGrid.clear();scene.spatialGrid.insert(obstacle);const beforeX=p.x;
  p.updateOnStairs(-1,1,.1,-1,0,scene.island,scene.spatialGrid,[]);
  assert.ok(p.x<beforeX);assert.ok(p.x>obstacle.x+.25+p.collisionRadius-.08);
  const beforeY=p.y;p.updateOnStairs(0,1,.1,-1,0,scene.island,scene.spatialGrid,[]);
