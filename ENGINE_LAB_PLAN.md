@@ -116,6 +116,7 @@ Fixed 1/60 s update je zapojený v `lab.js`, ale CI odhalilo chybu inicializáci
 
 **Hotové až keď:** máme porovnateľný obrazový test, merania a rozhodnutie, či WebGL2 backend prináša dostatočný prínos oproti Canvas2D na Android zariadení.
 ### LAB-003 — WebGL2 depth map a chunk render cache (rozpracované)
+**CI nález (17. 12. 2026):** prvý Playwright smoke test správne zlyhal na `perPixelDepthOcclusion`. Cache create/reuse/rebuild/invalidate prešli, ale obe čítané pixely boli červené. Príčina: kompozitný vertex shader násobil clip-space vrcholy `[-1,1]` rozmerom rect bez normalizácie na `[0,1]`, takže chunk nebol mapovaný na celý viewport. Oprava: `rect.xy + (aPosition * 0.5 + 0.5) * rect.zw`. Musí sa znovu overiť pixelový test; LAB-003 zostáva rozpracovaný.
 
 **Stav:** prvý izolovaný prototyp je implementovaný v src/archipelago/render/WebGL2DepthMapRenderer.js. Nezasahuje do hlavného Canvas2D render loopu ani do hernej scény.
 

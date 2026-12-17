@@ -1,6 +1,6 @@
 const VERTEX_SHADER = "#version 300 es\nlayout(location = 0) in vec2 aPosition;\nlayout(location = 1) in float aDepth;\nlayout(location = 2) in vec4 aColor;\nout vec4 vColor;\nvoid main() { gl_Position = vec4(aPosition, aDepth * 2.0 - 1.0, 1.0); vColor = aColor; }";
 const FRAGMENT_SHADER = "#version 300 es\nprecision highp float;\nin vec4 vColor;\nout vec4 outColor;\nvoid main() { outColor = vColor; }";
-const COMPOSITE_VERTEX_SHADER = "#version 300 es\nlayout(location = 0) in vec2 aPosition;\nlayout(location = 1) in vec2 aUv;\nuniform vec4 uRect;\nout vec2 vUv;\nvoid main() { gl_Position = vec4(uRect.xy + aPosition * uRect.zw, 0.0, 1.0); vUv = aUv; }";
+const COMPOSITE_VERTEX_SHADER = "#version 300 es\nlayout(location = 0) in vec2 aPosition;\nlayout(location = 1) in vec2 aUv;\nuniform vec4 uRect;\nout vec2 vUv;\nvoid main() { gl_Position = vec4(uRect.xy + (aPosition * 0.5 + 0.5) * uRect.zw, 0.0, 1.0); vUv = aUv; }";
 const COMPOSITE_FRAGMENT_SHADER = "#version 300 es\nprecision highp float;\nuniform sampler2D uColor;\nuniform sampler2D uDepth;\nin vec2 vUv;\nout vec4 outColor;\nvoid main() { vec4 color = texture(uColor, vUv); float depth = texture(uDepth, vUv).r; if (color.a <= 0.001 || depth >= 0.999999) discard; gl_FragDepth = depth; outColor = color; }";
 
 const FLOATS_PER_VERTEX = 7;
