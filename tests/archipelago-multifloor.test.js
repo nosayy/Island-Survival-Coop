@@ -5,7 +5,7 @@ import { screenToWorldMovement } from "../src/archipelago/entities/playerMovemen
 import { createEngineLabScene } from "../src/archipelago/scene/createEngineLabScene.js";
 import {
   createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,getBuildingEdgeProperties,
-  hasBuildingLineOfSight,updateBuildingLineOfSight,
+  hasBuildingLineOfSight,updateBuildingLineOfSight,updateWorldLineOfSight,
   updatePlayerVerticalTraversal,toggleBuildingDoor,canOccupyBuildingCell,
   isSafeFloorEdge,updateBuildingXRay,canPlaceFloorTile
 } from "../src/archipelago/world/building/MultiFloorBuilding.js";
@@ -582,4 +582,49 @@ test("second-floor exterior facade cuts away even when the cached inside flag is
  assert.ok(facade.length>0);
  assert.ok(facade.every(piece=>piece.cutaway&&piece.targetAlpha===1),
    "The occupied second-floor exterior facade must not depend on a stale playerInside flag.");
+});
+
+
+test("world visibility follows the survivor facing direction and darkens the rear hemisphere",()=>{
+ const b=createThreeStoreyVilla({x:8,y:8});
+ const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
+ const p={x:11.5,y:17.5,floorLevel:0,facingIndex:1};
+ const result=updateWorldLineOfSight(b,p,island,[],{maxDistance:10,fieldOfView:Math.PI});
+ assert.ok(result.visibleCells.has("11,16"),"A tile in front of the survivor should be visible.");
+ assert.ok(!result.visibleCells.has("11,19"),"A tile behind the survivor must be outside the viewing cone.");
+});
+
+test("world LOS sees through an open entrance but not a closed entrance",()=>{
+ const b=createThreeStoreyVilla({x:8,y:8});
+ const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
+ const door=b.doors.find(item=>item.label==="entrance");
+ const p={x:door.gx+.5,y:door.gy+1.5,floorLevel:0,facingIndex:1};
+ const closed=updateWorldLineOfSight(b,p,island,[],{maxDistance:8,fieldOfView:Math.PI});
+ assert.ok(!closed.visibleCells.has(door.gx+","+door.gy),"A closed door must block the room behind it.");
+ toggleBuildingDoor(b,door.id,true);
+ const opened=updateWorldLineOfSight(b,p,island,[],{maxDistance:8,fieldOfView:Math.PI});
+ assert.ok(opened.visibleCells.has(door.gx+","+door.gy),"An open doorway must reveal the adjacent room.");
+ assert.equal(opened.peekingIntoBuilding,true,"Looking through an exterior opening must activate the exterior peek cutaway.");
+ assert.ok(b.floors.filter(tile=>tile.floorLevel>0).every(tile=>tile.visibleByLOS===false),
+   "Upper floor surfaces must not cover the room seen through the entrance.");
+});
+
+test("world LOS passes through a window without allowing movement through it",()=>{
+ const b=createThreeStoreyVilla({x:8,y:8});
+ const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
+ const window=b.windows[0];
+ const p={x:window.gx+.5,y:window.gy-1.5,floorLevel:0,facingIndex:5};
+ const result=updateWorldLineOfSight(b,p,island,[],{maxDistance:8,fieldOfView:Math.PI});
+ assert.ok(result.visibleCells.has(window.gx+","+window.gy),"A clear window must transmit the view into the room.");
+ assert.equal(window.blocksMovement,true,"The same window remains a solid movement boundary.");
+});
+
+test("world LOS stops behind a tall outdoor tree occluder",()=>{
+ const b=createThreeStoreyVilla({x:8,y:8});
+ const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
+ const p={x:4.5,y:10.5,floorLevel:0,facingIndex:2};
+ const tree={type:"tree",pivotWorldX:6.5,pivotWorldY:10.5,floorLevel:0,solid:true};
+ const result=updateWorldLineOfSight(b,p,island,[tree],{maxDistance:8,fieldOfView:Math.PI});
+ assert.ok(result.visibleCells.has("6,10"),"The tree's own tile remains visible.");
+ assert.ok(!result.visibleCells.has("7,10"),"Terrain behind a tall tree must be occluded.");
 });

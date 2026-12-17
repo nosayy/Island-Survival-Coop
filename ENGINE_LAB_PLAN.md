@@ -124,7 +124,9 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - **Nábytok a ostatné prekážky:** nie je zavedené konzistentné rozhodovanie o tom, ktoré objekty blokujú zorný lúč podľa svojej výšky.
 - **Dôležitá hranica:** súčasný flood-fill je užitočný základ a nemá sa bez dôkazu zahodiť. Treba oddeliť topológiu miestností, priechodnosť, priehľadnosť a vizuálne odkrývanie.
 
-### Implementačný stav — etapy 1 a 2
+### Implementačný stav — etapy 1 až 3
+
+**Etapa 1 — vlastnosti hraníc (dokončená):**
 
 **Etapa 1 — vlastnosti hraníc (dokončená):**
 - Stena: blokuje pohyb aj výhľad.
@@ -146,7 +148,15 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 **Regresné scenáre:** nepriehľadná stena blokuje lúč; zatvorené dvere blokujú a otvorené prepúšťajú; okno prepúšťa výhľad, ale ostáva nepriechodné; diagonálny rohový prienik je blokovaný; neviditeľná podlahová dlaždica sa vynechá z cache draw passu.
 
-**Zostáva:** Android vizuálne overiť interiér z viacerých pozícií, pohľad cez okná a dvere a prechod medzi podlažiami. Až podľa tohto testu doladiť cutaway stien a vrstvenie vonkajšieho pohľadu; nerobiť ďalšie dekorácie.
+**Etapa 3 — smerový LOS celého sveta (implementovaná, čaká na Android potvrdenie):**
+- Viditeľnosť sa počíta od polohy a posledného smeru pohľadu postavy, nie od kamery; predvolené zorné pole je 180°.
+- DDA prechádza celý ostrov v dosahu 14 buniek a rešpektuje steny, zatvorené dvere, otvorené dvere a okná.
+- Vysoké stromy, palmy a veľké stavebné objekty blokujú lúč; ich vlastná bunka zostáva viditeľná.
+- Výsledná maska stmaví celý svet mimo viditeľných buniek, takže terén a vonkajšie objekty už nie sú vykresľované bez obmedzenia výhľadu.
+- Pri pohľade zvonka cez otvorené dvere alebo okno sa skryjú vyššie podlažia, ktoré by inak zakrývali interiér.
+- Canvas2D maska sa kreslí v jednom render passe; nevyžaduje screenshot workflow ani zmenu kolízií/pohybu.
+
+**Zostáva:** Android vizuálne overiť pohľad do/z budovy cez obe okná a dvere, hranice zorného poľa, zakrývanie stromami a prechod medzi podlažiami. Doladiť šírku kužeľa a vizuálnu intenzitu masky podľa fyzického testu; nerobiť ďalšie dekorácie.
 ### Navrhnuté poradie implementácie
 
 1. **Zjednotiť vlastnosti hraníc:** každá hrana steny/dverí/okna musí mať samostatne definované blokovanie pohybu a blokovanie výhľadu. Okno ostáva nepriechodné, ale prepúšťa výhľad; otvorené dvere prepúšťajú pohyb aj výhľad; zatvorené dvere blokujú oboje.

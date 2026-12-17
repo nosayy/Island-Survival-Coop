@@ -8,7 +8,7 @@ import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import {
-  updatePlayerVerticalTraversal, updateBuildingXRay, updateBuildingLineOfSight, toggleBuildingDoor,
+  updatePlayerVerticalTraversal, updateBuildingXRay, updateWorldLineOfSight, toggleBuildingDoor,
   getFloorTile
 } from "./world/building/MultiFloorBuilding.js";
 
@@ -116,7 +116,8 @@ function updateBuildingVisibilityState(stepSeconds) {
   scene.isInsideBuilding = scene.building.playerInside;
   const occlusion=getCurrentBuildingOcclusion();
   updateBuildingXRay(scene.building,scene.player,stepSeconds,scene.isInsideBuilding,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
-  updateBuildingLineOfSight(scene.building,scene.player);
+  const visibility=updateWorldLineOfSight(scene.building,scene.player,scene.island,scene.renderables);
+  scene.visibleCellsByLOS=visibility.visibleCells;
 }
 
 function updateSimulation(stepSeconds) {
@@ -489,6 +490,7 @@ function draw(timestamp) {
     }
   }
 
+  renderer.drawWorldVisibilityMask(scene.visibleCellsByLOS,scene.island,camera,width,height);
   if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
   const center = camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
   let pointerTile = "—";
