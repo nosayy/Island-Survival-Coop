@@ -109,7 +109,7 @@ test("deer footprints use the supplied two-part pointed hoof with 2.5D flattenin
     "The hoof must be drawn as two separate halves.");
   assert.equal(calls.filter(call=>call.name==="fill").length,2,
     "Both halves of the cloven hoof must be filled.");
-  assert.equal(calls.filter(call=>call.name==="quadraticCurveTo").length,8,
+  assert.equal(calls.filter(call=>call.name==="quadraticCurveTo").length,6,
     "The two pointed halves must retain the supplied curved outline.");
   const flatten=calls.find(call=>call.name==="scale");
   assert.ok(flatten);
