@@ -368,8 +368,9 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
       // Cut the complete exterior front facade on the active occupied floor,
       // not only the segment whose grid cell happens to own the active room.
-      const isExteriorFrontBoundary=(piece.orientation==="S"&&piece.gy===building.bounds?.maxY-1)||
-        (piece.orientation==="E"&&piece.gx===building.bounds?.maxX-1);
+      const isExteriorFrontBoundary=floorLevel<2&&(
+        (piece.orientation==="S"&&piece.gy===building.bounds?.maxY-1)||
+        (piece.orientation==="E"&&piece.gx===building.bounds?.maxX-1));
       // The roof is an open terrace around a separate technical room. A wall
       // shared with the terrace must stay intact unless the player is inside
       // that technical room; otherwise it creates a diagonal notch above the facade.
