@@ -150,30 +150,6 @@ export class Canvas2DRenderer {
     this.lastDrawCount = 0;
   }
 
-  drawWorldVisibilityMask(visibleCells,island,camera,width,height,opacity=.18) {
-    const ctx=this.context;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0,0,width,height);
-    const halfW=this.tileWidth*this.zoom*.5+0.6,halfH=this.tileHeight*this.zoom*.5+0.6;
-    for(const cell of visibleCells??[]) {
-      const comma=cell.indexOf(",");
-      const gx=Number(cell.slice(0,comma)),gy=Number(cell.slice(comma+1));
-      const tile=island.getTile(gx,gy);
-      if(!tile) continue;
-      const p=camera.worldToScreen(gx,gy,{elevation:tile.elevation??0});
-      ctx.moveTo(p.x,p.y-halfH);
-      ctx.lineTo(p.x+halfW,p.y);
-      ctx.lineTo(p.x,p.y+halfH);
-      ctx.lineTo(p.x-halfW,p.y);
-      ctx.closePath();
-    }
-    ctx.fillStyle="rgba(0,0,0,"+Math.max(0,Math.min(1,opacity))+")";
-    ctx.fill("evenodd");
-    ctx.restore();
-    this.lastDrawCount++;
-  }
-
   drawDiamond(x, y, fill, stroke = null) {
     const ctx = this.context;
     const halfW = this.tileWidth * this.zoom / 2;

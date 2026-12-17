@@ -116,8 +116,8 @@ function updateBuildingVisibilityState(stepSeconds) {
   scene.isInsideBuilding = scene.building.playerInside;
   const occlusion=getCurrentBuildingOcclusion();
   updateBuildingXRay(scene.building,scene.player,stepSeconds,scene.isInsideBuilding,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
-  const visibility=updateWorldLineOfSight(scene.building,scene.player,scene.island,scene.renderables,{maxDistance:18,fieldOfView:Math.PI*1.5});
-  scene.visibleCellsByLOS=visibility.visibleCells;
+  // LOS remains responsible for interior building visibility only.
+  updateWorldLineOfSight(scene.building,scene.player,scene.island,scene.renderables,{maxDistance:18,fieldOfView:Math.PI*1.5});
 }
 
 function updateSimulation(stepSeconds) {
@@ -490,7 +490,6 @@ function draw(timestamp) {
     }
   }
 
-  renderer.drawWorldVisibilityMask(scene.visibleCellsByLOS,scene.island,camera,width,height);
   if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
   const center = camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
   let pointerTile = "—";

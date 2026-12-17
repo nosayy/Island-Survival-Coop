@@ -305,3 +305,17 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 
 
 **Doladenie intenzity masky:** po spätnej väzbe z mobilného testu bola nepriehľadná čierna maska znížená z alpha 0,58 na 0,18. Viditeľnostné pravidlá ostávajú nezmenené; upravuje sa iba intenzita stmavenia.
+
+
+## 12. Odstránenie globálnej LOS tmavej masky (2026-12-17)
+
+**Stav: implementované; automatické overenie čaká na CI, Android vizuálne potvrdenie čaká na používateľa.**
+
+- [x] Globálne stmavovanie sveta podľa buniek mimo zorného poľa je odstránené z render passu Engine Labu.
+- [x] Metóda `Canvas2DRenderer.drawWorldVisibilityMask` bola odstránená; renderer už nemá API na vykreslenie tejto globálnej masky.
+- [x] `updateWorldLineOfSight` zostáva aktívne a naďalej nastavuje `visibleByLOS` pre podlahové dlaždice a diely budovy. `BuildingFloorCache` ich stále filtruje; X-ray stien, cutaway a pravidlá miestností sa nemenia.
+- [x] Test zachováva kontrakt, že renderer globálnu masku neposkytuje; existujúce testy na filtrovanie podlahy podľa LOS a X-ray ostávajú v sade.
+- [ ] Používateľ vizuálne overí na Androide: celý exteriér bez tmavého závoja, správne náhľady do budovy, X-ray iba na zakrývajúcich stenách a bez zmeny schodov/pohybu.
+- [ ] Deň/noc ostáva samostatným osvetľovacím systémom hlavnej hry; táto zmena nevytvára ani nemení herný čas.
+
+**Rozsah:** iba globálny render overlay. Výpočet LOS pre interiéry budov sa zámerne nemení.

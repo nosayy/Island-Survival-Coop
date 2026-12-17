@@ -206,3 +206,10 @@ test("villa wall foundation plinth is a separate shallow material layer and resp
   assert.ok(alphas.includes(.25),"The plinth must inherit the wall's X-ray transparency.");
   assert.equal(renderer.lastDrawCount,1,"The plinth remains part of its existing wall render item.");
 });
+
+
+test("renderer no longer exposes a global world visibility darkness mask",()=>{
+  const renderer=new Canvas2DRenderer({getContext:()=>({})});
+  assert.equal(typeof renderer.drawWorldVisibilityMask,"undefined",
+    "World visibility must not apply a global darkness overlay; building floor and piece LOS remains independently tested above.");
+});
