@@ -158,6 +158,21 @@ test("the upper staircase can also be climbed and holds the player inside its ra
  assert.equal(p.onStairs,false,"The roof landing must not pull the player back into the ramp while stationary.");
 });
 
+test("stair movement projects joystick input onto the ramp and supports immediate reversal",()=>{
+ const scene=createEngineLabScene(),p=scene.player,b=scene.building,stair=b.stairs[0],g=stair.stairGeometry;
+ p.x=g.x+g.length*.5;p.y=g.y;p.floorLevel=0;p.onStairs=true;p.stairId=stair.stairId;
+ p.updateOnStairs(-1,1,1/60,-1,0);
+ assert.ok(p.x<g.x+g.length*.5,"Diagonal input must advance along the ramp.");
+ assert.equal(p.y,g.y,"Lateral joystick input must not push the player off the ramp.");
+ const afterForward=p.x;
+ p.updateOnStairs(1,0,1/60,-1,0);
+ assert.ok(p.x>afterForward,"Opposite input must immediately reverse the player on the same ramp.");
+ const stoppedX=p.x;
+ p.updateOnStairs(0,1,1/60,-1,0);
+ assert.equal(p.x,stoppedX,"Pure lateral input must not move the player along or across the ramp.");
+ assert.equal(p.y,g.y);
+});
+
 test("physical movement can climb and descend both staircases without furniture blocking the upper entry",()=>{
  const scene=createEngineLabScene(),p=scene.player,b=scene.building,obstacles=[];
  const joystickForWorldDirection=(worldX,worldY)=>{
@@ -169,7 +184,12 @@ test("physical movement can climb and descend both staircases without furniture 
  const moveUntilFloor=(worldX,worldY,targetFloor)=>{
   const input=joystickForWorldDirection(worldX,worldY);
   for(let i=0;i<240&&p.floorLevel!==targetFloor;i++){
-   p.update(input.x,input.y,1/60,scene.island,scene.spatialGrid,obstacles);
+   if(p.onStairs) {
+    const stair=b.stairs.find(item=>item.stairId===p.stairId);
+    const directions={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+    const [dx,dy]=directions[stair.stairGeometry.direction];
+    p.updateOnStairs(input.x,input.y,1/60,-dx,-dy);
+   } else p.update(input.x,input.y,1/60,scene.island,scene.spatialGrid,obstacles);
    updatePlayerVerticalTraversal(p,b);
   }
   assert.equal(p.floorLevel,targetFloor,"The player must reach floor "+targetFloor+" through normal collision-aware movement.");
