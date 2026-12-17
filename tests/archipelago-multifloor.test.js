@@ -5,8 +5,8 @@ import { screenToWorldMovement } from "../src/archipelago/entities/playerMovemen
 import { createEngineLabScene } from "../src/archipelago/scene/createEngineLabScene.js";
 import {
   createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,getBuildingEdgeProperties,
-  updatePlayerVerticalTraversal,toggleBuildingDoor,canOccupyBuildingCell,
-  isSafeFloorEdge,updateBuildingXRay,canPlaceFloorTile
+  updatePlayerVerticalTraversal,toggleBuildingDoor,canCloseBuildingDoor,canOccupyBuildingCell,
+  isSafeFloorEdge,updateBuildingXRay,canPlaceFloorTile,getVisualFloorLevel
 } from "../src/archipelago/world/building/MultiFloorBuilding.js";
 
 
@@ -547,4 +547,105 @@ test("second-floor exterior facade cuts away even when the cached inside flag is
    "The occupied second-floor exterior facade must not depend on a stale playerInside flag.");
 });
 
+test("player can walk laterally off a stair landing onto the roof terrace without getting trapped",()=>{
+ const scene=createEngineLabScene(),p=scene.player,b=scene.building,obstacles=[];
+ const roofStair=b.stairs.find(item=>item.floorLevel===1&&item.toFloor===2);
+ const g=roofStair.stairGeometry;
+ p.x=g.x;p.y=g.y;p.floorLevel=2;p.wz=FLOOR_HEIGHT_PX*2;
+ p.stairLandingId=roofStair.stairId;p.stairLandingProgress=1;p.stairLandingFloor=2;
+ p.stairTransitionCooldown=0.2;
+ const startX=p.x;
+ for(let i=0;i<30;i++){
+  p.update(-1,0,1/60,scene.island,scene.spatialGrid,obstacles);
+  updatePlayerVerticalTraversal(p,b,1/60);
+ }
+ assert.ok(p.x<startX-0.8,"Walking laterally West off the roof stair landing must not clamp the player.");
+ assert.equal(p.stairLandingId,null,"Leaving the stair landing laterally must clear stairLandingId.");
+});
 
+test("canCloseBuildingDoor blocks closing while player overlaps the doorway and permits it once clear",()=>{
+ const b=createThreeStoreyVilla();
+ const door=b.doors.find(d=>d.label==="living-to-store");
+ assert.ok(door);
+ const doorX=door.gx+0.5,doorY=door.gy+1;
+ assert.equal(canCloseBuildingDoor(door,{x:doorX,y:doorY,floorLevel:door.floorLevel,collisionRadius:0.22}),false);
+ assert.equal(canCloseBuildingDoor(door,{x:doorX,y:doorY+0.6,floorLevel:door.floorLevel,collisionRadius:0.22}),true);
+});
+
+test("stairwell shaft marks all flight tiles for open upper-floor rendering while keeping floor grid intact",()=>{
+ const b=createThreeStoreyVilla();
+ const lower=b.stairs.find(s=>s.floorLevel===0),upper=b.stairs.find(s=>s.floorLevel===1);
+ const lowerShaft=getFloorTile(b,1,lower.gx+1,lower.gy);
+ const upperShaft=getFloorTile(b,2,upper.gx,upper.gy-1);
+ assert.equal(lowerShaft?.isStairwellShaft,true,"Ground-to-first flight must open the full stairwell shaft above it.");
+ assert.equal(upperShaft?.isStairwellShaft,true,"First-to-roof flight must open the full stairwell shaft above it.");
+ assert.equal(b.floors.filter(tile=>tile.floorLevel===2).length,64);
+});
+
+test("descending stairs slices the upper floor visually immediately while preserving floorLevel hysteresis",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs.find(s=>s.floorLevel===1),g=stair.stairGeometry;
+ const p={
+  x:g.x,y:g.y,floorLevel:2,wz:FLOOR_HEIGHT_PX*2,
+  moveVectorX:0,moveVectorY:-1,stairMoveIntent:-1,collisionRadius:0.22
+ };
+ updatePlayerVerticalTraversal(p,b,1/60);
+ assert.equal(p.onStairs,true);
+ assert.equal(p.stairStartFloor,2);
+ assert.equal(p.floorLevel,2,"Physical floorLevel retains hysteresis until the bottom of the stairs.");
+ assert.equal(getVisualFloorLevel(p),1,"Visual floor must slice the roof off as soon as descent starts.");
+
+ p.y=g.y-g.length*0.5;
+ updatePlayerVerticalTraversal(p,b,1/60);
+ assert.equal(p.floorLevel,2);
+ assert.equal(getVisualFloorLevel(p),1);
+ updateBuildingXRay(b,p,0.5,true);
+ assert.ok(b.floors.filter(tile=>tile.floorLevel===2).every(tile=>tile.currentAlpha===0),
+  "Roof floor tiles must hide during descent so the player never sinks into upper planks.");
+ assert.ok(b.floors.some(tile=>tile.floorLevel===1&&tile.darkenAlpha===0),
+  "Destination floor room must undarken cleanly while descending into it.");
+});
+
+test("descending stairs works cleanly across angled screen inputs, clears the Floor 1 exit, and stays sliced when paused",()=>{
+ const scene=createEngineLabScene(),p=scene.player,b=scene.building,obstacles=[];
+ const stepSim=(sx,sy,frames)=>{
+  const input=screenToWorldMovement(sx,sy);
+  for(let i=0;i<frames;i++){
+   if(p.onStairs){
+    const stair=b.stairs.find(item=>item.stairId===p.stairId);
+    const dirs={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+    const [dx,dy]=dirs[stair.stairGeometry.direction];
+    p.updateOnStairs(input.x,input.y,1/60,-dx,-dy,scene.island,scene.spatialGrid,obstacles);
+   } else p.update(input.x,input.y,1/60,scene.island,scene.spatialGrid,obstacles);
+   updatePlayerVerticalTraversal(p,b,1/60);
+  }
+ };
+ const reset=(floor,rx,ry)=>{
+  p.x=b.x+rx;p.y=b.y+ry;p.floorLevel=floor;p.wz=floor*FLOOR_HEIGHT_PX;
+  p.velocityX=0;p.velocityY=0;p.onStairs=false;p.stairId=null;p.stairStartFloor=null;
+  p.stairLandingId=null;p.stairTransitionCooldown=0;p.stairMoveIntent=0;p.moveVectorX=0;p.moveVectorY=0;
+  updatePlayerVerticalTraversal(p,b,0);
+ };
+
+ // Screen-Down and Screen-Right approaches onto top landing of ground-to-first (1 -> 0) must not snag.
+ for(const [sx,sy] of [[0,1],[1,0],[1,1]]){
+  reset(1,0.8,5.5);
+  stepSim(sx,sy,90);
+  assert.equal(p.floorLevel,0,"Descent with screen input ("+sx+","+sy+") from 2nd floor must reach ground floor.");
+  assert.equal(p.onStairs,false);
+ }
+
+ // Screen-Right, Screen-Up, and North descents from roof stair top (2 -> 1) must complete and clear Floor 1 exit.
+ for(const [sx,sy] of [[1,0],[0,-1],[1,-1]]){
+  reset(2,6.5,7.2);
+  stepSim(sx,sy,110);
+  assert.equal(p.floorLevel,1,"Roof descent with screen input ("+sx+","+sy+") must reach 2nd floor cleanly.");
+  assert.equal(p.onStairs,false);
+  assert.ok(p.y<b.y+4.5,"Floor 1 passage north of first-to-roof bottom must stay unobstructed.");
+ }
+
+ // Pausing mid-stairs after ascending past 0.95 and reversing must not flash the upper floor back on.
+ const stair=b.stairs[0],g=stair.stairGeometry;
+ p.x=g.x+g.length*0.4;p.y=g.y;p.floorLevel=1;p.onStairs=true;p.stairId=stair.stairId;
+ p.stairFromFloor=0;p.stairToFloor=1;p.stairStartFloor=0;p.stairProgress=0.6;p.stairMoveIntent=0;
+ assert.equal(getVisualFloorLevel(p),0,"Visual floor must remain sliced while paused mid-stairs below 0.92.");
+});

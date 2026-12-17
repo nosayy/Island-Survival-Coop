@@ -16,4 +16,3 @@ export function getCampfireWarmth(player, placedObjects) {
   }
   return warmth;
 }
-

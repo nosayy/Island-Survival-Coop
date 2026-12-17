@@ -4,6 +4,7 @@ import { SpatialGrid } from "../engine/spatialGrid.js";
 import { Player } from "../entities/player.js";
 import { createThreeStoreyVilla } from "../world/building/MultiFloorBuilding.js";
 import { BuildingFloorCache } from "../render/BuildingFloorCache.js";
+import { AiSystem } from "../systems/AiSystem.js";
 
 // Interior views keep wall junctions flush; corner posts are an exterior-only detail.
 export function getVisibleBuildingWallCornerPosts(cornerPosts,isInsideBuilding) {
@@ -84,22 +85,45 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       const tile = island.getTile(x, y);
       if (!tile) continue;
       const roll = hashDecoration(x, y, seed);
-      const nearCoast = tile.material === "sand" || tile.material === "wetSand" || tile.material === "shallow";
-      if ((tile.material === "grass" || tile.material === "forest") && roll < (tile.material === "forest" ? 0.14 : 0.075)) {
-        const palm = roll < 0.012;
-        objects.push({ type: palm ? "palm" : "tree", x:x+.5, y:y+.5, elevation:tile.elevation,
-          scale: palm ? 0.9 + (roll * 8) : 0.72 + (roll * 4.2) });
-      } else if ((tile.material === "grass" || tile.material === "forest") && roll >= 0.075 && roll < 0.2) {
-        objects.push({ type: roll < 0.11 ? "bush" : "fern", x:x+.5, y:y+.5, elevation:tile.elevation,
-          scale:0.72 + ((x*3+y*5)%5)*0.1 });
-      } else if ((tile.material === "rock" && roll < 0.13) || (nearCoast && tile.material === "sand" && roll < 0.025)) {
-        objects.push({ type:"rock", x:x+.5, y:y+.5, elevation:tile.elevation, scale:0.7 + ((x+y)%5)*0.12 });
-      } else if ((tile.material === "sand" || tile.material === "wetSand") && roll < 0.07) {
-        objects.push({type:roll<0.035?"shell":"pebble",x:x+.5,y:y+.5,elevation:tile.elevation,scale:.55+roll*4});
-      } else if ((tile.material === "grass" || tile.material === "forest") && roll > .78 && roll < .94) {
-        objects.push({type:"grass-tuft",x:x+.5,y:y+.5,elevation:tile.elevation,scale:.55+((x+y)%4)*.1});
-      } else if ((tile.material === "grass" || tile.material === "forest") && roll > .94) {
-        objects.push({type:"root",x:x+.5,y:y+.5,elevation:tile.elevation,scale:.65+((x*3+y)%4)*.12});
+      const scaleJitter = ((x * 3 + y * 5) % 5) * 0.09;
+      if (tile.material === "sand" || tile.material === "wetSand") {
+        if (tile.material === "sand" && roll < 0.075) {
+          objects.push({ type: "palm", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.92 + roll * 5 });
+        } else if (roll >= 0.075 && roll < 0.115) {
+          objects.push({ type: "driftwood", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.78 + scaleJitter });
+        } else if (tile.material === "wetSand" && roll >= 0.115 && roll < 0.185) {
+          objects.push({ type: "reeds", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.8 + scaleJitter });
+        } else if (roll >= 0.185 && roll < 0.255) {
+          objects.push({ type: roll < 0.22 ? "shell" : "pebble", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.62 + (roll - 0.18) * 3.5 });
+        }
+      } else if (tile.material === "grass" || tile.material === "forest") {
+        if (tile.elevation >= 1.3 && roll < 0.11) {
+          objects.push({ type: "pine", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.82 + scaleJitter });
+        } else if (roll < (tile.material === "forest" ? 0.145 : 0.068)) {
+          const palm = tile.elevation < 0.65 && roll < 0.015;
+          objects.push({
+            type: palm ? "palm" : "tree", x: x + 0.5, y: y + 0.5, elevation: tile.elevation,
+            scale: palm ? 0.92 + roll * 8 : 0.76 + roll * 3.8
+          });
+        } else if (roll >= 0.145 && roll < 0.235) {
+          objects.push({ type: roll < 0.185 ? "bush" : "fern", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.72 + scaleJitter });
+        } else if (tile.material === "grass" && roll >= 0.235 && roll < 0.295) {
+          objects.push({ type: "flowers", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.76 + scaleJitter });
+        } else if (roll > 0.78 && roll < 0.94) {
+          objects.push({ type: "grass-tuft", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.58 + ((x + y) % 4) * 0.1 });
+        } else if (roll >= 0.94) {
+          objects.push({ type: "root", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.65 + ((x * 3 + y) % 4) * 0.12 });
+        }
+      } else if (tile.material === "rock" || tile.material === "cliff" || tile.material === "peak") {
+        if (roll < 0.078 && (tile.slope ?? 0) < 1.1) {
+          objects.push({ type: "boulder", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.78 + scaleJitter });
+        } else if (roll >= 0.078 && roll < 0.165) {
+          objects.push({ type: "rock", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.72 + ((x + y) % 5) * 0.11 });
+        } else if (tile.material === "rock" && tile.elevation < 4.5 && roll >= 0.165 && roll < 0.255) {
+          objects.push({ type: "pine", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.75 + scaleJitter });
+        } else if (roll > 0.85) {
+          objects.push({ type: "pebble", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.65 + scaleJitter });
+        }
       }
     }
   }
@@ -277,8 +301,8 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     sortDepth: object.x + object.y,
     collisionShape: object.footprintW ? "box" : "circle",
     collisionWidth: object.footprintW ?? 0, collisionHeight: object.footprintH ?? 0,
-    collisionRadius: (object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" ? 0.28 : 0.18) * object.scale,
-    scale: object.scale, solid: !["shell","pebble","grass-tuft","root"].includes(object.type)
+    collisionRadius: (object.type === "boulder" ? 0.34 : object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" || object.type === "pine" ? 0.27 : 0.18) * object.scale,
+    scale: object.scale, solid: !["shell","pebble","grass-tuft","root","reeds","driftwood","flowers"].includes(object.type)
   }));
   renderables.push(...buildingEntities);
   if (wall) {
@@ -400,9 +424,67 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     return total;
   }
 
+  const aiSystem = new AiSystem();
+  const aiAgents = [];
+
+  function spawnAiAgent({ type = "scout", x = player.x + 2, y = player.y + 2, floorLevel = player.floorLevel, state = "patrol" } = {}) {
+    const id = "ai_" + Math.random().toString(36).substring(2, 7);
+    const elevation = island.getTile(Math.floor(x), Math.floor(y))?.elevation ?? 0;
+    const agent = aiSystem.createAgent({
+      id,
+      type,
+      x,
+      y,
+      floorLevel,
+      elevation,
+      speed: type === "guard" ? 1.8 : 2.4,
+      state,
+      patrolPoints: [
+        { x: x + 3, y: y, floorLevel },
+        { x: x - 3, y: y + 2, floorLevel }
+      ],
+      aggroRadius: 7,
+      leashRadius: 14
+    });
+    const renderable = {
+      type: "ai-agent",
+      agentId: agent.id,
+      agent,
+      get pivotWorldX() { return agent.x; },
+      get pivotWorldY() { return agent.y; },
+      get elevation() { return agent.elevation; },
+      get floorLevel() { return agent.floorLevel; },
+      get wz() { return agent.wz; },
+      get sortDepth() { return agent.x + agent.y + agent.floorLevel * 0.001; },
+      collisionShape: "circle",
+      collisionRadius: agent.collisionRadius,
+      solid: true
+    };
+    aiAgents.push({ agent, renderable });
+    renderables.push(renderable);
+    spatialGrid.insert(renderable);
+    renderables.sort((a, b) =>
+      a.sortDepth - b.sortDepth || a.pivotWorldX - b.pivotWorldX || a.pivotWorldY - b.pivotWorldY
+    );
+    return agent;
+  }
+
+  function clearAiAgents() {
+    for (const item of aiAgents) {
+      spatialGrid.remove(item.renderable);
+      const rIndex = renderables.indexOf(item.renderable);
+      if (rIndex >= 0) renderables.splice(rIndex, 1);
+      const sIndex = staticEntities.indexOf(item.renderable);
+      if (sIndex >= 0) staticEntities.splice(sIndex, 1);
+      aiSystem.removeAgent(item.agent.id);
+    }
+    aiAgents.length = 0;
+  }
+
   const scene = {
     island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables, buildingEntities,
     buildingFloorCache, spatialGrid, staticEntities, dynamicEntities, stressStaticEntities, playerRenderable,
+    aiSystem, aiAgents, spawnAiAgent, clearAiAgents,
     spawnVilla() {
       for(const entity of buildingEntities) {
         spatialGrid.remove(entity);

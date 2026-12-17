@@ -736,7 +736,7 @@ export function render(ctx, canvas, state) {
       playerOcclusionPoint.y >= Math.min(wallStart[1], wallEnd[1]) - wallHeight &&
       playerOcclusionPoint.y <= Math.max(wallStart[1], wallEnd[1]) + 5 &&
       distanceToSegment(playerOcclusionPoint, wallStart, wallEnd) <= 12;
-    // The projected avatar center can sit 16–32 px from the wall segment even
+    // The projected avatar center can sit 16â32 px from the wall segment even
     // while standing on the tile immediately outside it. Use the world-grid
     // neighbor as a stable fallback so the foreground wall never hides the
     // player at normal movement positions.

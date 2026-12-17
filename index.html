@@ -1,186 +1,217 @@
-<!doctype html>
-<html lang="sk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#10232b">
-  <meta name="description" content="Archipelago Survival – mobilná izometrická survival hra.">
-  <title>Archipelago Survival</title>
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <main id="game">
-    <canvas id="world" aria-label="Herný svet"></canvas>
-    <header class="topbar" aria-label="Herné menu">
-      <div class="hud-actions hud-actions-left">
-        <button id="inventory-open" class="hud-icon-button" type="button" aria-label="Otvoriť batoh" title="Batoh">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>BATOH</span>
-        </button>
-        <button id="build-toggle" class="hud-icon-button" type="button" aria-label="Režim stavby" aria-pressed="false" title="Stavať">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg><span>STAVBA</span>
-        </button>
-        <button id="craft-toggle" class="hud-icon-button" type="button" aria-label="Otvoriť crafting" title="Crafting">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17h12l-1-6H7l-1 6Z"/><path d="m7 4 5 5m-2-6 6 6 4-4"/></svg><span>CRAFT</span>
-        </button>
-      </div>
-      <div class="hud-actions hud-actions-right">
-        <button id="save-button" class="hud-icon-button" type="button" aria-label="Uložiť hru" title="Uložiť">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1Z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg><span>ULOŽIŤ</span>
-        </button>
-        <button id="hud-toggle" class="hud-icon-button hud-toggle" type="button" aria-label="Skryť HUD" aria-pressed="false" title="Skryť herné rozhranie">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>HUD</span>
-        </button>
-        <button id="audio-toggle" class="hud-icon-button audio-toggle" type="button" aria-label="Vypnúť zvuk" aria-pressed="false" title="Zvuk zapnutý"><span aria-hidden="true">♫</span><span>ZVUK</span></button>
-      </div>
-    </header>
-    <section class="dynamic-pill" aria-label="Informácie o ostrove">
-      <button id="dynamic-pill-toggle" type="button" aria-expanded="false" aria-controls="island-map-panel">
-        <span id="daytime">DEŇ 1 · 08:00</span>
-        <span class="pill-divider"></span>
-        <span id="pill-temperature">25 °C</span>
-        <span class="pill-chevron" aria-hidden="true">⌄</span>
-      </button>
-      <section id="island-map-panel" class="island-map-panel" hidden aria-label="Mapa ostrova">
-        <header class="map-header"><div><b>DENNÍK OBJAVITEĽA</b><small>Mapa štartovacieho ostrova</small></div><span class="map-compass" aria-hidden="true">N</span><button id="map-close" type="button" aria-label="Zavrieť mapu">✕</button></header>
-        <canvas id="island-map" width="440" height="440" aria-label="Kartografická mapa ostrova, objavených miest a tvojej polohy"></canvas>
-        <div class="map-controls" aria-label="Priblíženie mapy"><button id="map-zoom-out" type="button" aria-label="Oddialiť mapu">−</button><button id="map-zoom-reset" type="button">Reset</button><button id="map-zoom-in" type="button" aria-label="Priblížiť mapu">+</button><small>Potiahni mapu prstom</small></div>
-        <div class="map-legend"><span><i class="map-player-dot"></i> Tvoja poloha</span><span><i class="map-landmark-dot"></i> Objavené miesto</span><span id="map-clue-legend" hidden><i class="map-clue-dot"></i> Stopa skrýše</span></div>
-        <p id="map-clue-status">Zatiaľ nemáš zaznamenané žiadne objavy.</p>
-      </section>
-    </section>
-    <button id="debug-toggle" class="debug-toggle" type="button" aria-label="Otvoriť vývojárske nástroje" hidden>⚙</button>
-    <section id="debug-panel" class="debug-panel" hidden aria-label="Vývojárske nástroje">
-      <header><b>DEBUG / GOD MODE</b><button id="debug-close" type="button" aria-label="Zavrieť">✕</button></header>
-      <button type="button" data-debug-action="resources">+10 všetkých surovín</button>
-      <button type="button" data-debug-action="infinite-inventory" aria-pressed="false">Nekonečný inventár: VYP</button>
-      <button type="button" data-debug-action="time">Prepnúť deň / noc</button>
-      <button type="button" data-debug-action="heal">Uzdraviť a obnoviť potreby</button>
-      <button type="button" data-debug-action="teleport">Teleport na štart ostrova</button>
-      <p id="tutorial-metrics" class="debug-metrics">Aktívny čas: 00:00 · Časy míľnikov sa zaznamenajú počas hrania.</p>
-    </section>
-    <button id="build-done" class="build-done" type="button" hidden>✓ HOTOVO / ZAVRIEŤ STAVBU</button>
-    <div id="build-camera-tools" class="build-camera-tools" hidden aria-label="Ovládanie kamery stavby">
-      <button id="build-zoom-out" type="button" aria-label="Oddialiť">−</button>
-      <button id="build-zoom-in" type="button" aria-label="Priblížiť">+</button>
-    </div>
-    <section id="build-panel" class="build-panel" hidden aria-label="Katalóg stavby">
-      <nav id="build-categories" class="build-categories" aria-label="Kategórie stavby"></nav>
-      <div id="build-cards" class="build-cards" aria-label="Dostupné stavebné diely"></div>
-      <div class="build-action-bar">
-        <span id="build-info" aria-live="polite">Vyber diel a ťukni na miesto na mape.</span>
-        <div class="build-actions">
-          <button id="build-place" class="build-action-place" type="button" disabled>✓ POSTAVIŤ</button>
-          <button id="build-rotate" type="button" aria-label="Otočiť o 90 stupňov">↻ OTOČIŤ</button>
-          <button id="build-demolish" type="button" disabled>🗑 ZBÚRAŤ / VYLEPŠIŤ</button>
-        </div>
-      </div>
-    </section>
-    <div id="moodles" class="moodles" hidden aria-label="Varovania stavu postavy"></div>
-    <section class="needs" aria-label="Stav postavy">
-      <div class="need-health"><label for="health">ZDRAVIE <output id="health-value">100%</output></label><progress id="health" max="100" value="100"></progress></div>
-      <div class="need-hunger"><label for="hunger">HLAD <output id="hunger-value">100%</output></label><progress id="hunger" max="100" value="100"></progress></div>
-      <div class="need-thirst"><label for="thirst">SMÄD <output id="thirst-value">100%</output></label><progress id="thirst" max="100" value="100"></progress></div>
-      <div class="need-temperature"><label for="temperature">TEPLOTA <output id="temperature-value">25 °C</output></label><progress id="temperature" max="100" value="75"></progress></div>
-    </section>
-    <div id="toast" role="status" aria-live="polite"></div>
-    <section id="inventory-screen" class="inventory-screen" hidden aria-label="Inventár">
-      <div class="inventory-window">
-        <header class="inventory-header">
-          <div><b>VÝBAVA A OKOLIE</b><small>Predmety presunieš jedným ťuknutím</small></div>
-          <button id="inventory-close" class="small-button" aria-label="Zavrieť inventár">Zavrieť ✕</button>
-        </header>
-        <div class="inventory-columns">
-          <section class="inventory-column nearby-column">
-            <div class="column-heading"><b>OKOLIE</b><span id="nearby-count">0 predmetov</span></div>
-            <button id="take-useful" class="take-useful">Zobrať užitočné</button>
-            <div id="raft-anchor-panel" class="raft-upgrade-panel raft-anchor-panel" hidden>
-              <b>Kotvenie plte</b>
-              <small>Zakotvená plť sa nepohne, kým kotvu neuvoľníš.</small>
-              <button id="raft-anchor" type="button">ZAKOTVIŤ PLŤ</button>
-            </div>
-            <div id="raft-upgrade-panel" class="raft-upgrade-panel" hidden>
-              <b>Vylepšenie plte</b>
-              <small>Rozšíri trup z 2×2 na 3×3 dlaždice.</small>
-              <button id="raft-upgrade" type="button">Rozšíriť na 3×3</button>
-            </div>
-            <div id="nearby-items" class="item-list"></div>
-          </section>
-          <section class="inventory-column bag-column">
-            <div class="column-heading"><b>MÔJ BATOH</b><span id="weight">0 / 16 kg</span></div>
-            <div id="inventory" class="item-list"></div>
-            <div id="item-actions" class="item-actions" hidden aria-label="Akcie vybraného predmetu">
-              <button type="button" id="item-action-use" data-item-action="use">Zjesť kokos</button>
-              <button type="button" id="item-action-hotbar-0" data-hotbar-slot="0">Slot 1</button>
-              <button type="button" id="item-action-hotbar-1" data-hotbar-slot="1">Slot 2</button>
-              <button type="button" id="item-action-hotbar-2" data-hotbar-slot="2">Slot 3</button>
-              <button type="button" id="item-action-hotbar-3" data-hotbar-slot="3">Slot 4</button>
-              <button type="button" id="item-action-hotbar-4" data-hotbar-slot="4">Slot 5</button>
-              <button type="button" id="item-action-place" data-item-action="place" hidden>Umiestniť</button>
-              <button type="button" id="item-action-drop" data-item-action="drop">Položiť 1</button>
-            </div>
 
-          </section>
-        </div>
-      </div>
-    </section>
-    <section id="craft-screen" class="craft-screen" hidden aria-label="Výroba predmetov">
-      <div class="craft-window">
-        <header class="craft-header">
-          <div><b>VÝROBA A RECEPTY</b><small>Najprv dostupné recepty · suroviny sa spotrebujú až po potvrdení</small></div>
-          <button id="craft-close" class="small-button" type="button" aria-label="Zavrieť crafting">Zavrieť ✕</button>
-        </header>
-        <nav class="craft-filters" aria-label="Kategórie receptov">
-          <button type="button" data-craft-filter="all" aria-pressed="true">Všetko</button>
-          <button type="button" data-craft-filter="tools" aria-pressed="false">Nástroje</button>
-          <button type="button" data-craft-filter="weapons" aria-pressed="false">Zbrane</button>
-          <button type="button" data-craft-filter="survival" aria-pressed="false">Prežitie</button>
-          <button type="button" data-craft-filter="vessel" aria-pressed="false">Plavidlá</button>
-        </nav>
-        <div class="craft-content">
-          <div class="craft-section-heading"><b id="craft-category-title">Všetky recepty</b><span id="craft-available-count">0 dostupných</span></div>
-          <div id="craft-recipes" class="craft-recipes"></div>
-        </div>
-      </div>
-    </section>
-    <section id="storage-screen" class="storage-screen" hidden aria-label="Truhlica">
-      <div class="storage-window">
-        <header class="inventory-header">
-          <div><b>DREVENÁ TRUHLICA</b><small>Presuň predmety jedným ťuknutím</small></div>
-          <span id="storage-capacity">0 / 30 miest</span>
-          <button id="storage-deposit-all" class="storage-bulk-button" type="button">Uložiť všetko</button>
-          <button id="storage-withdraw-all" class="storage-bulk-button" type="button">Vybrať všetko</button>
-          <button id="storage-close" class="small-button" type="button">Zavrieť ✕</button>
-        </header>
-        <div id="storage-items" class="storage-items"></div>
-      </div>
-    </section>
-    <nav class="hotbar" aria-label="Rýchly panel">
-      <button class="slot active" data-slot="0">1<span>Ruky</span></button>
-      <button class="slot" data-slot="1">2<span>Sekera</span></button>
-      <button class="slot" data-slot="2">3>><span>Oštep</span></button>
-      <button class="slot" data-slot="3">4<span>Jedlo</span></button>
-      <button class="slot" data-slot="4">5<span>Voľný</span></button>
-    </nav>
-    <button id="hotbar-use" class="hotbar-use" type="button" disabled>Použiť</button>
-    <div class="mobile-controls">
-      <div id="joystick" class="joystick"><div id="stick" class="stick"></div></div>
-      <div class="right-controls">
-        <button id="stealth" class="control-button" type="button" aria-label="Zapnúť alebo vypnúť plíženie" title="Plíženie"><span aria-hidden="true">◌</span><small>PLÍŽIŤ</small></button>
-        <button id="action" class="action-button" type="button" aria-label="Kontextová akcia"><span aria-hidden="true">✦</span><small data-action-label>ZOBRAŤ</small></button>
-        <button id="dodge" class="control-button" type="button" aria-label="Úskok" title="Úskok"><span aria-hidden="true">↗</span><small>ÚSKOK</small></button>
-        <button id="radial-toggle" class="control-button radial-button" type="button" aria-label="Otvoriť rýchle akcie" aria-expanded="false" aria-controls="radial-menu" title="Rýchle akcie"><span aria-hidden="true">✣</span><small>AKCIE</small></button>
-      </div>
-      <div id="radial-menu" class="radial-menu" hidden aria-label="Rýchle akcie">
-        <button type="button" data-radial-action="inventory"><span aria-hidden="true">▤</span>Batoh</button>
-        <button type="button" data-radial-action="build"><span aria-hidden="true">⌂</span>Stavba</button>
-        <button type="button" data-radial-action="craft"><span aria-hidden="true">⚒</span>Crafting</button>
-        <button type="button" data-radial-action="map"><span aria-hidden="true">⌖</span>Mapa</button>
-        <button type="button" data-radial-action="save"><span aria-hidden="true">↧</span>Uložiť</button>
-        <button type="button" data-radial-action="new-game"><span aria-hidden="true">＋</span>Nová hra</button>
-      </div>
-    </div>
-    <div id="message" class="message">Preskúmaj pláž a pozbieraj naplavené suroviny.</div>
-  </main>
-  <script type="module" src="./src/main.js"></script>
-</body>
-</html>
+  
+    
+    
+      
+        
+          BATOH
+        
+        
+          STAVBA
+        
+        
+          CRAFT
+        
+      
+
+      
+        
+          ULOŽIŤ
+        
+        
+          HUD
+        
+        ♫ZVUK
+      
+
+    
+    
+      
+        DEŇ 1 · 08:00
+        
+        25 °C
+        ⌄
+      
+      
+        DENNÍK OBJAVITEĽAMapa štartovacieho ostrova
+N✕
+        
+        −Reset+Potiahni mapu prstom
+
+         Tvoja poloha Objavené miesto Stopa skrýše
+
+        Zatiaľ nemáš zaznamenané žiadne objavy.
+
+
+      
+    
+    ⚙
+    
+      DEBUG / GOD MODE✕
+      +10 všetkých surovín
+      Nekonečný inventár: VYP
+      Prepnúť deň / noc
+      Uzdraviť a obnoviť potreby
+      Teleport na štart ostrova
+      Aktívny čas: 00:00 · Časy míľnikov sa zaznamenajú počas hrania.
+
+
+    
+    ✓ HOTOVO / ZAVRIEŤ STAVBU
+    
+      −
+      +
+    
+
+    
+      
+      
+
+      
+        Vyber diel a ťukni na miesto na mape.
+        
+          ✓ POSTAVIŤ
+          ↻ OTOČIŤ
+          🗑 ZBÚRAŤ / VYLEPŠIŤ
+        
+
+      
+
+    
+    
+
+    
+      ZDRAVIE 100%
+
+      HLAD 100%
+
+      SMÄD 100%
+
+      TEPLOTA 25 °C
+
+    
+    
+
+    
+      
+        
+          VÝBAVA A OKOLIEPredmety presunieš jedným ťuknutím
+
+          Zavrieť ✕
+        
+        
+          
+            OKOLIE0 predmetov
+
+            Zobrať užitočné
+            
+              Kotvenie plte
+              Zakotvená plť sa nepohne, kým kotvu neuvoľníš.
+              ZAKOTVIŤ PLŤ
+            
+
+            
+              Vylepšenie plte
+              Rozšíri trup z 2×2 na 3×3 dlaždice.
+              Rozšíriť na 3×3
+            
+
+            
+
+          
+          
+            MÔJ BATOH0 / 16 kg
+
+            
+
+            
+              Zjesť kokos
+              Slot 1
+              Slot 2
+              Slot 3
+              Slot 4
+              Slot 5
+              Umiestniť
+              Položiť 1
+            
+
+
+          
+        
+
+      
+
+    
+    
+      
+        
+          VÝROBA A RECEPTYNajprv dostupné recepty · suroviny sa spotrebujú až po potvrdení
+
+          Zavrieť ✕
+        
+        
+          Všetko
+          Nástroje
+          Zbrane
+          Prežitie
+          Plavidlá
+        
+        
+          Všetky recepty0 dostupných
+
+          
+
+        
+
+      
+
+    
+    
+      
+        
+          DREVENÁ TRUHLICAPresuň predmety jedným ťuknutím
+
+          0 / 30 miest
+          Uložiť všetko
+          Vybrať všetko
+          Zavrieť ✕
+        
+        
+
+      
+
+    
+    
+      1Ruky
+      2Sekera
+      3>>Oštep
+      4Jedlo
+      5Voľný
+    
+    Použiť
+    
+      
+
+
+      
+        ◌PLÍŽIŤ
+        ✦ZOBRAŤ
+        ↗ÚSKOK
+        ✣AKCIE
+      
+
+      
+        ▤Batoh
+        ⌂Stavba
+        ⚒Crafting
+        ⌖Mapa
+        ↧Uložiť
+        ＋Nová hra
+      
+
+    
+
+    Preskúmaj pláž a pozbieraj naplavené suroviny.
+
+  
+  

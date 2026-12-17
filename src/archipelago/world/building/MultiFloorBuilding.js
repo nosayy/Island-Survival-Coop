@@ -152,7 +152,7 @@ function addRoomWalls(building,x,y,size,floorLevel,partitions=true) {
     const mid=Math.floor(size/2);
     for(let i=0;i<size;i++) {
       if(i!==mid&&!(floorLevel===1&&i===1)) addWall(building,x+mid-1,y+i,floorLevel,"E");
-      if(i!==mid) addWall(building,x+i,y+mid-1,floorLevel,"S");
+      if(i!==mid&&!(floorLevel===1&&i===6)) addWall(building,x+i,y+mid-1,floorLevel,"S");
     }
   }
 }
@@ -177,14 +177,22 @@ function addStair(building,{gx,gy,floorLevel,toFloor,direction="E",length=2,id})
     upper.isStairwellCutout=true;
     upper.stairId=id;
   }
+  const [dx,dy]=DELTAS[direction];
+  for(let step=1;step<Math.max(1,length);step++) {
+    const shaftTile=building.floorLookup.get(floorCutout.floorLevel+":"+key(gx+dx*step,gy+dy*step));
+    if(shaftTile) {
+      shaftTile.isStairwellShaft=true;
+      shaftTile.stairId=id;
+    }
+  }
   return stair;
 }
 function rebuildRooms(building) {
   for(let floor=0;floor<=2;floor++) roomFloodFill(building,floor);
   building.roomRevision++;
 }
-function resolvePlayerRoom(building,player) {
-  const floor=player.floorLevel;
+function resolvePlayerRoomOnFloor(building,player,floorLevel=player.floorLevel) {
+  const floor=validateLevel(floorLevel);
   const bounds=building.bounds;
   // Stairwell cutouts have no floor tile, so resolve nearby room cells only
   // while the player is still inside the building footprint. Without this
@@ -203,6 +211,9 @@ function resolvePlayerRoom(building,player) {
     }
   }
   return null;
+}
+function resolvePlayerRoom(building,player) {
+  return resolvePlayerRoomOnFloor(building,player,player.floorLevel);
 }
 
 export function createThreeStoreyVilla({x=0,y=0,size=8,terrainElevation=0}={}) {
@@ -299,10 +310,8 @@ function placePlayerAtStairProgress(player,stair,progress) {
 function constrainPlayerToLanding(player,stair,landingProgress) {
   const {geometry,dx,dy,along,lateral}=stairCoordinates(stair,player.x,player.y);
   const safeAlong=landingProgress>=0.5?Math.min(0,along):Math.max(geometry.length,along);
-  const maxLateral=Math.max(0,geometry.width/2-(player.collisionRadius??0.22));
-  const safeLateral=Math.max(-maxLateral,Math.min(maxLateral,lateral));
-  player.x=geometry.x+dx*safeAlong+dy*safeLateral;
-  player.y=geometry.y+dy*safeAlong-dx*safeLateral;
+  player.x=geometry.x+dx*safeAlong+dy*lateral;
+  player.y=geometry.y+dy*safeAlong-dx*lateral;
 }
 function clearStairLanding(player) {
   player.stairLandingId=null;
@@ -321,7 +330,10 @@ export function updatePlayerVerticalTraversal(player,building,dt=0) {
       if(player.floorLevel!==candidate.floorLevel&&player.floorLevel!==candidate.toFloor) continue;
       const {geometry,dx,dy,along,lateral}=stairCoordinates(candidate,player.x,player.y);
       const rawProgress=1-along/Math.max(1,geometry.length),margin=0.18/Math.max(1,geometry.length);
-      if(Math.abs(lateral)>geometry.width/2) continue;
+      if(Math.abs(lateral)>geometry.width/2) {
+        if(player.stairLandingId===candidate.stairId) clearStairLanding(player);
+        continue;
+      }
 
       if(player.stairLandingId===candidate.stairId) {
         const landingProgress=player.stairLandingProgress??(player.floorLevel===candidate.toFloor?1:0);
@@ -337,7 +349,8 @@ export function updatePlayerVerticalTraversal(player,building,dt=0) {
           constrainPlayerToLanding(player,candidate,landingProgress);
           const safe=stairCoordinates(candidate,player.x,player.y);
           const safeProgress=1-safe.along/Math.max(1,geometry.length);
-          const leftLandingZone=landingProgress>=0.5?safeProgress>landingProgress+margin:safeProgress<landingProgress-margin;
+          const leftLandingZone=Math.abs(safe.lateral)>geometry.width/2||
+            (landingProgress>=0.5?safeProgress>landingProgress+margin:safeProgress<landingProgress-margin);
           if(leftLandingZone&&getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) clearStairLanding(player);
           continue;
         }
@@ -346,14 +359,19 @@ export function updatePlayerVerticalTraversal(player,building,dt=0) {
       if((player.stairTransitionCooldown??0)>0) continue;
       const ascentX=-dx,ascentY=-dy;
       const movementDot=(player.moveVectorX??0)*ascentX+(player.moveVectorY??0)*ascentY;
-      const lowerEntry=player.floorLevel===candidate.floorLevel&&rawProgress>=-margin&&rawProgress<=margin&&movementDot>0.05;
-      const upperEntry=player.floorLevel===candidate.toFloor&&rawProgress>=1-margin&&rawProgress<=1+margin&&movementDot< -0.05;
+      const innerEntryMin=0.45;
+      const lowerEntry=player.floorLevel===candidate.floorLevel&&movementDot>0.35&&
+        rawProgress>=-margin&&rawProgress<=1-innerEntryMin;
+      const upperEntry=player.floorLevel===candidate.toFloor&&movementDot< -0.35&&
+        rawProgress>=innerEntryMin&&rawProgress<=1+margin;
       if(!lowerEntry&&!upperEntry) continue;
 
       stair=candidate;entered=true;player.onStairs=true;player.stairId=stair.stairId;
       player.stairStartFloor=player.floorLevel;player.stairFromFloor=stair.floorLevel;player.stairToFloor=stair.toFloor;
       player.stairTargetFloor=player.floorLevel===stair.floorLevel?stair.toFloor:stair.floorLevel;
-      player.stairProgress=upperEntry?1:0;
+      player.stairProgress=upperEntry
+        ? (rawProgress>=1-margin?1:clamp01(rawProgress))
+        : (rawProgress<=margin?0:clamp01(rawProgress));
       player.stairRoomState={activeRoomId:building.activeRoomId,playerInside:Boolean(building.playerInside),insideBuilding:Boolean(player.insideBuilding)};
       placePlayerAtStairProgress(player,stair,player.stairProgress);
       break;
@@ -395,6 +413,17 @@ export function updatePlayerVerticalTraversal(player,building,dt=0) {
   building.playerInside=building.activeRoomId!==null;player.insideBuilding=building.playerInside;
   if(player.insideBuilding) player.elevation=building.terrainElevation;
   return stair;
+}
+export function canCloseBuildingDoor(door,player) {
+  if(!door||!player||door.floorLevel!==(player.floorLevel??0)) return true;
+  const vertical=door.orientation==="E"||door.orientation==="W";
+  const doorX=door.gx+(door.orientation==="E"?1:door.orientation==="W"?0:0.5);
+  const doorY=door.gy+(door.orientation==="S"?1:door.orientation==="N"?0:0.5);
+  const hw=vertical?0.08:0.5,hh=vertical?0.5:0.08,radius=player.collisionRadius??0.22;
+  const nx=Math.max(doorX-hw,Math.min(player.x,doorX+hw));
+  const ny=Math.max(doorY-hh,Math.min(player.y,doorY+hh));
+  const dx=player.x-nx,dy=player.y-ny;
+  return dx*dx+dy*dy>=radius*radius;
 }
 export function toggleBuildingDoor(building,doorId,isOpen) {
   const door=building.doors.find(item=>item.id===doorId || item.label===doorId);
@@ -439,16 +468,37 @@ export function canPlaceFloorTile(building,gx,gy,floorLevel) {
     return cutout.floorLevel===floorLevel&&cutout.gx===gx&&cutout.gy===gy;
   });
 }
+export function getVisualFloorLevel(player) {
+  if(!player) return 0;
+  const floorLevel=validateLevel(player.floorLevel??0);
+  if(!player.onStairs) return floorLevel;
+  const fromFloor=player.stairFromFloor??floorLevel;
+  const toFloor=player.stairToFloor??floorLevel;
+  const progress=player.stairProgress??0;
+  // Project Zomboid-style stair descent: as soon as the player steps down from
+  // the upper storey onto the staircase, slice the upper floor away so the
+  // descending stairs and lower room stay cleanly visible.
+  if(fromFloor<toFloor&&floorLevel===toFloor) {
+    if(player.stairStartFloor===toFloor) {
+      return (progress>=0.99&&(player.stairMoveIntent??0)>0.001)?toFloor:fromFloor;
+    }
+    if(progress<0.92) {
+      return fromFloor;
+    }
+  }
+  return floorLevel;
+}
 export function updateBuildingXRay(building,player,dt,isInside=building.playerInside,{behindBuilding=false,occludedPieceIds=[]}={}) {
   if(!Number.isFinite(dt)||dt<0) throw new RangeError("dt must be finite and non-negative");
-  const floorLevel=validateLevel(player.floorLevel??0);
+  const logicFloor=validateLevel(player.floorLevel??0);
+  const floorLevel=getVisualFloorLevel(player);
   const occludedIds=occludedPieceIds instanceof Set?occludedPieceIds:new Set(occludedPieceIds);
   const bounds=building.bounds;
   const insideFootprint=Boolean(bounds&&player.x>=bounds.minX&&player.x<bounds.maxX&&
     player.y>=bounds.minY&&player.y<bounds.maxY);
   const insideBuilding=Boolean(isInside||insideFootprint);
   const activeRoomId=insideBuilding
-    ? (resolvePlayerRoom(building,player) ?? building.activeRoomId)
+    ? (resolvePlayerRoomOnFloor(building,player,floorLevel) ?? building.activeRoomId)
     : null;
   const speed=1-Math.exp(-10*dt);
   let fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
@@ -496,8 +546,10 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
     piece.cutaway=cutaway;
     piece.targetAlpha=targetAlpha;
     piece.targetDarkenAlpha=targetDarken;
-    piece.currentAlpha=lerp(piece.currentAlpha,targetAlpha,speed);
-    piece.darkenAlpha=lerp(piece.darkenAlpha,targetDarken,speed);
+    const nextAlpha=lerp(piece.currentAlpha,targetAlpha,speed);
+    const nextDarken=lerp(piece.darkenAlpha,targetDarken,speed);
+    piece.currentAlpha=Math.abs(targetAlpha-nextAlpha)<=0.005?targetAlpha:nextAlpha;
+    piece.darkenAlpha=Math.abs(targetDarken-nextDarken)<=0.005?targetDarken:nextDarken;
     if(piece.type==="wall"&&cutaway) fadedWallsCount++;
     if(piece.type==="roof"&&targetAlpha===0) roofCulledCount++;
   }
@@ -511,7 +563,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   building.behindCulledPieces=behindCulledPieces;
   building.behindBuildingOccluded=Boolean(behindBuilding);
   building.behindOccludedPieceCount=occludedIds.size;
-  building.activeRoomId=activeRoomId;
+  if(floorLevel===logicFloor) building.activeRoomId=activeRoomId;
   return building;
 }
 export function getRoomVisualAlpha(piece) { return piece.currentAlpha; }

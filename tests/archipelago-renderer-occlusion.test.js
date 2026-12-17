@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createThreeStoreyVilla, updateBuildingXRay } from "../src/archipelago/world/building/MultiFloorBuilding.js";
-import { getBuildingWallCornerPosts, getVisibleBuildingWallCornerPosts } from "../src/archipelago/scene/createEngineLabScene.js";
-import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints } from "../src/archipelago/render/Canvas2DRenderer.js";
+import { createEngineLabScene, getBuildingWallCornerPosts, getVisibleBuildingWallCornerPosts } from "../src/archipelago/scene/createEngineLabScene.js";
+import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "../src/archipelago/render/Canvas2DRenderer.js";
 import { BuildingFloorCache } from "../src/archipelago/render/BuildingFloorCache.js";
 
 
@@ -250,4 +250,79 @@ test("renderer no longer exposes a global world visibility darkness mask",()=>{
   const renderer=new Canvas2DRenderer({getContext:()=>({})});
   assert.equal(typeof renderer.drawWorldVisibilityMask,"undefined",
     "World visibility must not apply a global darkness overlay; X-ray and floor layering remain independent.");
+});
+
+test("leaving exterior occlusion snaps currentAlpha cleanly back to exact 1.0",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const hiddenPlayer={x:15.5,y:8.5,floorLevel:0,wz:0,elevation:0};
+  const hidden=getPlayerBuildingOcclusion(building,hiddenPlayer);
+  for(let i=0;i<60;i++){
+    updateBuildingXRay(building,hiddenPlayer,1/60,false,{behindBuilding:hidden.occluded,occludedPieceIds:hidden.occludedPieceIds});
+  }
+  const clearPlayer={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
+  for(let i=0;i<90;i++){
+    updateBuildingXRay(building,clearPlayer,1/60,false,{behindBuilding:false,occludedPieceIds:new Set()});
+  }
+  assert.ok(building.pieces.every(piece=>piece.currentAlpha===1&&piece.darkenAlpha===0),
+    "Every building piece must settle back to exact alpha 1 and darkenAlpha 0.");
+});
+
+test("drawRoomFurniture preserves caller globalAlpha instead of forcing opaque 1.0",()=>{
+  const assignedAlpha=[];
+  const context=new Proxy({globalAlpha:0.76},{
+    get(target,key){return key in target?target[key]:(()=>{});},
+    set(target,key,value){if(key==="globalAlpha")assignedAlpha.push(value);target[key]=value;return true;}
+  });
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  renderer.drawRoomFurniture(100,100,"chest");
+  assert.equal(assignedAlpha.includes(1),false,"Furniture must preserve the dimmed/X-ray globalAlpha set by the renderer.");
+});
+
+test("Project Zomboid depth sorting places rear walls behind contents, front walls in front, and exterior front players in front of the building",()=>{
+  const scene=createEngineLabScene();
+  const bounds=scene.building.bounds;
+  const gx=bounds.minX+2,gy=bounds.minY+2;
+  const rearWall={type:"room-wall",side:"n",x:gx+.5,y:gy,pivotWorldX:gx+.5,pivotWorldY:gy+.5};
+  const furniture={type:"room-furniture",pivotWorldX:gx+.5,pivotWorldY:gy+.5};
+  const frontWall={type:"room-wall",side:"s",x:gx+.5,y:gy+1,pivotWorldX:gx+.5,pivotWorldY:gy+.5};
+  const playerBehind={type:"player",pivotWorldX:gx+.5,pivotWorldY:gy+.7};
+  const playerInFront={type:"player",pivotWorldX:gx+.5,pivotWorldY:gy+1.2};
+
+  assert.ok(getRenderEntityDepth(rearWall)<getRenderEntityDepth(furniture));
+  assert.ok(getRenderEntityDepth(furniture)<getRenderEntityDepth(frontWall));
+  assert.ok(getRenderEntityDepth(playerBehind)<getRenderEntityDepth(frontWall));
+  assert.ok(getRenderEntityDepth(playerInFront)>getRenderEntityDepth(frontWall));
+
+  assert.equal(isExteriorInFrontOfBuilding({type:"player",pivotWorldX:bounds.minX+4,pivotWorldY:bounds.maxY+.4},bounds),true);
+  assert.equal(isExteriorInFrontOfBuilding({type:"player",pivotWorldX:bounds.minX+4,pivotWorldY:bounds.minY-.5},bounds),false);
+});
+
+test("stairwell opening draws matching landing flooring without an opaque shaft plug and sorts stairs behind the player",()=>{
+  const fillStyles=[];
+  const context=new Proxy({globalAlpha:1,fillStyle:"",strokeStyle:"",lineWidth:1,font:"",textAlign:"center",textBaseline:"middle"},{
+    get(target,key){return key in target?target[key]:(()=>{});},
+    set(target,key,value){if(key==="fillStyle")fillStyles.push(value);target[key]=value;return true;}
+  });
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  renderer.drawRoomStairOpening(120,100,"N",2,2);
+  assert.equal(fillStyles.includes("#211a14"),false,"Stairwell shaft must remain open instead of painting an opaque dark plug.");
+  assert.ok(fillStyles.includes("#b3a17e"),"Roof stairwell opening must draw matching top landing flooring.");
+
+  const scene=createEngineLabScene();
+  const northStair=scene.building.stairs.find(s=>s.floorLevel===1);
+  const stairEntity=scene.buildingEntities.find(e=>e.modelPiece===northStair);
+  const landingPiece=scene.building.pieces.find(p=>p.stairId===northStair.stairId+"-landing");
+  const landingEntity=scene.buildingEntities.find(e=>e.modelPiece===landingPiece);
+  assert.equal(getRenderEntityDepth(landingEntity),-500);
+  const descendingPlayer={
+    type:"player",
+    x:northStair.stairGeometry.x,
+    y:northStair.stairGeometry.y-northStair.stairGeometry.length*0.5,
+    pivotWorldX:northStair.stairGeometry.x,
+    pivotWorldY:northStair.stairGeometry.y-northStair.stairGeometry.length*0.5,
+    onStairs:true,
+    stairId:northStair.stairId
+  };
+  assert.ok(getRenderEntityDepth(stairEntity,descendingPlayer)<getRenderEntityDepth(descendingPlayer,descendingPlayer),
+    "A North-bound staircase must sort behind the player walking on its steps.");
 });

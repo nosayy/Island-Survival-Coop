@@ -46,6 +46,41 @@ export function getPlayerBuildingOcclusion(building,player,{tileWidth=48,tileHei
   return {occluded:occludedPieceIds.size>0,occludedPieceIds};
 }
 
+export function getRenderEntityDepth(entity, player = null) {
+  if (!entity) return 0;
+  if (entity.type === "room-roof") return -1000;
+  if (entity.type === "room-stairs" && entity.modelPiece?.isLanding) return -500;
+  if (entity.type === "room-wall" || entity.type === "room-door" || entity.type === "room-railing") {
+    return (entity.x ?? entity.pivotWorldX ?? 0) + (entity.y ?? entity.pivotWorldY ?? 0);
+  }
+  if (entity.type === "room-stairs") {
+    const g = entity.stairGeometry ?? entity.modelPiece?.stairGeometry;
+    const deltas = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+    const [dx, dy] = deltas[g?.direction ?? entity.orientation ?? "E"] ?? [1, 0];
+    const len = Math.max(1, g?.length ?? 2);
+    const midX = (entity.pivotWorldX ?? entity.x ?? 0) + dx * (len * 0.5);
+    const midY = (entity.pivotWorldY ?? entity.y ?? 0) + dy * (len * 0.5);
+    let depth = midX + midY - 0.005;
+    if (player?.onStairs && entity.modelPiece?.stairId && entity.modelPiece.stairId === player.stairId) {
+      const playerDepth = (player.x ?? 0) + (player.y ?? 0) + 0.001;
+      depth = Math.min(depth, playerDepth - 0.01);
+    }
+    return depth;
+  }
+  const base = (entity.pivotWorldX ?? entity.x ?? 0) + (entity.pivotWorldY ?? entity.y ?? 0);
+  if (entity.type === "room-light") return base - 0.01;
+  if (entity.type === "player") return base + 0.001;
+  return base;
+}
+
+export function isExteriorInFrontOfBuilding(entity, buildingBounds) {
+  if (!entity || !buildingBounds || entity.modelPiece || (entity.floorLevel ?? 0) !== 0) return false;
+  const x = entity.pivotWorldX ?? entity.x ?? 0;
+  const y = entity.pivotWorldY ?? entity.y ?? 0;
+  return (x >= buildingBounds.maxX && y >= buildingBounds.minY - 1) ||
+    (y >= buildingBounds.maxY && x >= buildingBounds.minX - 1);
+}
+
 export function intersectsViewportRect(x, y, halfWidth, halfHeight, viewportWidth, viewportHeight) {
   return x + halfWidth >= 0 && x - halfWidth <= viewportWidth &&
     y + halfHeight >= 0 && y - halfHeight <= viewportHeight;
@@ -79,7 +114,7 @@ function drawIsoBox(ctx,x,y,halfW,halfH,height,colors,lineWidth=1){
   ctx.lineWidth=Math.max(.65,lineWidth*.7);
   ctx.beginPath();ctx.moveTo(nt[0],nt[1]);ctx.lineTo(et[0],et[1]);ctx.stroke();
 }
-const MATERIALS = Object.freeze({water:"#164b64",shallow:"#37aeb0",wetSand:"#9e946f",sand:"#d0b77f",grass:"#5b8955",forest:"#356b45",rock:"#777d7a"});
+const MATERIALS = Object.freeze({water:"#14465f",shallow:"#3bb3b0",wetSand:"#a8976f",sand:"#d8c088",grass:"#5d8e52",forest:"#386d46",rock:"#747c78",cliff:"#5b6260",peak:"#9da49f"});
 
 export function buildElevationFaces(
   x, baseY, tileWidth, tileHeight, elevation, eastDrop = 0, southDrop = 0, cornerElevations = null, elevationStep = 7
@@ -119,9 +154,15 @@ export class Canvas2DRenderer {
     this.lastDrawCount = 0;
     this.renderScale = 1.5;
     this.sprites = null;
+    this.assetPipeline = null;
+    this.sunShadow = { offsetX: 3.5, offsetY: 2.2, alpha: 0.24 };
   }
 
   setSpriteCache(cache) { this.sprites=cache; }
+  setAssetPipeline(pipeline) { this.assetPipeline=pipeline; }
+  setSunShadow({offsetX=3.5,offsetY=2.2,alpha=0.24}={}) {
+    this.sunShadow={offsetX,offsetY,alpha};
+  }
   setRenderScale(scale) { if(![1,1.5,2].includes(scale))throw new RangeError("Render scale must be 1x, 1.5x or 2x");this.renderScale=scale; }
   resize(cssWidth, cssHeight, dpr = this.renderScale) {
     if (![cssWidth, cssHeight, dpr].every(Number.isFinite) || cssWidth <= 0 || cssHeight <= 0 || dpr <= 0) {
@@ -184,18 +225,55 @@ export class Canvas2DRenderer {
     c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.lineTo(dx2,dy2);c.closePath();c.fillStyle=MATERIALS[material]??MATERIALS.grass;c.fill();if(material==="shallow"||material==="wetSand"){const wave=(time*.7+x*.013+baseY*.009)%1;c.strokeStyle=material==="shallow"?"rgba(194,249,239,.22)":"rgba(236,224,184,.22)";c.lineWidth=.8;c.beginPath();c.moveTo(nx+hw*.42,ny+hh*.2);c.quadraticCurveTo(nx,ny+hh*(.55+wave*.15),nx+hw*.78,ny+hh*.34);c.stroke()}if(material==="shallow"){const pulse=(time*1.1+x*.021+baseY*.017)%1;c.strokeStyle="rgba(226,255,246,"+(.18+(1-pulse)*.25)+")";c.beginPath();c.moveTo(nx-hw*.7,ny+hh*.35);c.quadraticCurveTo(nx,ny+hh*(.55+pulse*.15),nx+hw*.72,ny+hh*.38);c.stroke()}this.lastDrawCount++
   }
 
-  drawSprite(name,x,y,scale,width,height){const sprite=this.sprites?.get(name);if(sprite){const n=scale*this.zoom;this.context.drawImage(sprite,x-width*n/2,y-height*n,width*n,height*n)}this.lastDrawCount++}
+  drawSprite(name,x,y,scale=1,width=null,height=null){
+    const asset=this.assetPipeline?.get(name);
+    if(asset){
+      const n=scale*(asset.scale??1)*this.zoom;
+      const drawW=(width??asset.width)*n,drawH=(height??asset.height)*n;
+      const dx=x-drawW*(asset.anchorX??0.5),dy=y-drawH*(asset.anchorY??1);
+      if(asset.sw&&asset.sh&&(asset.sx||asset.sy||asset.atlasId)){
+        this.context.drawImage(asset.source,asset.sx,asset.sy,asset.sw,asset.sh,dx,dy,drawW,drawH);
+      }else{
+        this.context.drawImage(asset.source,dx,dy,drawW,drawH);
+      }
+      this.lastDrawCount++;
+      return;
+    }
+    const sprite=this.sprites?.get(name);
+    if(sprite){
+      const n=scale*this.zoom;
+      const w=(width??sprite.width??48)*n,h=(height??sprite.height??48)*n;
+      this.context.drawImage(sprite,x-w/2,y-h,w,h);
+      this.lastDrawCount++;
+      return;
+    }
+    if(this.assetPipeline){
+      this.assetPipeline.recordMissing(name);
+      const n=scale*this.zoom,c=this.context;
+      c.save();
+      c.fillStyle="rgba(220,90,90,.55)";c.strokeStyle="#ffd7b0";c.lineWidth=Math.max(1,n);
+      c.beginPath();c.moveTo(x,y-14*n);c.lineTo(x+8*n,y-7*n);c.lineTo(x,y);c.lineTo(x-8*n,y-7*n);c.closePath();
+      c.fill();c.stroke();c.restore();
+      this.lastDrawCount++;
+    }
+  }
   drawTree(x,y,scale=1){this.drawSprite("tree",x,y,scale,64,78)}
   drawBuilding(name,x,y,scale=1,width=64,height=56){this.drawSprite(name,x,y,scale,width,height)}
   drawPalm(x,y,scale=1){this.drawSprite("palm",x,y,scale,68,82)}
+  drawPine(x,y,scale=1){this.drawSprite("pine",x,y,scale,60,88)}
   drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,52,36)}
   drawFern(x,y,scale=1){this.drawSprite("fern",x,y,scale,42,44)}
+  drawReeds(x,y,scale=1){this.drawSprite("reeds",x,y,scale,36,46)}
+  drawDriftwood(x,y,scale=1){this.drawSprite("driftwood",x,y,scale,56,26)}
+  drawFlowers(x,y,scale=1){this.drawSprite("flowers",x,y,scale,30,24)}
   drawRock(x,y,scale=1){this.drawSprite("rock",x,y,scale,48,38)}
+  drawBoulder(x,y,scale=1){this.drawSprite("boulder",x,y,scale,66,54)}
   drawPebble(x,y,scale=1){this.drawSprite("pebble",x,y,scale,24,16)}
   drawShell(x,y,scale=1){this.drawSprite("shell",x,y,scale,22,16)}
   drawGrassTuft(x,y,scale=1){this.drawSprite("grass-tuft",x,y,scale,28,26)}
   drawRoots(x,y,scale=1){this.drawSprite("root",x,y,scale,52,24)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
+  drawAiAgent(x,y,agent){const c=this.context,n=this.zoom;c.save();c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.ellipse(x,y+2*n,9*n,4.5*n,0,0,Math.PI*2);c.fill();const color=agent.state==="chase"?"#e05656":agent.state==="patrol"?"#4ea8de":"#a8dadc";c.fillStyle=color;c.beginPath();c.arc(x,y-9*n,7*n,0,Math.PI*2);c.fill();c.strokeStyle="#1d3557";c.lineWidth=1.4*n;c.stroke();c.fillStyle="#fff";c.font="bold "+(10*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";c.fillText(agent.state==="chase"?"!":agent.type==="guard"?"G":"AI",x,y-9*n);c.restore();this.lastDrawCount++}
 
   drawShoreline(x,y,material,time=0){const c=this.context,n=this.zoom,p=(time*.8+x*.013+y*.017)%1;c.save();c.strokeStyle=material==="shallow"?"rgba(226,255,247,"+(.2+(1-p)*.35)+")":"rgba(244,231,190,.25)";c.lineWidth=Math.max(.6,n*.8);c.beginPath();c.ellipse(x,y+3*n,(8+p*8)*n,(2+p*2)*n,0,0,Math.PI*2);c.stroke();c.restore();this.lastDrawCount++}
   drawRoomFloor(x,y){
@@ -208,76 +286,127 @@ export class Canvas2DRenderer {
     c.restore();
   }
   drawRoomRoof(x,y){
-    const c=this.context,n=this.zoom,halfW=this.tileWidth*n*.5,halfH=this.tileHeight*n*.5,thickness=5*n;
+    const c=this.context,n=this.zoom,halfW=this.tileWidth*n*.5,halfH=this.tileHeight*n*.5,thickness=6*n;
     c.save();
-    // A continuous, shallow slab gives the technical-room roof real edge depth.
-    drawIsoBox(c,x,y,halfW,halfH,thickness,{
-      top:"#777064",left:"#41413c",right:"#59564e",edge:"#302f2a",
-      highlight:"rgba(238,226,199,.34)"
+    // Overhang cornice slab gives the roof volume and edge depth.
+    drawIsoBox(c,x,y,halfW*1.03,halfH*1.03,thickness,{
+      top:"#777064",left:"#41413c",right:"#59564e",edge:"#2c2b26",
+      highlight:"rgba(238,226,199,.38)"
     },Math.max(.8,n));
-    // Restrained membrane seams are clipped to the roof plane and do not alter its footprint.
+    // Clipped standing-seam metal/membrane ribbing across the roof plane.
     c.save();
     c.beginPath();
     c.moveTo(x,y-halfH-thickness);c.lineTo(x+halfW,y-thickness);
     c.lineTo(x,y+halfH-thickness);c.lineTo(x-halfW,y-thickness);c.closePath();c.clip();
-    c.strokeStyle="rgba(34,32,28,.38)";c.lineWidth=Math.max(.8*n,.6);
-    for(const offset of [-.34,0,.34]){
+    c.strokeStyle="rgba(34,32,28,.36)";c.lineWidth=Math.max(.85*n,.6);
+    for(const offset of [-.5,-.16,.16,.5]){
       const seamY=y-thickness+offset*halfH;
-      c.beginPath();c.moveTo(x-halfW*.58,seamY);c.lineTo(x+halfW*.58,seamY);c.stroke();
+      c.beginPath();c.moveTo(x-halfW*.78,seamY);c.lineTo(x+halfW*.78,seamY);c.stroke();
     }
-    c.strokeStyle="rgba(226,216,192,.16)";c.lineWidth=Math.max(.7*n,.5);
-    c.beginPath();c.moveTo(x-halfW*.42,y-thickness-halfH*.42);c.lineTo(x+halfW*.42,y-thickness+halfH*.42);c.stroke();
+    c.strokeStyle="rgba(234,224,200,.2)";c.lineWidth=Math.max(.75*n,.5);
+    c.beginPath();c.moveTo(x-halfW*.48,y-thickness-halfH*.48);c.lineTo(x+halfW*.48,y-thickness+halfH*.48);c.stroke();
     c.restore();
     c.restore();this.lastDrawCount++;
   }
   drawRoomWall(x,y,side,alpha=1,windowed=false,cutaway=false,cornerPosts=null,showWallJoints=true){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
     const floorHeight=FLOOR_HEIGHT_PX*n;
-    const edge=getRoomBoundaryEndpoints(x,y,side,hw,hh);
+    const normalized=({n:"north",e:"east",s:"south",w:"west"})[side]??side;
+    const edge=getRoomBoundaryEndpoints(x,y,normalized,hw,hh);
     const [a,b]=edge;
     const wallHeight=cutaway?Math.max(4*n,3):floorHeight;
     const topA=[a[0],a[1]-wallHeight],topB=[b[0],b[1]-wallHeight];
-    const shade=side==="north"?.82:side==="west"?.88:side==="east"?.98:1;
-    const wallColor=side==="north"?"#76543d":side==="west"?"#806047":"#96704d";
+    const shade=normalized==="north"?.85:normalized==="west"?.92:normalized==="east"?.98:1;
+    // Interior view uses warm plaster; exterior view uses weathered cedar siding.
+    const isInterior=!showWallJoints;
+    const wallColor=isInterior
+      ? (normalized==="north"?"#aba08a":normalized==="west"?"#b8ad96":"#c4b9a2")
+      : (normalized==="north"?"#76543d":normalized==="west"?"#806047":"#96704d");
+    const inwardMap={
+      north:[0,hh*.14],
+      west:[hw*.14,0],
+      east:[-hw*.14,0],
+      south:[0,-hh*.14]
+    };
+    const [capX,capY]=inwardMap[normalized]??[0,-hh*.12];
+
     c.save();
-    // Wall pieces own their cutaway opacity; the front cutaway remains solid and low.
+    // Preserve exact primary cutaway quad geometry (baseA - topA === 4 at zoom=1).
     c.globalAlpha=cutaway?1:alpha;
     c.fillStyle=wallColor;
     c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(topB[0],topB[1]);c.lineTo(topA[0],topA[1]);c.closePath();c.fill();
-    c.fillStyle="rgba(20,14,10,"+(1-shade)+")";c.fill();
-    // Subtle weathered plaster/timber courses add scale without drawing a tile grid.
-    c.save();
-    c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);
-    c.lineTo(topB[0],topB[1]);c.lineTo(topA[0],topA[1]);c.closePath();c.clip();
-    c.strokeStyle="rgba(35,24,17,.19)";c.lineWidth=Math.max(.8*n,.6);
-    for(let course=1;course<=5;course++){
-      const t=course/6;
-      const ax=a[0]+(topA[0]-a[0])*t,ay=a[1]+(topA[1]-a[1])*t;
-      const bx=b[0]+(topB[0]-b[0])*t,by=b[1]+(topB[1]-b[1])*t;
-      c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
+    if(shade<1){
+      c.fillStyle="rgba(20,14,10,"+((1-shade)*(isInterior?.5:1)).toFixed(3)+")";
+      c.fill();
     }
-    // Vertical panel joints are exterior-only; interior wall faces stay visually continuous.
-    if(showWallJoints){
-      c.strokeStyle="rgba(229,199,157,.12)";c.lineWidth=Math.max(.65*n,.5);
-      for(let seam=1;seam<=2;seam++){
-        const t=seam/3,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;
-        c.beginPath();c.moveTo(px,py);c.lineTo(px,py-wallHeight);c.stroke();
+
+    if(!cutaway){
+      c.save();
+      c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);
+      c.lineTo(topB[0],topB[1]);c.lineTo(topA[0],topA[1]);c.closePath();c.clip();
+      if(isInterior){
+        // Interior architectural wainscot dado + warm timber lower paneling.
+        const wainscotFrac=0.36;
+        const wA=[a[0],a[1]-wallHeight*wainscotFrac],wB=[b[0],b[1]-wallHeight*wainscotFrac];
+        c.fillStyle=normalized==="north"?"#624632":"#73533b";
+        c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(wB[0],wB[1]);c.lineTo(wA[0],wA[1]);c.closePath();c.fill();
+        // Subtle vertical wainscot stiles.
+        c.strokeStyle="rgba(34,22,14,.22)";c.lineWidth=Math.max(.75*n,.55);
+        for(let s=1;s<=3;s++){
+          const st=s/4,px=a[0]+(b[0]-a[0])*st,py=a[1]+(b[1]-a[1])*st;
+          c.beginPath();c.moveTo(px,py);c.lineTo(px,py-wallHeight*wainscotFrac);c.stroke();
+        }
+        // Chair rail molding + highlight edge.
+        c.strokeStyle="#422d1e";c.lineWidth=Math.max(2*n,1.2);
+        c.beginPath();c.moveTo(wA[0],wA[1]+.8*n);c.lineTo(wB[0],wB[1]+.8*n);c.stroke();
+        c.strokeStyle="#b38a5e";c.lineWidth=Math.max(1.2*n,.8);
+        c.beginPath();c.moveTo(wA[0],wA[1]);c.lineTo(wB[0],wB[1]);c.stroke();
+        // Subtle ceiling AO along upper wall edge.
+        c.strokeStyle="rgba(26,20,14,.18)";c.lineWidth=Math.max(3*n,1.6);
+        c.beginPath();c.moveTo(topA[0],topA[1]+1.2*n);c.lineTo(topB[0],topB[1]+1.2*n);c.stroke();
+      } else {
+        // Exterior weathered clapboard siding courses + exterior panel joints.
+        c.strokeStyle="rgba(35,24,17,.24)";c.lineWidth=Math.max(.85*n,.6);
+        for(let course=1;course<=7;course++){
+          const t=course/8;
+          const ax=a[0]+(topA[0]-a[0])*t,ay=a[1]+(topA[1]-a[1])*t;
+          const bx=b[0]+(topB[0]-b[0])*t,by=b[1]+(topB[1]-b[1])*t;
+          c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
+        }
+        c.strokeStyle="rgba(229,199,157,.12)";c.lineWidth=Math.max(.7*n,.5);
+        for(let seam=1;seam<=2;seam++){
+          const t=seam/3,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;
+          c.beginPath();c.moveTo(px,py);c.lineTo(px,py-wallHeight);c.stroke();
+        }
       }
+      c.restore();
     }
-    c.restore();
-    // A shallow stone/timber plinth separates the wall from the floor without changing its footprint.
+
+    // Distinct dark foundation plinth / interior skirting baseboard.
     const plinthDepth=3*n;
     c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);
     c.lineTo(b[0],b[1]+plinthDepth);c.lineTo(a[0],a[1]+plinthDepth);c.closePath();
     c.fillStyle="#3d2b20";c.fill();
-    c.strokeStyle="rgba(190,151,105,.62)";c.lineWidth=Math.max(.9*n,.65);
+    c.strokeStyle="rgba(190,151,105,.55)";c.lineWidth=Math.max(.85*n,.65);
     c.beginPath();c.moveTo(a[0],a[1]+.65*n);c.lineTo(b[0],b[1]+.65*n);c.stroke();
-    // Dark timber baseboard and a narrow, light top cap follow the exact wall edge.
-    c.strokeStyle="#493526";c.lineWidth=Math.max(2*n,1.5);c.beginPath();c.moveTo(a[0],a[1]-1*n);c.lineTo(b[0],b[1]-1*n);c.stroke();
-    if(cutaway){c.strokeStyle="#211710";c.lineWidth=Math.max(2.5*n,1.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
-    else{c.strokeStyle="rgba(225,194,151,.72)";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
-    // Corner posts are emitted only at real wall junctions. Adjacent tile-sized
-    // wall segments no longer draw two overlapping posts at every shared endpoint.
+    c.strokeStyle="#493526";c.lineWidth=Math.max(2*n,1.4);
+    c.beginPath();c.moveTo(a[0],a[1]-1*n);c.lineTo(b[0],b[1]-1*n);c.stroke();
+
+    if(cutaway){
+      // 3D isometric cutaway top cap gives sliced front walls crisp architectural thickness.
+      const capA=[topA[0]+capX,topA[1]+capY],capB=[topB[0]+capX,topB[1]+capY];
+      c.fillStyle="#c9a87d";
+      c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.lineTo(capB[0],capB[1]);c.lineTo(capA[0],capA[1]);c.closePath();c.fill();
+      c.strokeStyle="#211710";c.lineWidth=Math.max(1.8*n,1.2);
+      c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.lineTo(capB[0],capB[1]);c.lineTo(capA[0],capA[1]);c.closePath();c.stroke();
+    }else{
+      const capA=[topA[0]+capX*.7,topA[1]+capY*.7],capB=[topB[0]+capX*.7,topB[1]+capY*.7];
+      c.fillStyle=isInterior?"#9b8e77":"#8b6a4b";
+      c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.lineTo(capB[0],capB[1]);c.lineTo(capA[0],capA[1]);c.closePath();c.fill();
+      c.strokeStyle="rgba(225,194,151,.72)";c.lineWidth=Math.max(1*n,.8);
+      c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke();
+    }
+
     const postW=Math.max(4*n,3);
     const edgeX=b[0]-a[0],edgeY=b[1]-a[1],edgeLength=Math.hypot(edgeX,edgeY)||1;
     const tangent=[edgeX/edgeLength,edgeY/edgeLength],normal=[-tangent[1],tangent[0]];
@@ -297,187 +426,408 @@ export class Canvas2DRenderer {
     }
     if(windowed&&!cutaway){
       const t=.5,wx=a[0]+(b[0]-a[0])*t,wy=a[1]+(b[1]-a[1])*t;
-      const alongX=(b[0]-a[0])*.19,alongY=(b[1]-a[1])*.19;
-      const lowY=wy-wallHeight*.42,highY=wy-wallHeight*.78;
-      const pts=[[wx-alongX,lowY],[wx+alongX,lowY+alongY],[wx+alongX,highY+alongY],[wx-alongX,highY]];
-      // Recessed opening, inset glass and timber frame make the window read as part of the wall.
-      c.fillStyle="rgba(20,14,10,.72)";c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.fill();
+      const alongX=(b[0]-a[0])*.22,alongY=(b[1]-a[1])*.22;
+      const lowY=wy-wallHeight*.38,highY=wy-wallHeight*.78;
+      const pts=[[wx-alongX,lowY-alongY],[wx+alongX,lowY+alongY],[wx+alongX,highY+alongY],[wx-alongX,highY-alongY]];
+      c.fillStyle="rgba(20,14,10,.78)";c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.fill();
       const center=pts.reduce((p,v)=>[p[0]+v[0]/4,p[1]+v[1]/4],[0,0]);
-      const inset=pts.map(p=>[center[0]+(p[0]-center[0])*.78,center[1]+(p[1]-center[1])*.78]);
-      c.fillStyle="#493526";c.beginPath();c.moveTo(...inset[0]);for(let i=1;i<inset.length;i++)c.lineTo(...inset[i]);c.closePath();c.fill();
-      const glass=inset.map(p=>[center[0]+(p[0]-center[0])*.88,center[1]+(p[1]-center[1])*.88]);
-      c.fillStyle="#6fa9bd";c.beginPath();c.moveTo(...glass[0]);for(let i=1;i<glass.length;i++)c.lineTo(...glass[i]);c.closePath();c.fill();
-      c.fillStyle="rgba(224,248,255,.34)";c.beginPath();c.moveTo(glass[3][0],glass[3][1]);c.lineTo(glass[2][0],glass[2][1]);c.lineTo(center[0]+(glass[2][0]-center[0])*.38,center[1]+(glass[2][1]-center[1])*.38);c.lineTo(center[0]+(glass[3][0]-center[0])*.38,center[1]+(glass[3][1]-center[1])*.38);c.closePath();c.fill();
-      c.strokeStyle="#c59b6d";c.lineWidth=Math.max(2*n,1.2);c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.stroke();
-      c.strokeStyle="#e0c49a";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(...inset[0]);c.lineTo(...inset[1]);c.moveTo(...inset[3]);c.lineTo(...inset[2]);c.moveTo((inset[0][0]+inset[1][0])*.5,(inset[0][1]+inset[1][1])*.5);c.lineTo((inset[3][0]+inset[2][0])*.5,(inset[3][1]+inset[2][1])*.5);c.stroke();
-      c.strokeStyle="rgba(35,25,18,.9)";c.lineWidth=Math.max(1.4*n,1);c.beginPath();c.moveTo(wx,lowY);c.lineTo(wx,highY);c.stroke();
+      const inset=pts.map(p=>[center[0]+(p[0]-center[0])*.82,center[1]+(p[1]-center[1])*.82]);
+      c.fillStyle="#523a29";c.beginPath();c.moveTo(...inset[0]);for(let i=1;i<inset.length;i++)c.lineTo(...inset[i]);c.closePath();c.fill();
+      const glass=inset.map(p=>[center[0]+(p[0]-center[0])*.86,center[1]+(p[1]-center[1])*.86]);
+      c.fillStyle="#72acc0";c.beginPath();c.moveTo(...glass[0]);for(let i=1;i<glass.length;i++)c.lineTo(...glass[i]);c.closePath();c.fill();
+      // Sky highlight streak + 4-pane window mullions.
+      c.fillStyle="rgba(232,250,255,.36)";c.beginPath();
+      c.moveTo(glass[3][0],glass[3][1]);c.lineTo(glass[2][0],glass[2][1]);
+      c.lineTo(center[0]+(glass[2][0]-center[0])*.32,center[1]+(glass[2][1]-center[1])*.32);
+      c.lineTo(center[0]+(glass[3][0]-center[0])*.32,center[1]+(glass[3][1]-center[1])*.32);c.closePath();c.fill();
+      c.strokeStyle="#c9a06f";c.lineWidth=Math.max(2*n,1.2);c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.stroke();
+      const midTop=[(glass[2][0]+glass[3][0])*.5,(glass[2][1]+glass[3][1])*.5];
+      const midBot=[(glass[0][0]+glass[1][0])*.5,(glass[0][1]+glass[1][1])*.5];
+      const midL=[(glass[0][0]+glass[3][0])*.5,(glass[0][1]+glass[3][1])*.5];
+      const midR=[(glass[1][0]+glass[2][0])*.5,(glass[1][1]+glass[2][1])*.5];
+      c.strokeStyle="#4b3525";c.lineWidth=Math.max(1.4*n,.9);
+      c.beginPath();c.moveTo(...midBot);c.lineTo(...midTop);c.moveTo(...midL);c.lineTo(...midR);c.stroke();
+      // Projecting wooden windowsill ledge.
+      c.fillStyle="#b68c5e";
+      c.beginPath();c.moveTo(pts[0][0],pts[0][1]+1*n);c.lineTo(pts[1][0],pts[1][1]+1*n);
+      c.lineTo(pts[1][0],pts[1][1]+3.5*n);c.lineTo(pts[0][0],pts[0][1]+3.5*n);c.closePath();c.fill();
+      c.strokeStyle="#39281c";c.lineWidth=Math.max(.8*n,.6);c.stroke();
     }
     c.restore();this.lastDrawCount++;
   }
-  drawRoomDoor(x,y,side,isOpen=false,cutaway=false){
+  drawRoomDoor(x,y,side,isOpen=false,cutaway=false,showWallJoints=true){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,h=FLOOR_HEIGHT_PX*n;
-    const [a,b]=getRoomBoundaryEndpoints(x,y,side,hw,hh);
-    const mid=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dx=(b[0]-a[0])*.22,dy=(b[1]-a[1])*.22;
+    const normalized=({n:"north",e:"east",s:"south",w:"west"})[side]??side;
+    const [a,b]=getRoomBoundaryEndpoints(x,y,normalized,hw,hh);
+    const pt=(t,z=0)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-z];
+    const quad=(p0,p1,p2,p3,fill,stroke=null,lw=1)=>{
+      c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.closePath();
+      if(fill){c.fillStyle=fill;c.fill();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
+    };
+    const isInterior=!showWallJoints;
+    const wallTopColor=isInterior
+      ? (normalized==="north"?"#aba08a":normalized==="west"?"#b8ad96":"#c4b9a2")
+      : (normalized==="north"?"#76543d":normalized==="west"?"#806047":"#96704d");
+    const wainscotColor=normalized==="north"?"#624632":"#73533b";
+    const inwardMap={north:[0,hh*.14],west:[hw*.14,0],east:[-hw*.14,0],south:[0,-hh*.14]};
+    const [capX,capY]=inwardMap[normalized]??[0,-hh*.12];
+    const openT0=0.23,openT1=0.77;
     const doorHeight=cutaway?Math.max(4*n,3):h*.82;
-    const p0=[mid[0]-dx,mid[1]-dy],p1=[mid[0]+dx,mid[1]+dy],p2=[p1[0],p1[1]-doorHeight],p3=[p0[0],p0[1]-doorHeight];
-    c.save();if(cutaway)c.globalAlpha=1;
-    // Dark recess behind the leaf gives the doorway visible depth.
-    c.fillStyle="#211a15";c.beginPath();c.moveTo(p0[0]-4*n,p0[1]);c.lineTo(p1[0]+4*n,p1[1]);c.lineTo(p1[0]+4*n,p1[1]-doorHeight);c.lineTo(p0[0]-4*n,p0[1]-doorHeight);c.closePath();c.fill();
-    // Side jambs and lintel form a continuous timber frame around the opening.
-    const frameW=Math.max(3*n,2);
-    c.fillStyle="#493526";c.beginPath();c.moveTo(p0[0]-frameW,p0[1]);c.lineTo(p0[0]+frameW,p0[1]);c.lineTo(p0[0]+frameW,p3[1]);c.lineTo(p0[0]-frameW,p3[1]);c.closePath();c.fill();
-    c.fillStyle="#b18455";c.beginPath();c.moveTo(p1[0]-frameW,p1[1]);c.lineTo(p1[0]+frameW,p1[1]);c.lineTo(p1[0]+frameW,p2[1]);c.lineTo(p1[0]-frameW,p2[1]);c.closePath();c.fill();
-    c.fillStyle="#765236";c.fillRect(p0[0]-frameW,p3[1]-frameW*.7,(p1[0]-p0[0])+frameW*2,frameW*1.4);
-    // Door leaf is offset inside the recess; an open door swings toward one jamb.
-    if(isOpen){
-      const hinge=[p0[0],p0[1]],swing=[p0[0]+(p1[0]-p0[0])*.22,p0[1]+(p1[1]-p0[1])*.22];
-      c.fillStyle="#795438";c.beginPath();c.moveTo(...hinge);c.lineTo(...swing);c.lineTo(swing[0],swing[1]-doorHeight*.94);c.lineTo(hinge[0],hinge[1]-doorHeight*.94);c.closePath();c.fill();
-      c.strokeStyle="#c19462";c.lineWidth=Math.max(1.2*n,1);c.stroke();
-    }else{
-      c.fillStyle="#8c5c37";c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.closePath();c.fill();
-      c.strokeStyle="#c19462";c.lineWidth=Math.max(1.2*n,1);c.beginPath();c.moveTo(p3[0]+2*n,p3[1]+2*n);c.lineTo(p2[0]-2*n,p2[1]+2*n);c.stroke();
-      c.fillStyle="#d6b47e";c.beginPath();c.arc(mid[0]+dx*.58,mid[1]+dy*.58-doorHeight*.43,Math.max(1.5*n,1),0,Math.PI*2);c.fill();
+
+    c.save();
+    if(cutaway){
+      c.globalAlpha=1;
+      // Cutaway doorway: render left and right wall stubs cleanly leaving a clear doorway pass-through.
+      for(const [t0,t1] of [[0,openT0],[openT1,1]]){
+        const ba=pt(t0,0),bb=pt(t1,0),tb=pt(t1,doorHeight),ta=pt(t0,doorHeight);
+        quad(ba,bb,tb,ta,wallTopColor);
+        quad(ba,bb,pt(t1,-3*n),pt(t0,-3*n),"#3d2b20");
+        quad(ta,tb,[tb[0]+capX,tb[1]+capY],[ta[0]+capX,ta[1]+capY],"#c9a87d","#211710",Math.max(1.5*n,1));
+      }
+      // Low threshold sill marks the door opening cleanly.
+      quad(pt(openT0,0),pt(openT1,0),pt(openT1,-2*n),pt(openT0,-2*n),isOpen?"#6d5239":"#4a3525");
+      if(!isOpen){
+        quad(pt(openT0,doorHeight*.65),pt(openT1,doorHeight*.65),pt(openT1,doorHeight*1.15),pt(openT0,doorHeight*1.15),"#9e6e44","#211710",Math.max(1*n,.8));
+      }
+      c.restore();this.lastDrawCount++;return;
     }
-    if(cutaway){c.strokeStyle="#211710";c.lineWidth=Math.max(2.5*n,1.8);c.beginPath();c.moveTo(p0[0],p0[1]-doorHeight);c.lineTo(p1[0],p1[1]-doorHeight);c.stroke()}
-    // Raised threshold sits on the floor edge, not below the wall.
-    c.fillStyle="#493526";c.beginPath();c.moveTo(p0[0]-3*n,p0[1]);c.lineTo(p1[0]+3*n,p1[1]);c.lineTo(p1[0]+3*n,p1[1]+2*n);c.lineTo(p0[0]-3*n,p0[1]+2*n);c.closePath();c.fill();
+
+    // 1. Surrounding wall flanks + upper header transom above the doorway (fixes wall gaps).
+    const renderWallSegment=(t0,t1,z0,z1)=>{
+      if(isInterior){
+        const wH=h*.36;
+        if(z0<wH){
+          quad(pt(t0,z0),pt(t1,z0),pt(t1,Math.min(z1,wH)),pt(t0,Math.min(z1,wH)),wainscotColor);
+        }
+        if(z1>wH){
+          quad(pt(t0,Math.max(z0,wH)),pt(t1,Math.max(z0,wH)),pt(t1,z1),pt(t0,z1),wallTopColor);
+        }
+        if(z0<=wH&&z1>=wH){
+          c.strokeStyle="#b38a5e";c.lineWidth=Math.max(1.1*n,.7);
+          c.beginPath();c.moveTo(...pt(t0,wH));c.lineTo(...pt(t1,wH));c.stroke();
+        }
+      }else{
+        quad(pt(t0,z0),pt(t1,z0),pt(t1,z1),pt(t0,z1),wallTopColor);
+      }
+      quad(pt(t0,h),pt(t1,h),[pt(t1,h)[0]+capX*.7,pt(t1,h)[1]+capY*.7],[pt(t0,h)[0]+capX*.7,pt(t0,h)[1]+capY*.7],isInterior?"#9b8e77":"#8b6a4b");
+    };
+    renderWallSegment(0,openT0,0,h);
+    renderWallSegment(openT1,1,0,h);
+    renderWallSegment(openT0,openT1,doorHeight,h);
+    quad(pt(0,0),pt(openT0,0),pt(openT0,-3*n),pt(0,-3*n),"#3d2b20");
+    quad(pt(openT1,0),pt(1,0),pt(1,-3*n),pt(openT1,-3*n),"#3d2b20");
+
+    // 2. Isometric doorframe (left jamb, right jamb, and wall-aligned upper lintel).
+    const jambW=0.045,lintelH=3.2*n;
+    quad(pt(openT0,0),pt(openT0+jambW,0),pt(openT0+jambW,doorHeight),pt(openT0,doorHeight),"#563c29");
+    quad(pt(openT1-jambW,0),pt(openT1,0),pt(openT1,doorHeight),pt(openT1-jambW,doorHeight),"#a87c4f");
+    quad(pt(openT0,doorHeight-lintelH),pt(openT1,doorHeight-lintelH),pt(openT1,doorHeight),pt(openT0,doorHeight),"#7c5638","#3a281b",Math.max(.8*n,.6));
+    quad(pt(openT0,0),pt(openT1,0),pt(openT1,-2.2*n),pt(openT0,-2.2*n),"#493526");
+
+    // 3. Door leaf: recessed wooden paneled door when closed, swung 90Â° inward into room when open.
+    const innerT0=openT0+jambW,innerT1=openT1-jambW,leafH=doorHeight-lintelH;
+    if(isOpen){
+      const leafInward={
+        north:[-hw*.46,hh*.46],
+        south:[hw*.46,-hh*.46],
+        west:[hw*.46,hh*.46],
+        east:[-hw*.46,-hh*.46]
+      }[normalized]??[hw*.42,-hh*.42];
+      const hBase=pt(innerT0,0),sBase=[hBase[0]+leafInward[0],hBase[1]+leafInward[1]];
+      const hTop=[hBase[0],hBase[1]-leafH],sTop=[sBase[0],sBase[1]-leafH];
+      quad(hBase,sBase,sTop,hTop,"#865937","#c49a68",Math.max(1.1*n,.8));
+      // Panel inset & brass handle on opened door.
+      const midTop=[(hTop[0]+sTop[0])*.5,(hTop[1]+sTop[1])*.5];
+      c.strokeStyle="#543722";c.lineWidth=Math.max(1*n,.7);
+      c.beginPath();c.moveTo(midTop[0],midTop[1]+6*n);c.lineTo(midTop[0],(hBase[1]+sBase[1])*.5-6*n);c.stroke();
+      c.fillStyle="#e0be80";c.beginPath();c.arc(hBase[0]+leafInward[0]*.78,hBase[1]+leafInward[1]*.78-leafH*.45,Math.max(1.4*n,.9),0,Math.PI*2);c.fill();
+    }else{
+      const d0=pt(innerT0,0),d1=pt(innerT1,0),d2=pt(innerT1,leafH),d3=pt(innerT0,leafH);
+      quad(d0,d1,d2,d3,"#8c5c37","#472f1e",Math.max(.9*n,.7));
+      // Upper and lower recessed wood panels.
+      for(const [zA,zB] of [[.12,.45],[.54,.88]]){
+        const pA=pt(innerT0+.06,leafH*zA),pB=pt(innerT1-.06,leafH*zA),pC=pt(innerT1-.06,leafH*zB),pD=pt(innerT0+.06,leafH*zB);
+        quad(pA,pB,pC,pD,"#774d2d","rgba(220,178,128,.35)",Math.max(.8*n,.55));
+      }
+      const knobPt=pt(innerT1-.09,leafH*.44);
+      c.fillStyle="#dfc084";c.beginPath();c.arc(knobPt[0],knobPt[1],Math.max(1.6*n,1),0,Math.PI*2);c.fill();
+    }
     c.restore();this.lastDrawCount++;
   }
   drawRoomFurniture(x,y,type){
-    const c=this.context,n=this.zoom,scale=Math.max(.65,n);
-    c.save();c.globalAlpha=1;
-    c.fillStyle="rgba(0,0,0,.24)";c.beginPath();c.ellipse(x,y+5*n,12*n,6*n,0,0,Math.PI*2);c.fill();
-    const box=(cx,cy,w,d,h,colors)=>drawIsoBox(c,cx,cy,w*n,d*n,h*n,colors,Math.max(.7,n));
-    const timber={top:"#9a7048",left:"#60432f",right:"#795337",edge:"#3b291e",highlight:"rgba(255,226,183,.36)"};
-    const paleWood={top:"#bd9464",left:"#79563a",right:"#96704a",edge:"#493322"};
-    const fabric={top:"#b7b8a4",left:"#737b72",right:"#92988a",edge:"#454d47"};
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
+    c.save();
+    // Preserves caller globalAlpha for dimmed/X-ray rooms; casts grounded shadow ellipse.
+    c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(x,y+4.5*n,13*n,6.5*n,0,0,Math.PI*2);c.fill();
+
+    const iso=(u,v,z=0)=>[x+(u-v)*hw,y+(u+v)*hh-z*n];
+    const poly=(pts,fill,stroke=null,lw=Math.max(.75*n,.55))=>{
+      c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+      for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);
+      c.closePath();
+      if(fill){c.fillStyle=fill;c.fill();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
+    };
+    // True tile-aligned isometric box: u in [-.5,.5], v in [-.5,.5], z in px.
+    const isoBox=(u0,v0,u1,v1,z0,z1,colors)=>{
+      const e0=iso(u1,v0,z0),s0=iso(u1,v1,z0),w0=iso(u0,v1,z0);
+      const n1=iso(u0,v0,z1),e1=iso(u1,v0,z1),s1=iso(u1,v1,z1),w1=iso(u0,v1,z1);
+      const edge=colors.edge??"#342419";
+      poly([w0,s0,s1,w1],colors.left,edge);
+      poly([s0,e0,e1,s1],colors.right,edge);
+      poly([n1,e1,s1,w1],colors.top,edge);
+      if(colors.highlight!==false){
+        c.strokeStyle=colors.highlight??"rgba(255,235,199,.3)";
+        c.lineWidth=Math.max(.65*n,.5);
+        c.beginPath();c.moveTo(n1[0],n1[1]);c.lineTo(e1[0],e1[1]);c.stroke();
+      }
+    };
+
+    const timber={top:"#9c7249",left:"#62442f",right:"#7c5639",edge:"#3b291e"};
+    const paleWood={top:"#bf9767",left:"#7b573b",right:"#98724b",edge:"#493322"};
+
     if(type==="chest"){
-      box(x,y,9,5,7,timber);
-      box(x,y-7*n,9,5,2,paleWood);
-      c.strokeStyle="#d0ae79";c.lineWidth=1.2*n;c.beginPath();c.moveTo(x,y-8*n);c.lineTo(x,y-5*n);c.stroke();
-      c.fillStyle="#d2b16e";c.fillRect(x-1.2*n,y-5*n,2.4*n,2.8*n);
-      c.fillStyle="#493526";c.fillRect(x-.55*n,y-4.1*n,1.1*n,1.3*n);
+      isoBox(-.28,-.22,.28,.22,0,9,timber);
+      isoBox(-.30,-.24,.30,.24,9,12,paleWood);
+      // Iron corner straps & brass clasp.
+      for(const u of [-.22,.22]){
+        const a=iso(u,-.24,12),b=iso(u,.24,12),d=iso(u,.24,9);
+        c.strokeStyle="#4d5254";c.lineWidth=Math.max(1.4*n,.9);
+        c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.stroke();
+      }
+      const clasp=iso(0,.25,8.5);
+      c.fillStyle="#dbb770";c.fillRect(clasp[0]-1.5*n,clasp[1]-1.5*n,3*n,3.2*n);
     }else if(type==="table"){
-      for(const [dx,dy] of [[-6,-3],[6,-3],[-6,3],[6,3]])box(x+dx*n,y+dy*n,1.5,1.5,10,{top:"#9a7048",left:"#4b3525",right:"#69482f",edge:"#39291d"});
-      box(x,y-10*n,11,6,2,paleWood);
-      c.strokeStyle="rgba(61,39,23,.5)";c.lineWidth=.8*n;c.beginPath();c.moveTo(x-7*n,y-10*n);c.lineTo(x+7*n,y-10*n);c.stroke();
+      for(const [lu,lv] of [[-.32,-.26],[.24,-.26],[-.32,.18],[.24,.18]]){
+        isoBox(lu,lv,lu+.08,lv+.08,0,11,{top:"#8b623f",left:"#4b3525",right:"#69482f",edge:"#36261a"});
+      }
+      isoBox(-.36,-.30,.36,.30,11,14,paleWood);
+      // Center table runner & ceramic cup.
+      poly([iso(-.10,-.29,14.2),iso(.10,-.29,14.2),iso(.10,.29,14.2),iso(-.10,.29,14.2)],"#87493c");
+      const cup=iso(.14,.04,15.5);
+      c.fillStyle="#dfd8c8";c.beginPath();c.arc(cup[0],cup[1],2*n,0,Math.PI*2);c.fill();
+      c.strokeStyle="#543824";c.lineWidth=Math.max(.7*n,.5);c.stroke();
     }else if(type==="sofa"){
-      box(x,y,12,7,5,{top:"#53645f",left:"#354944",right:"#435952",edge:"#263631"});
-      box(x,y-7*n,12,3,9,{top:"#64766e",left:"#3c514a",right:"#50665c",edge:"#293c36"});
-      box(x-9*n,y-2*n,3,6,7,{top:"#718078",left:"#3d5048",right:"#53665d",edge:"#293c36"});
-      box(x+9*n,y-2*n,3,6,7,{top:"#718078",left:"#3d5048",right:"#53665d",edge:"#293c36"});
-      box(x-4*n,y-5*n,4,3,1,{top:"#aeb5a6",left:"#747e72",right:"#929c8c",edge:"#465147"});
-      box(x+4*n,y-5*n,4,3,1,{top:"#aeb5a6",left:"#747e72",right:"#929c8c",edge:"#465147"});
+      const fabric={top:"#5c736b",left:"#374c45",right:"#496259",edge:"#253530"};
+      const cushion={top:"#748b80",left:"#465d54",right:"#5b756b",edge:"#293b35"};
+      isoBox(-.38,-.30,.38,.28,0,5,{top:"#4d3728",left:"#332319",right:"#402d20",edge:"#241710"});
+      isoBox(-.38,-.30,.38,-.10,5,15,fabric);
+      isoBox(-.38,-.12,-.24,.28,5,11,cushion);
+      isoBox(.24,-.12,.38,.28,5,11,cushion);
+      isoBox(-.24,-.10,.0,.26,5,8.5,cushion);
+      isoBox(0,-.10,.24,.26,5,8.5,cushion);
+      // Accent throw pillow.
+      isoBox(-.23,-.10,-.08,.06,8.5,11.5,{top:"#b89e78",left:"#7a684f",right:"#9a8363",edge:"#4c3f2e"});
     }else if(type==="bed"){
-      box(x,y,11,7,5,{top:"#76583f",left:"#493629",right:"#624733",edge:"#33251c"});
-      box(x,y-6*n,10,6,2,{top:"#d0c8b3",left:"#929487",right:"#b2ad9b",edge:"#65675d"});
-      box(x,y-12*n,11,2,12,{top:"#79583c",left:"#4a3425",right:"#68482e",edge:"#332319"});
-      box(x-4*n,y-8*n,3,2,1,{top:"#e6e0d0",left:"#aaa797",right:"#c9c4b5",edge:"#777467"});
-      box(x+4*n,y-8*n,3,2,1,{top:"#e6e0d0",left:"#aaa797",right:"#c9c4b5",edge:"#777467"});
+      const oak={top:"#886240",left:"#513a29",right:"#6b4c35",edge:"#332418"};
+      const sheet={top:"#dad3c0",left:"#979688",right:"#b8b3a2",edge:"#636358"};
+      const blanket={top:"#556f73",left:"#364d52",right:"#466065",edge:"#26383b"};
+      isoBox(-.36,-.40,.36,.40,0,5,oak);
+      isoBox(-.36,-.40,.36,-.32,5,18,oak);
+      isoBox(-.32,-.32,.32,.36,5,8.5,sheet);
+      isoBox(-.32,-.04,.32,.36,6,9.2,blanket);
+      // Two angled isometric pillows against the headboard.
+      isoBox(-.27,-.28,-.03,-.12,8.5,10.5,{top:"#eee8d8",left:"#b4b0a2",right:"#d2cdc0",edge:"#7a776a"});
+      isoBox(.03,-.28,.27,-.12,8.5,10.5,{top:"#eee8d8",left:"#b4b0a2",right:"#d2cdc0",edge:"#7a776a"});
+      isoBox(-.36,.34,.36,.40,5,10,oak);
     }else if(type==="wardrobe"){
-      box(x,y,9,6,19,{top:"#9b744e",left:"#5c422e",right:"#785639",edge:"#38291f"});
-      c.strokeStyle="#3d2b1f";c.lineWidth=1*n;c.beginPath();c.moveTo(x,y-18*n);c.lineTo(x,y-1*n);c.stroke();
-      c.strokeStyle="#c6a071";c.lineWidth=.8*n;c.beginPath();c.moveTo(x-4*n,y-16*n);c.lineTo(x-4*n,y-3*n);c.moveTo(x+4*n,y-16*n);c.lineTo(x+4*n,y-3*n);c.stroke();
-      c.fillStyle="#d5b77f";c.beginPath();c.arc(x-1.4*n,y-9*n,1*n,0,Math.PI*2);c.arc(x+1.4*n,y-9*n,1*n,0,Math.PI*2);c.fill();
+      isoBox(-.32,-.24,.32,.24,0,22,timber);
+      isoBox(-.34,-.26,.34,.26,22,24.5,paleWood);
+      // Front double-door seam & carved beveled panels.
+      const midTop=iso(0,.245,21),midBot=iso(0,.245,2);
+      c.strokeStyle="#3b291e";c.lineWidth=Math.max(1*n,.7);
+      c.beginPath();c.moveTo(...midTop);c.lineTo(...midBot);c.stroke();
+      for(const [uA,uB] of [[-.26,-.04],[.04,.26]]){
+        poly([iso(uA,.243,4),iso(uB,.243,4),iso(uB,.243,19.5),iso(uA,.243,19.5)],null,"rgba(220,182,130,.38)",Math.max(.8*n,.55));
+      }
+      for(const u of [-.05,.05]){
+        const k=iso(u,.248,12);
+        c.fillStyle="#dfc084";c.beginPath();c.arc(k[0],k[1],1.1*n,0,Math.PI*2);c.fill();
+      }
     }else if(type==="generator"){
-      box(x,y,9,6,12,{top:"#738080",left:"#3f5052",right:"#586b6c",edge:"#263538",highlight:"rgba(224,246,238,.35)"});
-      c.fillStyle="#24383b";c.fillRect(x-5*n,y-15*n,6*n,5*n);
-      c.strokeStyle="#aab9ae";c.lineWidth=.8*n;
-      for(let vent=0;vent<4;vent++){c.beginPath();c.moveTo(x-4*n,y-(14-vent)*n);c.lineTo(x-.5*n,y-(14-vent)*n);c.stroke();}
-      c.fillStyle="#d8b86d";c.fillRect(x+2*n,y-14*n,2*n,2*n);
-      c.fillStyle="#b94e3d";c.beginPath();c.arc(x+3*n,y-13*n,.7*n,0,Math.PI*2);c.fill();
+      const steel={top:"#7c8a89",left:"#425254",right:"#5b6e70",edge:"#243336"};
+      const cage={top:"#c9933b",left:"#8a5f22",right:"#a8762c",edge:"#4c3312"};
+      isoBox(-.34,-.26,.34,.26,0,2,cage);
+      isoBox(-.30,-.22,.30,.22,2,14,steel);
+      // Top red/amber fuel tank + exhaust muffler.
+      isoBox(-.24,-.16,.14,.14,14,17.5,{top:"#b84e3d",left:"#732f25",right:"#943e31",edge:"#451b15"});
+      isoBox(.16,-.14,.28,.02,14,18,{top:"#636b6c",left:"#373d3e",right:"#4c5455",edge:"#202526"});
+      // Side louvre vents & green running LED.
+      c.strokeStyle="#b4c4b8";c.lineWidth=Math.max(.85*n,.6);
+      for(let v=0;v<4;v++){
+        const a=iso(-.24,.225,5+v*2),b=iso(-.02,.225,5+v*2);
+        c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
+      }
+      const gauge=iso(.16,.225,10);
+      c.fillStyle="#212d2f";c.fillRect(gauge[0]-2.2*n,gauge[1]-2.2*n,4.4*n,4.4*n);
+      c.fillStyle="#66e38f";c.beginPath();c.arc(gauge[0],gauge[1],1.1*n,0,Math.PI*2);c.fill();
     }else{
-      box(x,y,8,5,8,timber);
+      isoBox(-.28,-.22,.28,.22,0,9,timber);
     }
     c.restore();this.lastDrawCount++;
   }
   drawRoomStairs(x,y,direction="E",indicator="up",length=2){
-    const c=this.context,n=this.zoom,hw=this.tileWidth*.5,hh=this.tileHeight*.5;
-    const vectors={N:[hw,-hh],E:[hw,hh],S:[-hw,hh],W:[-hw,-hh]};
-    const [vx,vy]=vectors[direction]??vectors.E;
-    const magnitude=Math.hypot(vx,vy)||1,sideX=(-vy/magnitude)*8,sideY=(vx/magnitude)*8;
-    // The opening is the upper endpoint; the connected flight descends from it
-    // along the direction vector into the lower room and ends on the floor.
-    const totalX=vx*Math.max(1,length),totalY=vy*Math.max(1,length);
-    const steps=Math.max(6,Math.round(Math.max(1,length)*4)),stepHeight=FLOOR_HEIGHT_PX/steps;
-    const point=(t,side,z)=>[x+(totalX*t+sideX*side)*n,y+(totalY*t+sideY*side-z)*n];
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
+    const deltas={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+    const [dx,dy]=deltas[direction]??deltas.E;
+    const len=Math.max(1,length),steps=Math.max(8,Math.round(len*5)),stepHeight=FLOOR_HEIGHT_PX/steps;
+    const sideHalf=0.38;
+    const point=(t,side,z)=>{
+      const uAlong=t*len,uPerp=side*sideHalf;
+      const wx=dx*uAlong+dy*uPerp,wy=dy*uAlong-dx*uPerp;
+      return [x+(wx-wy)*hw,y+(wx+wy)*hh-z*n];
+    };
+    const poly=(pts,fill,stroke=null,lw=Math.max(.9*n,.65))=>{
+      c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();
+      if(fill){c.fillStyle=fill;c.fill();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
+    };
+
     c.save();c.lineJoin="round";c.lineCap="round";
-    // Continuous side cheeks turn the individual treads into one solid ramp.
-    for(const side of [-1,1]){
-      c.beginPath();c.moveTo(...point(0,side,FLOOR_HEIGHT_PX));
-      for(let i=0;i<steps;i++)c.lineTo(...point((i+1)/steps,side,FLOOR_HEIGHT_PX-(i+1)*stepHeight));
-      c.lineTo(...point(1,side,0));c.lineTo(...point(0,side,0));c.closePath();
-      c.fillStyle=side<0?"#493426":"#5a402d";c.fill();
-      c.strokeStyle="#2e2119";c.lineWidth=Math.max(1.2*n,1);c.stroke();
+    // 1. Solid enclosed under-stair carriage & recessed wood paneling.
+    poly([point(0,-1,0),point(1,-1,0),point(1,1,0),point(0,1,0)],"#35261c");
+    const sideOrder=(dy-dx)>=0?[-1,1]:[1,-1];
+    for(const side of sideOrder){
+      const cheek=[point(0,side,FLOOR_HEIGHT_PX)];
+      for(let i=0;i<steps;i++)cheek.push(point((i+1)/steps,side,FLOOR_HEIGHT_PX-(i+1)*stepHeight));
+      cheek.push(point(1,side,0),point(0,side,0));
+      poly(cheek,side<0?"#4a3426":"#5d422f","#2d1f16",Math.max(1.1*n,.8));
+      // Decorative diagonal carriage brace under the stringer.
+      c.strokeStyle="rgba(220,185,136,.24)";c.lineWidth=Math.max(1*n,.7);
+      c.beginPath();c.moveTo(...point(0.08,side,FLOOR_HEIGHT_PX*.82));c.lineTo(...point(0.92,side,FLOOR_HEIGHT_PX*.08));c.stroke();
     }
-    // Closed underside: no floating, disconnected stair blocks.
-    c.beginPath();c.moveTo(...point(0,-1,0));c.lineTo(...point(1,-1,0));
-    c.lineTo(...point(1,1,0));c.lineTo(...point(0,1,0));c.closePath();
-    c.fillStyle="#39291e";c.fill();
+
+    // 2. Stepped wooden risers + nosing-highlighted treads.
     for(let i=0;i<steps;i++){
-      const t0=i/steps,t1=(i+1)/steps,z=FLOOR_HEIGHT_PX-(i+1)*stepHeight;
+      const t0=i/steps,t1=(i+1)/steps,z=FLOOR_HEIGHT_PX-(i+1)*stepHeight,lower=z+stepHeight;
       const a=point(t0,-1,z),b=point(t1,-1,z),d=point(t1,1,z),e=point(t0,1,z);
-      const lower=z+stepHeight;
-      c.beginPath();c.moveTo(...point(t1,-1,lower));c.lineTo(...point(t1,1,lower));
-      c.lineTo(...d);c.lineTo(...b);c.closePath();
-      c.fillStyle=i%2===0?"#65452f":"#765239";c.fill();
-      c.strokeStyle="#39291e";c.lineWidth=Math.max(.9*n,1);c.stroke();
-      c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.lineTo(...e);c.closePath();
-      c.fillStyle=i%2===0?"#b18a5c":"#c29a68";c.fill();
-      c.strokeStyle="#e0c397";c.lineWidth=Math.max(1*n,1);c.stroke();
-      c.beginPath();c.moveTo(...b);c.lineTo(...d);
-      c.strokeStyle="rgba(245,220,177,.9)";c.lineWidth=Math.max(1.4*n,1);c.stroke();
+      poly([point(t0,-1,lower),point(t0,1,lower),e,a],i%2===0?"#63442e":"#724f36","#39291e",Math.max(.8*n,.6));
+      poly([a,b,d,e],i%2===0?"#b89162":"#c69e6d","#3c2a1d",Math.max(.85*n,.65));
+      c.strokeStyle="rgba(247,225,186,.88)";c.lineWidth=Math.max(1.3*n,.85);
+      c.beginPath();c.moveTo(...b);c.lineTo(...d);c.stroke();
     }
-    // Timber handrails follow the stair incline; posts are part of the visual pass only.
-    for(const side of [-1,1]){
+
+    // 3. Turned timber newel posts & continuous sloped handrails aligned to the tile flight.
+    for(const side of sideOrder){
       const railPoints=[];
       for(let post=0;post<=4;post++){
         const t=post/4,rampZ=FLOOR_HEIGHT_PX*(1-t);
-        const base=point(t,side,rampZ),top=point(t,side,rampZ+10);
+        const base=point(t,side,rampZ),top=point(t,side,rampZ+11);
         railPoints.push(top);
-        c.strokeStyle="#39291e";c.lineWidth=Math.max(2.6*n,1.8);
+        c.strokeStyle="#39291e";c.lineWidth=Math.max(2.5*n,1.6);
         c.beginPath();c.moveTo(...base);c.lineTo(...top);c.stroke();
-        c.strokeStyle="#b58a5b";c.lineWidth=Math.max(1.1*n,.8);
-        c.beginPath();c.moveTo(top[0]-.5*n,top[1]);c.lineTo(top[0]+.5*n,top[1]);c.stroke();
+        c.strokeStyle="#b88d5d";c.lineWidth=Math.max(1*n,.7);
+        c.beginPath();c.moveTo(base[0]-.4*n,base[1]);c.lineTo(top[0]-.4*n,top[1]);c.stroke();
       }
-      c.strokeStyle="#39291e";c.lineWidth=Math.max(3.2*n,2.2);
+      c.strokeStyle="#39291e";c.lineWidth=Math.max(3.2*n,2);
       c.beginPath();c.moveTo(...railPoints[0]);for(let i=1;i<railPoints.length;i++)c.lineTo(...railPoints[i]);c.stroke();
-      c.strokeStyle="#c49a68";c.lineWidth=Math.max(1.25*n,.9);
+      c.strokeStyle="#cc9f6b";c.lineWidth=Math.max(1.35*n,.9);
       c.beginPath();c.moveTo(...railPoints[0]);for(let i=1;i<railPoints.length;i++)c.lineTo(...railPoints[i]);c.stroke();
     }
-    const arrowX=x+totalX*n,arrowY=y+totalY*n-7*n;
-    c.font="bold "+(15*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
-    c.lineWidth=Math.max(2*n,1.4);c.strokeStyle="#332419";c.fillStyle="#fff0c8";
-    c.strokeText(indicator==="up"?"↑":"↓",arrowX,arrowY);c.fillText(indicator==="up"?"↑":"↓",arrowX,arrowY);
+
+    const arrowPt=point(0.95,0,0);
+    c.font="bold "+(14*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
+    c.lineWidth=Math.max(2*n,1.3);c.strokeStyle="#332419";c.fillStyle="#fff0c8";
+    c.strokeText(indicator==="up"?"â":"â",arrowPt[0],arrowPt[1]-7*n);
+    c.fillText(indicator==="up"?"â":"â",arrowPt[0],arrowPt[1]-7*n);
     c.restore();this.lastDrawCount++;
   }
-  drawRoomStairOpening(x,y,direction="E"){
-    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.43,hh=this.tileHeight*n*.43;
-    const vectors={N:[1,-.5],E:[1,.5],S:[-1,.5],W:[-1,-.5]};
-    const [dx,dy]=vectors[direction]??vectors.E,mag=Math.hypot(dx,dy)||1;
-    const ux=dx/mag,uy=dy/mag,px=-uy,py=ux;
-    c.save();c.lineJoin="round";
-    // Recess stays entirely inside the floorCutout; no geometry rises above roof level.
-    c.beginPath();c.moveTo(x,y-hh);c.lineTo(x+hw,y);c.lineTo(x,y+hh);c.lineTo(x-hw,y);c.closePath();
-    c.fillStyle="#211a14";c.fill();c.strokeStyle="#8d704f";c.lineWidth=Math.max(2*n,1.2);c.stroke();
-    c.beginPath();c.moveTo(x-hw*.62,y);c.lineTo(x,y-hh*.62);c.lineTo(x+hw*.62,y);c.lineTo(x,y+hh*.62);c.closePath();
-    c.fillStyle="#493526";c.fill();c.strokeStyle="#17110d";c.lineWidth=Math.max(1*n,1);c.stroke();
-    for(let i=0;i<3;i++){
-      const offset=(i-1)*5*n,cx=x+ux*offset+px*2*n,cy=y+uy*offset+py*2*n+i*1.6*n;
-      c.beginPath();c.moveTo(cx-px*6*n,cy-py*6*n);c.lineTo(cx+px*6*n,cy+py*6*n);
-      c.strokeStyle="#c29a68";c.lineWidth=Math.max(2*n,1.2);c.stroke();
+  drawRoomStairOpening(x,y,direction="E",length=2,floorLevel=1){
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
+    const deltas={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+    const [dx,dy]=deltas[direction]??deltas.E;
+    const isoPt=(uAlong,uPerp,z=0)=>{
+      const wx=dx*uAlong+dy*uPerp,wy=dy*uAlong-dx*uPerp;
+      return [x+(wx-wy)*hw,y+(wx+wy)*hh-z*n];
+    };
+    const fillPoly=(pts,fill,stroke=null,lw=1)=>{
+      c.beginPath();c.moveTo(...pts[0]);
+      for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);
+      c.closePath();
+      if(fill){c.fillStyle=fill;c.fill();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
+    };
+    const floorColor=floorLevel>=2?"#b3a17e":"#9c8668";
+    const cutStart=-0.08,cutEnd=0.46,sideHalf=0.38;
+    const rearSide=(dy-dx)>=0?-sideHalf:sideHalf;
+
+    c.save();c.lineJoin="round";c.lineCap="round";
+    // 1. Upper landing strip and side floor margins frame the 1-tile cutout seamlessly.
+    fillPoly([isoPt(-0.5,-0.5),isoPt(cutStart,-0.5),isoPt(cutStart,0.5),isoPt(-0.5,0.5)],floorColor);
+    fillPoly([isoPt(cutStart,-0.5),isoPt(0.5,-0.5),isoPt(0.5,-sideHalf),isoPt(cutStart,-sideHalf)],floorColor);
+    fillPoly([isoPt(cutStart,sideHalf),isoPt(0.5,sideHalf),isoPt(0.5,0.5),isoPt(cutStart,0.5)],floorColor);
+    fillPoly([isoPt(cutEnd,-sideHalf),isoPt(0.5,-sideHalf),isoPt(0.5,sideHalf),isoPt(cutEnd,sideHalf)],floorColor);
+    c.strokeStyle="rgba(36,24,15,.22)";c.lineWidth=Math.max(.8*n,.6);
+    for(const seam of [-0.28,0,0.28]){
+      const sa=isoPt(-0.48,seam),sb=isoPt(cutStart-0.02,seam);
+      c.beginPath();c.moveTo(...sa);c.lineTo(...sb);c.stroke();
     }
-    c.font="bold "+(12*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
+
+    // 2. Clip the recessed descending flight cleanly inside the 1-tile stairwell bay.
+    c.save();
+    const bay=[isoPt(cutStart,-sideHalf),isoPt(cutEnd,-sideHalf),isoPt(cutEnd,sideHalf),isoPt(cutStart,sideHalf)];
+    c.beginPath();c.moveTo(...bay[0]);for(let i=1;i<bay.length;i++)c.lineTo(...bay[i]);c.closePath();
+    c.fillStyle="#291d14";c.fill();
+    c.clip();
+
+    const slabDepth=20;
+    fillPoly([isoPt(cutStart,-sideHalf,0),isoPt(cutStart,sideHalf,0),isoPt(cutStart,sideHalf,-slabDepth),isoPt(cutStart,-sideHalf,-slabDepth)],"#4b3525","#261a12",Math.max(.8*n,.6));
+    fillPoly([isoPt(cutStart,rearSide,0),isoPt(cutEnd,rearSide,0),isoPt(cutEnd,rearSide,-slabDepth),isoPt(cutStart,rearSide,-slabDepth)],"#3b2a1e","#261a12",Math.max(.8*n,.6));
+
+    const treads=4,stepLen=(cutEnd-cutStart)/treads,dropPerStep=4.4;
+    for(let i=0;i<treads;i++){
+      const u0=cutStart+i*stepLen,u1=u0+stepLen;
+      const topZ=-(i+1)*dropPerStep,prevZ=-i*dropPerStep;
+      fillPoly([isoPt(u0,-sideHalf,prevZ),isoPt(u0,sideHalf,prevZ),isoPt(u0,sideHalf,topZ),isoPt(u0,-sideHalf,topZ)],i%2===0?"#5d402c":"#6b4b34","#2c1e15",Math.max(.7*n,.6));
+      fillPoly([isoPt(u0,-sideHalf,topZ),isoPt(u1,-sideHalf,topZ),isoPt(u1,sideHalf,topZ),isoPt(u0,sideHalf,topZ)],i===0?"#c29b6a":i===1?"#a68055":i===2?"#866542":"#684e34","#e3c396",Math.max(.7*n,.6));
+    }
+    c.restore();
+
+    // 3. Flush threshold lip + 3D timber stairwell curb framing the cutout cleanly.
+    const tA=isoPt(cutStart,-sideHalf,0),tB=isoPt(cutStart,sideHalf,0);
+    c.strokeStyle="#493526";c.lineWidth=Math.max(2*n,1.2);
+    c.beginPath();c.moveTo(...tA);c.lineTo(...tB);c.stroke();
+    c.strokeStyle="#dfc192";c.lineWidth=Math.max(.9*n,.65);
+    c.beginPath();c.moveTo(tA[0],tA[1]-.5*n);c.lineTo(tB[0],tB[1]-.5*n);c.stroke();
+    for(const [aAlong,aPerp,bAlong,bPerp] of [
+      [cutStart,-sideHalf,cutEnd,-sideHalf],
+      [cutStart,sideHalf,cutEnd,sideHalf],
+      [cutEnd,-sideHalf,cutEnd,sideHalf]
+    ]){
+      const p0=isoPt(aAlong,aPerp,2.2),p1=isoPt(bAlong,bPerp,2.2);
+      c.strokeStyle="#39291e";c.lineWidth=Math.max(2.6*n,1.5);
+      c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.stroke();
+      c.strokeStyle="#c99f6c";c.lineWidth=Math.max(1.1*n,.7);
+      c.beginPath();c.moveTo(p0[0],p0[1]-.4*n);c.lineTo(p1[0],p1[1]-.4*n);c.stroke();
+    }
+
+    const ind=isoPt(-0.29,0,0);
+    c.font="bold "+(10.5*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
     c.fillStyle="#fff0c8";c.strokeStyle="#302117";c.lineWidth=Math.max(2*n,1);
-    c.strokeText("↓",x,y+1*n);c.fillText("↓",x,y+1*n);
+    c.strokeText("â",ind[0],ind[1]);c.fillText("â",ind[0],ind[1]);
     c.restore();this.lastDrawCount++;
   }
   drawRoomRailing(x,y,side="north",cutaway=false){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,[a,b]=getRoomBoundaryEndpoints(x,y,side,hw,hh);
-    const railHeight=(cutaway?3:13)*n,topA=[a[0],a[1]-railHeight],topB=[b[0],b[1]-railHeight];
-    c.save();c.strokeStyle="#d7d1bc";c.lineWidth=Math.max(1.25*n,1);c.lineCap="round";c.lineJoin="round";
+    const railHeight=(cutaway?3.5:13.5)*n,topA=[a[0],a[1]-railHeight],topB=[b[0],b[1]-railHeight];
+    c.save();c.lineCap="round";c.lineJoin="round";
+    // Base coping curb + vertical balusters + mid-rail + beveled top handrail.
+    c.strokeStyle="#5c564a";c.lineWidth=Math.max(2.2*n,1.2);
+    c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
+    c.strokeStyle="#433e34";c.lineWidth=Math.max(1.6*n,1);
+    for(let i=0;i<=4;i++){
+      const t=i/4,bx=a[0]+(b[0]-a[0])*t,by=a[1]+(b[1]-a[1])*t;
+      c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by-railHeight);c.stroke();
+    }
+    if(!cutaway){
+      c.strokeStyle="#8b8473";c.lineWidth=Math.max(1.1*n,.75);
+      c.beginPath();c.moveTo(a[0],a[1]-railHeight*.52);c.lineTo(b[0],b[1]-railHeight*.52);c.stroke();
+    }
+    c.strokeStyle="#3d362c";c.lineWidth=Math.max(2.6*n,1.5);
     c.beginPath();c.moveTo(...topA);c.lineTo(...topB);c.stroke();
-    for(let i=0;i<=2;i++){const t=i/2,bx=a[0]+(b[0]-a[0])*t,by=a[1]+(b[1]-a[1])*t;c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by-railHeight);c.stroke();}
+    c.strokeStyle="#e0d8c0";c.lineWidth=Math.max(1.2*n,.8);
+    c.beginPath();c.moveTo(topA[0],topA[1]-.4*n);c.lineTo(topB[0],topB[1]-.4*n);c.stroke();
     c.restore();this.lastDrawCount++;
   }
   drawRoomLight(x,y,radius=3,intensity=.5){
@@ -508,10 +858,13 @@ export class Canvas2DRenderer {
       [-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]
     ];
     const [faceX,faceY] = facingVectors[((facingIndex%8)+8)%8];
-    ctx.fillStyle = "rgba(0,0,0,.25)";
-    ctx.beginPath();
-    ctx.ellipse(x, y + 2 * size, 6 * size, 3 * size, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const sun=this.sunShadow??{offsetX:3.5,offsetY:2.2,alpha:0.25};
+    if(sun.alpha>0.01){
+      ctx.fillStyle = "rgba(10,14,18," + sun.alpha.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.ellipse(x + sun.offsetX * size, y + sun.offsetY * size, 6.2 * size, 3.1 * size, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (terrain === "shallow") { const pulse=(rippleTime*2.4)%1;ctx.strokeStyle="rgba(160,245,245,.75)";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+size,(8+pulse*8)*size,(3+pulse*3)*size,0,0,Math.PI*2);ctx.stroke(); }
     ctx.fillStyle = "#d8e1e4";
     ctx.beginPath();

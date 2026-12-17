@@ -36,3 +36,18 @@ export function worldToTile(x,y) {
   if(!Number.isFinite(x)||!Number.isFinite(y)) throw new TypeError("World coordinates must be finite");
   return {x:Math.round(x),y:Math.round(y)};
 }
+export function pickElevatedWorld(sx,sy,options={},getElevation=null,iterations=5) {
+  const base=typeof options==="number"?{wz:options}:(options??{});
+  let elevation=base.elevation??0;
+  let picked=screenToWorld(sx,sy,{...base,elevation});
+  if(typeof getElevation==="function") {
+    for(let i=0;i<iterations;i++) {
+      const nextElev=getElevation(picked.x,picked.y);
+      const resolved=Number.isFinite(nextElev)?nextElev:0;
+      if(Math.abs(resolved-elevation)<1e-4) break;
+      elevation=resolved;
+      picked=screenToWorld(sx,sy,{...base,elevation});
+    }
+  }
+  return {x:picked.x,y:picked.y,tileX:Math.floor(picked.x),tileY:Math.floor(picked.y),elevation};
+}

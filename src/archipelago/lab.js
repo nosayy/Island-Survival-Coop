@@ -1,21 +1,26 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { screenToWorldMovement } from "./entities/playerMovement.js";
-import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion } from "./render/Canvas2DRenderer.js";
+import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js";
 import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js";
 import { SpriteCache } from "./engine/spriteCache.js";
+import { AssetPipeline } from "./engine/AssetPipeline.js";
 import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
+import { LightingLayer, getDaylightState, collectSceneLights, normalizeTimeOfDay } from "./render/LightingSystem.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
+import { EventBus } from "./core/EventBus.js";
+import { GameLoop } from "./core/GameLoop.js";
 import {
   updatePlayerVerticalTraversal, updateBuildingXRay, toggleBuildingDoor,
-  getFloorTile
+  canCloseBuildingDoor, getFloorTile, getBuildingEdgeProperties, getVisualFloorLevel
 } from "./world/building/MultiFloorBuilding.js";
 
 const canvas = document.querySelector("#lab");
 const stats = document.querySelector("#stats");
 const debugButton = document.querySelector("#debug-toggle");
 const followButton = document.querySelector("#follow-toggle");
+const timeModeButton = document.querySelector("#time-mode");
 const copyReportButton=document.querySelector("#copy-report");
 const copyStatus=document.querySelector("#copy-status");
 const panel=document.querySelector("#panel");
@@ -24,33 +29,56 @@ const panelToggleButton=document.querySelector("#panel-toggle");
 const moveStick=document.querySelector("#move-stick");
 const moveKnob=document.querySelector("#move-knob");
 const renderer = new Canvas2DRenderer(canvas);
-renderer.setSpriteCache(new SpriteCache());
+const spriteCache = new SpriteCache();
+const assetPipeline = new AssetPipeline();
+assetPipeline.mountSpriteCache(spriteCache);
+renderer.setSpriteCache(spriteCache);
+renderer.setAssetPipeline(assetPipeline);
 const scene = createEngineLabScene();
-const terrainCache = new TerrainChunkCache(scene,{tileWidth:renderer.tileWidth,tileHeight:renderer.tileHeight,elevationStep:renderer.elevationStep});
+const terrainCache = new TerrainChunkCache(scene,{tileWidth:renderer.tileWidth,tileHeight:renderer.tileHeight,elevationStep:renderer.elevationStep,lazy:true,maxEntries:24});
+const lightingLayer = new LightingLayer({ scale: 0.25 });
 const camera = new Camera2D({
   x: 0, y: (scene.island.width + scene.island.height) * 6,
   zoom: 0.82, minZoom: 0.5, maxZoom: 2,
   tileWidth: renderer.tileWidth, tileHeight: renderer.tileHeight,
-  elevationStep: renderer.elevationStep
+  elevationStep: renderer.elevationStep,
+  bounds: { minX: -4, minY: -4, maxX: scene.island.width + 4, maxY: scene.island.height + 4 }
 });
 
-let frameHandle = 0;
+const TIME_PRESETS = [
+  { id: "day", label: "Deň", hours: 13.5 },
+  { id: "dusk", label: "Súmrak", hours: 18.75 },
+  { id: "night", label: "Noc", hours: 23.25 },
+  { id: "dawn", label: "Úsvit", hours: 6.25 },
+  { id: "auto", label: "Auto cyklus", hours: null }
+];
+let timePresetIndex = 0;
+let worldTimeHours = TIME_PRESETS[0].hours;
+let lastLightingInfo = { phase: "day", activeLights: 0, ambientAlpha: 0 };
+
 let dirty = true;
 let debugEnabled = false;
 let followEnabled = false;
 let buildingTestScenario = "inside";
 let fps = 0;
 let fpsLastFrameTime = 0;
-let lastFrameTime = 0;
+let lastRenderTimestamp = 0;
+let stepsThisFrame = 0;
+let updateStartMs = 0;
 const fixedStepClock = new FixedStepClock({ stepSeconds: 1 / 60, maxFrameSeconds: 0.25, maxStepsPerFrame: 5 });
+const eventBus = new EventBus();
 let lastDrawMs = 0;
 let lastUpdateMs = 0;
 let renderScale = 1.5;
 let inputX = 0, inputY = 0;
 const collisionCandidates = [];
 const visibleChunks = [];
+const floorQueue = [];
+const exteriorFrontQueue = [];
+const roofQueue = [];
 const visibleBounds = {}, cullBounds = {}, screenPoint = {}, centerWorld = {}, pointerWorld = {};
 const sortRenderables = (a,b)=>a.sortDepth-b.sortDepth;
+const sortByEntityDepth = (a,b)=>getRenderEntityDepth(a,scene.player)-getRenderEntityDepth(b,scene.player)||((a.pivotWorldX??a.x)-(b.pivotWorldX??b.x));
 let visibleTileCount = 0;
 let visibleEntityCount = 0;
 let visibleChunkCount = 0;
@@ -64,10 +92,14 @@ function getCurrentBuildingOcclusion() {
   return getPlayerBuildingOcclusion(scene.building,scene.player,{tileWidth:renderer.tileWidth,tileHeight:renderer.tileHeight,elevationStep:renderer.elevationStep});
 }
 
+function getElevationAtWorld(wx, wy) {
+  return scene.island.getTile(Math.round(wx), Math.round(wy))?.elevation ?? 0;
+}
+
 function buildDiagnosticReport(){
   const center=camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
   let pointerTile="not available";
-  if(lastPointer){const p=camera.screenToWorldInto(pointerWorld,lastPointer.x,lastPointer.y);const first=scene.island.getTile(Math.round(p.x),Math.round(p.y));camera.screenToWorldInto(pointerWorld,lastPointer.x,lastPointer.y,first?.elevation??0);pointerTile="["+Math.round(pointerWorld.x)+", "+Math.round(pointerWorld.y)+"]"}
+  if(lastPointer){const picked=camera.pickWorldAt(lastPointer.x,lastPointer.y,getElevationAtWorld);pointerTile="["+Math.round(picked.x)+", "+Math.round(picked.y)+"]"}
   const playerTile=scene.island.getTile(scene.player.x,scene.player.y);
   const memory=performance.memory?{usedJSHeapMB:(performance.memory.usedJSHeapSize/1048576).toFixed(1),totalJSHeapMB:(performance.memory.totalJSHeapSize/1048576).toFixed(1),heapLimitMB:(performance.memory.jsHeapSizeLimit/1048576).toFixed(1)}:"not exposed by this browser";
   const report={
@@ -77,8 +109,10 @@ function buildDiagnosticReport(){
     device:{viewportCSS:{width:window.innerWidth,height:window.innerHeight},screen:{width:screen.width,height:screen.height,orientation:screen.orientation?.type??"unknown"},devicePixelRatio:window.devicePixelRatio??1,renderScale,canvasBacking:{width:canvas.width,height:canvas.height},touchPoints:navigator.maxTouchPoints??0,hardwareConcurrency:navigator.hardwareConcurrency??"unknown",deviceMemoryGB:navigator.deviceMemory??"not exposed",online:navigator.onLine,memory},
     performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
     camera:{zoom:Number(camera.zoom.toFixed(4)),worldCenter:[Number(center.x.toFixed(3)),Number(center.y.toFixed(3))],followEnabled,activePointers:pointers.size,lastPointer:lastPointer?{x:Number(lastPointer.x.toFixed(1)),y:Number(lastPointer.y.toFixed(1))}:null,pointerTile,debugOverlay:debugEnabled},
-    player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3)),playerFloorLevel:scene.player.floorLevel,playerWZ:Number(scene.player.wz.toFixed(2)),onStairs:scene.player.onStairs,stairProgress:Number(scene.player.stairProgress.toFixed(3)),facing:scene.player.facingDirection,facingIndex:scene.player.facingIndex,facingFrame:scene.player.facingFrame,facingMirror:scene.player.facingMirror},
+    player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",biome:scene.island.getSurfaceInfo(scene.player.x,scene.player.y)?.biome??"unknown",elevation:Number((scene.player.elevation??0).toFixed(3)),playerFloorLevel:scene.player.floorLevel,playerWZ:Number(scene.player.wz.toFixed(2)),onStairs:scene.player.onStairs,stairProgress:Number(scene.player.stairProgress.toFixed(3)),facing:scene.player.facingDirection,facingIndex:scene.player.facingIndex,facingFrame:scene.player.facingFrame,facingMirror:scene.player.facingMirror},
     building:{testScenario:buildingTestScenario,behindBuilding:getCurrentBuildingOcclusion().occluded,behindOccludedPieceCount:getCurrentBuildingOcclusion().occludedPieceIds.size,visible:scene.buildingVisible,buildingPiecesCount:scene.building.pieces.length,activeRoomId:scene.building.activeRoomId??null,isInside:scene.building.playerInside,visibleFloors:scene.building.visibleFloors,hiddenUpperFloors:scene.building.hiddenUpperFloors,fadedWallsCount:scene.building.fadedWallsCount,roofCulledCount:scene.building.roofCulledCount,behindCulledPieces:scene.building.behindCulledPieces??0,behindBuildingOccluded:scene.building.behindBuildingOccluded??false,behindOccludedPieceCount:scene.building.behindOccludedPieceCount??0,roomCount:[0,1,2].reduce((sum,floor)=>sum+(scene.building.roomsByFloor.get(floor)?.length??0),0),floorCutouts:scene.building.stairs.map(stair=>({stairId:stair.stairId,openingFloor:stair.floorCutout.floorLevel,gx:stair.floorCutout.gx,gy:stair.floorCutout.gy,shape:"single-isometric-diamond-tile",center:{x:stair.floorCutout.x,y:stair.floorCutout.y},geometry:{x:stair.floorCutout.x,y:stair.floorCutout.y,width:stair.floorCutout.width,length:stair.floorCutout.length,direction:stair.floorCutout.direction}})),floorCacheCanvas:{width:scene.buildingFloorCache.width,height:scene.buildingFloorCache.height},floorCacheSurfaces:scene.buildingFloorCache.surfaces,doorsOpen:scene.building.doors.filter(door=>door.isOpen).length,terrainChunkCacheCount:terrainCache.count,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),drawCalls:renderer.lastDrawCount},
+    lighting:{preset:TIME_PRESETS[timePresetIndex].id,hours:Number(worldTimeHours.toFixed(2)),phase:lastLightingInfo.phase,activeLights:lastLightingInfo.activeLights,ambientAlpha:lastLightingInfo.ambientAlpha},
+    assets:{registered:assetPipeline.size,missing:assetPipeline.getMissingAssets(),failed:assetPipeline.getFailedAssets()},
     stressTest:{active:scene.stressEnabled,staticObstacles:scene.stressStaticEntities.length,dynamicEntities:scene.dynamicEntities.length,expectedTotal:scene.stressEntityCount,scenario:scene.stressEntityCount===2000?"heavy":scene.stressEntityCount===500?"standard":"custom"},
     instructions:"Vlož celý tento JSON do ChatGPT. Ak testuješ problém, pridaj jednu vetu čo si práve urobil (napr. rýchly pinch, pohyb pri pobreží, 500 alebo 2 000 entít)."
   };
@@ -99,9 +133,25 @@ async function copyDiagnostics(){
   }
 }
 
+let lastEmittedFloor = scene.player.floorLevel;
+let lastEmittedRoom = scene.building.activeRoomId;
+
+function isBuildingFading() {
+  return scene.building.pieces.some(piece =>
+    Math.abs(piece.currentAlpha - piece.targetAlpha) > 0.004 ||
+    Math.abs(piece.darkenAlpha - piece.targetDarkenAlpha) > 0.004
+  );
+}
+
+function shouldKeepAnimating() {
+  return followEnabled || pointers.size > 0 || scene.stressEnabled ||
+    TIME_PRESETS[timePresetIndex].hours === null ||
+    inputX !== 0 || inputY !== 0 || isBuildingFading();
+}
+
 function requestDraw() {
   dirty = true;
-  if (!frameHandle && !document.hidden) frameHandle = requestAnimationFrame(drawFrame);
+  if (!document.hidden) gameLoop.start();
 }
 
 function updateButtons() {
@@ -109,6 +159,11 @@ function updateButtons() {
   debugButton.textContent = debugEnabled ? "Debug overlay: ON" : "Debug overlay: OFF";
   followButton.setAttribute("aria-pressed", String(followEnabled));
   followButton.textContent = followEnabled ? "Sledovať hráča: ON" : "Sledovať hráča: OFF";
+  if (timeModeButton) {
+    const preset = TIME_PRESETS[timePresetIndex];
+    timeModeButton.setAttribute("aria-pressed", String(preset.hours !== 13.5));
+    timeModeButton.textContent = "Doba: " + preset.label;
+  }
 }
 
 function updateBuildingVisibilityState(stepSeconds) {
@@ -116,6 +171,16 @@ function updateBuildingVisibilityState(stepSeconds) {
   scene.isInsideBuilding = scene.building.playerInside;
   const occlusion=getCurrentBuildingOcclusion();
   updateBuildingXRay(scene.building,scene.player,stepSeconds,scene.isInsideBuilding,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
+  if (scene.player.floorLevel !== lastEmittedFloor) {
+    const previousFloor = lastEmittedFloor;
+    lastEmittedFloor = scene.player.floorLevel;
+    eventBus.emit("player:floorChanged", { from: previousFloor, to: lastEmittedFloor });
+  }
+  if (scene.activeRoomId !== lastEmittedRoom) {
+    const previousRoom = lastEmittedRoom;
+    lastEmittedRoom = scene.activeRoomId;
+    eventBus.emit("building:roomChanged", { from: previousRoom, to: lastEmittedRoom, floorLevel: scene.player.floorLevel });
+  }
   // Directional line of sight is disabled; room and wall presentation uses X-ray only.
 }
 
@@ -152,6 +217,7 @@ function updateSimulation(stepSeconds) {
   }
 
   updateBuildingVisibilityState(stepSeconds);
+  scene.aiSystem?.update(stepSeconds, { island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid, player: scene.player });
 
   if (scene.stressEnabled) {
     for (const entity of scene.dynamicEntities) {
@@ -172,47 +238,52 @@ function updateSimulation(stepSeconds) {
     }
   }
 
+  if (TIME_PRESETS[timePresetIndex].hours === null) {
+    worldTimeHours = normalizeTimeOfDay(worldTimeHours + stepSeconds * 0.25);
+  }
+
   if (scene.stressEnabled || inputX || inputY) scene.renderables.sort(sortRenderables);
 }
 
-function drawFrame(timestamp) {
-  frameHandle = 0;
-  const needsBuildingFade = scene.building.pieces.some(piece =>
-    Math.abs(piece.currentAlpha - piece.targetAlpha) > 0.004 ||
-    Math.abs(piece.darkenAlpha - piece.targetDarkenAlpha) > 0.004
-  );
-  if (!dirty && !followEnabled && pointers.size === 0 && !scene.stressEnabled &&
-      !inputX && !inputY && !needsBuildingFade) return;
-
-  const frameDeltaSeconds = lastFrameTime
-    ? Math.max(0, (timestamp - lastFrameTime) / 1000)
-    : 0;
-  lastFrameTime = timestamp;
-  const updateStarted = performance.now();
-  const timing = fixedStepClock.advance(frameDeltaSeconds);
-  for (let step = 0; step < timing.steps; step += 1) {
-    updateSimulation(fixedStepClock.stepSeconds);
+function renderFrame() {
+  if (!dirty && !shouldKeepAnimating()) {
+    lastRenderTimestamp = 0;
+    stepsThisFrame = 0;
+    gameLoop.stop();
+    return;
   }
+
+  const timestamp = performance.now();
+  const frameDeltaSeconds = lastRenderTimestamp
+    ? Math.max(0, (timestamp - lastRenderTimestamp) / 1000)
+    : 0;
+  lastRenderTimestamp = timestamp;
+
   // A render can be requested before the first fixed step (or after a UI/lifecycle
   // change). Synchronize derived room/X-ray targets without advancing simulation.
-  if (timing.steps === 0) {
+  if (stepsThisFrame === 0) {
     updatePlayerVerticalTraversal(scene.player, scene.building);
     updateBuildingVisibilityState(0);
+    lastUpdateMs = 0;
+  } else {
+    lastUpdateMs = timestamp - updateStartMs;
   }
-  lastUpdateMs = performance.now() - updateStarted;
+  stepsThisFrame = 0;
 
+  const visualFloor = getVisualFloorLevel(scene.player);
   const playerDraw = scene.playerRenderable;
   playerDraw.x = scene.player.x;
   playerDraw.y = scene.player.y;
   playerDraw.pivotWorldX = scene.player.x;
   playerDraw.pivotWorldY = scene.player.y;
-  playerDraw.sortDepth = scene.player.x + scene.player.y + scene.player.floorLevel * 0.001;
+  playerDraw.sortDepth = scene.player.x + scene.player.y + visualFloor * 0.001;
   playerDraw.elevation = scene.player.elevation;
-  playerDraw.floorLevel = scene.player.floorLevel;
+  playerDraw.floorLevel = visualFloor;
   playerDraw.wz = scene.player.wz;
 
   for (const entity of scene.buildingEntities) {
     const piece = entity.modelPiece;
+    if (!piece) continue;
     entity.roomId = piece.roomId;
     entity.solid = Boolean(piece.blocksMovement) || (piece.type === "furniture" && piece.collision);
   }
@@ -222,15 +293,28 @@ function drawFrame(timestamp) {
   }
   draw(timestamp);
 
-  const buildingFading = scene.building.pieces.some(piece =>
-    Math.abs(piece.currentAlpha - piece.targetAlpha) > 0.004 ||
-    Math.abs(piece.darkenAlpha - piece.targetDarkenAlpha) > 0.004
-  );
-  if ((followEnabled || pointers.size > 0 || scene.stressEnabled || inputX || inputY || buildingFading) &&
-      !document.hidden) {
-    frameHandle = requestAnimationFrame(drawFrame);
+  if (!shouldKeepAnimating() || document.hidden) {
+    lastRenderTimestamp = 0;
+    gameLoop.stop();
   }
 }
+
+const gameLoop = new GameLoop({
+  clock: fixedStepClock,
+  update(stepSeconds) {
+    if (stepsThisFrame === 0) updateStartMs = performance.now();
+    stepsThisFrame += 1;
+    updateSimulation(stepSeconds);
+  },
+  render() {
+    renderFrame();
+  },
+  requestFrame: (callback) => requestAnimationFrame(callback),
+  cancelFrame: (id) => cancelAnimationFrame(id),
+  onError(error) {
+    console.error("Engine Lab loop error:", error);
+  }
+});
 
 function resize() {
   const width = window.innerWidth;
@@ -354,14 +438,9 @@ function drawDebugOverlay(width, height, bounds) {
   }
 
   if (lastPointer) {
-    let world = camera.screenToWorld(lastPointer.x, lastPointer.y);
-    let tileX = Math.round(world.x);
-    let tileY = Math.round(world.y);
-    let tile = scene.island.getTile(tileX, tileY);
-    world = camera.screenToWorld(lastPointer.x, lastPointer.y, { elevation: tile?.elevation ?? 0 });
-    tileX = Math.round(world.x);
-    tileY = Math.round(world.y);
-    tile = scene.island.getTile(tileX, tileY);
+    const picked = camera.pickWorldAt(lastPointer.x, lastPointer.y, getElevationAtWorld);
+    const tileX = Math.round(picked.x);
+    const tileY = Math.round(picked.y);
     const activeCorners = getTileCornerHeights(scene.island, tileX, tileY);
     const activeWorldCorners = [
       [tileX - 0.5, tileY - 0.5, activeCorners[0]],
@@ -404,6 +483,13 @@ function draw(timestamp) {
   const drawStarted = performance.now();
   const width = window.innerWidth;
   const height = window.innerHeight;
+  assetPipeline.nextFrame();
+  const daylight = getDaylightState(worldTimeHours);
+  renderer.setSunShadow({
+    offsetX: daylight.shadowOffsetX,
+    offsetY: daylight.shadowOffsetY,
+    alpha: daylight.shadowAlpha
+  });
   renderer.setZoom(camera.zoom);
   renderer.clear(width, height);
   const bounds = camera.getVisibleWorldBoundsInto(visibleBounds,2);
@@ -415,6 +501,7 @@ function draw(timestamp) {
   chunks.sort((a,b)=>a.x+a.y-b.x-b.y);
   visibleChunkCount=chunks.length;
   for(const chunk of chunks)terrainCache.draw(renderer.context,camera,chunk);
+  terrainCache.pruneOutside(chunks,3);
   for(const item of scene.renderTiles){
     if(item.tile.material!=="shallow"&&item.tile.material!=="wetSand")continue;
     if(item.tileX<bounds.minX-1||item.tileX>bounds.maxX+1||item.tileY<bounds.minY-1||item.tileY>bounds.maxY+1)continue;
@@ -423,17 +510,20 @@ function draw(timestamp) {
     visibleTileCount++;
   }
 
+  const activeVisualFloor = getVisualFloorLevel(scene.player);
   function drawFloorEntity(entity,renderFloor) {
     if((entity.floorLevel??0)!==renderFloor) return;
+    if(entity.type==="stairwell-collider") return;
     if(entity.pivotWorldX<bounds.minX-1||entity.pivotWorldX>bounds.maxX+1||
       entity.pivotWorldY<bounds.minY-1||entity.pivotWorldY>bounds.maxY+1) return;
     const screen=entity.type==="player"
       ? camera.worldToScreenWZInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation,scene.player.wz)
-      : camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation,entity.floorLevel??0);
+      : camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation,
+          entity.type==="room-roof"?(entity.floorLevel??2)+1:(entity.floorLevel??0));
     const piece=entity.modelPiece;
-    if(piece&&scene.isInsideBuilding&&piece.floorLevel>scene.player.floorLevel) return;
+    if(piece&&scene.isInsideBuilding&&piece.floorLevel>activeVisualFloor) return;
     if(piece&&piece.currentAlpha<=.005) return;
-    const visualPad=["tree","palm","rock","bush","fern","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)?58*(entity.scale??1)*camera.zoom:20*camera.zoom;
+    const visualPad=["tree","palm","pine","rock","boulder","bush","fern","reeds","driftwood","flowers","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)?64*(entity.scale??1)*camera.zoom:20*camera.zoom;
     if(!intersectsViewportRect(screen.x,screen.y,visualPad,visualPad,width,height)) return;
     if(piece) renderer.context.save();
     if(piece) renderer.context.globalAlpha=piece.currentAlpha*(1-piece.darkenAlpha);
@@ -441,21 +531,30 @@ function draw(timestamp) {
     else if(entity.type==="room-roof") renderer.drawRoomRoof(screen.x,screen.y);
     else if(entity.type==="room-wall") renderer.drawRoomWall(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?piece.currentAlpha*(1-piece.darkenAlpha):1,entity.windowed,piece?.cutaway??false,getVisibleBuildingWallCornerPosts(piece?.cornerPosts??null,scene.isInsideBuilding),!scene.isInsideBuilding);
     else if(entity.type==="room-furniture") renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
-    else if(entity.type==="room-door") renderer.drawRoomDoor(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?.isOpen??false,piece?.cutaway??false);
-    else if(entity.type==="room-stairs") { const stairGeometry=piece?.stairGeometry; if(piece?.isLanding) renderer.drawRoomStairOpening(screen.x,screen.y,entity.orientation); else renderer.drawRoomStairs(screen.x,screen.y,stairGeometry?.direction??entity.orientation,piece?.indicatorDirection??"up",stairGeometry?.length??piece?.length??2); }
-    else if(entity.type==="room-railing") renderer.drawRoomRailing(screen.x,screen.y,entity.side,piece?.cutaway??false);
+    else if(entity.type==="room-door") renderer.drawRoomDoor(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?.isOpen??false,piece?.cutaway??false,!scene.isInsideBuilding);
+    else if(entity.type==="room-stairs") { const stairGeometry=piece?.stairGeometry; if(piece?.isLanding) renderer.drawRoomStairOpening(screen.x,screen.y,stairGeometry?.direction??entity.orientation,stairGeometry?.length??piece?.length??2,entity.floorLevel??1); else renderer.drawRoomStairs(screen.x,screen.y,stairGeometry?.direction??entity.orientation,piece?.indicatorDirection??"up",stairGeometry?.length??piece?.length??2); }
+    else if(entity.type==="room-railing") {
+      const edge=getBuildingEdgeProperties(scene.building,entity.gx,entity.gy,entity.floorLevel,entity.orientation);
+      if(!edge.type) renderer.drawRoomRailing(screen.x,screen.y,entity.side,piece?.cutaway??false);
+    }
     else if(entity.type==="room-light") renderer.drawRoomLight(screen.x,screen.y,piece?.radius??3,piece?.intensity??.5);
     if(piece) renderer.context.restore();
     else if(entity.type==="tree") renderer.drawTree(screen.x,screen.y,entity.scale);
     else if(entity.type==="palm") renderer.drawPalm(screen.x,screen.y,entity.scale);
+    else if(entity.type==="pine") renderer.drawPine(screen.x,screen.y,entity.scale);
     else if(entity.type==="bush") renderer.drawBush(screen.x,screen.y,entity.scale);
     else if(entity.type==="fern") renderer.drawFern(screen.x,screen.y,entity.scale);
+    else if(entity.type==="reeds") renderer.drawReeds(screen.x,screen.y,entity.scale);
+    else if(entity.type==="driftwood") renderer.drawDriftwood(screen.x,screen.y,entity.scale);
+    else if(entity.type==="flowers") renderer.drawFlowers(screen.x,screen.y,entity.scale);
     else if(entity.type==="rock") renderer.drawRock(screen.x,screen.y,entity.scale);
+    else if(entity.type==="boulder") renderer.drawBoulder(screen.x,screen.y,entity.scale);
     else if(entity.type==="pebble") renderer.drawPebble(screen.x,screen.y,entity.scale);
     else if(entity.type==="shell") renderer.drawShell(screen.x,screen.y,entity.scale);
     else if(entity.type==="grass-tuft") renderer.drawGrassTuft(screen.x,screen.y,entity.scale);
     else if(entity.type==="root") renderer.drawRoots(screen.x,screen.y,entity.scale);
     else if(entity.type==="test-entity") renderer.drawTestEntity(screen.x,screen.y,entity.phase);
+    else if(entity.type==="ai-agent") renderer.drawAiAgent(screen.x,screen.y,entity.agent);
     else if(["shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)) {
       const dims={shelter:[112,92],workbench:[64,48],chest:[48,38],campfire:[52,42],collector:[62,66],"drying-rack":[70,58],raft:[96,66]}[entity.type];
       renderer.drawBuilding(entity.type,screen.x,screen.y,entity.scale,...dims);
@@ -463,41 +562,68 @@ function draw(timestamp) {
     else if(entity.type==="player") renderer.drawPlayer(screen.x,screen.y,scene.player.terrain,scene.player.rippleTime,scene.player.facingIndex);
     visibleEntityCount++;
   }
-  const isWallPiece=entity=>entity.type==="room-wall"||entity.type==="room-door"||entity.type==="room-railing";
-  const isRearWall=entity=>isWallPiece(entity)&&(entity.side==="n"||entity.side==="w");
-  const isFrontWall=entity=>isWallPiece(entity)&&(entity.side==="s"||entity.side==="e");
+  const buildingBounds = scene.buildingVisible ? scene.building.bounds : null;
+  const deferPlayerToExteriorFront = !scene.isInsideBuilding &&
+    activeVisualFloor === 0 &&
+    isExteriorInFrontOfBuilding(scene.playerRenderable, buildingBounds);
+  exteriorFrontQueue.length = 0;
+  roofQueue.length = 0;
+
   for(let renderFloor=0;renderFloor<=2;renderFloor++) {
     // Indoor floor slicing is categorical: never draw a partial upper level.
-    if(scene.isInsideBuilding&&renderFloor>scene.player.floorLevel) continue;
+    if(scene.isInsideBuilding&&renderFloor>activeVisualFloor) continue;
     // 1. Complete floor surface for this level.
     renderer.lastDrawCount+=scene.buildingFloorCache.draw(renderer.context,camera,renderFloor);
-    // 2. Rear NW/NE walls frame the room before anything inside it is drawn.
-    for(const entity of scene.renderables) if(isRearWall(entity)) drawFloorEntity(entity,renderFloor);
-    // 3. Draw this floor's contents in depth order.
+    // 2. Collect all entities on this floor and sort by true isometric edge/pivot depth
+    //    (Project Zomboid style: NW walls -> room contents/player -> SE walls).
+    floorQueue.length = 0;
     for(const entity of scene.renderables) {
-      if(entity.type==="player"||isRearWall(entity)||isFrontWall(entity)) continue;
-      drawFloorEntity(entity,renderFloor);
+      if((entity.floorLevel??0)!==renderFloor) continue;
+      if(entity.type==="room-roof") {
+        if(!(scene.isInsideBuilding&&activeVisualFloor===2&&entity.roomId===scene.activeRoomId)) {
+          roofQueue.push(entity);
+        }
+        continue;
+      }
+      if(entity.type==="player") {
+        if(deferPlayerToExteriorFront) exteriorFrontQueue.push(entity);
+        else floorQueue.push(entity);
+        continue;
+      }
+      if(renderFloor===0 && isExteriorInFrontOfBuilding(entity, buildingBounds)) {
+        exteriorFrontQueue.push(entity);
+        continue;
+      }
+      floorQueue.push(entity);
     }
-    // Keep each floor's player/front-wall pass inside its own layer. This lets
-    // the next storey's opaque floor cache cover every lower-storey wall/door.
-    if(scene.player.floorLevel===renderFloor) {
-      drawFloorEntity(scene.playerRenderable,renderFloor);
-    }
-    for(const entity of scene.renderables) {
-      if(isFrontWall(entity)) drawFloorEntity(entity,renderFloor);
-    }
+    floorQueue.sort(sortByEntityDepth);
+    for(const entity of floorQueue) drawFloorEntity(entity,renderFloor);
   }
+  if(roofQueue.length>0) {
+    roofQueue.sort((a,b)=>((a.pivotWorldX??0)+(a.pivotWorldY??0))-((b.pivotWorldX??0)+(b.pivotWorldY??0)));
+    for(const roofEntity of roofQueue) drawFloorEntity(roofEntity,roofEntity.floorLevel??2);
+  }
+  if(exteriorFrontQueue.length>0) {
+    exteriorFrontQueue.sort(sortByEntityDepth);
+    for(const entity of exteriorFrontQueue) drawFloorEntity(entity,0);
+  }
+
+  const sceneLights = collectSceneLights(scene, timestamp / 1000, {
+    visualFloorLevel: activeVisualFloor,
+    includePlayerAura: true,
+    nightFactor: daylight.nightFactor
+  });
+  const activeLights = lightingLayer.render(renderer.context, camera, width, height, daylight, sceneLights);
+  lastLightingInfo = { phase: daylight.phase, activeLights, ambientAlpha: daylight.ambientAlpha };
 
   if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
   const center = camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
   let pointerTile = "—";
   if (lastPointer) {
-    let point = camera.screenToWorldInto(pointerWorld,lastPointer.x,lastPointer.y);
-    let tile = scene.island.getTile(Math.round(point.x), Math.round(point.y));
-    point = camera.screenToWorldInto(pointerWorld,lastPointer.x,lastPointer.y,tile?.elevation??0);
-    pointerTile = "[" + Math.round(point.x) + ", " + Math.round(point.y) + "]";
+    const picked = camera.pickWorldAt(lastPointer.x, lastPointer.y, getElevationAtWorld);
+    pointerTile = "[" + Math.round(picked.x) + ", " + Math.round(picked.y) + "]";
   }
-  const isAnimating = followEnabled || pointers.size > 0 || scene.stressEnabled || inputX !== 0 || inputY !== 0;
+  const isAnimating = followEnabled || pointers.size > 0 || scene.stressEnabled || TIME_PRESETS[timePresetIndex].hours === null || inputX !== 0 || inputY !== 0;
   if (isAnimating && fpsLastFrameTime > 0) {
     const frameDelta = Math.max(1, timestamp - fpsLastFrameTime);
     const instantaneousFps = 1000 / frameDelta;
@@ -702,7 +828,7 @@ function setBuildingTestScenario(scenario) {
   }
   const status=document.querySelector("#scenario-status");
   status.textContent="Test: "+target.label+" · dlaždica ["+Math.floor(chosen.x)+", "+Math.floor(chosen.y)+"] · X-ray podľa aktuálnej logiky.";
-  lastFrameTime=0;
+  lastRenderTimestamp=0;
   requestDraw();
 }
 
@@ -710,7 +836,7 @@ function teleportToFloor(floorLevel) {
   if (floorLevel !== 1 && floorLevel !== 2) return;
   const building = scene.building;
   const preferred = floorLevel === 1
-    ? { x: building.x + 3.5, y: building.y + 5.5 }
+    ? { x: building.x + 3.5, y: building.y + 4.5 }
     : { x: building.x + 3.5, y: building.y + 4.5 };
   const candidates = building.floors.filter(tile =>
     tile.floorLevel === floorLevel &&
@@ -759,7 +885,7 @@ function teleportToFloor(floorLevel) {
       id === "teleport-floor-" + floorLevel
     ));
   }
-  lastFrameTime = 0;
+  lastRenderTimestamp = 0;
   fixedStepClock.reset();
   requestDraw();
 }
@@ -786,6 +912,9 @@ scene.buildingVisible=true;
 const buildingButton=document.querySelector("#building-toggle");
 buildingButton.addEventListener("click",()=>{scene.buildingVisible=!scene.buildingVisible;buildingButton.setAttribute("aria-pressed",String(scene.buildingVisible));buildingButton.textContent=scene.buildingVisible?"Veľká budova: ON":"Veľká budova: OFF";requestDraw()});
 document.querySelector("#spawn-villa").addEventListener("click",()=>{scene.spawnVilla();updatePlayerVerticalTraversal(scene.player,scene.building);requestDraw()});
+document.querySelector("#spawn-ai-scout").addEventListener("click",()=>{scene.spawnAiAgent({type:"scout",x:scene.player.x+2.5,y:scene.player.y+1,floorLevel:scene.player.floorLevel,state:"patrol"});document.querySelector("#scenario-status").textContent="Spawnnutý AI Vyzvedač (patrola).";requestDraw()});
+document.querySelector("#spawn-ai-guard").addEventListener("click",()=>{scene.spawnAiAgent({type:"guard",x:scene.player.x-2.5,y:scene.player.y-1,floorLevel:scene.player.floorLevel,state:"chase"});document.querySelector("#scenario-status").textContent="Spawnnutý AI Strážnik (agresor/chase).";requestDraw()});
+document.querySelector("#clear-ai").addEventListener("click",()=>{scene.clearAiAgents();document.querySelector("#scenario-status").textContent="Všetky AI agenty vymazané.";requestDraw()});
 document.querySelector("#door-toggle").addEventListener("click",()=>{
   let nearest=null,best=Infinity;
   for(const door of scene.building.doors) {
@@ -797,10 +926,15 @@ document.querySelector("#door-toggle").addEventListener("click",()=>{
   }
   const status=document.querySelector("#door-status");
   if(!nearest||best>3.5){status.textContent="Žiadne dvere v dosahu.";return;}
+  if(nearest.isOpen&&!canCloseBuildingDoor(nearest,scene.player)){
+    status.textContent="Zavrieť dvere nejde — stojíš v priechode.";
+    return;
+  }
   toggleBuildingDoor(scene.building,nearest.id,!nearest.isOpen);
   const entity=scene.buildingEntities.find(item=>item.modelPiece===nearest);
   if(entity){entity.solid=nearest.blocksMovement;scene.spatialGrid.update(entity);}
   for(const item of scene.buildingEntities)item.roomId=item.modelPiece.roomId;
+  eventBus.emit("building:doorToggled", { doorId: nearest.id, label: nearest.label, isOpen: nearest.isOpen, floorLevel: nearest.floorLevel });
   status.textContent=(nearest.label??"Dvere")+" · "+(nearest.isOpen?"otvorené":"zatvorené");
   requestDraw();
 });
@@ -841,18 +975,28 @@ debugButton.addEventListener("click", () => {
 followButton.addEventListener("click", () => {
   followEnabled = !followEnabled;
   if (followEnabled) camera.updateFollow(scene.player, 0.1, { smoothing: 30, lookAhead: 0.4 });
-  lastFrameTime = 0;
+  lastRenderTimestamp = 0;
   fixedStepClock.reset();
   updateButtons();
   requestDraw();
 });
+if (timeModeButton) {
+  timeModeButton.addEventListener("click", () => {
+    timePresetIndex = (timePresetIndex + 1) % TIME_PRESETS.length;
+    const preset = TIME_PRESETS[timePresetIndex];
+    if (preset.hours !== null) worldTimeHours = preset.hours;
+    lastRenderTimestamp = 0;
+    fixedStepClock.reset();
+    updateButtons();
+    requestDraw();
+  });
+}
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    if (frameHandle) cancelAnimationFrame(frameHandle);
-    frameHandle = 0;
-    lastFrameTime = 0;
-    fixedStepClock.reset();
+    lastRenderTimestamp = 0;
+    stepsThisFrame = 0;
+    gameLoop.pause();
   } else {
     requestDraw();
   }

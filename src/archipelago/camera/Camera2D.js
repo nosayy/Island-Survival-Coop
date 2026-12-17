@@ -1,21 +1,49 @@
 import { FLOOR_HEIGHT_PX, worldToScreen as projectIso, screenToWorld as unprojectIso, worldToTile } from "../math/isometric.js";
 
 export class Camera2D {
-  constructor({x=0,y=0,zoom=1,minZoom=.5,maxZoom=2,tileWidth=48,tileHeight=24,elevationStep=7}={}) {
+  constructor({x=0,y=0,zoom=1,minZoom=.5,maxZoom=2,tileWidth=48,tileHeight=24,elevationStep=7,bounds=null}={}) {
     const values=[x,y,zoom,minZoom,maxZoom,tileWidth,tileHeight,elevationStep];
     if(!values.every(Number.isFinite)||minZoom<=0||maxZoom<minZoom||zoom<minZoom||zoom>maxZoom||
       tileWidth<=0||tileHeight<=0||elevationStep<0) throw new RangeError("Invalid isometric camera configuration");
     this.x=x;this.y=y;this.zoom=zoom;this.minZoom=minZoom;this.maxZoom=maxZoom;
     this.tileWidth=tileWidth;this.tileHeight=tileHeight;this.elevationStep=elevationStep;
     this.viewportWidth=0;this.viewportHeight=0;
+    this.bounds=null;this.projectedBounds=null;
+    if(bounds) this.setBounds(bounds);
   }
   resize(width,height) {
     if(![width,height].every(Number.isFinite)||width<0||height<0) throw new RangeError("Invalid viewport dimensions");
     this.viewportWidth=width;this.viewportHeight=height;
   }
+  setBounds(bounds) {
+    if(!bounds){this.bounds=null;this.projectedBounds=null;return null;}
+    const {minX,minY,maxX,maxY}=bounds;
+    if(![minX,minY,maxX,maxY].every(Number.isFinite)||maxX<=minX||maxY<=minY) {
+      throw new RangeError("Invalid camera world bounds");
+    }
+    this.bounds={minX,minY,maxX,maxY};
+    const corners=[[minX,minY],[maxX,minY],[maxX,maxY],[minX,maxY]].map(([wx,wy])=>
+      projectIso(wx,wy,{tileWidth:this.tileWidth,tileHeight:this.tileHeight,elevationStep:this.elevationStep})
+    );
+    this.projectedBounds={
+      minX:Math.min(...corners.map(c=>c.x)),maxX:Math.max(...corners.map(c=>c.x)),
+      minY:Math.min(...corners.map(c=>c.y)),maxY:Math.max(...corners.map(c=>c.y))
+    };
+    this.clampToBounds();
+    return this.bounds;
+  }
+  clearBounds(){this.bounds=null;this.projectedBounds=null;}
+  clampToBounds() {
+    if(!this.projectedBounds) return false;
+    const prevX=this.x,prevY=this.y;
+    this.x=Math.max(this.projectedBounds.minX,Math.min(this.projectedBounds.maxX,this.x));
+    this.y=Math.max(this.projectedBounds.minY,Math.min(this.projectedBounds.maxY,this.y));
+    return this.x!==prevX||this.y!==prevY;
+  }
   setPosition(x,y) {
     if(![x,y].every(Number.isFinite)) throw new TypeError("Camera position must be finite");
     this.x=x;this.y=y;
+    this.clampToBounds();
   }
   screenToProjectedWorld(sx,sy) {
     if(![sx,sy].every(Number.isFinite)) throw new TypeError("Screen coordinates must be finite");
@@ -47,6 +75,21 @@ export class Camera2D {
   screenToWorldFloorInto(out,sx,sy,elevation=0,floorLevel=0) {
     return this.screenToWorldInto(out,sx,sy,elevation,floorLevel*FLOOR_HEIGHT_PX);
   }
+  pickWorldAt(sx,sy,getElevation=null,{floorLevel=0,wz=0,iterations=5}={}) {
+    let elevation=0;
+    const totalWZ=wz+floorLevel*FLOOR_HEIGHT_PX;
+    let world=this.screenToWorld(sx,sy,{elevation,wz:totalWZ});
+    if(typeof getElevation==="function") {
+      for(let i=0;i<iterations;i++) {
+        const next=getElevation(world.x,world.y);
+        const resolved=Number.isFinite(next)?next:0;
+        if(Math.abs(resolved-elevation)<1e-4) break;
+        elevation=resolved;
+        world=this.screenToWorld(sx,sy,{elevation,wz:totalWZ});
+      }
+    }
+    return {x:world.x,y:world.y,tileX:Math.floor(world.x),tileY:Math.floor(world.y),elevation};
+  }
   getVisibleWorldBoundsInto(out,padding=0) {
     const sx0=-this.viewportWidth/2/this.zoom+this.x,sx1=this.viewportWidth/2/this.zoom+this.x;
     const sy0=-this.viewportHeight/2/this.zoom+this.y,sy1=this.viewportHeight/2/this.zoom+this.y;
@@ -75,9 +118,15 @@ export class Camera2D {
     if(![zoom,anchorX,anchorY].every(Number.isFinite)) throw new TypeError("Zoom and anchor must be finite");
     const next=Math.min(this.maxZoom,Math.max(this.minZoom,zoom)),anchor=this.screenToProjectedWorld(anchorX,anchorY);
     this.zoom=next;const after=this.screenToProjectedWorld(anchorX,anchorY);
-    this.x+=anchor.x-after.x;this.y+=anchor.y-after.y;return this.zoom;
+    this.x+=anchor.x-after.x;this.y+=anchor.y-after.y;
+    this.clampToBounds();
+    return this.zoom;
   }
-  panScreen(dx,dy) {if(![dx,dy].every(Number.isFinite))throw new TypeError("Pan delta must be finite");this.x-=dx/this.zoom;this.y-=dy/this.zoom;}
+  panScreen(dx,dy) {
+    if(![dx,dy].every(Number.isFinite))throw new TypeError("Pan delta must be finite");
+    this.x-=dx/this.zoom;this.y-=dy/this.zoom;
+    this.clampToBounds();
+  }
   updateFollow(target,dt,{smoothing=8,lookAhead=.35}={}) {
     if(!target||![target.x,target.y,dt,smoothing,lookAhead].every(Number.isFinite)||dt<0||smoothing<0||lookAhead<0)
       throw new TypeError("Invalid camera follow target or settings");
@@ -87,6 +136,7 @@ export class Camera2D {
       elevationStep:this.elevationStep,elevation,wz});
     const alpha=1-Math.exp(-smoothing*Math.min(dt,.1)),oldX=this.x,oldY=this.y;
     this.x+=(desired.x-this.x)*alpha;this.y+=(desired.y-this.y)*alpha;
+    this.clampToBounds();
     return Math.abs(this.x-oldX)>1e-5||Math.abs(this.y-oldY)>1e-5;
   }
   getVisibleWorldBounds(padding=0) {
@@ -98,3 +148,17 @@ export class Camera2D {
   }
   getCenterWorld(){return this.screenToWorld(this.viewportWidth/2,this.viewportHeight/2);}
 }
+
+
+
+
+.env.example
+# GEMINI_API_KEY: Required for Gemini AI API calls.
+# AI Studio automatically injects this at runtime from user secrets.
+# Users configure this via the Secrets panel in the AI Studio UI.
+GEMINI_API_KEY="MY_GEMINI_API_KEY"
+
+# APP_URL: The URL where this applet is hosted.
+# AI Studio automatically injects this at runtime with the Cloud Run service URL.
+# Used for self-referential links, OAuth callbacks, and API endpoints.
+APP_URL="MY_APP_URL"

@@ -2,7 +2,12 @@ export function terrainSpeedMultiplier(island,x,y,entity=null) {
   if(entity?.insideBuilding) return 1;
   const tile=island.getTile(x,y);
   if(!tile||tile.material==="water") return 0;
-  return tile.material==="shallow"?.65:1;
+  if(tile.material==="shallow") return .65;
+  if(tile.material==="cliff") return .76;
+  if(tile.material==="peak") return .82;
+  if(tile.material==="rock") return .9;
+  if(tile.material==="forest"||tile.material==="wetSand") return .94;
+  return 1;
 }
 function overlaps(entity,x,y,radius) {
   if(entity.collisionShape==="box") {
@@ -19,6 +24,7 @@ function blocked(x,y,radius,self,island,grid,out) {
   grid.queryNeighborhood(x,y,out,self.floorLevel??0);
   for(let i=0;i<out.length;i++) {
     const entity=out[i];
+    if(self.onStairs&&entity.type==="stairwell-collider") continue;
     if(entity!==self&&entity.solid&&(entity.floorLevel??0)===(self.floorLevel??0)&&
       overlaps(entity,x,y,radius)) return true;
   }

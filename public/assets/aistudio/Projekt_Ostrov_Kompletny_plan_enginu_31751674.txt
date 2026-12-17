@@ -1,0 +1,409 @@
+PROJEKT OSTROV – KOMPLETNÝ PLÁN ENGINEU A VIZUÁLNEHO ŠTÝLU
+Verzia dokumentu: 1.0
+Účel: Zoznam systémov, ktoré treba implementovať alebo dokončiť, aby bol náš 2.5D engine pripravený na vývoj celej survival hry.
+
+============================================================
+1. VÍZIA A VIZUÁLNY ŠTÝL
+============================================================
+
+Typ hry:
+- 2.5D izometrická survival hra.
+- Android-first: primárne mobil a tablet.
+- Technológie: HTML5 Canvas2D + JavaScript ES modules.
+- Bez ťažkých externých herných enginov.
+- Canvas2D zostáva hlavným rendererom. Vlastný WebGL2 renderer sa nebude vytvárať.
+- PixiJS možno zvážiť iba vtedy, ak merania preukážu, že Canvas2D nedokáže splniť výkonové požiadavky.
+
+Schválený vizuálny smer – možnosť C:
+- Kombinácia atmosféry a čitateľnosti Project Zomboid s modernejším, realistickejším 2.5D spracovaním.
+- Jednotná izometrická perspektíva a mierka všetkých objektov.
+- Realistickejšie materiály: drevo, betón, tehla, kov, sklo, zemina a opotrebované povrchy.
+- Prirodzené tiene, osvetlenie, jemné farebné odchýlky a detaily materiálov.
+- Interiéry musia byť čitateľné a pri pohybe postavy sa nesmú vizuálne rozpadávať.
+- Vlastná vizuálna identita; nekopírovať herné assety Project Zomboid.
+- Grafika musí byť oddelená od hernej logiky, kolízií a dát objektov.
+- Všetky prvky musia byť navrhnuté s ohľadom na čitateľnosť na menšom displeji.
+
+Základná testovacia referencia:
+- Viacposchodová vila slúži ako prvá testovacia budova.
+- Najprv musí byť stabilná a vizuálne potvrdená vila.
+- Až potom sa rovnaký systém prenesie na ďalšie budovy.
+
+============================================================
+2. JADRO ENGINEU
+============================================================
+
+[ ] Herná slučka a časovanie:
+    - stabilný update/render cyklus,
+    - delta time a ochrana pred veľkými skokmi času,
+    - správne pozastavenie a obnovenie hry,
+    - oddelenie update logiky od vykresľovania.
+
+[ ] Správa scén a stavov:
+    - vytváranie, prepínanie a rušenie scén,
+    - načítavanie a uvoľňovanie zdrojov,
+    - hlavné menu, hra, pauza a testovacie scény.
+
+[ ] Entity a komponenty:
+    - vytváranie a odstraňovanie entít,
+    - životný cyklus entít,
+    - komponentový systém,
+    - bezpečné vyhľadávanie a aktualizácia entít,
+    - identifikátory a väzby medzi entitami.
+
+[ ] Komunikácia systémov:
+    - event/message systém,
+    - centrálna konfigurácia,
+    - správa herných stavov,
+    - jednotné rozhrania medzi systémami,
+    - diagnostika a spracovanie chýb.
+
+============================================================
+3. SÚRADNICE, SVET A MAPA
+============================================================
+
+[ ] Izometrický súradnicový systém:
+    - prevod world → screen,
+    - prevod screen → world,
+    - jednotná práca s výškou Z,
+    - presné mapovanie dotykov na svetové bunky,
+    - jednotná geometria pre renderer, kolízie a výber objektov.
+
+[ ] Svet a mapa:
+    - správa veľkých máp,
+    - chunk systém,
+    - načítavanie a uvoľňovanie chunkov,
+    - hranice sveta,
+    - typy terénu a povrchov,
+    - výškové rozdiely,
+    - dekorácie, prekážky a interaktívne objekty.
+
+[ ] Prostredie:
+    - stromy, kríky, kamene a vegetácia,
+    - budovy a ďalšie konštrukcie,
+    - materiály povrchov,
+    - voda a ďalšie terénne prvky,
+    - pravidlá umiestňovania objektov.
+
+============================================================
+4. BUDOVY, POSCHODIA A INTERIÉRY
+============================================================
+
+[ ] Budovový systém:
+    - definícia budovy z dát,
+    - rozmery a pôdorys,
+    - steny, podlahy, stropy a strechy,
+    - samostatné vizuálne a kolízne dáta,
+    - správne hitboxy a výber objektov.
+
+[ ] Miestnosti:
+    - rozpoznávanie miestností,
+    - hranice a susednosť miestností,
+    - prepojenie cez dvere a priechody,
+    - aktualizácia miestností po zmene budovy.
+
+[ ] Dvere a okná:
+    - otvorené a zatvorené dvere,
+    - priechodnosť a blokovanie pohybu,
+    - interakcia s dverami a oknami,
+    - okná ako samostatné stavebné prvky,
+    - správne vykresľovanie z interiéru aj exteriéru.
+
+[ ] Viacposchodové budovy:
+    - viacero podlaží,
+    - prepínanie aktívneho podlažia,
+    - správne skrytie a zobrazenie vyšších podlaží,
+    - podlahové otvory,
+    - schodiská medzi podlažiami,
+    - správne pristátie na cieľovom podlaží,
+    - bez prepadávania a prepínania podlaží tam a späť.
+
+[ ] X-ray a viditeľnosť budov:
+    - X-ray iba pre časti budovy, ktoré reálne zakrývajú postavu,
+    - správna detekcia prekrytia v izometrickej projekcii,
+    - plynulé zosvetlenie/zoslabenie zakrývajúcich stien,
+    - návrat všetkých častí do normálnej opacity po opustení prekrytia,
+    - bez blikania,
+    - zachovanie čitateľnosti interiéru.
+    - Hráčsky smerový LOS/FOV je odstránený a nemá sa znovu zapájať bez výslovného rozhodnutia.
+
+============================================================
+5. POHYB, FYZIKA A KOLÍZIE
+============================================================
+
+[ ] Pohyb:
+    - izometrický pohyb vo všetkých smeroch,
+    - jednotné spracovanie vstupu z joysticku a klávesnice,
+    - plynulé zrýchlenie a zastavenie,
+    - správne smerovanie animácie,
+    - pohyb po rôznych povrchoch.
+
+[ ] Kolízie:
+    - hráč proti stenám a objektom,
+    - entity proti entitám podľa potreby,
+    - kolízie budov a dekorácií,
+    - presné izometrické hitboxy,
+    - posúvanie pozdĺž prekážok,
+    - kontrola výšky a podlažia,
+    - oddelenie kolízií od grafických sprite obrázkov.
+
+[ ] Schodiská:
+    - vstup na schodisko,
+    - pohyb v smere rampy,
+    - pohyb do strán bez nechceného opustenia schodiska,
+    - plynulá zmena výšky,
+    - prechod podlažia iba v správnom okamihu,
+    - bezpečné pristátie hore aj dole,
+    - ochrana proti ping-pong prepínaniu,
+    - ochrana proti prepadnutiu cez otvor.
+
+[ ] Interakčný dosah:
+    - zisťovanie blízkych objektov,
+    - kontrola prekážok medzi hráčom a objektom,
+    - jednotné pravidlá dosahu.
+
+============================================================
+6. HRÁČ, POSTAVY A ANIMÁCIE
+============================================================
+
+[ ] Hráč:
+    - dátový model hráča,
+    - pohyb a smerovanie,
+    - stavové režimy,
+    - interakcie s prostredím,
+    - správne vykresľovanie v poradí objektov.
+
+[ ] Animácie:
+    - státie,
+    - chôdza v rôznych smeroch,
+    - beh, ak bude súčasťou hry,
+    - interakcie a pracovné činnosti,
+    - prechody medzi animáciami,
+    - správne načasovanie a mierka.
+
+[ ] Ostatné postavy:
+    - jednotný základ pre hráča, NPC a nepriateľov,
+    - oddelenie vizuálu, pohybu a hernej logiky,
+    - príprava na viacero súčasne aktívnych postáv.
+
+============================================================
+7. KAMERA A OVLÁDANIE
+============================================================
+
+[ ] Kamera:
+    - sledovanie hráča,
+    - voľný pohyb kamery,
+    - zoom,
+    - plynulé približovanie a vzďaľovanie,
+    - obmedzenie na hranice mapy,
+    - správne centrovanie,
+    - správne správanie pri interiéroch a poschodiach.
+
+[ ] Android:
+    - virtuálny joystick,
+    - dotykové gestá,
+    - viacdotykové ovládanie,
+    - bezpečné oblasti displeja,
+    - rôzne rozlíšenia a pomery strán,
+    - orientácia na výšku aj na šírku podľa finálneho UI,
+    - žiadne konflikty medzi pohybom a ovládaním kamery.
+
+[ ] PC/tablet s klávesnicou a myšou:
+    - klávesnicové ovládanie,
+    - myš a výber objektov,
+    - mapovanie vstupov,
+    - konfigurovateľné klávesy.
+
+============================================================
+8. RENDERER A VIZUÁLNE SYSTÉMY
+============================================================
+
+[ ] Canvas2D renderer:
+    - stabilné vykresľovanie,
+    - správne poradie vrstiev,
+    - depth sorting,
+    - render cache,
+    - orezávanie mimo obrazovky,
+    - efektívne prekresľovanie.
+
+[ ] Asset pipeline:
+    - načítavanie obrázkov,
+    - sprite atlas,
+    - kontrola chýbajúcich assetov,
+    - uvoľňovanie nepoužívaných zdrojov,
+    - jednotné rozmery a kotviace body.
+
+[ ] Vizuálne efekty:
+    - tiene,
+    - svetlá,
+    - ambientné osvetlenie,
+    - denný a nočný vzhľad,
+    - počasie,
+    - častice,
+    - priehľadnosť,
+    - materiálové efekty,
+    - vizuálne poškodenie objektov.
+
+[ ] Izometrická konzistentnosť:
+    - jednotný uhol a mierka,
+    - rovnaké pravidlá kotvenia,
+    - správne prekrytie objektov,
+    - správne vykresľovanie objektov rôznej výšky.
+
+============================================================
+9. HERNÉ SYSTÉMY A ROZHRANIA
+============================================================
+
+Tieto systémy majú byť pripravené ako znovupoužiteľné engine moduly. Ich konkrétne herné pravidlá sa budú nastavovať v samotnej hre.
+
+[ ] Interakčný systém.
+[ ] Predmety a ich vlastnosti.
+[ ] Zberateľné objekty.
+[ ] Inventárne rozhranie a dátové API.
+[ ] Stavebný systém.
+[ ] Poškodenie a zdravie.
+[ ] Základný AI framework.
+[ ] Pathfinding.
+[ ] Udalosti a triggery.
+[ ] Čas a herné hodiny.
+[ ] Počasie a zmeny prostredia.
+[ ] Denný/nočný cyklus.
+[ ] Základné rozhrania pre crafting a produkciu, ak ich hra bude potrebovať.
+
+============================================================
+10. ZVUK
+============================================================
+
+[ ] Audio manager.
+[ ] Hudba na pozadí.
+[ ] Zvukové efekty.
+[ ] Priestorové zvuky.
+[ ] Ovládanie hlasitosti.
+[ ] Pozastavenie a obnovenie zvuku.
+[ ] Správanie zvuku na Android zariadeniach.
+
+============================================================
+11. UKLADANIE A NAČÍTAVANIE
+============================================================
+
+[ ] Ukladanie stavu sveta.
+[ ] Ukladanie hráča a jeho stavu.
+[ ] Ukladanie budov a objektov.
+[ ] Načítanie uloženej hry.
+[ ] Verzionovanie formátu uložených dát.
+[ ] Migrácia starších uložených dát.
+[ ] Ochrana pred poškodeným alebo neúplným uložením.
+[ ] Bezpečné automatické ukladanie podľa potrieb hry.
+
+============================================================
+12. VÝKON A STABILITA
+============================================================
+
+[ ] Cieľ 60 FPS na podporovaných Android zariadeniach.
+[ ] Profilovanie update slučky.
+[ ] Profilovanie renderovania.
+[ ] Optimalizácia kolízií.
+[ ] Optimalizácia chunkov a načítavania sveta.
+[ ] Obmedzenie zbytočných alokácií.
+[ ] Správa pamäte a cache.
+[ ] Kontrola únikov pamäte.
+[ ] Stabilita pri dlhom hraní.
+[ ] Správne správanie pri minimalizovaní a návrate do hry.
+[ ] Testovanie na slabších aj výkonnejších zariadeniach.
+
+============================================================
+13. DEBUG A VÝVOJÁRSKE NÁSTROJE
+============================================================
+
+[ ] Debug konzola.
+[ ] Záznam chýb a varovaní.
+[ ] Zobrazenie FPS a času jednotlivých systémov.
+[ ] Zobrazenie world/screen súradníc.
+[ ] Zobrazenie kolíznych tvarov a hitboxov.
+[ ] Zobrazenie chunkov.
+[ ] Zobrazenie výšok a aktívneho podlažia.
+[ ] Nástroje na kontrolu budov a miestností.
+[ ] Editor/tester máp.
+[ ] Editor/tester budov.
+[ ] Kontrola assetov a ich načítania.
+[ ] Jednoduché reprodukovateľné testovacie scenáre.
+
+============================================================
+14. TESTOVANIE A KRITÉRIÁ DOKONČENIA
+============================================================
+
+[ ] Unit testy pre jednotlivé systémy.
+[ ] Integračné testy pre spoluprácu systémov.
+[ ] Regresné testy po opravách.
+[ ] Testy pohybu a kolízií.
+[ ] Testy viacposchodových budov a schodísk.
+[ ] Testy X-ray a vrstvenia.
+[ ] Testy ukladania a načítania.
+[ ] Testy dotykového ovládania.
+[ ] Android Chrome testy.
+[ ] Dlhodobé záťažové testy.
+[ ] Kontrola chýb v konzole.
+[ ] Overenie výkonu na reálnom zariadení.
+
+Engine sa môže označiť za pripravený až vtedy, keď:
+1. Testovacia scéna funguje bez kritických chýb.
+2. Hráč sa spoľahlivo pohybuje po svete a v budovách.
+3. Kolízie, miestnosti, poschodia a schody fungujú spolu.
+4. X-ray a vykresľovanie sú stabilné a neblikajú.
+5. Svet sa dá uložiť a znovu načítať.
+6. Základné systémy majú automatické testy.
+7. Mobilné ovládanie je použiteľné na cieľových zariadeniach.
+8. Výkon a pamäť sú overené na reálnom Android zariadení.
+
+============================================================
+15. PORADIE IMPLEMENTÁCIE
+============================================================
+
+FÁZA 1 – Stabilizácia existujúceho základu
+- overiť aktuálny stav jadra,
+- dokončiť X-ray a jeho návrat do normálnej opacity,
+- stabilizovať pohyb, kolízie a schodiská,
+- dokončiť testovaciu viacposchodovú vilu,
+- odstrániť regresie a chyby v základných systémoch.
+
+FÁZA 2 – Dokončenie sveta a rendereru
+- súradnice a výšky,
+- chunky a správa mapy,
+- terén a objekty,
+- renderer, vrstvy a asset pipeline,
+- tiene a osvetlenie.
+
+FÁZA 3 – Univerzálne herné systémy
+- entity a komponenty,
+- interakcie,
+- predmety,
+- AI a pathfinding,
+- udalosti a triggery.
+
+FÁZA 4 – Ukladanie a zvuk
+- save/load,
+- verzionovanie dát,
+- audio manager.
+
+FÁZA 5 – Optimalizácia a dokončenie
+- Android ovládanie,
+- výkon a pamäť,
+- debug nástroje,
+- integračné a záťažové testy,
+- záverečné overenie na tablete/mobile.
+
+DÔLEŽITÉ PRACOVNÉ PRAVIDLÁ
+- Pred zmenami vždy skontrolovať aktuálny stav repozitára a existujúce testy.
+- Neimplementovať systém druhýkrát, ak už existuje a funguje.
+- Rozlišovať: hotové a overené / implementované, ale neoverené / rozpracované / chýbajúce.
+- Žiadne nové funkcie mimo dohodnutého rozsahu bez rozhodnutia používateľa.
+- Canvas2D zostáva rendererom; WebGL2 sa nebude vytvárať.
+- Nevracať hráčsky smerový LOS/FOV, ktorý bol odstránený.
+- Nevykonávať automatické screenshoty po každom commite. Používateľ testuje vizuál na Android zariadení; screenshoty iba na výslovnú požiadavku alebo diagnostiku.
+- Pri každej významnej zmene aktualizovať technický plán a testy.
+- Priame commity na main podľa dohodnutého pracovného postupu.
+- Automatické testy nenahrádzajú vizuálne potvrdenie na reálnom Android zariadení.
+- Po troch neúspešných opravách rovnakým spôsobom zastaviť drobné záplaty, znovu preskúmať príčinu a zvoliť zásadnejšie riešenie.
+
+POZNÁMKA K ROZSAHU
+Tento dokument je cieľový zoznam pre engine a jeho znovupoužiteľné systémy. Nie je to potvrdenie, že všetky uvedené systémy v aktuálnom repozitári chýbajú. Pred implementáciou treba urobiť audit aktuálneho main a pri každej položke určiť skutočný stav. Herné pravidlá a obsah survival hry sa budú dopĺňať až nad stabilným enginom.
