@@ -12,8 +12,12 @@ test("screen-space occlusion detects a player hidden behind the north-east villa
   const occlusion=getPlayerBuildingOcclusion(building,player);
   assert.equal(occlusion.occluded,true,"The player sprite intersects a camera-facing wall polygon.");
   assert.ok(occlusion.occludedPieceIds.size>0);updateBuildingXRay(building,player,.2,false,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
-  assert.ok(building.pieces.every(piece=>piece.targetAlpha===1),
-    "The villa must remain fully opaque while the player outline is rendered above it.");
+  assert.ok([...occlusion.occludedPieceIds].every(id=>building.pieces.find(piece=>piece.id===id)?.targetAlpha===.25),
+    "Only foreground pieces intersecting the player must fade to alpha 0.25.");
+  assert.ok(building.pieces.filter(piece=>!occlusion.occludedPieceIds.has(piece.id)).every(piece=>piece.targetAlpha===1),
+    "Every unrelated building piece must remain fully opaque.");
+  const renderer=new Canvas2DRenderer({getContext:()=>({})});
+  assert.equal(typeof renderer.drawPlayerSilhouette,"undefined","No colored player silhouette may be available.");
   assert.equal(building.behindBuildingOccluded,true);
   assert.equal(building.behindOccludedPieceCount,occlusion.occludedPieceIds.size);
 });
