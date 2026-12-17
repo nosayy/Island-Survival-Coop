@@ -328,3 +328,33 @@ test("wolf walks directly to the selected footprint instead of stopping on an ad
   assert.equal(approachValue,false);
   assert.equal(wolf.path.at(-1).x,8.5);
 });
+
+
+test("wolf reaction delay does not restart while it continuously follows a deer scent",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const wolf=ai.createAgent({
+    id:"wolf-steady-track",type:"wolf",species:"wolf",animalProfile:"threat",
+    x:5.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:0,hearingRange:100,smellRange:0}
+  });
+  const deer=ai.createAgent({
+    id:"deer-audible-track",type:"deer",species:"deer",animalProfile:"shy",
+    x:8.5,y:5.5,floorLevel:0,state:"patrol"
+  });
+  deer.velocityX=2;
+  grid.insert(wolf);grid.insert(deer);
+  const trailSystem={findNextTrack:()=>({
+    x:7.5,y:5.5,floorLevel:0,sourceId:deer.id,markId:12,
+    distance:2,age:.2,downwindDot:0,remainingMarks:4
+  })};
+  const context={island,building:null,spatialGrid:grid,player:null,trailSystem,agents:[wolf,deer]};
+  ai._updateAnimalBehavior(wolf,.1,context);
+  assert.ok(Math.abs(wolf.reactionTimer-.18)<1e-9);
+  ai._updateAnimalBehavior(wolf,.1,context);
+  assert.ok(Math.abs(wolf.reactionTimer-.08)<1e-9);
+  ai._updateAnimalBehavior(wolf,.1,context);
+  assert.equal(wolf.state,"track");
+  assert.equal(wolf.trackSourceId,deer.id);
+  assert.equal(wolf.trackMarkId,12);
+});
