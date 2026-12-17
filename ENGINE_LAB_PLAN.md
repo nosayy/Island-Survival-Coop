@@ -124,9 +124,9 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - **Nábytok a ostatné prekážky:** nie je zavedené konzistentné rozhodovanie o tom, ktoré objekty blokujú zorný lúč podľa svojej výšky.
 - **Dôležitá hranica:** súčasný flood-fill je užitočný základ a nemá sa bez dôkazu zahodiť. Treba oddeliť topológiu miestností, priechodnosť, priehľadnosť a vizuálne odkrývanie.
 
-### Implementačný stav — etapa 1
+### Implementačný stav — etapy 1 a 2
 
-**Dokončené v kóde:** vlastnosti hraníc sú oddelené od vykresľovania a od seba navzájom.
+**Etapa 1 — vlastnosti hraníc (dokončená):**
 - Stena: blokuje pohyb aj výhľad.
 - Okno: blokuje pohyb, prepúšťa výhľad.
 - Zatvorené dvere: blokujú pohyb aj výhľad.
@@ -134,13 +134,19 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - Zábradlie: blokuje pohyb; v tejto etape sa nepovažuje za nepriehľadnú stenu.
 - Flood-fill miestností a `canOccupyBuildingCell` používajú explicitné `blocksMovement`.
 - Scéna, SpatialGrid a dverový prepínač synchronizujú kolíziu z rovnakej vlastnosti na stavebnom diele.
-- Export `getBuildingEdgeProperties(...)` poskytuje jednotné čítanie vlastností hrany pre nasledujúci LOS výpočet.
 
-**Zmenené súbory:** `MultiFloorBuilding.js`, `createEngineLabScene.js`, `lab.js`, `archipelago-multifloor.test.js`.
+**Etapa 2 — gridový LOS (implementovaná, čaká na Android vizuálne potvrdenie):**
+- `hasBuildingLineOfSight` používa DDA prechod bunkami a pri každom prekročení hrany kontroluje `blocksVision`.
+- Pri prechode presným rohom kontroluje obe možné strany, aby lúč neunikal diagonálne medzi stenami.
+- `updateBuildingLineOfSight` vyhodnocuje bunky a stavebné diely na aktuálnom podlaží od skutočnej pozície hráča; hranica sama môže byť viditeľná bez toho, aby prepustila lúč za seba.
+- Výsledok sa aplikuje na vykresľovanie dielov a na jednotlivé dlaždice v `BuildingFloorCache`; neviditeľné podlahy a nábytok sa nekreslia.
+- LOS má limit dosahu 14 world buniek. Ostatné podlažia nie sú týmto výpočtom maskované; ich vrstvenie naďalej riadi existujúci systém poschodí/X-ray.
 
-**Regresný test:** overuje, že okno je nepriechodné, ale priehľadné; stena a zatvorené dvere blokujú obe vlastnosti; otvorené dvere prepúšťajú obe a znovu spoja susedné miestnosti.
+**Zmenené súbory:** `MultiFloorBuilding.js`, `lab.js`, `BuildingFloorCache.js`, `archipelago-multifloor.test.js`, `archipelago-renderer-occlusion.test.js`.
 
-**Zostáva:** LOS výpočet ešte nie je implementovaný a renderer zatiaľ nevykresľuje podľa `blocksVision`. Automatické testy a fyzické Android overenie tejto etapy treba potvrdiť po CI/Pages.
+**Regresné scenáre:** nepriehľadná stena blokuje lúč; zatvorené dvere blokujú a otvorené prepúšťajú; okno prepúšťa výhľad, ale ostáva nepriechodné; diagonálny rohový prienik je blokovaný; neviditeľná podlahová dlaždica sa vynechá z cache draw passu.
+
+**Zostáva:** Android vizuálne overiť interiér z viacerých pozícií, pohľad cez okná a dvere a prechod medzi podlažiami. Až podľa tohto testu doladiť cutaway stien a vrstvenie vonkajšieho pohľadu; nerobiť ďalšie dekorácie.
 ### Navrhnuté poradie implementácie
 
 1. **Zjednotiť vlastnosti hraníc:** každá hrana steny/dverí/okna musí mať samostatne definované blokovanie pohybu a blokovanie výhľadu. Okno ostáva nepriechodné, ale prepúšťa výhľad; otvorené dvere prepúšťajú pohyb aj výhľad; zatvorené dvere blokujú oboje.
