@@ -252,3 +252,37 @@ test("engine lab keeps scenery and camp fixtures out of the villa and entrance a
   for(const type of ["shelter","workbench","chest","campfire","collector","drying-rack","raft"])
     assert.ok(scene.objects.some(object=>object.type===type),"relocation must preserve "+type);
 });
+
+test("every exterior wall and window blocks entry from both sides with the full building collision grid",async()=>{
+  const {moveWithSliding}=await import("../src/archipelago/engine/physics.js");
+  const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const island={getTile:()=>({material:"grass",elevation:0})};
+  const grid=new SpatialGrid({cellSize:4});
+  for(const entity of scene.buildingEntities) if(entity.solid) grid.insert(entity);
+  const {x,y,size}=scene.building;
+  const perimeter=scene.buildingEntities.filter(entity=>{
+    const piece=entity.modelPiece;
+    if(!["wall","window"].includes(piece.type)||piece.floorLevel!==0) return false;
+    return (piece.orientation==="N"&&piece.gy===y)||
+      (piece.orientation==="S"&&piece.gy===y+size-1)||
+      (piece.orientation==="W"&&piece.gx===x)||
+      (piece.orientation==="E"&&piece.gx===x+size-1);
+  });
+  assert.ok(perimeter.length>=24,"expected the complete exterior perimeter");
+  for(const wall of perimeter) {
+    const vertical=wall.orientation==="E"||wall.orientation==="W";
+    const axis=vertical?"x":"y";
+    for(const side of [-1,1]) {
+      const player={x:wall.x,y:wall.y,floorLevel:0,collisionRadius:.22};
+      player[axis]+=side*.6;
+      const dx=vertical?-side*.04:0;
+      const dy=vertical?0:-side*.04;
+      for(let i=0;i<30;i++) moveWithSliding(player,dx,dy,island,grid,[],player.collisionRadius);
+      const separation=Math.abs(player[axis]-wall[axis]);
+      assert.ok(separation>=.29,
+        wall.modelPiece.type+" "+wall.orientation+" edge ("+wall.gx+","+wall.gy+") must block side "+side+
+        " with full scene colliders; separation="+separation);
+    }
+  }
+});
