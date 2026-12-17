@@ -5,7 +5,7 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 
 
 **Následná oprava vstupov:** crafting, mapa a radiálne menu teraz blokujú pohyb/interakcie; Escape zatvára crafting a radiálne menu. CI Node.js 24: 159/159 úspešných (run `49867176976`). Android overenie týchto bodov je stále nezaškrtnuté.
-**Aktuálna verzia pripravená na test:** UI/crafting/mapa commit `c3ccb67`; CI 158/158 na Node.js 24; GitHub Pages deployment úspešný. Kód je nasadený, ale všetky nižšie uvedené Android body zostávajú nezaškrtnuté, kým ich fyzicky nevyskúšaš.
+**Aktuálna verzia pripravená na M1-B Android test:** ohnisko – palivo, zhasínanie a varenie, commit `dbcea9b`; CI **394/394** (run `50184765545`, Node.js 24), GitHub Pages deployment úspešný (run `50184765537`). Kód je nasadený; nižšie uvedené Android body zostávajú nezaškrtnuté, kým ich fyzicky nevyskúšaš.
 
 - Hra: https://nosayy.github.io/Island-Survival-Coop/
 - Debug režim: pridaj na koniec adresy `?debug=1`
