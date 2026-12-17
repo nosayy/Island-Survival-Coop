@@ -350,11 +350,11 @@ export class Canvas2DRenderer {
 
     // Far legs sit behind the torso; the paws meet the same ground anchor.
     c.strokeStyle="#353936";c.lineWidth=3.6*n;c.lineCap="round";c.lineJoin="round";
-    for(const [legX,legY] of [[-9,-5],[8,-5]]){
+    for(const legX of [-9,8]){
       c.beginPath();c.moveTo(legX*n,-9*n);c.quadraticCurveTo((legX-1)*n,-5*n,(legX-1.5)*n,-1*n);c.stroke();
       c.beginPath();c.ellipse((legX-1.5)*n,-.5*n,2.4*n,1.35*n,0,0,Math.PI*2);c.fillStyle="#343936";c.fill();
     }
-    for(const [legX,legY] of [[-8,5],[8,5]]){
+    for(const legX of [-8,8]){
       c.beginPath();c.moveTo(legX*n,-8*n);c.quadraticCurveTo((legX+1)*n,-4*n,(legX+.7)*n,-.2*n);c.stroke();
       c.beginPath();c.ellipse((legX+.7)*n,.1*n,2.5*n,1.45*n,0,0,Math.PI*2);c.fillStyle="#424541";c.fill();
     }
