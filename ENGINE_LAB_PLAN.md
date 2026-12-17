@@ -56,19 +56,23 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: cielená oprava troch nahlásených vizuálnych chýb; čaká na CI a Android vizuálny test.**
+**Stav: rozpracované — tri Android vizuálne chyby majú cielené opravy v kóde; čaká sa na automatické CI a následný fyzický retest.**
 
-Automatické výsledky:
-- M1: **272/272 testov úspešných** na commite `09b36ff` (Node.js 24); zahŕňa regresie X-ray a strechy.
-- Playwright: automatický screenshot/X-ray scenár pre aktuálne opravy ešte beží; výsledok zatiaľ nepotvrdený.
-- GitHub Pages: nasadenie commitu `09b36ff` ešte beží; fyzické Android overenie čaká na používateľa.
+**Nové overené príčiny z posledného Android testu a CI logov:**
+- **Predné steny 2. podlažia:** cutaway sa predtým aplikoval iba na steny susediace s práve aktívnou miestnosťou. Ostatné segmenty vonkajšej fasády preto zostávali plnej výšky. Teraz sa na obsadenom podlaží znižuje celá predná vonkajšia fasáda; vnútorné priečky naďalej rešpektujú aktívnu miestnosť.
+- **Trojuholníkový výrez na streche:** otvorená terasa a technická miestnosť zdieľajú hranice. Pri státí na terase sa technická stena považovala za hranicu aktívnej miestnosti a znižovala sa. Na streche sa teraz technická stena znižuje iba vtedy, keď hráč stojí priamo v technickej miestnosti. Obvodové zábradlie zostáva plnej výšky.
+- **Zákryt postavy za budovou:** funkcia vykresľujúca steny posielala do drawRoomWall natvrdo alpha 1. Funkcia tým prepísala alpha z modelu a znefunkčnila priehľadnosť stien. Teraz dostáva skutočné currentAlpha * (1 - darkenAlpha).
+- **Screenshot CI:** engine-lab.html skracuje diagnostický HUD cez MutationObserver a odstraňuje text Draw ops:. Screenshot test naň čakal, preto končil timeoutom ešte pred X-ray scenárom. Čakanie je zmenené na stabilné kompaktné polia HUD; test schodov tiež používa kompaktný text a následne overuje presnú výšku cez diagnostiku.
+- **GitHub Pages:** opakované spustenie neúspešného jobu vytvorilo viac artefaktov s rovnakým názvom github-pages. Upload a deploy teraz používajú názov unikátny pre github.run_attempt, aby opakovanie jobu nespôsobilo kolíziu.
 
-1. **X-ray na 2. podlaží — opravené podmienky, čaká na overenie:** aktívna miestnosť sa pri každom X-ray update znovu určuje z aktuálnej pozície hráča; parameter `isInside` je autoritatívny aj pri oneskorenom stave budovy. Cutaway sa aplikuje na predné hranice aktuálneho poschodia, nie iba na prízemie.
-2. **Zákryt zvonka — cielený foreground test:** polygonová kolízia sa vyhodnocuje iba pre diely, ktoré sú v izometrickej hĺbke bližšie ku kamere než hráč. Zákryt spôsobuje priehľadnosť stien a strešných dielov; pri podlahových dlaždiciach sa rešpektuje skupinová alpha cache podľa poschodia a miestnosti.
-3. **Strecha — odstránený chybný výrez:** strešné diely na rovnakom poschodí ako hráč sa už neskrývajú. Umelá vizuálna dlaždica cez schodiskový otvor bola odstránená; zostáva plná plocha 8×8 s jediným skutočným otvorom na schodisko. Render projekcia používa priamo floorLevel kamery, takže zábradlie a ostatné diely majú rovnaký výškový základ.
-3. **Miestnosti a dvere:** zatiaľ nezačaté.
-4. **Schody a kolízie:** zatiaľ nezačaté.
-5. **Android potvrdenie:** čaká sa na opakované vizuálne potvrdenie používateľa pre všetkých päť opráv.
+**Automatické výsledky aktuálneho opravného commitu:** čakajú na nové behy CI; predchádzajúce M1 výsledky sa nevzťahujú na tieto posledné zmeny. Fyzický Android retest ešte neprebehol.
+
+1. **X-ray na 2. podlaží:** celá predná vonkajšia fasáda aktívneho podlažia sa zníži; vnútorné steny iných miestností zostanú zachované.
+2. **Zákryt zvonka:** alpha modelu sa musí zachovať až do reálneho Canvas2D kreslenia steny.
+3. **Strecha:** technická miestnosť sa pri státí na otvorenej terase nesmie vyrezať; zábradlie zostane celé a vysoké.
+4. **Miestnosti a dvere:** zatiaľ nezačaté.
+5. **Schody a kolízie:** zatiaľ nezačaté.
+6. **Android potvrdenie:** čaká sa na fyzický retest po úspešnom nasadení Pages.
 
 **Akceptačné kritériá uzavretia:** všetky automatické testy prejdú; žiadny X-ray efekt nemení kolízie ani topológiu miestnosti; všetky tri existujúce podlažia a schody fungujú; používateľ potvrdí základné správanie na Androide.
 
@@ -87,7 +91,7 @@ Automatické výsledky:
 
 ## 6. Ďalší presný krok
 
-**Aktuálny krok:** dokončiť CI po nových opravách a potom používateľ opätovne vizuálne otestuje X-ray na 2. podlaží, zákryt zo zadnej strany a strešnú podlahu/zábradlie. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2.
+**Aktuálny krok:** počkať na M1, screenshot/X-ray a Pages workflow po opravách. Až po úspešnom deploy používateľ opätovne otestuje X-ray na 2. podlaží, zákryt zo zadnej strany a strešnú podlahu/zábradlie. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2.
 
 **Pravidlo proti nekonečnému vývoju:** po splnení akceptačných kritérií v LAB-003 označiť Engine Lab za uzavretý prototypový základ. Nepridávať nové LAB úlohy ani nerozširovať engine len preto, že existujú ďalšie možné technológie.
 
