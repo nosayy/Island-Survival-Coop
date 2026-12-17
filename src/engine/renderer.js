@@ -8,7 +8,7 @@ function drawCampfireGlows(ctx, width, height, state, offsetX, offsetY, zoom) {
   if (nightOpacity <= 0.02) return;
   const radius = 138 * zoom;
   for (const object of state.placedObjects || []) {
-    if (object.type !== "campfire") continue;
+    if (object.type !== "campfire" || object.lit !== true || !(object.fuelSeconds > 0)) continue;
     const point = toScreen(object.x, object.y);
     const x = width / 2 + (point.x + offsetX - width / 2) * zoom;
     const y = height / 2 + (point.y + offsetY - height / 2) * zoom;
@@ -595,18 +595,35 @@ export function render(ctx, canvas, state) {
         ctx.lineTo(x + Math.cos(angle) * 14, y + 3 + Math.sin(angle) * 7);
         ctx.stroke();
       }
-      ctx.fillStyle = "#ffb34e";
-      ctx.beginPath();
-      ctx.moveTo(x, y - 18);
-      ctx.quadraticCurveTo(x + 12, y - 5, x + 2, y + 1);
-      ctx.quadraticCurveTo(x - 9, y - 4, x, y - 18);
-      ctx.fill();
-      ctx.fillStyle = "#fff0a0";
-      ctx.beginPath();
-      ctx.moveTo(x, y - 12);
-      ctx.quadraticCurveTo(x + 5, y - 4, x, y - 1);
-      ctx.quadraticCurveTo(x - 4, y - 5, x, y - 12);
-      ctx.fill();
+      if (object.lit === true && object.fuelSeconds > 0) {
+        const flamePulse = Math.sin(state.worldTime * 8 + object.x * 2 + object.y) * 1.5;
+        ctx.fillStyle = "#ffb34e";
+        ctx.beginPath();
+        ctx.moveTo(x, y - 18 - flamePulse);
+        ctx.quadraticCurveTo(x + 12, y - 5, x + 2, y + 1);
+        ctx.quadraticCurveTo(x - 9, y - 4, x, y - 18 - flamePulse);
+        ctx.fill();
+        ctx.fillStyle = "#fff0a0";
+        ctx.beginPath();
+        ctx.moveTo(x, y - 12 - flamePulse * 0.6);
+        ctx.quadraticCurveTo(x + 5, y - 4, x, y - 1);
+        ctx.quadraticCurveTo(x - 4, y - 5, x, y - 12 - flamePulse * 0.6);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = "#4c382b";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x - 7, y - 2);
+        ctx.lineTo(x + 7, y + 2);
+        ctx.moveTo(x - 6, y + 2);
+        ctx.lineTo(x + 6, y - 2);
+        ctx.stroke();
+        ctx.fillStyle = object.fuelSeconds > 0 ? "#a96a3b" : "#554b43";
+        ctx.beginPath();
+        ctx.arc(x, y - 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (object.type === "crab_trap") {
       ctx.fillStyle = "#493a2b";
       ctx.strokeStyle = "#c49a62";
