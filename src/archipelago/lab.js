@@ -126,7 +126,9 @@ function updateSimulation(stepSeconds) {
     scene.player.update(inputX, inputY, stepSeconds, scene.island, scene.spatialGrid, collisionCandidates);
   }
   updatePlayerVerticalTraversal(scene.player, scene.building);
-  if (scene.player.floorLevel > 0 && !scene.player.onStairs &&
+  const onSafeStairLanding=Boolean(scene.player.stairLandingId&&
+    scene.player.stairLandingFloor===scene.player.floorLevel);
+  if (scene.player.floorLevel > 0 && !scene.player.onStairs && !onSafeStairLanding &&
       !getFloorTile(scene.building, scene.player.floorLevel, Math.floor(scene.player.x), Math.floor(scene.player.y))) {
     scene.player.x = previousPlayer.x;
     scene.player.y = previousPlayer.y;
