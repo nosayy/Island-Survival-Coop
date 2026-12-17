@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine Lab — skutočný terén WebGL2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#101820;color:#eef4f7;font:15px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:auto}h1{font-size:clamp(22px,4vw,30px);margin:4px 0 8px}p{color:#b8c7d0}
+.scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.scene{background:#17232c;border:1px solid #30414d;border-radius:12px;padding:12px;min-width:0}
+h2{font-size:14px;margin:0 0 8px}canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#183c49;border-radius:8px}
+#result{margin-top:14px;padding:14px;border:1px solid #40505a;border-radius:12px;background:#202e38}
+#result.pass{border-color:#276a4b;background:#142b25}#result.fail{border-color:#85434a;background:#321c22}
+small{display:block;color:#aebec8;margin-top:4px}
+@media(max-width:620px){body{padding:12px}.scenes{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<div>ARCHIPELAGO · ENGINE LAB</div>
+<h1>Skutočný ostrovný terén — Canvas2D vs WebGL2</h1>
+<p>Oba renderery používajú rovnaké dáta ostrova a rovnakú kameru. Kontrolujeme materiály, výškové hrany a zhodu vykreslených pixelov.</p>
+<div class="scenes">
+<section class="scene"><h2>Canvas2D · referenčný renderer</h2><canvas id="canvas2d" width="640" height="480"></canvas></section>
+<section class="scene"><h2>WebGL2 · chunk depth renderer</h2><canvas id="webgl2" width="640" height="480"></canvas></section>
+</div>
+<div id="result">Pripravujem skutočné chunky ostrova…</div>
+</main>
+<script type="module">
+import { createEngineLabScene } from "./src/archipelago/scene/createEngineLabScene.js";
+import { Camera2D } from "./src/archipelago/camera/Camera2D.js";
+import { Canvas2DRenderer } from "./src/archipelago/render/Canvas2DRenderer.js";
+import { TerrainChunkCache } from "./src/archipelago/render/TerrainChunkCache.js";
+import { buildTerrainChunkGeometry } from "./src/archipelago/render/TerrainChunkGeometry.js";
+import { WebGL2DepthMapRenderer } from "./src/archipelago/render/WebGL2DepthMapRenderer.js";
+import { getChunkCompositeRect } from "./src/archipelago/render/WebGL2ChunkProjection.js";
+const result=document.querySelector("#result");
+let glRenderer;
+try{
+ const scene=createEngineLabScene(),chunkSize=scene.island.chunks.chunkSize;
+ const width=640,height=480,textureWidth=chunkSize*48+16,textureHeight=chunkSize*24+128;
+ const marginX=chunkSize*24+8,marginY=64,depthRange=scene.island.width+scene.island.height;
+ const camera=new Camera2D({x:0,y:(scene.island.width+scene.island.height)*6,zoom:.82,minZoom:.5,maxZoom:2,tileWidth:48,tileHeight:24,elevationStep:7});
+ camera.resize(width,height);
+ const bounds=camera.getVisibleWorldBounds(2),visible=scene.island.chunks.getVisible(bounds,0);
+ const canvas2d=new Canvas2DRenderer(document.querySelector("#canvas2d"));
+ canvas2d.resize(width,height,1);canvas2d.setZoom(camera.zoom);canvas2d.clear(width,height);
+ const terrainCache=new TerrainChunkCache(scene,{tileWidth:48,tileHeight:24,elevationStep:7});
+ for(const chunk of visible)terrainCache.draw(canvas2d.context,camera,chunk);
+ const canvas=document.querySelector("#webgl2");
+ glRenderer=new WebGL2DepthMapRenderer(canvas,{chunkWidth:textureWidth,chunkHeight:textureHeight});
+ if(!glRenderer.supported)throw new Error("WebGL2 nie je dostupné.");
+ const chunkDraws=[];
+ for(const chunk of visible){
+   const key=chunk.x+","+chunk.y,tiles=scene.renderChunks.get(key);
+   if(!tiles?.length)continue;
+   const vertices=buildTerrainChunkGeometry({tiles,chunkX:chunk.x,chunkY:chunk.y,chunkSize,tileWidth:48,tileHeight:24,elevationStep:7,marginX,marginY,textureWidth,textureHeight,depthRange});
+   glRenderer.buildChunk(key,{vertices,version:1,width:textureWidth,height:textureHeight});
+   const rect=getChunkCompositeRect({camera,chunkX:chunk.x,chunkY:chunk.y,chunkSize,textureWidth,textureHeight,marginX,marginY});
+   chunkDraws.push({key,rect});
+ }
+ const stats=glRenderer.render({chunks:chunkDraws,clearColor:[24/255,60/255,73/255,1]});
+ const canvasContext=canvas2d.context,gl=glRenderer.gl,samples=[],seenMaterials=new Set();
+ const materialColors={water:"#164b64",shallow:"#37aeb0",wetSand:"#9e946f",sand:"#d0b77f",grass:"#5b8955",forest:"#356b45",rock:"#777d7a"};
+ for(const chunk of visible){
+   const tiles=scene.renderChunks.get(chunk.x+","+chunk.y)??[];
+   for(const item of tiles){
+     const material=item.tile.material;
+     if(seenMaterials.has(material)||!materialColors[material])continue;
+     const averageElevation=item.corners.reduce((sum,value)=>sum+value,0)/4;
+     const point=camera.worldToScreen(item.tileX,item.tileY,{elevation:averageElevation});
+     const x=Math.round(point.x),y=Math.round(point.y);
+     if(x<2||x>=width-2||y<2||y>=height-2)continue;
+     const expected=canvasContext.getImageData(x,y,1,1).data;
+     const actual=new Uint8Array(4);gl.finish();gl.readPixels(x,height-1-y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,actual);
+     const delta=Math.max(Math.abs(expected[0]-actual[0]),Math.abs(expected[1]-actual[1]),Math.abs(expected[2]-actual[2]));
+     samples.push({material,screen:{x,y},canvas:[...expected],webgl:[...actual],delta,match:delta<=3});
+     seenMaterials.add(material);
+   }
+ }
+ const allMatch=samples.length>=3&&samples.every(sample=>sample.match);
+ const payload={supported:true,chunkSize,visibleChunks:visible.length,renderedChunks:chunkDraws.length,drawCalls:stats.drawCalls,cacheBytes:glRenderer.cacheUsageBytes,samples,allMatch};
+ window.__terrainBridgeResult=payload;
+ result.className=allMatch?"pass":"fail";
+ result.innerHTML="<strong>"+(allMatch?"Pixelová zhoda terénu potvrdená":"Pixelová zhoda terénu neprešla")+"</strong><small>"+samples.length+" materiálových vzoriek · "+chunkDraws.length+" WebGL2 chunkov · "+stats.drawCalls+" draw calls · "+glRenderer.cacheUsageBytes+" B GPU cache</small>";
+ glRenderer.dispose();
+}catch(error){
+ glRenderer?.dispose();
+ window.__terrainBridgeResult={error:error.message,stack:error.stack||""};
+ result.className="fail";result.textContent="Test zlyhal: "+error.message;
+}
+</script></body></html>
