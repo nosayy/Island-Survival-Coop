@@ -21,6 +21,21 @@ test("villa contains three exact grid floors, directional pieces and stairwell c
  assert.ok(b.floors.some(t=>t.floorLevel===0));
 });
 
+test("teleport landing tiles exist safely on the second floor and roof terrace",()=>{
+ const b=createThreeStoreyVilla({x:4,y:6});
+ const landings=[
+  {floor:1,gx:b.x+3,gy:b.y+5},
+  {floor:2,gx:b.x+3,gy:b.y+4}
+ ];
+ for(const landing of landings){
+  const tile=getFloorTile(b,landing.floor,landing.gx,landing.gy);
+  assert.ok(tile,"Teleport destination must have a real floor tile.");
+  assert.notEqual(tile.roomId,null,"Teleport destination must belong to a resolved room.");
+  assert.equal(b.furniture.some(piece=>piece.floorLevel===landing.floor&&piece.gx===landing.gx&&piece.gy===landing.gy&&piece.collision),false,
+   "Teleport destination must not overlap collidable furniture.");
+ }
+});
+
 test("stairs interpolate continuous wz and switch floor ownership at progress 0.5",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
  const p={x:stair.gx+.5+stair.length*.25,y:stair.gy+.5,floorLevel:0,wz:0};
