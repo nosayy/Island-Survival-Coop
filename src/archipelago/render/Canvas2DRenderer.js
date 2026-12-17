@@ -171,10 +171,19 @@ export class Canvas2DRenderer {
     if(!cutaway){c.strokeStyle="rgba(225,194,151,.72)";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
     // Thick corner posts tie adjoining wall planes together.
     const postW=Math.max(4*n,3);
+    const edgeX=b[0]-a[0],edgeY=b[1]-a[1],edgeLength=Math.hypot(edgeX,edgeY)||1;
+    const tangent=[edgeX/edgeLength,edgeY/edgeLength],normal=[-tangent[1],tangent[0]];
     for(const p of [a,b]){
-      c.fillStyle="#493526";
-      c.beginPath();c.moveTo(p[0]-postW*.5,p[1]);c.lineTo(p[0]+postW*.5,p[1]);c.lineTo(p[0]+postW*.5,p[1]-wallHeight);c.lineTo(p[0]-postW*.5,p[1]-wallHeight);c.closePath();c.fill();
-      c.fillStyle="#a27a53";c.fillRect(p[0]-postW*.18,p[1]-wallHeight,Math.max(1,n),wallHeight);
+      // A small isometric footprint keeps the pillar attached to both adjoining wall planes.
+      const corners=[
+        [p[0]-tangent[0]*postW*.5-normal[0]*postW*.5,p[1]-tangent[1]*postW*.5-normal[1]*postW*.5],
+        [p[0]+tangent[0]*postW*.5-normal[0]*postW*.5,p[1]+tangent[1]*postW*.5-normal[1]*postW*.5],
+        [p[0]+tangent[0]*postW*.5+normal[0]*postW*.5,p[1]+tangent[1]*postW*.5+normal[1]*postW*.5],
+        [p[0]-tangent[0]*postW*.5+normal[0]*postW*.5,p[1]-tangent[1]*postW*.5+normal[1]*postW*.5]
+      ];
+      c.fillStyle="#493526";c.beginPath();c.moveTo(corners[0][0],corners[0][1]);for(let i=1;i<4;i++)c.lineTo(corners[i][0],corners[i][1]);c.closePath();c.fill();
+      c.fillStyle="#60452f";c.beginPath();c.moveTo(corners[1][0],corners[1][1]);c.lineTo(corners[2][0],corners[2][1]);c.lineTo(corners[2][0],corners[2][1]-wallHeight);c.lineTo(corners[1][0],corners[1][1]-wallHeight);c.closePath();c.fill();
+      c.fillStyle="#a27a53";c.beginPath();c.moveTo(corners[2][0],corners[2][1]-wallHeight);c.lineTo(corners[3][0],corners[3][1]-wallHeight);c.lineTo(corners[3][0],corners[3][1]-wallHeight+Math.max(1,n));c.lineTo(corners[2][0],corners[2][1]-wallHeight+Math.max(1,n));c.closePath();c.fill();
     }
     if(windowed&&!cutaway){
       const t=.5,wx=a[0]+(b[0]-a[0])*t,wy=a[1]+(b[1]-a[1])*t;
