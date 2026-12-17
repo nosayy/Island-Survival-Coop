@@ -237,3 +237,5 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - **Ďalší krok:** po vizuálnom potvrdení skontrolovať napojenie rámov dverí a okien; nepridávať ďalšie dekoratívne vrstvy, kým sa neoverí čistota existujúcich spojov.
 
 - [x] Rohové stĺpiky/spoje sú teraz viditeľné iba v exteriérovom pohľade; pri pohľade zvnútra sa ich vykreslenie vypne. Zmena je iba render-state, bez zásahu do geometrie a kolízií. Regresný test pokrýva oba režimy.
+
+- [x] Zvislé spoje/členenie stenových panelov sa kreslia iba z exteriéru; interiérová strana steny ostáva súvislá. Rohové stĺpiky aj panelové spoje sa riadia rovnakým stavom pohľadu. Bez zmeny geometrie, kolízií alebo pohybu; regresný test overuje rozdiel medzi interiérom a exteriérom.
