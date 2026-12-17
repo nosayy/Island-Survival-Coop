@@ -19,6 +19,8 @@ test("villa contains three exact grid floors, directional pieces and stairwell c
  assert.ok(lowerLanding&&upperLanding,"Both staircases must be visibly represented on their destination floors.");
  assert.equal(lowerLanding.floorLevel,1);assert.equal(lowerLanding.indicatorDirection,"down");
  assert.equal(upperLanding.floorLevel,2);assert.equal(upperLanding.indicatorDirection,"down");
+ assert.deepEqual([lower.gx,lower.gy],[5,11],"Ground-to-first cutout must occupy the documented one-tile opening.");
+ assert.deepEqual([upper.gx,upper.gy],[10,12],"First-to-roof cutout must occupy the documented one-tile opening.");
  assert.equal(getFloorTile(b,1,lower.gx,lower.gy),null);
  assert.equal(getFloorTile(b,2,upper.gx,upper.gy),null);
  assert.equal(canPlaceFloorTile(b,lower.gx,lower.gy,1),false);
