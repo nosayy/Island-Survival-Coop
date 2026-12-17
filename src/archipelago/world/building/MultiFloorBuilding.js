@@ -252,40 +252,64 @@ export function getRoomId(building,floorLevel,gx,gy) {
   validateLevel(floorLevel);
   return building.roomLookupByFloor.get(floorLevel)?.get(key(gx,gy))??null;
 }
-export function getStairProgress(stair,worldX,worldY) {
+function stairCoordinates(stair,worldX,worldY) {
   const geometry=stair.stairGeometry??{x:stair.gx+0.5,y:stair.gy+0.5,width:1.1,length:stair.length,direction:stair.orientation};
   const [dx,dy]=DELTAS[geometry.direction];
   const px=worldX-geometry.x,py=worldY-geometry.y;
-  // The trigger uses the same centerline, width, length and direction as the ramp.
-  const progress=1-(px*dx+py*dy)/Math.max(1,geometry.length);
-  const perpendicular=Math.abs(px*dy-py*dx);
-  if(progress<0||progress>1||perpendicular>geometry.width/2) return null;
+  return {geometry,dx,dy,along:px*dx+py*dy,lateral:px*dy-py*dx};
+}
+export function getStairProgress(stair,worldX,worldY) {
+  const {geometry,along,lateral}=stairCoordinates(stair,worldX,worldY);
+  // Catch ordinary movement steps at the landings without making the whole
+  // roof cutout an unrestricted trigger zone.
+  const entryMargin=0.18;
+  const progress=1-along/Math.max(1,geometry.length);
+  if(progress < -entryMargin/geometry.length || progress > 1+entryMargin/geometry.length ||
+     Math.abs(lateral)>geometry.width/2) return null;
   return clamp01(progress);
 }
+function constrainPlayerToStair(player,stair) {
+  const {geometry,dx,dy,along,lateral}=stairCoordinates(stair,player.x,player.y);
+  const safeAlong=Math.max(0,Math.min(geometry.length,along));
+  const maxLateral=Math.max(0,geometry.width/2-(player.collisionRadius??0.22));
+  const safeLateral=Math.max(-maxLateral,Math.min(maxLateral,lateral));
+  player.x=geometry.x+dx*safeAlong+dy*safeLateral;
+  player.y=geometry.y+dy*safeAlong-dx*safeLateral;
+  return clamp01(1-safeAlong/Math.max(1,geometry.length));
+}
 export function updatePlayerVerticalTraversal(player,building) {
-  let onStair=null,progress=0;
-  for(const stair of building.stairs) {
-    if(player.floorLevel!==stair.floorLevel && player.floorLevel!==stair.toFloor) continue;
-    const value=getStairProgress(stair,player.x,player.y);
-    if(value!==null) {onStair=stair;progress=value;break;}
+  // Keep the player attached to the same ramp after entry, even if input
+  // attempts to move sideways or beyond its physical ends.
+  let onStair=player.onStairs
+    ? building.stairs.find(stair=>stair.stairId===player.stairId)??null
+    : null;
+  let progress=0,continuing=Boolean(onStair);
+  if(!onStair) {
+    for(const stair of building.stairs) {
+      if(player.floorLevel!==stair.floorLevel && player.floorLevel!==stair.toFloor) continue;
+      const value=getStairProgress(stair,player.x,player.y);
+      if(value!==null) {onStair=stair;progress=value;break;}
+    }
   }
   if(onStair) {
-    const continuing=player.onStairs&&player.stairId===onStair.stairId;
-    let startFloor=continuing?player.stairStartFloor:player.floorLevel;
-    // If the player turns around after reaching an endpoint, begin a new
-    // traversal from the floor they are standing on rather than retaining
-    // the previous direction's ownership.
-    if(continuing&&((player.stairProgress>=1&&progress<1)||(player.stairProgress<=0&&progress>0))) {
-      startFloor=player.floorLevel;
-    }
+    const previousProgress=player.stairProgress??progress;
+    const startFloor=continuing?(player.stairStartFloor??player.floorLevel):player.floorLevel;
+    progress=constrainPlayerToStair(player,onStair);
     player.onStairs=true;player.stairId=onStair.stairId;player.stairStartFloor=startFloor;
     player.stairProgress=progress;
     player.stairFromFloor=onStair.floorLevel;player.stairToFloor=onStair.toFloor;
     player.wz=(onStair.floorLevel+progress)*FLOOR_HEIGHT_PX;
-    // Keep floor ownership stable throughout the ramp; switch only at an endpoint.
     player.floorLevel=startFloor===onStair.floorLevel
       ? (progress>=1?onStair.toFloor:onStair.floorLevel)
       : (progress<=0?onStair.floorLevel:onStair.toFloor);
+    // Standing on a landing does not detach the player; actual movement to
+    // either endpoint completes the traversal and releases the ramp lock.
+    const reachedLanding=continuing&&Math.abs(progress-previousProgress)>1e-5&&
+      (progress<=1e-5||progress>=1-1e-5);
+    if(reachedLanding) {
+      player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairProgress=0;
+      player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
+    }
   } else {
     player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairProgress=0;
     player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
