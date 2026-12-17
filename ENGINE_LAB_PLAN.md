@@ -56,15 +56,15 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: body 1 a 2 opravené v kóde a automaticky overené; čakáme už iba na opakovaný Android vizuálny test.**
+**Stav: body 1 a 2 majú ďalšie cielené opravy v kóde; čakáme na nové CI a Android vizuálny test.**
 
 Automatické výsledky:
 - M1: **267/267 testov úspešných**.
 - Playwright: mobilné screenshoty aj X-ray scenár vrátane kontroly zákrytu za budovou a prekrytia ovládania úspešné.
 - GitHub Pages: verzia s opravami vykresľovania nasadená.
 
-1. **X-ray na troch podlažiach — automaticky overené:** pribudla detekcia skutočného prekrytia hráča projektovanými polygónmi stien/podláh/strechy s rešpektovaním painter order. Pri zákryte sa skryjú iba konkrétne diely, ktoré pretínajú priestor postavy. Test pokrýva aj hráča za severovýchodnou stenou a overuje, že predná strana vily X-ray nespúšťa.
-2. **Strecha a steny — automaticky overené:** aktívne podlažie znižuje aj predné zábradlia; renderovacia kotva používa stred dlaždice, zatiaľ čo kolízne súradnice ostávajú na hrane. Steny a zábradlia používajú spoločnú presnú geometriu hrán, čím sa opravuje rohová medzera a rozbité obrysy. Tlačidlo ovládania je oddelené od spodnej nápovedy na portréte aj v landscape.
+1. **X-ray na troch podlažiach — rozpracované, nové opravy v kóde:** detekcia zákrytu teraz kontroluje aj severné a západné steny na úrovni hráča, nie iba južné/východné steny; pribudol regresný test za severnou stenou. Pôvodný screen-space polygon test a selektívne skrytie konkrétnych dielov zostávajú.
+2. **Strecha a steny — rozpracované, nové opravy v kóde:** na strešnej úrovni zostáva celé obvodové zábradlie v plnej výške; nad schodiskovým otvorom sa vykreslí vizuálna dlaždica bez obnovenia floor lookup alebo kolíznej plochy. Nové testy kontrolujú súvislý vizuálny povrch, zachovaný otvor a plnú výšku 32 segmentov zábradlia.
 3. **Miestnosti a dvere:** zatiaľ nezačaté.
 4. **Schody a kolízie:** zatiaľ nezačaté.
 5. **Android potvrdenie:** čaká sa na opakované vizuálne potvrdenie používateľa pre všetkých päť opráv.
@@ -86,7 +86,7 @@ Automatické výsledky:
 
 ## 6. Ďalší presný krok
 
-**Aktuálny krok:** používateľ opätovne otestuje päť opravených prípadov na mobile zo všetkých relevantných uhlov. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2.
+**Aktuálny krok:** dokončiť CI po nových opravách a potom používateľ opätovne vizuálne otestuje X-ray na 2. podlaží, zákryt zo zadnej strany a strešnú podlahu/zábradlie. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2.
 
 **Pravidlo proti nekonečnému vývoju:** po splnení akceptačných kritérií v LAB-003 označiť Engine Lab za uzavretý prototypový základ. Nepridávať nové LAB úlohy ani nerozširovať engine len preto, že existujú ďalšie možné technológie.
 
