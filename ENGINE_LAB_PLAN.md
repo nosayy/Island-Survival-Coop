@@ -328,10 +328,11 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 ## 13. Jemné zväčšenie exteriérového X-ray (2026-12-17)
 
 - [x] Detekčná oblasť okolo postavy zväčšená približne o 20 %: polovica šírky 7.5 → 9 px, horný presah 19 → 22 px, dolný presah 5.5 → 6.5 px.
+- [x] Aktuálne default parametre v `getPlayerBuildingOcclusion`: `playerHalfWidth=9`, `playerTop=22`, `playerBottom=6.5`.
 - [x] Priehľadnosť X-ray zostáva alpha 0.25; mení sa iba rozsah foreground dielov, ktoré môžu byť označené ako prekážajúce.
 - [x] Interiérový X-ray, geometria budovy, kolízie a schodiská sa nemenia.
-- [x] Pridaný regresný test, že rozšírená oblasť neoznačí menej prekážajúcich dielov než predchádzajúca.
-- [ ] Android vizuálne potvrdenie používateľom.
+- [x] Regresný test porovnáva rozšírenú oblasť s predchádzajúcimi rozmermi.
+- [ ] Android vizuálne potvrdenie samotného X-ray používateľom.
 
 
 ## 14. Úplné odstránenie hráčskeho LOS z Engine Labu (2026-12-17)
@@ -340,5 +341,19 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Hrany budovy poskytujú iba `blocksMovement`; flood-fill miestností naďalej oddeľuje bunky podľa fyzických stien a zatvorených dverí.
 - [x] `toggleBuildingDoor` mení iba priechodnosť a následne prepočíta miestnosti.
 - [x] X-ray, cutaway, skrývanie poschodí a schodiskový traversal ostávajú samostatné.
-- [ ] Node test suite a GitHub Actions po tomto commite.
-- [ ] Fyzické Android potvrdenie používateľom; automatické screenshoty sa nespúšťajú.
+- [x] M1 core checks a GitHub Pages deploy pre commit `2b30980` úspešne dokončené.
+- [x] Používateľ fyzicky potvrdil, že hráčske LOS už v hre neprekáža a viditeľnosť je v poriadku.
+- [x] Automatické screenshoty ostávajú vypnuté pri bežných commitoch.
+
+
+## 15. Ďalší krok — cielené overenie exteriérového X-ray
+
+**Stav: čaká na dokončenie technickej regresnej kontroly a následné fyzické potvrdenie.**
+
+- [ ] Overiť exteriérový zákryt na relevantných stranách vily: do X-ray smú vstúpiť iba diely pred hráčom, ktorých projekcia sa reálne prekrýva s jeho obrazovkovým obdĺžnikom.
+- [ ] Overiť, že pri odchode z prekrytia sa diely vrátia na alpha 1 bez zvyškového priehľadného stavu.
+- [ ] Zachovať alpha 0.25 a aktuálnu detekčnú oblasť 9/22/6.5 px, pokiaľ test alebo fyzický Android test nepreukáže konkrétnu chybu.
+- [ ] Zachovať oddelenie X-ray od kolízií, miestností, floor slicing a schodiskového traversal.
+- [ ] Bez automatických screenshotov; vizuálne potvrdenie vykoná používateľ na Androide.
+
+**Mimo rozsahu:** neobnovovať hráčsky LOS/FOV, nemeníť renderer ani nezačínať nové herné systémy.
