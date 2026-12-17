@@ -18,34 +18,81 @@ export const DeerRig = {
     const facingLeft = Math.abs(normAngle) > Math.PI / 2;
     const verticalBias = Math.sin(normAngle) * 0.22;
 
+    const isJumping = state === "JUMP";
+    const isBound = state === "BOUND";
+    const isFlee = isBound || state === "FLEE";
     const isMoving = speed > 0.08;
     const moveFactor = Math.min(speed / 1.9, 1.5);
-    const freq = isMoving ? 6.8 + moveFactor * 4.2 : 1.9;
+    const gait = isJumping ? "jump" : isFlee || speed >= 2.05 ? "gallop" : speed >= 1.0 ? "trot" : isMoving ? "walk" : "idle";
+    const freq = gait === "gallop" ? 9.2 + moveFactor * 3.2
+      : gait === "trot" ? 7.0 + moveFactor * 2.2
+      : gait === "walk" ? 4.4 + moveFactor * 1.8 : 1.9;
     const phase = time * freq;
 
-    const breathe = isMoving ? 0 : Math.sin(phase) * 0.022;
-    const bounce = isMoving ? Math.abs(Math.sin(phase)) * (4.0 * Math.min(moveFactor, 1.25)) : 0;
-    const headBob = isMoving ? Math.sin(phase * 2) * 1.6 : Math.sin(phase - 0.4) * 0.9;
-    const tailFlick = Math.sin(time * 2.8) > 0.92 ? 0.35 : Math.sin(time * 1.9) * 0.1;
+    // A real rotary-gallop rhythm: hind feet gather and drive first,
+    // followed by the forelegs, with a short suspension between contacts.
+    const jumpProgress = isJumping ? ((time % 1.05) / 1.05) : 0;
+    const jumpLift = isJumping
+      ? Math.sin(Math.max(0, Math.min(1, (jumpProgress - 0.12) / 0.72)) * Math.PI) * 13
+      : 0;
+    const boundLift = gait === "gallop"
+      ? Math.pow(Math.max(0, Math.sin(phase - 0.55)), 1.55) * (isFlee ? 8.5 : 4.5)
+      : 0;
+    const crouch = isJumping && jumpProgress < 0.18
+      ? Math.sin((jumpProgress / 0.18) * Math.PI) * 0.16 : 0;
+    const landing = isJumping && jumpProgress > 0.78
+      ? Math.sin(((jumpProgress - 0.78) / 0.22) * Math.PI) : 0;
+    const airborne = jumpLift + boundLift;
+
+    const breathe = isMoving || isJumping ? 0 : Math.sin(phase) * 0.022;
+    const bounce = gait === "gallop"
+      ? Math.abs(Math.sin(phase)) * (3.0 * Math.min(moveFactor, 1.25))
+      : gait === "trot" ? Math.abs(Math.sin(phase)) * 2.0
+      : gait === "walk" ? Math.abs(Math.sin(phase)) * 0.8 : 0;
+    const headBob = gait === "gallop" ? Math.sin(phase * 1.4) * 1.0
+      : isMoving ? Math.sin(phase * 2) * 1.25
+      : Math.sin(phase - 0.4) * 0.9;
+    const tailFlick = isFlee ? -0.32 + Math.sin(time * 3.2) * 0.12
+      : Math.sin(time * 2.8) > 0.92 ? 0.35 : Math.sin(time * 1.9) * 0.1;
     const earTwitch = Math.sin(time * 1.5) > 0.95 ? 0.2 : 0;
 
     const isAlert = state === "ALERT";
-    const isFlee = state === "FLEE";
-    const isGrazing = state === "GRAZE" && !isMoving;
-    const neckAngle = isGrazing ? 0.72 : (isAlert ? -0.18 : (isFlee ? -0.05 : 0));
-    const bodyTilt = isFlee ? -0.05 : (isMoving ? -0.02 : 0);
+    const isGrazing = state === "GRAZE" && !isMoving && !isJumping;
+    const neckAngle = isGrazing ? 0.72 : (isAlert ? -0.18 : (isFlee ? -0.16 : 0));
+    const bodyTilt = isJumping
+      ? (jumpProgress < 0.22 ? -0.14 : jumpProgress > 0.78 ? 0.08 : -0.035)
+      : isFlee ? -0.075 : gait === "gallop" ? -0.045 : gait === "trot" ? -0.025 : 0;
 
-    const swingFL = isMoving ? Math.sin(phase) * (0.52 * Math.min(moveFactor, 1.2)) : 0;
-    const swingBR = isMoving ? Math.sin(phase + 0.12) * (0.48 * Math.min(moveFactor, 1.2)) : 0;
-    const swingFR = isMoving ? Math.sin(phase + Math.PI) * (0.52 * Math.min(moveFactor, 1.2)) : 0;
-    const swingBL = isMoving ? Math.sin(phase + Math.PI + 0.12) * (0.48 * Math.min(moveFactor, 1.2)) : 0;
+    let swingFL = 0, swingFR = 0, swingBL = 0, swingBR = 0;
+    if (isJumping) {
+      const tuck = jumpProgress >= 0.18 && jumpProgress <= 0.78;
+      swingFL = tuck ? -0.78 : 0.48 + landing * 0.22 - crouch * 0.4;
+      swingFR = tuck ? -0.62 : 0.35 + landing * 0.2 - crouch * 0.35;
+      swingBL = tuck ? 0.78 : -0.52 - crouch * 0.5;
+      swingBR = tuck ? 0.62 : -0.42 - crouch * 0.45;
+    } else if (gait === "gallop") {
+      swingBL = Math.sin(phase) * 0.78;
+      swingBR = Math.sin(phase + 0.34) * 0.74;
+      swingFL = Math.sin(phase + 1.12) * 0.72;
+      swingFR = Math.sin(phase + 1.48) * 0.68;
+    } else if (gait === "trot") {
+      swingFL = Math.sin(phase) * 0.48;
+      swingBR = Math.sin(phase + Math.PI) * 0.44;
+      swingFR = Math.sin(phase + Math.PI) * 0.48;
+      swingBL = Math.sin(phase) * 0.44;
+    } else if (gait === "walk") {
+      swingFL = Math.sin(phase) * 0.34;
+      swingBR = Math.sin(phase + Math.PI) * 0.3;
+      swingFR = Math.sin(phase + Math.PI) * 0.34;
+      swingBL = Math.sin(phase) * 0.3;
+    }
 
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    const shadowW = 28 - bounce * 0.9;
-    const shadowH = 8 - bounce * 0.2;
+    const shadowW = 28 - bounce * 0.9 - airborne * 0.55;
+    const shadowH = Math.max(3.2, 8 - bounce * 0.2 - airborne * 0.2);
     const shadowGrad = ctx.createRadialGradient(0, 2, 2, 0, 2, shadowW);
     shadowGrad.addColorStop(0, "rgba(18, 24, 20, 0.34)");
     shadowGrad.addColorStop(0.65, "rgba(18, 24, 20, 0.14)");
@@ -57,9 +104,10 @@ export const DeerRig = {
 
     if (facingLeft) ctx.scale(-1, 1);
 
-    ctx.translate(0, -24 - bounce);
+    ctx.translate(0, -24 - bounce - airborne);
     ctx.rotate(bodyTilt + verticalBias * 0.1);
-    ctx.scale(1, 1 + breathe);
+    const bodyStretch = gait === "gallop" ? Math.sin(phase - 0.4) * 0.045 : 0;
+    ctx.scale(1 + bodyStretch, 1 + breathe - bodyStretch * 0.35);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
