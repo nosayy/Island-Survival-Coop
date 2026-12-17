@@ -45,12 +45,25 @@ export class BuildingFloorCache {
           target.lineTo(px,py+halfH);target.lineTo(px-halfW,py);target.closePath();
         }
         ctx.fillStyle=group.floorLevel===0?"#887052":group.floorLevel===1?"#9c8668":"#b3a17e";
-        ctx.fill();ctx.strokeStyle="rgba(35,27,22,.55)";ctx.lineWidth=1;ctx.stroke();
-        shadeCtx.fillStyle="rgba(5,10,16,.48)";shadeCtx.fill();
-        if(group.floorLevel>0) {
-          ctx.strokeStyle="rgba(232,213,173,.2)";ctx.beginPath();
-          ctx.moveTo(px-halfW*.5,py);ctx.lineTo(px,py-halfH*.5);ctx.stroke();
-        }
+        ctx.fill();
+        // Seamless floor surface: no bright tile outlines or internal grid strokes.
+        shadeCtx.fillStyle="rgba(5,10,16,.15)";
+        shadeCtx.fill();
+        // Restrained contact shadow along both rear-facing edges.
+        shadeCtx.beginPath();
+        shadeCtx.moveTo(px,py-halfH);
+        shadeCtx.lineTo(px+halfW,py);
+        shadeCtx.lineTo(px+halfW,py+2);
+        shadeCtx.lineTo(px,py-halfH+2);
+        shadeCtx.closePath();
+        shadeCtx.fill();
+        shadeCtx.beginPath();
+        shadeCtx.moveTo(px,py-halfH);
+        shadeCtx.lineTo(px-halfW,py);
+        shadeCtx.lineTo(px-halfW,py+2);
+        shadeCtx.lineTo(px,py-halfH+2);
+        shadeCtx.closePath();
+        shadeCtx.fill();
       }
       this.entries.set(key,{canvas,shade,floorLevel:group.floorLevel,roomId:group.roomId,tiles:group.tiles});
     }
