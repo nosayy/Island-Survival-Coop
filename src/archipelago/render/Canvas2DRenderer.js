@@ -354,7 +354,7 @@ export class Canvas2DRenderer {
       c.rotate(angle);
       c.fillStyle="rgba(7,10,10,.34)";
       c.beginPath();c.ellipse(0,1.5*n,28*n,7*n,-.04,0,Math.PI*2);c.fill();
-      const width=88*n,height=62*n;
+      const width=92*n,height=66*n;
       c.drawImage(svgAsset.source,-width*.5,-height*.84,width,height);
       c.restore();
       this.lastDrawCount++;

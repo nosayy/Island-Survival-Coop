@@ -1444,3 +1444,10 @@ Diagnostika musí obsahovať `playerFloorLevel`, `playerWZ`, `activeRoomId`, `is
 - [ ] Over, že vlk naďalej vytvára svoje odtlačky a AI stopovanie sa správa rovnako ako pred zmenou grafiky.
 - [ ] V pravom spodnom paneli so zmyslami potiahni dlhý diagnostický výpis prstom hore/dole; obsah musí byť celý dostupný bez posúvania mapy.
 - Poznámka: automatické testy nenahrádzajú vizuálne potvrdenie na Androide; screenshot sa nerobí automaticky.
+
+
+## Engine Lab — nová 2.5D silueta vlka
+- [ ] Over, že nový vlk pôsobí ako zviera videné zhora v 3/4 perspektíve, nie ako bočný profil otočený na všetky strany.
+- [ ] Skontroluj čitateľnosť chrbta, hrudníka, štyroch nôh, hlavy a papule pri bežnom hernom zoome.
+- [ ] Over všetkých osem smerov, uzemnenie labiek a mierku voči hráčovi a okoliu.
+- [ ] Potvrď, že AI, pohyb, kolízie a odtlačky zostali nezmenené.

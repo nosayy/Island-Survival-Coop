@@ -1085,3 +1085,12 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Automatické testy pokrývajú načítaný SVG asset, vykreslenie, osem izometrických smerov a fallback.
 - [ ] Fyzicky skontrolovať veľkosť, čitateľnosť a orientáciu vlka na Android tablete; vzhľad nie je schválený bez používateľovho potvrdenia.
 - [ ] Animácie chôdze a behu sa nezačínajú v tomto kroku.
+
+
+## Engine Lab — realistickejší 2.5D model vlka (2026-12-17)
+- [x] Referencie vizuálneho smeru: Project Zomboid (objem zvierat v izometrickej scéne), Medieval Story (mierka a čitateľnosť vlka v prostredí) a Peregrino (prirodzené svetlo a realistickejšie zviera v 2.5D zábere).
+- [x] Nahradený rozprávkový bočný profil novou vysokou 3/4 perspektívou: viditeľný chrbát, objemný hrudník a zadné stehná, všetky štyri končatiny, prirodzenejšia hlava a papuľa, menšie uši, mäkšie materiálové prechody a jemná srsť.
+- [x] Zachovaný SVG → AssetPipeline → Canvas2D spôsob vykreslenia; zmena sa nedotýka AI, pohybu, kolízií, stopovania ani hitboxov.
+- [x] Upravená veľkosť vykreslenia a cache verzia assetu.
+- [ ] Android vizuálne potvrdenie pri bežnom zoome a v ôsmich smeroch; screenshoty sa nerobia automaticky.
+- [ ] Po potvrdení statického vzhľadu samostatne riešiť chôdzu a beh.

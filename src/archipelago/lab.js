@@ -58,7 +58,7 @@ let worldTimeHours = TIME_PRESETS[0].hours;
 let lastLightingInfo = { phase: "day", activeLights: 0, ambientAlpha: 0 };
 
 let dirty = true;
-assetPipeline.loadImage("wolf",new URL("./assets/wolf.svg?v=wolf-svg-1",import.meta.url).href,{
+assetPipeline.loadImage("wolf",new URL("./assets/wolf.svg?v=wolf-2p5d-volume-1",import.meta.url).href,{
   width:180,height:128,anchorX:.5,anchorY:.84,scale:1
 }).then(asset=>{
   if(asset) requestDraw();

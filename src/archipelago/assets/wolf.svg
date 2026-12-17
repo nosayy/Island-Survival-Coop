@@ -1,158 +1,154 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="180" height="128" viewBox="0 0 180 128">
   <defs>
-    <linearGradient id="coat" x1="0" y1="0" x2="0.12" y2="1">
-      <stop offset="0" stop-color="#77786f"/>
-      <stop offset=".34" stop-color="#555b55"/>
-      <stop offset=".72" stop-color="#3d4541"/>
-      <stop offset="1" stop-color="#292f2d"/>
+    <linearGradient id="back" x1="0" y1="0" x2="0.08" y2="1">
+      <stop offset="0" stop-color="#77796f"/>
+      <stop offset=".25" stop-color="#62675f"/>
+      <stop offset=".62" stop-color="#454b45"/>
+      <stop offset="1" stop-color="#303632"/>
     </linearGradient>
-    <linearGradient id="neck" x1="0" y1="0" x2=".8" y2="1">
-      <stop offset="0" stop-color="#88877b"/>
-      <stop offset=".48" stop-color="#5d6259"/>
-      <stop offset="1" stop-color="#343b37"/>
+    <linearGradient id="flank" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#858477"/>
+      <stop offset=".38" stop-color="#696c61"/>
+      <stop offset="1" stop-color="#3d443e"/>
     </linearGradient>
-    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#292f2d"/>
-      <stop offset=".45" stop-color="#686b60"/>
-      <stop offset="1" stop-color="#343a36"/>
+    <linearGradient id="limb" x1="0" y1="0" x2="1" y2=".2">
+      <stop offset="0" stop-color="#303632"/>
+      <stop offset=".4" stop-color="#5a6057"/>
+      <stop offset=".75" stop-color="#454b43"/>
+      <stop offset="1" stop-color="#252c29"/>
     </linearGradient>
-    <linearGradient id="undercoat" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d0c3a6"/>
-      <stop offset="1" stop-color="#817d70"/>
-    </linearGradient>
-    <linearGradient id="tail" x1="0" y1="0" x2="1" y2=".7">
-      <stop offset="0" stop-color="#5f645b"/>
-      <stop offset=".65" stop-color="#414842"/>
-      <stop offset="1" stop-color="#242b29"/>
+    <linearGradient id="head" x1="0" y1="0" x2=".15" y2="1">
+      <stop offset="0" stop-color="#858477"/>
+      <stop offset=".5" stop-color="#64695f"/>
+      <stop offset="1" stop-color="#3a413b"/>
     </linearGradient>
     <linearGradient id="muzzle" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c5b99f"/>
-      <stop offset="1" stop-color="#716e62"/>
+      <stop offset="0" stop-color="#c1b69d"/>
+      <stop offset=".55" stop-color="#a19780"/>
+      <stop offset="1" stop-color="#665f52"/>
     </linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#343b36"/>
+      <stop offset=".5" stop-color="#5b6056"/>
+      <stop offset="1" stop-color="#303632"/>
+    </linearGradient>
+    <radialGradient id="shoulder" cx=".35" cy=".2" r=".85">
+      <stop offset="0" stop-color="#989484" stop-opacity=".78"/>
+      <stop offset=".48" stop-color="#686d63" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#303632" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="ear" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#555b54"/>
-      <stop offset="1" stop-color="#252b29"/>
+      <stop offset="0" stop-color="#6b7066"/>
+      <stop offset="1" stop-color="#252c29"/>
     </linearGradient>
+    <filter id="soft" x="-25%" y="-30%" width="150%" height="170%">
+      <feGaussianBlur stdDeviation="1.7"/>
+    </filter>
+    <pattern id="furgrain" width="9" height="8" patternUnits="userSpaceOnUse">
+      <path d="M1 1l3 2M6 4l2 2M2 7l2-1" fill="none" stroke="#d0c7ae" stroke-width=".55" opacity=".22"/>
+    </pattern>
   </defs>
 
-  <!-- Low, heavy brush tail. -->
-  <path d="M48 58 C38 59 29 66 20 76 C15 81 10 82 7 78 C8 70 16 59 27 53 C34 49 42 48 50 50 Z"
-        fill="url(#tail)" stroke="#242b29" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M13 78 C20 74 28 66 37 59 C29 65 24 74 17 80 Z" fill="#252c29" opacity=".8"/>
-  <path d="M22 69 Q31 60 42 55 M17 75 Q27 68 33 63 M31 61 Q38 56 45 55"
-        fill="none" stroke="#9b9b8b" stroke-width="1.1" opacity=".5" stroke-linecap="round"/>
+  <!-- Grounded, broad soft contact shadow. -->
+  <ellipse cx="89" cy="83" rx="72" ry="25" fill="#111713" opacity=".28" filter="url(#soft)"/>
 
-  <!-- Far-side legs, long and lean. -->
-  <path d="M53 62 C49 69 49 78 53 84 L48 98 Q47 102 51 103 L59 103
-           Q61 101 58 98 L64 84 Q68 76 65 67 Z"
-        fill="#343b37" stroke="#252c29" stroke-width="1"/>
-  <path d="M101 59 C99 68 103 76 106 82 L103 98 Q103 102 107 103 L115 103
-           Q117 101 114 98 L118 82 Q120 73 115 63 Z"
-        fill="#343b37" stroke="#252c29" stroke-width="1"/>
+  <!-- Tail and rear haunches, seen from a high three-quarter angle. -->
+  <path d="M37 67 C29 69 21 78 14 88 C10 94 8 100 12 103 C18 105 27 97 34 90
+           C42 83 48 78 55 77 L53 67 Z" fill="url(#tail)"/>
+  <path d="M13 100 C22 94 30 85 39 79 C31 89 26 98 17 104 Z" fill="#242b27" opacity=".72"/>
+  <path d="M17 96Q27 85 39 78M14 101Q25 95 31 88M23 101Q33 91 42 84" fill="none" stroke="#a19c89" stroke-width="1.05" opacity=".42" stroke-linecap="round"/>
 
-  <!-- Main torso: deep rib cage, narrow waist and strong hindquarter. -->
-  <path d="M35 51
-           C40 42 52 37 66 37
-           C78 33 94 35 107 40
-           C117 43 124 50 123 58
-           C121 66 111 71 99 71
-           C89 70 80 67 70 69
-           C57 71 43 67 36 61
-           C32 58 32 54 35 51 Z"
-        fill="url(#coat)" stroke="#292f2c" stroke-width="1.35" stroke-linejoin="round"/>
-  <path d="M40 49 C49 40 62 38 76 39 C91 37 104 42 113 48
-           C101 45 88 46 77 48 C63 49 52 53 40 49 Z"
-        fill="#858477" opacity=".42"/>
-  <path d="M43 60 C54 64 67 63 79 62 C94 63 106 62 117 56
-           C111 68 98 70 86 68 C68 67 54 70 43 60 Z"
-        fill="url(#undercoat)" opacity=".8"/>
+  <!-- Far-side legs sit behind the torso and remain visible beyond its silhouette. -->
+  <path d="M55 43 C50 39 45 42 43 48 L35 58 L28 68 Q25 73 30 76 L37 76 Q42 73 44 68
+           L55 59 L65 52 Z" fill="url(#limb)"/>
+  <path d="M103 39 C107 34 114 36 117 42 L123 54 L134 62 Q139 66 135 71 L128 74
+           Q122 73 118 68 L107 58 L99 49 Z" fill="url(#limb)"/>
 
-  <!-- Shoulder and thick neck mane. -->
-  <path d="M96 42 C102 34 110 29 120 29
-           C128 30 134 37 135 45
-           C135 54 128 63 119 67
-           C111 70 103 64 98 58
-           C94 53 93 47 96 42 Z"
-        fill="url(#neck)" stroke="#303733" stroke-width="1.2"/>
-  <path d="M102 39 C109 32 118 31 125 35
-           C118 37 113 43 111 49
-           C107 46 104 43 102 39 Z"
-        fill="#aaa18a" opacity=".58"/>
-  <path d="M102 54 L96 64 L104 61 L106 69 L112 62 L117 68 L120 60 L127 62 L125 53"
-        fill="#4a514a" opacity=".95"/>
+  <!-- Main torso: long back, deep rib cage, tucked waist and muscular rear. -->
+  <path d="M38 52 C42 39 55 31 70 30 C83 26 101 29 114 35
+           C127 40 136 50 135 61 C134 72 125 82 112 86
+           C99 91 83 89 70 86 C55 84 42 75 37 65 C34 60 35 56 38 52 Z"
+        fill="url(#back)"/>
+  <path d="M40 53 C48 41 61 34 77 33 C94 29 111 36 124 47
+           C111 43 99 44 87 48 C69 51 54 57 40 53 Z"
+        fill="#a29d89" opacity=".28"/>
+  <path d="M43 65 C56 72 68 75 83 74 C102 75 120 68 132 58
+           C131 72 119 83 104 86 C82 90 58 81 43 65 Z"
+        fill="url(#flank)" opacity=".86"/>
+  <path d="M46 51 C59 39 75 36 91 38 C106 39 119 47 127 56
+           C112 50 99 53 86 57 C69 61 56 59 46 51 Z"
+        fill="url(#shoulder)"/>
+  <path d="M43 52 C57 43 70 40 83 41 C101 39 116 47 126 57
+           C115 53 104 54 91 58 C72 63 55 61 43 52 Z"
+        fill="url(#furgrain)" opacity=".75"/>
 
-  <!-- Near hind leg with visible thigh and hock. -->
-  <path d="M48 59 C42 64 41 73 47 79
-           C52 83 59 81 63 76
-           L68 84 L63 98
-           Q61 102 65 104 L75 104
-           Q78 102 74 99 L80 85
-           C82 78 76 68 69 62 Z"
-        fill="url(#leg)" stroke="#262d2a" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M48 71 Q54 67 61 72 M65 84 L69 90"
-        fill="none" stroke="#a49b84" stroke-width="1.2" opacity=".55" stroke-linecap="round"/>
+  <!-- Near hind leg: broad thigh, angled hock and compact paw. -->
+  <path d="M48 66 C42 67 38 73 40 80 L47 88 L42 101 Q40 107 46 109
+           L56 109 Q61 107 57 102 L61 88 C66 80 63 71 57 67 Z"
+        fill="url(#limb)"/>
+  <path d="M44 79Q49 75 56 78M48 91L51 98" fill="none" stroke="#aaa28e" stroke-width="1.15" opacity=".42" stroke-linecap="round"/>
 
   <!-- Near foreleg: shoulder, elbow, wrist and paw. -->
-  <path d="M105 54 C111 54 117 59 117 66
-           L113 78 L119 96
-           Q121 100 126 101 L130 103
-           Q130 106 125 106 L115 105
-           Q111 103 112 98 L106 81
-           C101 74 99 64 101 58 Z"
-        fill="url(#leg)" stroke="#252c29" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M108 68 Q112 73 111 80 M116 91 L119 97"
-        fill="none" stroke="#b4a98e" stroke-width="1" opacity=".52" stroke-linecap="round"/>
+  <path d="M111 56 C119 53 127 58 128 66 L124 78 L132 94
+           Q136 100 143 101 L148 105 Q147 110 140 109 L129 106
+           Q123 103 123 97 L113 82 C106 75 104 64 111 56 Z"
+        fill="url(#limb)"/>
+  <path d="M116 69Q121 74 119 81M128 91L135 99" fill="none" stroke="#aaa28e" stroke-width="1.1" opacity=".42" stroke-linecap="round"/>
 
-  <!-- Head carried forward, with a broad skull and long tapered muzzle. -->
-  <path d="M116 39 C118 31 125 25 134 25
-           C141 25 147 29 150 35
-           L160 39 C167 41 173 44 174 48
-           C170 52 163 51 156 49
-           L147 54 C139 57 128 55 121 50
-           C117 47 115 43 116 39 Z"
-        fill="url(#neck)" stroke="#292f2c" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M143 43 C151 42 161 43 171 47
-           C165 51 156 49 149 49
-           C145 48 142 46 143 43 Z"
-        fill="url(#muzzle)" opacity=".96"/>
-  <path d="M151 49 Q160 53 169 50" fill="none" stroke="#4a4941" stroke-width=".8" opacity=".8"/>
+  <!-- Shoulder ruff and neck: a dense wedge that flows into the skull. -->
+  <path d="M104 37 C112 29 124 28 134 34 C143 40 146 51 142 62
+           C139 72 130 78 119 77 C109 75 101 66 99 55 C98 48 100 42 104 37 Z"
+        fill="url(#head)"/>
+  <path d="M104 39 C114 31 127 32 135 40 C126 38 119 42 115 49
+           C111 55 110 65 116 73 C105 67 100 55 104 39 Z"
+        fill="#aaa28e" opacity=".2"/>
+  <path d="M105 60L98 72L108 68L111 77L119 69L125 76L130 66L139 67L136 57"
+        fill="#414840" opacity=".85"/>
 
-  <!-- Ears: small, upright and rounded at the tips. -->
-  <path d="M121 31 C119 24 120 16 126 11
-           C131 17 133 24 131 31 Z"
-        fill="url(#ear)" stroke="#252b29" stroke-width="1.1"/>
-  <path d="M124 26 L126 15 Q130 23 129 28 Z" fill="#9b7468" opacity=".7"/>
-  <path d="M136 30 C137 23 142 18 148 17
-           C149 23 147 29 143 34 Z"
-        fill="#3c433e" stroke="#252b29" stroke-width="1"/>
-  <path d="M141 28 L146 21 Q146 28 142 31 Z" fill="#987568" opacity=".58"/>
+  <!-- Head is foreshortened naturally from above, with cheek, brow and tapered muzzle. -->
+  <path d="M126 37 C130 29 139 24 149 26 C158 27 165 33 167 41
+           C170 48 166 57 158 61 C151 65 140 63 133 57
+           C127 52 124 44 126 37 Z" fill="url(#head)"/>
+  <path d="M143 43 C151 40 161 42 171 48 C175 51 176 56 172 59
+           C164 62 153 59 145 55 C139 52 138 47 143 43 Z" fill="url(#muzzle)"/>
+  <path d="M150 54Q160 61 171 58" fill="none" stroke="#4e4b42" stroke-width="1" opacity=".72"/>
+  <path d="M151 45Q161 46 169 51" fill="none" stroke="#e0d4b8" stroke-width="1.1" opacity=".5" stroke-linecap="round"/>
 
-  <!-- Eye, brow and nose. -->
-  <path d="M139 37 Q144 34 148 38" fill="none" stroke="#272b28" stroke-width="2" stroke-linecap="round"/>
-  <ellipse cx="144" cy="38" rx="1.55" ry="1.15" fill="#c18a42"/>
-  <ellipse cx="144.5" cy="38" rx=".62" ry=".9" fill="#151a18"/>
-  <path d="M171 45 Q176 44 177 47 Q176 51 171 50 Q168 48 171 45 Z" fill="#171c1a"/>
-  <circle cx="174.1" cy="46.5" r=".65" fill="#a5a49a" opacity=".7"/>
+  <!-- Ears sit on top of the skull, not as oversized cartoon triangles. -->
+  <path d="M130 33 C126 25 127 16 133 11 C139 17 141 25 139 34 Z" fill="url(#ear)"/>
+  <path d="M132 28L133 16Q138 23 137 30Z" fill="#a47e70" opacity=".62"/>
+  <path d="M145 29 C146 21 152 16 159 17 C160 24 156 31 150 35 Z" fill="#424941"/>
+  <path d="M150 28L156 21Q155 28 150 32Z" fill="#9b7669" opacity=".55"/>
 
-  <!-- Coat layers and restrained directional fur detail. -->
-  <path d="M43 47 Q56 39 70 40 M58 45 Q72 40 85 42 M77 44 Q91 41 103 46"
-        fill="none" stroke="#c3b99f" stroke-width="1.05" opacity=".58" stroke-linecap="round"/>
-  <path d="M47 55 Q60 51 72 54 M65 59 Q80 54 94 56 M84 62 Q98 57 111 55"
-        fill="none" stroke="#242b28" stroke-width="1.3" opacity=".58" stroke-linecap="round"/>
-  <path d="M54 65 Q67 67 78 64 M81 66 Q94 68 105 63 M101 49 Q110 46 117 49"
-        fill="none" stroke="#d0c3a6" stroke-width=".9" opacity=".48" stroke-linecap="round"/>
-  <path d="M120 43 Q126 39 132 40 M125 47 Q132 51 139 49 M133 33 Q138 30 143 32"
-        fill="none" stroke="#c4b99e" stroke-width=".9" opacity=".5" stroke-linecap="round"/>
-  <path d="M38 55 L33 58 L39 59 M42 61 L38 65 L46 64 M94 66 L91 71 L99 68"
-        fill="none" stroke="#343b36" stroke-width="1.3" stroke-linecap="round"/>
+  <!-- Small eyes recessed under a brow; dark nose and restrained highlights. -->
+  <path d="M145 39Q150 35 154 39" fill="none" stroke="#302f2a" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="150" cy="40" rx="1.75" ry="1.25" fill="#c18d48"/>
+  <ellipse cx="150.4" cy="40" rx=".7" ry="1" fill="#171c19"/>
+  <path d="M170 49Q177 47 178 52Q177 57 171 56Q168 53 170 49Z" fill="#171d1a"/>
+  <circle cx="175" cy="50.5" r=".7" fill="#b9b5a7" opacity=".7"/>
 
-  <!-- Paws and toes remain close to the ground pivot. -->
-  <path d="M48 102 Q53 100 59 102 L61 105 Q59 108 49 107 Q45 106 48 102 Z"
-        fill="#292f2c" stroke="#171c1a" stroke-width=".8"/>
-  <path d="M65 102 Q70 101 75 102 L78 105 Q76 108 66 107 Q62 106 65 102 Z"
-        fill="#292f2c" stroke="#171c1a" stroke-width=".8"/>
-  <path d="M105 101 Q111 100 116 102 L119 105 Q117 108 107 107 Q103 106 105 101 Z"
-        fill="#252b29" stroke="#171c1a" stroke-width=".8"/>
-  <path d="M121 101 Q126 100 131 102 L134 105 Q132 108 123 107 Q119 106 121 101 Z"
-        fill="#252b29" stroke="#171c1a" stroke-width=".8"/>
+  <!-- Directional guard hairs and natural coat transitions, kept subtle at gameplay scale. -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M47 48Q60 39 73 39M59 46Q75 39 88 42M77 43Q94 39 108 46"
+          stroke="#d0c6ac" stroke-width="1.15" opacity=".48"/>
+    <path d="M48 59Q63 53 76 56M67 65Q83 57 99 59M86 70Q103 61 119 59"
+          stroke="#272f2a" stroke-width="1.35" opacity=".5"/>
+    <path d="M51 71Q66 79 80 76M78 80Q95 83 110 75M103 47Q116 43 127 50"
+          stroke="#c3b99f" stroke-width=".95" opacity=".42"/>
+    <path d="M112 43Q120 37 129 40M116 53Q125 58 135 55M130 33Q138 29 145 33"
+          stroke="#c9bea4" stroke-width=".95" opacity=".48"/>
+    <path d="M43 82L39 89L47 86M54 84L51 92L59 88M121 81L120 88L127 85"
+          stroke="#303832" stroke-width="1.25" opacity=".7"/>
+  </g>
+
+  <!-- Paw pads and toes provide a believable ground contact at small scale. -->
+  <g fill="#292f2b">
+    <path d="M42 105Q48 102 55 105L59 109Q56 113 45 112Q40 110 42 105Z"/>
+    <path d="M129 101Q136 99 143 103L149 107Q147 111 135 110Q128 108 129 101Z"/>
+    <path d="M26 69Q31 66 37 69L40 73Q37 78 29 76Q24 74 26 69Z"/>
+    <path d="M126 65Q132 61 138 65L141 69Q138 74 130 72Q125 70 126 65Z"/>
+  </g>
+  <g fill="none" stroke="#b6aa91" stroke-width=".65" opacity=".42">
+    <path d="M44 106l2 4M49 105l1.5 5M54 106l1 3M132 103l2 5M137 102l2 5M142 104l1.5 4"/>
+  </g>
 </svg>
