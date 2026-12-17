@@ -384,3 +384,38 @@ test("diagonal approach can pass through an opened entrance without fixed-axis s
       "diagonal approach from offset "+offset+" should pass the open doorway; stopped at "+player.x+","+player.y);
   }
 });
+
+
+test("AI spawn creates one renderable SpatialGrid entity and clears it cleanly", () => {
+  const scene = createEngineLabScene({ seed: 1847, width: 64, height: 64 });
+  const baseGridCount = scene.spatialGrid.count;
+  const agent = scene.spawnAiAgent({
+    type: "guard",
+    x: 14.5,
+    y: 14.5,
+    floorLevel: 0,
+    state: "idle"
+  });
+
+  assert.equal(agent.type, "guard", "AI role must remain available to the renderer");
+  assert.equal(agent.entityType, "ai-agent");
+  assert.ok(scene.renderables.includes(agent), "spawned AI must be in the render list");
+  assert.equal(agent.__grid, scene.spatialGrid, "the same agent object must be in SpatialGrid");
+  assert.equal(scene.spatialGrid.count, baseGridCount + 1);
+
+  scene.aiSystem.update(1 / 60, {
+    island: scene.island,
+    building: scene.building,
+    spatialGrid: scene.spatialGrid,
+    player: scene.player
+  });
+  assert.equal(agent.__grid, scene.spatialGrid);
+  assert.equal(scene.spatialGrid.count, baseGridCount + 1,
+    "AI updates must not insert a duplicate agent into SpatialGrid");
+
+  scene.clearAiAgents();
+  assert.ok(!scene.renderables.includes(agent));
+  assert.equal(agent.__grid, undefined);
+  assert.equal(scene.spatialGrid.count, baseGridCount);
+  assert.equal(scene.aiAgents.length, 0);
+});

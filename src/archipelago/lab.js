@@ -554,7 +554,7 @@ function draw(timestamp) {
     else if(entity.type==="grass-tuft") renderer.drawGrassTuft(screen.x,screen.y,entity.scale);
     else if(entity.type==="root") renderer.drawRoots(screen.x,screen.y,entity.scale);
     else if(entity.type==="test-entity") renderer.drawTestEntity(screen.x,screen.y,entity.phase);
-    else if(entity.type==="ai-agent") renderer.drawAiAgent(screen.x,screen.y,entity.agent);
+    else if(entity.entityType==="ai-agent") renderer.drawAiAgent(screen.x,screen.y,entity);
     else if(["shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)) {
       const dims={shelter:[112,92],workbench:[64,48],chest:[48,38],campfire:[52,42],collector:[62,66],"drying-rack":[70,58],raft:[96,66]}[entity.type];
       renderer.drawBuilding(entity.type,screen.x,screen.y,entity.scale,...dims);

@@ -357,3 +357,14 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Bez automatických screenshotov; vizuálne potvrdenie vykoná používateľ na Androide.
 
 **Mimo rozsahu:** neobnovovať hráčsky LOS/FOV, nemeníť renderer ani nezačínať nové herné systémy.
+
+
+## 16. Oprava Spawn AI entity
+
+**Stav: implementované v kóde; automatické CI čaká na dokončenie.**
+
+- [x] Odstránený rozdiel medzi AI render wrapperom a fyzickou entitou: AI agent je teraz jeden objekt v render liste aj v SpatialGrid.
+- [x] Spawn už nevkladá objekt bez x/y do kolíznej mriežky; pohyb AI aktualizuje tú istú registrovanú entitu a vlastnú kolíziu správne ignoruje.
+- [x] Zachovaný agent.type (scout / guard) pre farebné a textové rozlíšenie; render dispatch používa samostatné entityType.
+- [x] Regresný test pokrýva spawn, render registráciu, identitu v SpatialGrid, update bez duplicitného záznamu a kompletné odstránenie.
+- [ ] Po úspešnom CI fyzicky otestovať obe tlačidlá SPAWN AI na Androide.

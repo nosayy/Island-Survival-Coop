@@ -446,23 +446,13 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       aggroRadius: 7,
       leashRadius: 14
     });
-    const renderable = {
-      type: "ai-agent",
-      agentId: agent.id,
-      agent,
-      get pivotWorldX() { return agent.x; },
-      get pivotWorldY() { return agent.y; },
-      get elevation() { return agent.elevation; },
-      get floorLevel() { return agent.floorLevel; },
-      get wz() { return agent.wz; },
-      get sortDepth() { return agent.x + agent.y + agent.floorLevel * 0.001; },
-      collisionShape: "circle",
-      collisionRadius: agent.collisionRadius,
-      solid: true
-    };
-    aiAgents.push({ agent, renderable });
-    renderables.push(renderable);
-    spatialGrid.insert(renderable);
+    // The AI agent itself is the renderable and the SpatialGrid entity.
+    // Keeping one object identity prevents duplicate grid entries and lets
+    // moveWithSliding ignore the moving agent's own collision shape.
+    agent.entityType = "ai-agent";
+    aiAgents.push({ agent, renderable: agent });
+    renderables.push(agent);
+    spatialGrid.insert(agent);
     renderables.sort((a, b) =>
       a.sortDepth - b.sortDepth || a.pivotWorldX - b.pivotWorldX || a.pivotWorldY - b.pivotWorldY
     );
