@@ -1165,3 +1165,14 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Stromy zostávajú v existujúcej mierke 64 × 78 px pri zoome 1; zvieratá sú teraz menšie než stromový sprite.
 - [x] Pridaný regresný test mierky oboch druhov.
 - [ ] Android vizuálne potvrdenie: porovnať vlka a jeleňa priamo pri strome na bežnom zoome.
+
+
+## Engine Lab — jelenia lokomócia a odrazové skoky (2026-12-18)
+- [x] DeerRig rozlišuje pokojový pohyb, chôdzu, diagonálny klus a rotačný cval podľa rýchlosti.
+- [x] Útek prepína do cvalu s oddeleným časovaním zadných a predných končatín, pružným trupom a opakovanou fázou vo vzduchu.
+- [x] Pridaná samostatná animácia skoku: stlačenie pred odrazom, zdvih trupu, pritiahnutie končatín počas letu a vystretie pri dopade.
+- [x] Kontaktný tieň sa pri odraze zužuje; smer hlavy, uší a chvosta reaguje na útek.
+- [x] Renderer mapuje existujúci AI stav flee na vizuálny bound; samostatný stav jump je podporený, ak ho AI neskôr vyšle.
+- [x] Zmeny sú výhradne vizuálne; AI, fyzický pohyb, pathfinding, kolízie, hitboxy a stopy sa nemenia.
+- [x] Pridané regresné testy chôdze/klusu/cvalu, fázy letu a samostatného skoku.
+- [ ] Android vizuálne potvrdenie: skontrolovať cval a odrazové fázy pri úteku, stabilný ground pivot a plynulý dopad.
