@@ -42,6 +42,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] GitHub Pages deployment úspešný (commit d5fa5c74).
 - [x] Dodatočná geometrická kontrola prešla: panel končí pri spodnom okraji, joystick aj akčný pás zostávajú nad panelom bez prekrytia (screenshot run 49892731170, artifact island-survival-screenshots-79).
 - [ ] Fyzické Android overenie používateľom; headless Chromium nie je náhrada skutočného dotykového zariadenia.
+- [x] Engine Lab prototyp X-ray: kamera-side steny sa skracujú iba v aktuálnej miestnosti; steny susedných miestností zostávajú nepriehľadné. Regresný test prešiel v M1 CI. Ide o overený prototyp logiky, nie ešte o integráciu do hlavného herného rendereru (commit `3c32f151`).
 
 **Dotknuté moduly:** src/systems/building.js, src/ui/buildUI.js, src/engine/iso.js, src/engine/renderer.js, src/main.js, index.html, style.css, scripts/capture-screenshots.mjs, tests/m1-core.test.js.
 
