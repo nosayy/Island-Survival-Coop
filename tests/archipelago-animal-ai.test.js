@@ -250,6 +250,20 @@ test("wolf can pick up a nearby deer track even when the wind is against it",()=
   assert.ok(target);assert.ok(target.downwindDot<0);
 });
 
+test("wolf trail scans are throttled instead of scanning every simulation frame",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),wolf=ai.createAgent({id:"wolf-trail-throttle",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol"});
+  let scans=0;
+  const trailSystem={findNextTrack:()=>{scans+=1;return null;}};
+  ai.update(1/60,{island,player:null,trailSystem});
+  assert.equal(scans,1);
+  ai.update(1/60,{island,player:null,trailSystem});
+  ai.update(1/60,{island,player:null,trailSystem});
+  assert.equal(scans,1);
+  ai.update(.2,{island,player:null,trailSystem});
+  assert.equal(scans,2);
+});
+
 test("wolf follows deer tracks while the player-trail cooldown is active",()=>{
   const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),wolf=ai.createAgent({id:"wolf-track-cooldown",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol"});
