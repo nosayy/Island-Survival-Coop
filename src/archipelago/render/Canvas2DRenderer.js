@@ -2,8 +2,8 @@ import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 import { WolfRig } from "./WolfRig.js";
 import { DeerRig } from "./DeerRig.js";
 
-const WOLF_VISUAL_SCALE = 0.72;
-const DEER_VISUAL_SCALE = 0.78;
+const WOLF_VISUAL_SCALE = 0.66;
+const DEER_VISUAL_SCALE = 0.72;
 
 
 
