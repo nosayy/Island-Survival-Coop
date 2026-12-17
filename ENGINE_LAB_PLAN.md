@@ -74,7 +74,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - Playwright screenshoty sú iba doplnková diagnostika, nie podmienka dokončenia; vizuálne správanie potvrdzuje používateľ na Androide.
 - Android: používateľ potvrdil meranie pri 2 817 entitách / 1 779 viditeľných: 41,2 FPS, update 14,4 ms, Canvas2D render 4,6 ms a pamäť 14,5 MB. Výsledok ukazuje na update slučku, nie na renderer; optimalizácia je zatiaľ odložená podľa zadania.
 - Mierne zväčšená oblasť vonkajšieho X-ray, uzamknutie rampy a bezpečné pristátia bez opätovného spustenia schodov sú automaticky overené; fyzické Android potvrdenie výstupu a bočného držania na rampe ešte čaká.
-- Zistený blokátor druhého schodiska: stôl na poschodí 1 zaberá presne dlaždicu spodného nástupu. Presunutý o jednu dlaždicu, aby bol nástup voľný. Automatická regresia teraz používa reálny Player.update + SpatialGrid pre výstup aj zostup oboch schodísk.
+- Zistený blokátor druhého schodiska: stôl na poschodí 1 zaberá presne dlaždicu spodného nástupu. Presunutý o jednu dlaždicu, aby bol nástup voľný. Automatická regresia teraz používa reálny Player.update + SpatialGrid a pred každým krokom prevádza požadovaný svetový smer späť na skutočný screen-space joystick cez screenToWorldMovement; testuje výstup aj zostup oboch schodísk. Predchádzajúca verzia testu posielala svetový vektor priamo do Player.update, takže neoverovala rovnakú vstupnú cestu ako tablet.
 
 1. **Floor slicing:** pri hráčovi na 0/1 sa všetky vyššie podlažia a strešné diely skryjú okamžite a kompletne; pri hráčovi na 2. úrovni zostane strešná terasa dostupná.
 2. **Cutaway lišta:** predné S/E steny aktívnej miestnosti sa kreslia ako nepriehľadný nízky okraj s tmavou hornou líniou.
@@ -97,7 +97,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - Orientácia hráča sa určuje samostatne do ôsmich sektorov; päť unikátnych snímok (hore, hore-vpravo, vpravo, dole-vpravo, dole) pokrýva zvyšné tri smery horizontálnym zrkadlením.
 - Uvoľnenie joysticku posiela nulový vstup aj do update hráča, aby sa okamžite vymazal starý velocity/moving stav; posledný facing zostáva zachovaný.
 - Renderer zatiaľ používa jednoduchý smerový visor ako vizuálny indikátor. Plnohodnotné 5-smerové sprite snímky sú samostatná grafická úloha a nie sú súčasťou tejto opravy.
-- Automatické regresie pokrývajú 8 smerov, plynulý medzismer, rovnakú rýchlosť, zrkadlenie a zastavenie po pustení joysticku.
+- Automatické regresie pokrývajú 8 smerov, plynulý medzismer, rovnakú rýchlosť, zrkadlenie a zastavenie po pustení joysticku. Fyzický test schodísk navyše používa screenToWorldMovement, takže prechod hore aj dole ide cez rovnaký prevod ako virtuálny joystick.
 
 ## 5. Aktuálne obmedzenia — nie sú blokermi uzavretia
 
