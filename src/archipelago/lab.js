@@ -433,7 +433,7 @@ function draw(timestamp) {
     "Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + " · Stress: " + scene.stressEntityCount,
     "Floor: " + scene.player.floorLevel + " · WZ: " + scene.player.wz.toFixed(1) + " px · Room: " + (scene.building.activeRoomId ?? "outside") + " · Visible floors: " + scene.building.visibleFloors,
     "Faded walls: " + scene.building.fadedWallsCount + " · Zoom: " + camera.zoom.toFixed(2) + "× · Camera: [" + center.x.toFixed(1) + ", " + center.y.toFixed(1) + "] · Tile: " + pointerTile
-  ].join("\\n");
+  ].join("\n");
   dirty = false;
 }
 
