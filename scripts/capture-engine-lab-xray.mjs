@@ -14,9 +14,12 @@ await page.addInitScript(()=>{
 });
 async function diagnostics() {
   await page.evaluate(()=>{window.__archipelagoDiagnostic="";});
+  await page.locator("#tab-debug").click();
   await page.locator("#copy-report").click();
   await page.waitForFunction(()=>Boolean(window.__archipelagoDiagnostic),null,{timeout:3000});
-  return JSON.parse(await page.evaluate(()=>window.__archipelagoDiagnostic));
+  const report=JSON.parse(await page.evaluate(()=>window.__archipelagoDiagnostic));
+  await page.locator("#tab-tests").click();
+  return report;
 }
 const waitForFade=()=>page.waitForTimeout(1250);
 function assert(condition,message){if(!condition)errors.push(message);}
