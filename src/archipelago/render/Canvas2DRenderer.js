@@ -337,7 +337,86 @@ export class Canvas2DRenderer {
     c.restore();
     this.lastDrawCount++;
   }
-  drawAiAgent(x,y,agent){const c=this.context,n=this.zoom,animal=Boolean(agent.animalProfile);c.save();c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.ellipse(x,y+2*n,9*n,4.5*n,0,0,Math.PI*2);c.fill();const color=agent.state==="chase"?"#e05656":agent.state==="flee"?"#e8c66a":agent.animalProfile==="threat"?"#b85c4a":agent.animalProfile==="shy"?"#79a96b":agent.state==="patrol"?"#4ea8de":"#a8dadc";c.fillStyle=color;c.beginPath();c.arc(x,y-9*n,7*n,0,Math.PI*2);c.fill();c.strokeStyle="#1d3557";c.lineWidth=1.4*n;c.stroke();c.fillStyle="#fff";c.font="bold "+(10*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";const label=agent.state==="chase"?"!":agent.state==="flee"?"↗":animal?(agent.animalProfile==="threat"?"V":"J"):agent.type==="guard"?"G":"AI";c.fillText(label,x,y-9*n);c.restore();this.lastDrawCount++}
+  drawWolf(x,y,agent){
+    const c=this.context,n=this.zoom;
+    const directions=[[0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]];
+    const facing=directions[((agent.facingIndex??4)%8+8)%8];
+    const angle=Math.atan2(facing[1],facing[0]);
+    c.save();
+    c.fillStyle="rgba(8,12,12,.3)";
+    c.beginPath();c.ellipse(x+2*n,y+2*n,18*n,6*n,-.08,0,Math.PI*2);c.fill();
+    c.translate(x,y);
+    c.rotate(angle);
+
+    // Far legs sit behind the torso; the paws meet the same ground anchor.
+    c.strokeStyle="#353936";c.lineWidth=3.6*n;c.lineCap="round";c.lineJoin="round";
+    for(const [legX,legY] of [[-9,-5],[8,-5]]){
+      c.beginPath();c.moveTo(legX*n,-9*n);c.quadraticCurveTo((legX-1)*n,-5*n,(legX-1.5)*n,-1*n);c.stroke();
+      c.beginPath();c.ellipse((legX-1.5)*n,-.5*n,2.4*n,1.35*n,0,0,Math.PI*2);c.fillStyle="#343936";c.fill();
+    }
+    for(const [legX,legY] of [[-8,5],[8,5]]){
+      c.beginPath();c.moveTo(legX*n,-8*n);c.quadraticCurveTo((legX+1)*n,-4*n,(legX+.7)*n,-.2*n);c.stroke();
+      c.beginPath();c.ellipse((legX+.7)*n,.1*n,2.5*n,1.45*n,0,0,Math.PI*2);c.fillStyle="#424541";c.fill();
+    }
+
+    // Thick brush tail, held low and slightly curved.
+    c.fillStyle="#454944";c.strokeStyle="#292e2c";c.lineWidth=.85*n;
+    c.beginPath();c.moveTo(-12*n,-10*n);
+    c.bezierCurveTo(-17*n,-13*n,-20*n,-17*n,-24*n,-13*n);
+    c.bezierCurveTo(-23*n,-8*n,-20*n,-5*n,-15*n,-6*n);
+    c.quadraticCurveTo(-12*n,-6*n,-10*n,-7*n);c.closePath();c.fill();c.stroke();
+    c.strokeStyle="rgba(190,185,166,.48)";c.lineWidth=.9*n;
+    c.beginPath();c.moveTo(-20*n,-12*n);c.quadraticCurveTo(-17*n,-9*n,-14*n,-8*n);c.stroke();
+
+    // Muscular torso with separate shoulder and haunch masses.
+    c.fillStyle="#4c514d";c.strokeStyle="#292e2c";c.lineWidth=1*n;
+    c.beginPath();c.ellipse(-1*n,-9*n,14.2*n,7.2*n,-.04,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle="#5c6059";
+    c.beginPath();c.ellipse(-8*n,-9*n,7*n,7*n,-.12,0,Math.PI*2);c.fill();
+    c.fillStyle="#555b55";
+    c.beginPath();c.ellipse(7*n,-9.5*n,7.2*n,6.3*n,.08,0,Math.PI*2);c.fill();
+    c.fillStyle="rgba(184,181,160,.45)";
+    c.beginPath();c.ellipse(-1*n,-14*n,9*n,1.8*n,-.02,0,Math.PI*2);c.fill();
+
+    // Neck rises into a broad wolf head; muzzle narrows to a dark nose.
+    c.fillStyle="#555b55";c.strokeStyle="#292e2c";c.lineWidth=.9*n;
+    c.beginPath();c.moveTo(6*n,-14*n);c.quadraticCurveTo(10*n,-17*n,15*n,-15*n);
+    c.lineTo(19*n,-10*n);c.lineTo(14*n,-5.5*n);c.lineTo(8*n,-7*n);c.closePath();c.fill();c.stroke();
+    c.fillStyle="#646960";
+    c.beginPath();c.ellipse(16*n,-13*n,5.5*n,4.7*n,-.18,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle="#77796d";
+    c.beginPath();c.moveTo(17*n,-12*n);c.quadraticCurveTo(22*n,-12*n,25*n,-9*n);
+    c.quadraticCurveTo(22*n,-6*n,17*n,-8*n);c.closePath();c.fill();c.stroke();
+
+    // Upright ears and the eyes are deliberately readable at gameplay zoom.
+    c.fillStyle="#424843";c.strokeStyle="#292e2c";c.lineWidth=.75*n;
+    c.beginPath();c.moveTo(11*n,-16*n);c.lineTo(10*n,-22*n);c.lineTo(15*n,-18*n);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(16*n,-16*n);c.lineTo(19*n,-21*n);c.lineTo(20*n,-14*n);c.closePath();c.fill();c.stroke();
+    c.fillStyle="#b18b52";
+    c.beginPath();c.arc(18*n,-13*n,1.05*n,0,Math.PI*2);c.fill();
+    c.fillStyle="#171b19";
+    c.beginPath();c.arc(25*n,-9*n,1.35*n,0,Math.PI*2);c.fill();
+
+    // Short fur strokes add volume without noisy per-frame texture work.
+    c.strokeStyle="rgba(211,207,187,.36)";c.lineWidth=.7*n;
+    for(const [sx,sy] of [[-9,-12],[-5,-14],[-1,-14],[3,-13],[5,-10],[-5,-7],[1,-6]]){
+      c.beginPath();c.moveTo(sx*n,sy*n);c.lineTo((sx+2.2)*n,(sy+.8)*n);c.stroke();
+    }
+    c.strokeStyle="rgba(25,29,27,.42)";c.lineWidth=.8*n;
+    c.beginPath();c.moveTo(8*n,-6*n);c.quadraticCurveTo(11*n,-4*n,14*n,-6*n);c.stroke();
+    c.restore();
+    this.lastDrawCount++;
+  }
+  drawAiAgent(x,y,agent){
+    if(agent.species==="wolf"||agent.type==="wolf"){this.drawWolf(x,y,agent);return}
+    const c=this.context,n=this.zoom,animal=Boolean(agent.animalProfile);
+    c.save();c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.ellipse(x,y+2*n,9*n,4.5*n,0,0,Math.PI*2);c.fill();
+    const color=agent.state==="chase"?"#e05656":agent.state==="flee"?"#e8c66a":agent.animalProfile==="shy"?"#79a96b":agent.state==="patrol"?"#4ea8de":"#a8dadc";
+    c.fillStyle=color;c.beginPath();c.arc(x,y-9*n,7*n,0,Math.PI*2);c.fill();c.strokeStyle="#1d3557";c.lineWidth=1.4*n;c.stroke();
+    c.fillStyle="#fff";c.font="bold "+(10*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
+    const label=agent.state==="chase"?"!":agent.state==="flee"?"↗":animal?"J":agent.type==="guard"?"G":"AI";
+    c.fillText(label,x,y-9*n);c.restore();this.lastDrawCount++;
+  }
 
   drawShoreline(x,y,material,time=0){const c=this.context,n=this.zoom,p=(time*.8+x*.013+y*.017)%1;c.save();c.strokeStyle=material==="shallow"?"rgba(226,255,247,"+(.2+(1-p)*.35)+")":"rgba(244,231,190,.25)";c.lineWidth=Math.max(.6,n*.8);c.beginPath();c.ellipse(x,y+3*n,(8+p*8)*n,(2+p*2)*n,0,0,Math.PI*2);c.stroke();c.restore();this.lastDrawCount++}
   drawRoomFloor(x,y){
