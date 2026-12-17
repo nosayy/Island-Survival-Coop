@@ -80,12 +80,25 @@ export function drawWolfRig(ctx,x,y,agent,zoom=1,tileWidth=48,tileHeight=24){
   const farSign=-nearSign;
 
   ctx.save();
+  const coatGradient=ctx.createLinearGradient(x-14*n,y-16*n,x+18*n,y+12*n);
+  coatGradient.addColorStop(0,"#c0b59b");
+  coatGradient.addColorStop(.34,"#898879");
+  coatGradient.addColorStop(.72,"#656a61");
+  coatGradient.addColorStop(1,"#3e4540");
+  const shoulderGradient=ctx.createLinearGradient(x+5*n,y-14*n,x+20*n,y+10*n);
+  shoulderGradient.addColorStop(0,"#c4b99e");
+  shoulderGradient.addColorStop(.45,"#858678");
+  shoulderGradient.addColorStop(1,"#4d544c");
+  const legGradient=ctx.createLinearGradient(x-4*n,y-4*n,x+5*n,y+9*n);
+  legGradient.addColorStop(0,"#a39c87");
+  legGradient.addColorStop(.5,"#77796d");
+  legGradient.addColorStop(1,"#414740");
   ctx.fillStyle="rgba(8,10,9,.34)";
   ctx.beginPath();ctx.ellipse(x+side.x*1.2*n,y+side.y*1.2*n+2*n,25*n,7*n,Math.atan2(axis.y,axis.x),0,Math.PI*2);ctx.fill();
 
   // Far limbs sit behind the torso; fore and hind pairs use opposite gait phases.
-  drawLeg(ctx,axis,side,x,y,n,-12,farSign*6,stride+Math.PI,"#4d514b","#30352f");
-  drawLeg(ctx,axis,side,x,y,n,10,farSign*6,stride,"#53574f","#30352f");
+  drawLeg(ctx,axis,side,x,y,n,-12,farSign*6,stride+Math.PI,legGradient,"#30352f");
+  drawLeg(ctx,axis,side,x,y,n,10,farSign*6,stride,legGradient,"#30352f");
 
   // Tail: tapered, low, bushy and independently wagging.
   const wag=Math.sin(phase*3.1)* (moving?1.2:1.9);
@@ -102,7 +115,7 @@ export function drawWolfRig(ctx,x,y,agent,zoom=1,tileWidth=48,tileHeight=24){
     ["M",-29,-1],["Q",-27,-8,-18,-9],["Q",-9,-11,0,-8],
     ["Q",10,-9,17,-4],["Q",21,0,16,6],["Q",8,10,-3,9],
     ["Q",-17,11,-26,6],["Q",-32,4,-29,-1],["Z"]
-  ],"#77796f","#343a34",1.15);
+  ],coatGradient,"#343a34",1.15);
   pathShape(ctx,axis,side,x,y-bob*n,n,[
     ["M",-26,-4],["Q",-18,-10,-8,-8],["Q",3,-8,12,-4],
     ["Q",3,-2,-8,-2],["Q",-20,-1,-26,-4],["Z"]
@@ -116,14 +129,14 @@ export function drawWolfRig(ctx,x,y,agent,zoom=1,tileWidth=48,tileHeight=24){
   ],null,"rgba(231,221,198,.65)",.9);
 
   // Near limbs are drawn over the body, with independent upper/lower joint contours.
-  drawLeg(ctx,axis,side,x,y,n,-12,nearSign*7,stride,"#888678","#343a34");
-  drawLeg(ctx,axis,side,x,y,n,10,nearSign*7,stride+Math.PI,"#918d7d","#343a34");
+  drawLeg(ctx,axis,side,x,y,n,-12,nearSign*7,stride,legGradient,"#343a34");
+  drawLeg(ctx,axis,side,x,y,n,10,nearSign*7,stride+Math.PI,legGradient,"#343a34");
 
   // Shoulder cape and thick neck transition.
   pathShape(ctx,axis,side,x,y-bob*n,n,[
     ["M",7,-7],["Q",12,-12,19,-9],["Q",25,-6,25,0],
     ["Q",23,7,16,8],["Q",9,6,6,1],["Z"]
-  ],"#77796f","#343a34",1);
+  ],shoulderGradient,"#343a34",1);
   pathShape(ctx,axis,side,x,y-bob*n,n,[
     ["M",9,-7],["Q",15,-10,20,-6],["Q",16,-4,13,1],["Q",9,0,9,-7],["Z"]
   ],"#b2a68e",null);
@@ -135,7 +148,7 @@ export function drawWolfRig(ctx,x,y,agent,zoom=1,tileWidth=48,tileHeight=24){
   pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",17,-5],["Q",21,-12,28,-10],["Q",34,-8,34,-2],
     ["Q",32,5,25,6],["Q",18,4,16,0],["Z"]
-  ],"#858477","#343a34",.95);
+  ],shoulderGradient,"#343a34",.95);
   pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",23,-3],["Q",30,-6,39,-2],["Q",42,0,38,3],
     ["Q",31,5,24,2],["Z"]
