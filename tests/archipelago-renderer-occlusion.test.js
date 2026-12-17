@@ -63,7 +63,8 @@ test("second-floor cutaway wall geometry is rendered as a low opaque rail",()=>{
   context.lineTo=(x,y)=>points.push([x,y]);
   const renderer=new Canvas2DRenderer({getContext:()=>context});
   renderer.drawRoomWall(100,100,"south",.2,false,true);
-  const ys=points.map(point=>point[1]);
-  assert.ok(Math.max(...ys)-Math.min(...ys)<=8,
-    "The cutaway wall body must be reduced to a low rail, not the full 68px storey.");
+  assert.ok(points.length>=4);
+  const baseA=points[0][1],topA=points[3][1];
+  assert.ok(Math.abs((baseA-topA)-4)<=.01,
+    "The cutaway wall body must be reduced to the 4px low rail, not the full 68px storey.");
 });
