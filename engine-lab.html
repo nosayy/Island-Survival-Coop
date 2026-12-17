@@ -16,7 +16,7 @@
     #actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
     button{border:1px solid #6b858c;border-radius:8px;background:#244550;color:white;padding:8px 10px;font:inherit;min-height:38px}
     button[aria-pressed="true"]{background:#386b57;border-color:#76c49a}
-    #copy-status{font:11px/1.4 ui-monospace,monospace;color:#a8e7c2;margin-top:7px;min-height:15px}#panel-toggle{position:absolute;z-index:5;right:10px;bottom:54px;box-shadow:0 4px 16px #0008}#move-stick{position:absolute;z-index:6;left:18px;bottom:18px;width:124px;height:124px;border:1px solid #9bb9bd88;border-radius:50%;background:rgba(9,27,34,.58);backdrop-filter:blur(5px);touch-action:none;user-select:none}#move-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:1px solid #b9d8d8;border-radius:50%;background:rgba(67,125,133,.88);box-shadow:0 3px 12px #0008;pointer-events:none}#move-stick:focus-visible{outline:2px solid #9de4c2;outline-offset:3px}#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#10242ccc;color:#d4e5e3;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+    #copy-status{font:11px/1.4 ui-monospace,monospace;color:#a8e7c2;margin-top:7px;min-height:15px}#panel-toggle{position:absolute;z-index:5;right:10px;bottom:54px;box-shadow:0 4px 16px #0008}#console-toggle{position:absolute;z-index:8;right:10px;top:10px;background:#482d31;border-color:#a66b70}#debug-console{position:absolute;z-index:9;right:10px;top:56px;width:min(460px,calc(100vw - 20px));max-height:min(48vh,390px);display:flex;flex-direction:column;border:1px solid #9b6269;border-radius:10px;background:rgba(13,18,23,.96);box-shadow:0 10px 30px #0009;overflow:hidden}#debug-console[hidden]{display:none}#console-head{display:flex;align-items:center;gap:7px;padding:8px 10px;background:#38262b;font:12px ui-monospace,monospace}#console-count{margin-right:auto;color:#ffd2a0}#console-entries{overflow:auto;padding:7px;display:flex;flex-direction:column;gap:5px;font:11px/1.4 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere} .console-entry{padding:5px 7px;border-left:3px solid #84949b;background:#ffffff0b;border-radius:3px}.console-entry.error{border-color:#ff6875;color:#ffc2c6}.console-entry.warn{border-color:#e5b65d;color:#ffe0a2}.console-entry.info{border-color:#76b9d1;color:#c5e9f4}#console-empty{color:#9baeb3;padding:8px}#move-stick{position:absolute;z-index:6;left:18px;bottom:18px;width:124px;height:124px;border:1px solid #9bb9bd88;border-radius:50%;background:rgba(9,27,34,.58);backdrop-filter:blur(5px);touch-action:none;user-select:none}#move-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:1px solid #b9d8d8;border-radius:50%;background:rgba(67,125,133,.88);box-shadow:0 3px 12px #0008;pointer-events:none}#move-stick:focus-visible{outline:2px solid #9de4c2;outline-offset:3px}#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#10242ccc;color:#d4e5e3;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
     @media(max-width:520px){#panel{top:8px;left:8px;padding:9px 10px;max-width:calc(100vw - 16px)}#panel strong{font-size:13px}#stats{font-size:10px}button{padding:7px 8px;min-height:36px;font-size:12px}#hint{font-size:11px;bottom:8px;left:154px;transform:none;max-width:calc(100vw - 166px);white-space:normal}}
   </style>
 </head>
@@ -43,8 +43,87 @@
     <div id="door-status" role="status" style="font:11px/1.4 ui-monospace,monospace;color:#c5d8c8;margin-top:5px">Dvere: pripravené</div>
   </section>
   <button id="panel-toggle" type="button" hidden aria-controls="panel" aria-expanded="false">Zobraziť ovládanie</button>
+  <button id="console-toggle" type="button" aria-controls="debug-console" aria-expanded="false">Konzola · 0</button>
+  <section id="debug-console" aria-label="Debug konzola" hidden><div id="console-head"><strong>DEBUG CONSOLE</strong><span id="console-count">0 záznamov</span><button id="console-copy" type="button">Kopírovať</button><button id="console-clear" type="button">Vymazať</button><button id="console-close" type="button" aria-label="Zavrieť konzolu">✕</button></div><div id="console-entries" aria-live="polite"><div id="console-empty">Zatiaľ bez chýb. Zachytávam chyby stránky…</div></div></section>
   <div id="move-stick" role="application" aria-label="Joystick na pohyb hráča" tabindex="0"><div id="move-knob"></div></div>
   <div id="hint">Joystick/WASD: pohyb · schodisko: plynulý prechod · ťahaj obrazovku: kamera · 2 prsty: pinch</div>
+  <script>
+  (() => {
+    const entries = [];
+    const limit = 80;
+    const panel = document.getElementById("debug-console");
+    const list = document.getElementById("console-entries");
+    const toggle = document.getElementById("console-toggle");
+    const count = document.getElementById("console-count");
+    const format = value => {
+      if (value instanceof Error) return value.stack || value.message;
+      if (typeof value === "string") return value;
+      try { return JSON.stringify(value); } catch { return String(value); }
+    };
+    const add = (level, message) => {
+      const item = { time: new Date().toLocaleTimeString(), level, message: String(message) };
+      entries.push(item);
+      if (entries.length > limit) entries.shift();
+      const empty = document.getElementById("console-empty");
+      if (empty) empty.remove();
+      const row = document.createElement("div");
+      row.className = "console-entry " + level;
+      row.textContent = "[" + item.time + "] " + level.toUpperCase() + " · " + item.message;
+      list.append(row);
+      while (list.children.length > limit) list.firstElementChild.remove();
+      list.scrollTop = list.scrollHeight;
+      count.textContent = entries.length + " záznamov";
+      toggle.textContent = "Konzola · " + entries.filter(entry => entry.level === "error").length + " chýb";
+    };
+    window.__engineLabConsole = { add, entries };
+    toggle.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    });
+    document.getElementById("console-close").addEventListener("click", () => {
+      panel.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    });
+    document.getElementById("console-clear").addEventListener("click", () => {
+      entries.length = 0;
+      list.replaceChildren();
+      const empty = document.createElement("div");
+      empty.id = "console-empty";
+      empty.textContent = "Záznamy vymazané. Ďalšie chyby sa zachytia automaticky.";
+      list.append(empty);
+      count.textContent = "0 záznamov";
+      toggle.textContent = "Konzola · 0";
+    });
+    document.getElementById("console-copy").addEventListener("click", async () => {
+      const report = entries.map(item => "[" + item.time + "] " + item.level.toUpperCase() + " · " + item.message).join("\\n") || "Bez chýb.";
+      try {
+        await navigator.clipboard.writeText(report);
+        document.getElementById("console-copy").textContent = "Skopírované ✓";
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = report;
+        document.body.append(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+    });
+    window.addEventListener("error", event => {
+      const target = event.target;
+      if (target && target !== window) add("error", "Načítanie zdroja zlyhalo: " + (target.src || target.href || target.tagName));
+      else add("error", (event.message || "Neznáma JavaScript chyba") + (event.filename ? " · " + event.filename + ":" + event.lineno + ":" + event.colno : ""));
+    }, true);
+    window.addEventListener("unhandledrejection", event => add("error", "Nezachytená Promise chyba: " + format(event.reason)));
+    for (const level of ["error", "warn"]) {
+      const original = console[level].bind(console);
+      console[level] = (...args) => {
+        original(...args);
+        add(level, args.map(format).join(" "));
+      };
+    }
+    add("info", "Debug konzola pripravená.");
+  })();
+  </script>
   <script type="module" src="./src/archipelago/lab.js"></script>
 </body>
 </html>
