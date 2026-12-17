@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, hasAnimalLineOfSight, getAnimalPerception } from "../src/archipelago/systems/AnimalPerceptionSystem.js";
-import { AiSystem } from "../src/archipelago/systems/AiSystem.js";
+import { AiSystem, needsPathRefresh } from "../src/archipelago/systems/AiSystem.js";
 import { getFacingIndexFromWorldVector } from "../src/archipelago/entities/playerMovement.js";
 import { SpatialGrid } from "../src/archipelago/engine/spatialGrid.js";
 import { findPath } from "../src/archipelago/systems/PathfindingSystem.js";
@@ -44,6 +44,28 @@ test("perception keeps sight, hearing and smell as separate channels",()=>{
   const p=getAnimalPerception(observer,player,{wind:{x:0,y:-1,strength:1}});
   assert.equal(p.sight,true);assert.equal(p.hearing,true);assert.equal(typeof p.smell,"boolean");assert.equal(p.detected,true);
 });
+
+test("failed animal routes respect the repath cooldown instead of searching every frame",()=>{
+  const island={width:40,height:40,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const deer=ai.createAgent({id:"deer-no-route",type:"deer",animalProfile:"shy",x:10.5,y:10.5,floorLevel:0,state:"patrol",senses:{visionRange:9,visionHalfAngle:Math.PI/2}});
+  const player={x:12.5,y:10.5,floorLevel:0,velocityX:0,velocityY:0};
+  deer.facingIndex=getFacingIndexFromWorldVector(player.x-deer.x,player.y-deer.y);
+  grid.insert(deer);
+  let attempts=0;
+  ai.setTargetPath=()=>{attempts+=1;return false;};
+  ai.update(1/60,{island,player,spatialGrid:grid});
+  const firstAttempts=attempts;
+  assert.ok(firstAttempts>0);
+  assert.equal(deer.path.length,0);
+  ai.update(1/60,{island,player,spatialGrid:grid});
+  assert.equal(attempts,firstAttempts);
+  assert.equal(needsPathRefresh(deer),false);
+  ai.update(.81,{island,player,spatialGrid:grid});
+  assert.ok(attempts>firstAttempts);
+  assert.equal(needsPathRefresh({...deer,path:[{x:1,y:1}],pathIndex:1,repathTimer:10}),true);
+});
+
 test("Threat pursues and Shy flees when both see the player",()=>{
   const island={width:40,height:40,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),grid=new SpatialGrid(),player={x:12.5,y:10.5,floorLevel:0,velocityX:0,velocityY:0};

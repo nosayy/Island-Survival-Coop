@@ -99,31 +99,31 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
           objects.push({ type: roll < 0.22 ? "shell" : "pebble", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.62 + (roll - 0.18) * 3.5 });
         }
       } else if (tile.material === "grass" || tile.material === "forest") {
-        if (tile.elevation >= 1.3 && roll < 0.11) {
+        if (tile.elevation >= 1.3 && roll < 0.065) {
           objects.push({ type: "pine", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.82 + scaleJitter });
-        } else if (roll < (tile.material === "forest" ? 0.145 : 0.068)) {
+        } else if (roll < (tile.material === "forest" ? 0.085 : 0.038)) {
           const palm = tile.elevation < 0.65 && roll < 0.015;
           objects.push({
             type: palm ? "palm" : "tree", x: x + 0.5, y: y + 0.5, elevation: tile.elevation,
             scale: palm ? 0.92 + roll * 8 : 0.76 + roll * 3.8
           });
-        } else if (roll >= 0.145 && roll < 0.235) {
+        } else if (roll >= 0.18 && roll < 0.225) {
           objects.push({ type: roll < 0.185 ? "bush" : "fern", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.72 + scaleJitter });
-        } else if (tile.material === "grass" && roll >= 0.235 && roll < 0.295) {
+        } else if (tile.material === "grass" && roll >= 0.235 && roll < 0.265) {
           objects.push({ type: "flowers", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.76 + scaleJitter });
-        } else if (roll > 0.78 && roll < 0.94) {
+        } else if (roll > 0.84 && roll < 0.93) {
           objects.push({ type: "grass-tuft", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.58 + ((x + y) % 4) * 0.1 });
-        } else if (roll >= 0.94) {
+        } else if (roll >= 0.97) {
           objects.push({ type: "root", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.65 + ((x * 3 + y) % 4) * 0.12 });
         }
       } else if (tile.material === "rock" || tile.material === "cliff" || tile.material === "peak") {
-        if (roll < 0.078 && (tile.slope ?? 0) < 1.1) {
+        if (roll < 0.04 && (tile.slope ?? 0) < 1.1) {
           objects.push({ type: "boulder", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.78 + scaleJitter });
-        } else if (roll >= 0.078 && roll < 0.165) {
+        } else if (roll >= 0.04 && roll < 0.105) {
           objects.push({ type: "rock", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.72 + ((x + y) % 5) * 0.11 });
-        } else if (tile.material === "rock" && tile.elevation < 4.5 && roll >= 0.165 && roll < 0.255) {
+        } else if (tile.material === "rock" && tile.elevation < 4.5 && roll >= 0.105 && roll < 0.165) {
           objects.push({ type: "pine", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.75 + scaleJitter });
-        } else if (roll > 0.85) {
+        } else if (roll > 0.92) {
           objects.push({ type: "pebble", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.65 + scaleJitter });
         }
       }

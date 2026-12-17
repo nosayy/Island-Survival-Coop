@@ -145,6 +145,7 @@ function isBuildingFading() {
 
 function shouldKeepAnimating() {
   return followEnabled || pointers.size > 0 || scene.stressEnabled ||
+    scene.aiAgents.length > 0 || (scene.trailSystem?.tracks.length ?? 0) > 0 ||
     TIME_PRESETS[timePresetIndex].hours === null ||
     inputX !== 0 || inputY !== 0 || isBuildingFading();
 }

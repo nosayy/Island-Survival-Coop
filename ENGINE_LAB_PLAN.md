@@ -429,3 +429,12 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Verify CI and Pages deployment.
 - [ ] Android tablet check: print readability at normal zoom, correct direction, fade behavior, and wolf tracking.
 - [ ] Player footprints and wolf tracking of the player are intentionally deferred.
+
+
+## 21. Živá simulácia zvierat, obnova trás a redší testovací terén (2026-12-17)
+
+- [x] Opravené uspávanie GameLoop: prítomnosť AI agentov a zostávajúcich zvieracích stôp udržiava simuláciu aktívnu aj keď hráč stojí. Po odstránení zvierat a vyblednutí stôp sa loop môže opäť uspať.
+- [x] Opravený zdroj opakovaného A* výpočtu: prázdna cesta sa už nepovažuje za dokončenú cestu. Ak AI nenájde trasu, ďalší pokus rešpektuje repath cooldown namiesto opakovania pathfindingu každý frame. Dokončená neprázdna cesta stále vyvolá nový výpočet.
+- [x] Znížená hustota stromov, borovíc, kríkov, kameňov a balvanov v Engine Lab testovacom svete. Kolízie a priechodnosť terénu sa nemenia; upravuje sa iba počet procedurálne generovaných dekorácií/prekážok.
+- [x] Doplnená regresia, ktorá simuluje nedosiahnuteľný cieľ plachého zvieraťa a overuje, že pathfinding sa neopakuje každý frame.
+- [ ] Fyzicky overiť na Androide: nechať hráča stáť a sledovať pohyb zvierat/starnutie stôp; overiť, že jeleň obchádza prekážky a Engine Lab sa pri AI už nezasekáva.

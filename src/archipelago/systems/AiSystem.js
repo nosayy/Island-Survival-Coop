@@ -4,6 +4,11 @@ import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 import { findPath } from "./PathfindingSystem.js";
 import { getAnimalPerception } from "./AnimalPerceptionSystem.js";
 
+export function needsPathRefresh(agent) {
+  return (agent?.repathTimer ?? 0) <= 0 ||
+    (Array.isArray(agent?.path) && agent.path.length > 0 && (agent.pathIndex ?? 0) >= agent.path.length);
+}
+
 /**
  * Reusable AI Controller and Agent State Machine for Archipelago Engine.
  * Supports idle, patrol, wander, chase, and return states driven by multi-floor A*.
@@ -192,7 +197,7 @@ export class AiSystem {
       if (perception.detected) {
         agent.alertTimer = 2.5;
         if (agent.state !== "flee") { this._setState(agent, "flee"); agent.path = []; agent.repathTimer = 0; }
-        if (agent.repathTimer <= 0 || agent.pathIndex >= agent.path.length) {
+        if (needsPathRefresh(agent)) {
           this._setFleePath(agent, player, context);
           agent.repathTimer = 0.8;
         }
@@ -293,7 +298,7 @@ export class AiSystem {
       }
 
       if (agent.state === "chase" && player) {
-        if (agent.repathTimer <= 0 || agent.pathIndex >= agent.path.length) {
+        if (needsPathRefresh(agent)) {
           this.setTargetPath(agent, player, { island, building, spatialGrid, maxNodes: 650, approach: true });
           agent.repathTimer = 0.55;
         }
@@ -304,7 +309,7 @@ export class AiSystem {
           agent.pathIndex = 0;
           agent.velocityX = 0;
           agent.velocityY = 0;
-        } else if (agent.repathTimer <= 0 || agent.pathIndex >= agent.path.length) {
+        } else if (needsPathRefresh(agent)) {
           this.setTargetPath(agent, agent.lastKnownTarget, { island, building, spatialGrid, maxNodes: 650, approach: true });
           agent.repathTimer = 0.85;
         }
@@ -315,7 +320,7 @@ export class AiSystem {
           agent.path = [];
           continue;
         }
-        if (agent.repathTimer <= 0 || agent.pathIndex >= agent.path.length) {
+        if (needsPathRefresh(agent)) {
           this.setTargetPath(agent, { x: agent.homeX, y: agent.homeY, floorLevel: agent.homeFloor }, { island, building, spatialGrid, maxNodes: 900 });
           agent.repathTimer = 0.75;
         }
@@ -325,7 +330,7 @@ export class AiSystem {
           agent.velocityY = 0;
           continue;
         }
-        if (agent.pathIndex >= agent.path.length && agent.repathTimer <= 0) {
+        if (needsPathRefresh(agent)) {
           const wp = agent.patrolPoints[agent.patrolIndex % agent.patrolPoints.length];
           this.setTargetPath(agent, wp, { island, building, spatialGrid, maxNodes: 900 });
           agent.repathTimer = 0.6;
