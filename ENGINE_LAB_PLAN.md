@@ -56,7 +56,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: rozpracované — používateľ odmietol modrú siluetu. Aktuálna úloha nahrádza ju selektívnym X-ray alpha 0.25 a zjednocuje geometriu schodov, otvoru a triggera. Čaká sa na CI a Android retest.**
+**Stav: BLOKOVANÉ fyzickým Android správaním — používateľ hlási nestabilný pohyb a nesprávne prepínanie podlaží.** Základný problém nie je uzavretý napriek úspešnému Node testu. Nový krok oddeľuje pohyb po rampe od bežnej kolíznej simulácie: počas pobytu na schodoch sa joystick premieta iba na os rampy, bočný vstup nemôže odtlačiť hráča a opačný vstup okamžite obráti smer. Bežná kolízna fyzika sa obnoví po pristátí.
 
 **Nové potvrdené príčiny a zvolená oprava:**
 - Predchádzajúca logika miešala postupnú alpha interpoláciu horných poschodí s per-tile cache kreslením. Výsledkom boli čiastočne viditeľné horné diely a rozbité plochy.
@@ -66,7 +66,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - Render pass aj floor cache majú samostatnú poistku: pri pobyte v budove sa úrovne nad hráčom vôbec nevykreslia.
 - **Cache podlahy:** pôvodná výška 256 px pri 8×8 pôdoryse končila pred južným hrotom izometrického diamantu (y≈320 px). Oprava používa 432×328 px; nejde o `ctx.clip()` ani chýbajúcu dlaždicu.
 - **Schodiskové otvory:** diagnostika teraz uvádza dva samostatné jedno-dlaždicové izometrické cutouty s presným podlažím a súradnicami. Pri štandardnej vile od (0,0) sú na (1,5) v 2. podlaží a (6,6) na streche.
-- **Schody:** dolný let je jeden súvislý šikmý blok so stupňami a bočnicami, ktorý stúpa od spodného pristátia priamo do otvoru. Na cieľovom podlaží sa kreslí iba zapustený otvor s hornými schodmi smerom nadol. Po vstupe sa hráč projekčne uzamkne do šírky rampy, výška WZ sa interpoluje a zámok sa uvoľní až po pohybe na jedno z pristátí.
+- **Schody:** dolný let je jeden súvislý šikmý blok so stupňami a bočnicami, ktorý stúpa od spodného pristátia priamo do otvoru. Na cieľovom podlaží sa kreslí iba zapustený otvor s hornými schodmi smerom nadol. Počas pobytu na rampe sa pohyb riadi samostatne po jej osi; bočný vstup sa ignoruje, cúvanie je povolené a bežné kolízie sa obnovia na bezpečnom pristátí.
 
 **Automatické výsledky aktuálneho buildu:**
 - Predchádzajúce tvrdenie o plne overenom zostupe bolo nepresné: starý test simuloval nesprávny smer pri zostupe z prvého schodiska a netestoval fyzické kolízie pri nástupe na druhé schodisko. Nová regresia musí používať skutočný pohyb hráča cez SpatialGrid a overiť oba smery na oboch schodiskách.
@@ -74,7 +74,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - Playwright screenshoty sú iba doplnková diagnostika, nie podmienka dokončenia; vizuálne správanie potvrdzuje používateľ na Androide.
 - Android: používateľ potvrdil meranie pri 2 817 entitách / 1 779 viditeľných: 41,2 FPS, update 14,4 ms, Canvas2D render 4,6 ms a pamäť 14,5 MB. Výsledok ukazuje na update slučku, nie na renderer; optimalizácia je zatiaľ odložená podľa zadania.
 - Mierne zväčšená oblasť vonkajšieho X-ray, uzamknutie rampy a bezpečné pristátia bez opätovného spustenia schodov sú automaticky overené; fyzické Android potvrdenie výstupu a bočného držania na rampe ešte čaká.
-- Zistený blokátor druhého schodiska: stôl na poschodí 1 zaberá presne dlaždicu spodného nástupu. Presunutý o jednu dlaždicu, aby bol nástup voľný. Automatická regresia teraz používa reálny Player.update + SpatialGrid a pred každým krokom prevádza požadovaný svetový smer späť na skutočný screen-space joystick cez screenToWorldMovement; testuje výstup aj zostup oboch schodísk. Predchádzajúca verzia testu posielala svetový vektor priamo do Player.update, takže neoverovala rovnakú vstupnú cestu ako tablet.
+- Zistený blokátor druhého schodiska: stôl na poschodí 1 zaberá presne dlaždicu spodného nástupu. Presunutý o jednu dlaždicu, aby bol nástup voľný. Regresia používa reálny screen-space joystick a Player.update + SpatialGrid pri nástupe; po zachytení rampy testuje aj samostatný pohyb po osi rampy, bočný vstup a okamžité cúvanie. Úspech automatického testu nenahrádza fyzické Android potvrdenie.
 
 1. **Floor slicing:** pri hráčovi na 0/1 sa všetky vyššie podlažia a strešné diely skryjú okamžite a kompletne; pri hráčovi na 2. úrovni zostane strešná terasa dostupná.
 2. **Cutaway lišta:** predné S/E steny aktívnej miestnosti sa kreslia ako nepriehľadný nízky okraj s tmavou hornou líniou.
