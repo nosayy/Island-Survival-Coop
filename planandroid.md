@@ -1407,3 +1407,15 @@ Po potvrdení CI a deployu testovať iba tento nový lab, nie základnú hru:
 - [ ] Skopírovať diagnostiku a poslať JSON.
 
 - [ ] Po úspešnom čistom deployi otestovať nový ostrov, miestnosti a X-ray; fyzické Android potvrdenie ešte nebolo vykonané.
+
+
+### M1 — ohnisko: prvá funkčná verzia (2026-12-17)
+Príprava: vyrob ohnisko, vyber ho v inventári a použi „Rozložiť ohnisko“ na pevnej zemi.
+
+- [ ] Ohnisko sa dá položiť na súš a po položení zostane na mape aj po reload-e.
+- [ ] Pri státí tesne pri ohnisku sa teplota postupne zvyšuje smerom k približne 97 %.
+- [ ] Pri vzďaľovaní sa účinok tepla plynulo znižuje a približne po 5,5 dlaždice zmizne.
+- [ ] Viac ohnísk sa nesčítava nad maximálny účinok jedného blízkeho ohniska.
+- [ ] V noci je okolie ohniska viditeľne teplejšie osvetlené než vzdialený terén.
+- [ ] Ohnisko neblokuje pohyb hráča ani iné bežné interakcie.
+- Poznámka: palivo, zhasínanie a varenie zatiaľ nie sú implementované a netestujú sa.
