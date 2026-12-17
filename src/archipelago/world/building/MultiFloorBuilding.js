@@ -87,16 +87,15 @@ function addFloorTile(building,gx,gy,floorLevel,extra={}) {
 }
 function boundaryForEdge(building,gx,gy,floorLevel,direction) {
   const [dx,dy]=DELTAS[direction];
-  return [...building.walls,...building.windows,...building.doors].find(piece=>
-    piece.floorLevel===floorLevel&&(
-      (piece.gx===gx&&piece.gy===gy&&piece.orientation===direction)||
-      (piece.gx===gx+dx&&piece.gy===gy+dy&&piece.orientation===OPPOSITE[direction])
-    )
-  )??null;
-}
-function doorForEdge(building,gx,gy,floorLevel,direction) {
-  const boundary=boundaryForEdge(building,gx,gy,floorLevel,direction);
-  return boundary?.type==="door"?boundary:null;
+  for(const collection of [building.walls,building.windows,building.doors]) {
+    for(const piece of collection) {
+      if(piece.floorLevel===floorLevel&&(
+        (piece.gx===gx&&piece.gy===gy&&piece.orientation===direction)||
+        (piece.gx===gx+dx&&piece.gy===gy+dy&&piece.orientation===OPPOSITE[direction])
+      )) return piece;
+    }
+  }
+  return null;
 }
 export function getBuildingEdgeProperties(building,gx,gy,floorLevel,direction) {
   validateLevel(floorLevel);
