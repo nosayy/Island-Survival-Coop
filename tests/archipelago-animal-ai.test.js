@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, hasAnimalLineOfSight, getAnimalPerception } from "../src/archipelago/systems/AnimalPerceptionSystem.js";
 import { AiSystem } from "../src/archipelago/systems/AiSystem.js";
 import { getFacingIndexFromWorldVector } from "../src/archipelago/entities/playerMovement.js";
+import { SpatialGrid } from "../src/archipelago/engine/spatialGrid.js";
 
 test("animal facing follows isometric screen directions",()=>{
   const facing=getAnimalFacingVector({facingIndex:2});
@@ -44,12 +45,13 @@ test("perception keeps sight, hearing and smell as separate channels",()=>{
 });
 test("Threat pursues and Shy flees when both see the player",()=>{
   const island={width:40,height:40,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
-  const ai=new AiSystem(),player={x:12.5,y:10.5,floorLevel:0,velocityX:0,velocityY:0};
+  const ai=new AiSystem(),grid=new SpatialGrid(),player={x:12.5,y:10.5,floorLevel:0,velocityX:0,velocityY:0};
   const threat=ai.createAgent({id:"wolf-test",type:"wolf",animalProfile:"threat",x:10.5,y:10.5,floorLevel:0,state:"patrol",senses:{visionRange:9,visionHalfAngle:Math.PI/2}});
   const shy=ai.createAgent({id:"deer-test",type:"deer",animalProfile:"shy",x:10.5,y:14.5,floorLevel:0,state:"patrol",senses:{visionRange:9,visionHalfAngle:Math.PI/2}});
   threat.facingIndex=getFacingIndexFromWorldVector(player.x-threat.x,player.y-threat.y);
   shy.facingIndex=getFacingIndexFromWorldVector(player.x-shy.x,player.y-shy.y);
-  ai.update(1/60,{island,player});
+  grid.insert(threat);grid.insert(shy);
+  ai.update(1/60,{island,player,spatialGrid:grid});
   assert.equal(threat.state,"chase");assert.equal(shy.state,"flee");
   assert.ok(threat.perception.sight&&shy.perception.sight);
 });
