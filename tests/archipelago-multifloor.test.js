@@ -132,7 +132,7 @@ test("outside the villa footprint never inherits a nearby room or triggers indoo
 test("X-ray and camera-facing wall cutaway resolve independently on all three floors",()=>{
  const b=createThreeStoreyVilla();
  for(let floorLevel=0;floorLevel<=2;floorLevel++){
-  const tile=b.floors.find(item=>item.floorLevel===floorLevel&&item.roomId!==null);
+  const tile=b.floors.find(item=>item.floorLevel===floorLevel&&item.roomId!==null&&b.pieces.some(piece=>piece.floorLevel===floorLevel&&["wall","door","window","window-frame"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")&&piece.adjacentRoomIds?.includes(item.roomId)));
   assert.ok(tile,"Floor "+floorLevel+" must have at least one room tile.");
   const p={x:tile.gx+.5,y:tile.gy+.5,floorLevel,wz:floorLevel*FLOOR_HEIGHT_PX};
   updatePlayerVerticalTraversal(p,b);
