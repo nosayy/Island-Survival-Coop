@@ -197,8 +197,13 @@ function updateAnimalInspector(timestamp) {
     const blockerLine=blocker?`Blokuje: ${blocker.label??blocker.type} · ${blocker.direction} · [${blocker.gx}, ${blocker.gy}]`:"";
     const sightLine=sight?`Zrak: ${sightReason} · ${sight.distance.toFixed(1)}/${sight.range} · ${sight.inCone?"v kuželi":"mimo kužeľa"} · ${sight.lineOfSight?"dráha voľná":sight.reason}`:"Zrak: bez zvieracieho cieľa";
     const track=agent.animalTrackDebug;
-    const trackLine=isWolf?(track?.found?`Stopa: NÁJDENÁ · ${track.distance.toFixed(1)} m · vek ${track.age.toFixed(1)} s · ďalšie odtlačky: ${track.remainingMarks}`:"Stopa: nič v dosahu / vietor ju neprináša"):"";
-    return [`${name} · ${agent.state.toUpperCase()}`,`Zachytil: ${target} / ${channels}`,sightLine,blockerLine,trackLine,`Hráč: ${player||"nezachytený"}`,`Dosah Z/S/Č: ${agent.senses.visionRange}/${agent.senses.hearingRange}/${agent.senses.smellRange} · ${reaction}`].filter(Boolean).join("\n");
+    const trackLine=isWolf?(track?.found
+      ? `Stopa: NÁJDENÁ · ${track.distance.toFixed(1)} m · vek ${track.age.toFixed(1)} s · ďalšie: ${track.remainingMarks}`
+      : "Stopa: nič v dosahu / vietor ju neprináša"):"";
+    const routeLine=isWolf&&agent.state==="track"
+      ? `Stopovanie: trasa ${track?.pathFound===null?"čaká":track?.pathFound?"nájdená":"BLOKOVANÁ"} · uzly ${track?.pathNodes??0} · krok ${track?.pathIndex??0} · cieľ ${track?.targetDistance==null?"—":track.targetDistance.toFixed(1)+" m"} · zaseknutie ${(track?.stuckTimer??0).toFixed(1)} s`
+      : "";
+    return [`${name} · ${agent.state.toUpperCase()}`,`Zachytil: ${target} / ${channels}`,sightLine,blockerLine,trackLine,routeLine,`Hráč: ${player||"nezachytený"}`,`Dosah Z/S/Č: ${agent.senses.visionRange}/${agent.senses.hearingRange}/${agent.senses.smellRange} · ${reaction}`].filter(Boolean).join("\n");
   }).join("\n\n");
 }
 function buildDiagnosticReport(){
