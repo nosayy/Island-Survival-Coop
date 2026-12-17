@@ -146,21 +146,23 @@ function addRoomWalls(building,x,y,size,floorLevel,partitions=true) {
   }
 }
 function addStair(building,{gx,gy,floorLevel,toFloor,direction="E",length=2,id}) {
+  // One world-space definition drives the visible flight, opening and trigger.
+  const geometry={x:gx+0.5,y:gy+0.5,width:1.1,length,direction};
+  const floorCutout={...geometry,gx,gy,floorLevel:toFloor};
   const stair=addPiece(building,"stairs",gx,gy,floorLevel,direction,{
-    toFloor, length, stairId:id, cutoutGX:gx, cutoutGY:gy,
+    toFloor,length,stairId:id,stairGeometry:geometry,floorCutout,
     indicatorDirection:toFloor>floorLevel?"up":"down"
   });
   building.stairs.push(stair);
-  // Add a visible landing on the destination floor so the stair opening is
-  // recognizable from both sides, not only from the lower storey.
+  // Destination landing shares the exact same geometry and cutout definition.
   addPiece(building,"stairs",gx,gy,toFloor,OPPOSITE[direction],{
     toFloor:floorLevel,length,stairId:id+"-landing",indicatorDirection:"down",
-    isLanding:true,cutoutGX:gx,cutoutGY:gy
+    isLanding:true,stairGeometry:geometry,floorCutout
   });
-  const upper=building.floorLookup.get((floorLevel+1)+":"+key(gx,gy));
+  const upper=building.floorLookup.get(floorCutout.floorLevel+":"+key(floorCutout.gx,floorCutout.gy));
   if(upper) {
     upper.isStairwellCutout=true;
-    building.floorLookup.delete((floorLevel+1)+":"+key(gx,gy));
+    building.floorLookup.delete(floorCutout.floorLevel+":"+key(floorCutout.gx,floorCutout.gy));
     building.floors.splice(building.floors.indexOf(upper),1);
     building.pieces.splice(building.pieces.indexOf(upper),1);
   }
@@ -250,13 +252,14 @@ export function getRoomId(building,floorLevel,gx,gy) {
   validateLevel(floorLevel);
   return building.roomLookupByFloor.get(floorLevel)?.get(key(gx,gy))??null;
 }
-export function getStairProgress(stair,gx,gy) {
-  const [dx,dy]=DELTAS[stair.orientation];
-  const px=gx-(stair.gx+0.5),py=gy-(stair.gy+0.5);
-  // Progress starts at the lower landing and reaches 1 at the upper floorCutout.
-  const progress=1-(px*dx+py*dy)/Math.max(1,stair.length);
+export function getStairProgress(stair,worldX,worldY) {
+  const geometry=stair.stairGeometry??{x:stair.gx+0.5,y:stair.gy+0.5,width:1.1,length:stair.length,direction:stair.orientation};
+  const [dx,dy]=DELTAS[geometry.direction];
+  const px=worldX-geometry.x,py=worldY-geometry.y;
+  // The trigger uses the same centerline, width, length and direction as the ramp.
+  const progress=1-(px*dx+py*dy)/Math.max(1,geometry.length);
   const perpendicular=Math.abs(px*dy-py*dx);
-  if(progress<0||progress>1||perpendicular>0.55) return null;
+  if(progress<0||progress>1||perpendicular>geometry.width/2) return null;
   return clamp01(progress);
 }
 export function updatePlayerVerticalTraversal(player,building) {
@@ -267,12 +270,18 @@ export function updatePlayerVerticalTraversal(player,building) {
     if(value!==null) {onStair=stair;progress=value;break;}
   }
   if(onStair) {
-    player.onStairs=true;player.stairProgress=progress;
+    const continuing=player.onStairs&&player.stairId===onStair.stairId;
+    const startFloor=continuing?player.stairStartFloor:player.floorLevel;
+    player.onStairs=true;player.stairId=onStair.stairId;player.stairStartFloor=startFloor;
+    player.stairProgress=progress;
     player.stairFromFloor=onStair.floorLevel;player.stairToFloor=onStair.toFloor;
     player.wz=(onStair.floorLevel+progress)*FLOOR_HEIGHT_PX;
-    player.floorLevel=progress>=0.5?onStair.toFloor:onStair.floorLevel;
+    // Keep floor ownership stable throughout the ramp; switch only at an endpoint.
+    player.floorLevel=startFloor===onStair.floorLevel
+      ? (progress>=1?onStair.toFloor:onStair.floorLevel)
+      : (progress<=0?onStair.floorLevel:onStair.toFloor);
   } else {
-    player.onStairs=false;player.stairProgress=0;
+    player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairProgress=0;
     player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
   }
   building.activeRoomId=resolvePlayerRoom(building,player);
@@ -367,8 +376,11 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
         }
       }
     } else if(behindBuilding) {
-      // The villa stays opaque; only the occluded player receives a top-pass outline.
-      if(occludedIds.has(piece.id)) behindCulledPieces++;
+      // Fade only geometry proven to intersect the player from the camera side.
+      if(occludedIds.has(piece.id)) {
+        targetAlpha=0.25;
+        behindCulledPieces++;
+      }
     }
     piece.cutaway=cutaway;
     piece.targetAlpha=targetAlpha;
