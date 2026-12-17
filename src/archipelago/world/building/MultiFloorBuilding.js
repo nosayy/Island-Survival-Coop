@@ -22,6 +22,8 @@ function addPiece(building, type, gx, gy, floorLevel, orientation="N", extra={})
     x:gx+0.5, y:gy+0.5, elevation:building.terrainElevation, terrainElevation:building.terrainElevation,
     wz:floorLevel*FLOOR_HEIGHT_PX,
     currentAlpha:1, targetAlpha:1, darkenAlpha:0, targetDarkenAlpha:0,
+    blocksMovement:type==="wall"||type==="window"||type==="railing"||(type==="door"&&!extra.isOpen),
+    blocksVision:type==="wall"||(type==="door"&&!extra.isOpen),
     roomId:null, ...extra
   };
   building.pieces.push(piece);
@@ -83,12 +85,25 @@ function addFloorTile(building,gx,gy,floorLevel,extra={}) {
   building.floorLookup.set(floorLevel+":"+key(gx,gy),tile);
   return tile;
 }
-function doorForEdge(building,gx,gy,floorLevel,direction) {
+function boundaryForEdge(building,gx,gy,floorLevel,direction) {
   const [dx,dy]=DELTAS[direction];
-  return building.doors.find(door=>door.floorLevel===floorLevel&&(
-    (door.gx===gx&&door.gy===gy&&door.orientation===direction)||
-    (door.gx===gx+dx&&door.gy===gy+dy&&door.orientation===OPPOSITE[direction])
-  ))??null;
+  return [...building.walls,...building.windows,...building.doors].find(piece=>
+    piece.floorLevel===floorLevel&&(
+      (piece.gx===gx&&piece.gy===gy&&piece.orientation===direction)||
+      (piece.gx===gx+dx&&piece.gy===gy+dy&&piece.orientation===OPPOSITE[direction])
+    )
+  )??null;
+}
+function doorForEdge(building,gx,gy,floorLevel,direction) {
+  const boundary=boundaryForEdge(building,gx,gy,floorLevel,direction);
+  return boundary?.type==="door"?boundary:null;
+}
+export function getBuildingEdgeProperties(building,gx,gy,floorLevel,direction) {
+  validateLevel(floorLevel);
+  if(!BUILDING_DIRECTIONS.includes(direction)) throw new RangeError("Invalid building edge direction");
+  const piece=boundaryForEdge(building,gx,gy,floorLevel,direction);
+  if(!piece) return {type:null,piece:null,blocksMovement:false,blocksVision:false};
+  return {type:piece.type,piece,blocksMovement:Boolean(piece.blocksMovement),blocksVision:Boolean(piece.blocksVision)};
 }
 function roomFloodFill(building,floorLevel) {
   const roomIds=new Map(), rooms=[];
@@ -104,10 +119,7 @@ function roomFloodFill(building,floorLevel) {
         const [dx,dy]=DELTAS[direction], nx=current.gx+dx, ny=current.gy+dy;
         const nextKey=key(nx,ny), next=building.floorLookup.get(floorLevel+":"+nextKey);
         if(!next || roomIds.has(nextKey)) continue;
-        if(building.wallEdges.has(edgeKey(floorLevel,current.gx,current.gy,direction))) {
-          const door=doorForEdge(building,current.gx,current.gy,floorLevel,direction);
-          if(!door || !door.isOpen) continue;
-        }
+        if(getBuildingEdgeProperties(building,current.gx,current.gy,floorLevel,direction).blocksMovement) continue;
         roomIds.set(nextKey,id); cells.push(next); queue.push(next);
       }
     }
@@ -389,6 +401,8 @@ export function toggleBuildingDoor(building,doorId,isOpen) {
   const door=building.doors.find(item=>item.id===doorId || item.label===doorId);
   if(!door) return false;
   door.isOpen=Boolean(isOpen);
+  door.blocksMovement=!door.isOpen;
+  door.blocksVision=!door.isOpen;
   if(door.isOpen) removeEdge(building,door.gx,door.gy,door.floorLevel,door.orientation);
   else addEdge(building,door.gx,door.gy,door.floorLevel,door.orientation);
   rebuildRooms(building);
@@ -401,9 +415,7 @@ export function canOccupyBuildingCell(building,gx,gy,floorLevel,fromGX=null,from
   const dx=gx-fromGX,dy=gy-fromGY;
   const direction=dx===1&&dy===0?"E":dx===-1&&dy===0?"W":dx===0&&dy===1?"S":dx===0&&dy===-1?"N":null;
   if(!direction) return false;
-  if(!building.wallEdges.has(edgeKey(floorLevel,fromGX,fromGY,direction))) return true;
-  const door=doorForEdge(building,fromGX,fromGY,floorLevel,direction);
-  return Boolean(door?.isOpen);
+  return !getBuildingEdgeProperties(building,fromGX,fromGY,floorLevel,direction).blocksMovement;
 }
 export function isSafeFloorEdge(building,gx,gy,floorLevel,direction) {
   validateLevel(floorLevel);
