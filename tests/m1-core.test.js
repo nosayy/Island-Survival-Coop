@@ -1304,7 +1304,7 @@ test("storage chest requires a foundation and costs five wood", () => {
   assert.equal(result.piece.type, "chest");
   assert.equal(inventory.wood, 11);
   assert.deepEqual(result.piece.storage, Object.fromEntries(
-    ["wood", "stone", "coconut", "fiber", "driftwood", "liana", "stone_axe", "spear", "campfire", "raft", "crab_trap", "crab_meat"]
+    ["wood", "stone", "coconut", "fiber", "driftwood", "liana", "stone_axe", "spear", "campfire", "raft", "crab_trap", "crab_meat", "cooked_crab_meat"]
       .map((id) => [id, 0])
   ));
   assert.equal(placeBuildingPiece(state, "chest", 18, 18).reason, "chest_exists");
