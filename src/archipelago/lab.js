@@ -4,6 +4,7 @@ import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngine
 import { SpriteCache } from "./engine/spriteCache.js";
 import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
+import { getRoomRenderState } from "./systems/roomRenderState.js";
 
 const canvas = document.querySelector("#lab");
 const stats = document.querySelector("#stats");
@@ -210,7 +211,6 @@ function drawDebugOverlay(width, height, bounds) {
   }
   ctx.setLineDash([]);
 
-  scene.roofCulledCount=0;
   for (const entity of scene.renderables) {
     if (!scene.buildingVisible && entity.roomId !== undefined) continue;
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
@@ -320,15 +320,21 @@ function draw(timestamp) {
     visibleTileCount++;
   }
 
+  scene.roofCulledCount = 0;
   for (const entity of scene.renderables) {
+    const roomState = getRoomRenderState(entity, scene.activeRoomId, scene.buildingVisible);
+    if (!roomState.visible) {
+      if (roomState.roofHidden) scene.roofCulledCount += 1;
+      continue;
+    }
     if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
         entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
     const screen = camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
     const visualPad = ["tree","palm","rock","bush","fern","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type) ? 58 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
     if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
     if(entity.type==="room-floor")renderer.drawRoomFloor(screen.x,screen.y);
-    else if(entity.type==="room-roof"){if(scene.activeRoomId!==entity.roomId)renderer.drawRoomRoof(screen.x,screen.y);else scene.roofCulledCount++}
-    else if(entity.type==="room-wall")renderer.drawRoomWall(screen.x,screen.y,entity.side,scene.activeRoomId===entity.roomId&&entity.isFront ? .25 : 1,entity.windowed,entity.door);
+    else if(entity.type==="room-roof")renderer.drawRoomRoof(screen.x,screen.y);
+    else if(entity.type==="room-wall")renderer.drawRoomWall(screen.x,screen.y,entity.side,roomState.wallAlpha,entity.windowed,entity.door);
     else if(entity.type==="room-furniture")renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
     else if(entity.type==="room-door")renderer.drawRoomDoor(screen.x,screen.y,entity.side);
     else if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
