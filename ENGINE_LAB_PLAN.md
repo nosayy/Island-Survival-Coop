@@ -69,11 +69,11 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - **Schody:** dolný let je jeden súvislý šikmý blok so stupňami a bočnicami, ktorý stúpa od spodného pristátia priamo do otvoru. Na cieľovom podlaží sa kreslí iba zapustený otvor s hornými schodmi smerom nadol. Po vstupe sa hráč projekčne uzamkne do šírky rampy, výška WZ sa interpoluje a zámok sa uvoľní až po pohybe na jedno z pristátí.
 
 **Automatické výsledky aktuálneho buildu:**
-- M1: **286/286 testov úspešných** na commite `7891dfd` (Node.js 24); pridané testy výstupu po oboch schodiskách a uzamknutia hráča na rampe.
-- GitHub Pages: deploy pre commit `7891dfd` bol spustený; fyzické načítanie na Androide ešte čaká na používateľa.
+- M1: **287/287 testov úspešných** na commite `209d21e` (Node.js 24); testy pokrývajú výstup po oboch schodiskách, uzamknutie rampy, bezpečné pristátia a odchod z otvoru.
+- GitHub Pages: deploy pre commit `209d21e` prebieha; fyzické načítanie na Androide ešte čaká na používateľa.
 - Playwright screenshoty sú iba doplnková diagnostika, nie podmienka dokončenia; vizuálne správanie potvrdzuje používateľ na Androide.
 - Android: používateľ potvrdil meranie pri 2 817 entitách / 1 779 viditeľných: 41,2 FPS, update 14,4 ms, Canvas2D render 4,6 ms a pamäť 14,5 MB. Výsledok ukazuje na update slučku, nie na renderer; optimalizácia je zatiaľ odložená podľa zadania.
-- Mierne zväčšená oblasť vonkajšieho X-ray a uzamknutie schodiska sú automaticky overené; fyzické Android potvrdenie výstupu a bočného držania na rampe ešte čaká.
+- Mierne zväčšená oblasť vonkajšieho X-ray, uzamknutie rampy a bezpečné pristátia bez opätovného spustenia schodov sú automaticky overené; fyzické Android potvrdenie výstupu a bočného držania na rampe ešte čaká.
 
 1. **Floor slicing:** pri hráčovi na 0/1 sa všetky vyššie podlažia a strešné diely skryjú okamžite a kompletne; pri hráčovi na 2. úrovni zostane strešná terasa dostupná.
 2. **Cutaway lišta:** predné S/E steny aktívnej miestnosti sa kreslia ako nepriehľadný nízky okraj s tmavou hornou líniou.
