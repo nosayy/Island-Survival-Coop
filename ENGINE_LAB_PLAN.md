@@ -481,3 +481,13 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Regression tests cover sight/occlusion diagnostics, upwind nearby tracks, cooldown isolation and close-range continuation.
 - [ ] Android verification: compare the inspector's cone/LOS result with the target ray and confirm the wolf follows deer tracks after losing sight.
 - [ ] Player tracks remain intentionally deferred.
+
+
+## 26. Animal AI mobile workload control (2026-12-17)
+
+- [x] Cache the AI-agent collection once per simulation update instead of allocating a new array for every animal.
+- [x] Cache each wolf's deer-trail query for 0.2 seconds; wolf movement and pursuit continue every fixed update, while the expensive full trail scan runs at up to 5 Hz per wolf.
+- [x] Keep the current trail result available to the AI inspector between scans.
+- [x] Add a regression test proving that repeated 60 Hz simulation updates do not trigger a full trail scan every frame.
+- [ ] Re-run Android stress test with 30 deer and 30 wolves; compare update time, FPS and animal behavior against the captured baseline (10.4 FPS / 81.3 ms update).
+- [ ] This is a targeted workload reduction, not a claim that 60 animals are the final supported mobile population.
