@@ -50,9 +50,19 @@ export function drawWolfRig(ctx,x,y,agent,zoom=1,tileWidth=48,tileHeight=24){
   const fallback=dirs[((agent.facingIndex??4)%8+8)%8];
   const fx=Number.isFinite(agent.facingX)?agent.facingX:fallback[0];
   const fy=Number.isFinite(agent.facingY)?agent.facingY:fallback[1];
+  const facingIndex=((agent.facingIndex??4)%8+8)%8;
   let ax=(fx-fy)*tileWidth*.5,ay=(fx+fy)*tileHeight*.5;
   const length=Math.hypot(ax,ay)||1;ax/=length;ay/=length;
-  const axis={x:ax,y:ay},side={x:-ay,y:ax};
+  // Eight hand-tuned view profiles: front/rear and diagonal views are broader
+  // and shorter than the two side silhouettes, with a small per-angle correction.
+  const viewProfiles=[
+    {length:.91,width:1.09,head:.94},{length:1.02,width:.96,head:1.02},
+    {length:1.12,width:.86,head:1.08},{length:1.02,width:.96,head:1.02},
+    {length:.91,width:1.09,head:.94},{length:1.02,width:.96,head:1.02},
+    {length:1.12,width:.86,head:1.08},{length:1.02,width:.96,head:1.02}
+  ];
+  const view=viewProfiles[facingIndex];
+  const axis={x:ax*view.length,y:ay*view.length},side={x:-ay*view.width,y:ax*view.width};
   const n=zoom,phase=Number.isFinite(agent.animationTime)?agent.animationTime:0;
   const speed=Math.hypot(agent.velocityX??0,agent.velocityY??0);
   const moving=speed>.035&&!["idle","wait"].includes(agent.state);
