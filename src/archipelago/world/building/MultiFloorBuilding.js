@@ -287,6 +287,25 @@ export function updatePlayerVerticalTraversal(player,building) {
   if(!onStair) {
     for(const stair of building.stairs) {
       if(player.floorLevel!==stair.floorLevel && player.floorLevel!==stair.toFloor) continue;
+      const {geometry,along}=stairCoordinates(stair,player.x,player.y);
+      const rawProgress=1-along/Math.max(1,geometry.length);
+      // A landing is a safe floor-level position even though its floor tile
+      // is intentionally removed for the stairwell. Do not reattach while
+      // standing still or walking away from the ramp; allow entry only when
+      // the player moves inward from that landing.
+      if(player.stairLandingId===stair.stairId) {
+        const landingProgress=player.stairLandingProgress??0;
+        const movingIntoRamp=landingProgress>=0.5
+          ? rawProgress<landingProgress-1e-5
+          : rawProgress>landingProgress+1e-5;
+        if(!movingIntoRamp) {
+          if(getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) {
+            player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
+          }
+          continue;
+        }
+        player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
+      }
       const value=getStairProgress(stair,player.x,player.y);
       if(value!==null) {onStair=stair;progress=value;break;}
     }
@@ -303,16 +322,22 @@ export function updatePlayerVerticalTraversal(player,building) {
       ? (progress>=1?onStair.toFloor:onStair.floorLevel)
       : (progress<=0?onStair.floorLevel:onStair.toFloor);
     // Standing on a landing does not detach the player; actual movement to
-    // either endpoint completes the traversal and releases the ramp lock.
+    // either endpoint completes the traversal and records a safe landing.
     const reachedLanding=continuing&&Math.abs(progress-previousProgress)>1e-5&&
       (progress<=1e-5||progress>=1-1e-5);
     if(reachedLanding) {
       player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairProgress=0;
+      player.stairLandingId=onStair.stairId;
+      player.stairLandingProgress=progress;
+      player.stairLandingFloor=player.floorLevel;
       player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
     }
   } else {
     player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairProgress=0;
     player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
+    if(player.stairLandingId&&getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) {
+      player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
+    }
   }
   building.activeRoomId=resolvePlayerRoom(building,player);
   building.playerInside=building.activeRoomId!==null;
