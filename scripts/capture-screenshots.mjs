@@ -212,7 +212,7 @@ try {
   await labPage.waitForTimeout(300);
   await labPage.mouse.up();
   await labPage.waitForTimeout(100);
-  const statsText = await labPage.locator("#stats").textContent();
+  const statsText = await labPage.locator("#stats").evaluate(element=>element.dataset.fullStats??element.textContent??"");
   const fpsValue = Number(statsText.match(/FPS: ([0-9.]+)/)?.[1] ?? 0);
   const updateValue = Number(statsText.match(/Update: ([0-9.]+) ms/)?.[1] ?? -1);
   const renderValue = Number(statsText.match(/Render: ([0-9.]+) ms/)?.[1] ?? -1);
@@ -223,6 +223,7 @@ try {
   }
   await labPage.screenshot({ path: `${outputDir}/engine-lab-landscape.png`, animations: "disabled" });
   const beforeDebugFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
+  await labPage.locator("#tab-debug").click();
   await labPage.locator("#debug-toggle").click();
   await labPage.waitForTimeout(80);
   if (await labPage.locator("#debug-toggle").getAttribute("aria-pressed") !== "true") {
