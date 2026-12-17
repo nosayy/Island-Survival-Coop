@@ -150,7 +150,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - Viditeľnosť sa počíta od polohy a posledného smeru pohľadu postavy, nie od kamery; zorné pole je 270° pre pohodlnejšie ovládanie na dotykových zariadeniach.
 - DDA prechádza celý ostrov v dosahu 18 buniek a rešpektuje steny, zatvorené dvere, otvorené dvere a okná.
 - Vysoké stromy, palmy a veľké stavebné objekty blokujú lúč; ich vlastná bunka zostáva viditeľná.
-- Výsledná maska jemne stmaví celý svet mimo viditeľných buniek (alpha 0,58), aby nestrácal mobilný hráč orientáciu, takže terén a vonkajšie objekty už nie sú vykresľované bez obmedzenia výhľadu.
+- Výsledná maska jemne stmaví celý svet mimo viditeľných buniek (alpha 0,18), aby nestrácal mobilný hráč orientáciu, takže terén a vonkajšie objekty už nie sú vykresľované bez obmedzenia výhľadu.
 - Pri pohľade zvonka cez otvorené dvere alebo okno sa skryjú vyššie podlažia, ktoré by inak zakrývali interiér.
 - Canvas2D maska sa kreslí v jednom render passe; nevyžaduje screenshot workflow ani zmenu kolízií/pohybu.
 
@@ -301,4 +301,7 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Zvislé spoje/členenie stenových panelov sa kreslia iba z exteriéru; interiérová strana steny ostáva súvislá. Rohové stĺpiky aj panelové spoje sa riadia rovnakým stavom pohľadu. Bez zmeny geometrie, kolízií alebo pohybu; regresný test overuje rozdiel medzi interiérom a exteriérom.
 
 
-**Mobilné doladenie po prvom teste:** zorné pole rozšírené na 270°, dosah na 18 buniek a stmavenie okolia znížené na alpha 0,58. Cieľom je zachovať smerový LOS bez príliš tvrdého obmedzenia orientácie na dotykovej obrazovke.
+**Mobilné doladenie po prvom teste:** zorné pole rozšírené na 270°, dosah na 18 buniek a stmavenie okolia znížené na alpha 0,18. Cieľom je zachovať smerový LOS bez príliš tvrdého obmedzenia orientácie na dotykovej obrazovke.
+
+
+**Doladenie intenzity masky:** po spätnej väzbe z mobilného testu bola nepriehľadná čierna maska znížená z alpha 0,58 na 0,18. Viditeľnostné pravidlá ostávajú nezmenené; upravuje sa iba intenzita stmavenia.
