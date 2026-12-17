@@ -187,3 +187,46 @@ test("building entrance is blocked by a closed door and passable when the door i
   for(let i=0;i<20;i++) moveWithSliding(open,0,-.05,island,grid,[],open.collisionRadius);
   assert.ok(open.y<door.gy+.8,"opened entrance must allow the player to cross the doorway");
 });
+
+
+test("solid building walls block approach from both sides in all four orientations",async()=>{
+  const {moveWithSliding}=await import("../src/archipelago/engine/physics.js");
+  const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const island={getTile:()=>({material:"grass",elevation:0})};
+  const directions={
+    N:{dx:0,dy:.05,axis:"y",sign:-1},
+    E:{dx:-.05,dy:0,axis:"x",sign:1},
+    S:{dx:0,dy:-.05,axis:"y",sign:1},
+    W:{dx:.05,dy:0,axis:"x",sign:-1}
+  };
+  for(const [orientation,move] of Object.entries(directions)) {
+    const wall=scene.buildingEntities.find(entity=>
+      entity.modelPiece.type==="wall"&&entity.modelPiece.floorLevel===0&&entity.orientation===orientation);
+    assert.ok(wall,"missing wall orientation "+orientation);
+    const grid=new SpatialGrid({cellSize:4});grid.insert(wall);
+    const start={x:wall.x,y:wall.y,floorLevel:0,collisionRadius:.22};
+    start[move.axis]+=move.sign*.6;
+    for(let i=0;i<20;i++) moveWithSliding(start,move.dx,move.dy,island,grid,[],start.collisionRadius);
+    const stopped=move.axis==="x"?Math.abs(start.x-wall.x):Math.abs(start.y-wall.y);
+    assert.ok(stopped>=.25,orientation+" wall must stop the player before crossing its edge");
+  }
+});
+
+test("solid window segments block crossing in their wall orientation",async()=>{
+  const {moveWithSliding}=await import("../src/archipelago/engine/physics.js");
+  const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const island={getTile:()=>({material:"grass",elevation:0})};
+  for(const windowEntity of scene.buildingEntities.filter(entity=>entity.modelPiece.type==="window")) {
+    const vertical=windowEntity.orientation==="E"||windowEntity.orientation==="W";
+    const direction=windowEntity.orientation==="N"||windowEntity.orientation==="W"?1:-1;
+    const player={x:windowEntity.x,y:windowEntity.y,floorLevel:0,collisionRadius:.22};
+    if(vertical) player.x+=direction*.6; else player.y+=direction*.6;
+    const grid=new SpatialGrid({cellSize:4});grid.insert(windowEntity);
+    const dx=vertical?-direction*.05:0,dy=vertical?0:-direction*.05;
+    for(let i=0;i<20;i++) moveWithSliding(player,dx,dy,island,grid,[],player.collisionRadius);
+    const separation=vertical?Math.abs(player.x-windowEntity.x):Math.abs(player.y-windowEntity.y);
+    assert.ok(separation>=.25,"window "+windowEntity.orientation+" must block the player");
+  }
+});

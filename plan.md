@@ -1025,3 +1025,5 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [ ] Overiť M1 testy, browser screenshot QA a deploy; následne samostatne odstrániť zostávajúci blok schodiskového testu podľa jeho presnej kolíznej polohy.
 
 - [x] Prepínač dverí vyhľadáva najbližšie dvere podľa skutočnej polohy na hrane, nie podľa stredu dlaždice.
+
+- [x] Rozšírené regresné testy: hráč nesmie prejsť cez stenu pri prístupe zo žiadnej zo štyroch strán; okná musia blokovať v osi svojej steny.
