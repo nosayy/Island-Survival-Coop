@@ -287,6 +287,40 @@ test("every exterior wall and window blocks entry from both sides with the full 
   }
 });
 
+
+test("interior partition walls block crossing on both sides and each occupied floor",async()=>{
+  const {moveWithSliding}=await import("../src/archipelago/engine/physics.js");
+  const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const island={getTile:()=>({material:"grass",elevation:0})};
+  const grid=new SpatialGrid({cellSize:4});
+  for(const entity of scene.buildingEntities) if(entity.solid) grid.insert(entity);
+  const {x,y,size}=scene.building;
+  for(const floorLevel of [0,1]) {
+    const partitions=scene.buildingEntities.filter(entity=>{
+      const piece=entity.modelPiece;
+      if(piece.type!=="wall"||piece.floorLevel!==floorLevel) return false;
+      return piece.gx>x&&piece.gx<x+size-1&&piece.gy>y&&piece.gy<y+size-1;
+    });
+    assert.ok(partitions.length>0,"expected interior partition walls on floor "+floorLevel);
+    for(const wall of partitions) {
+      const vertical=wall.orientation==="E"||wall.orientation==="W";
+      const axis=vertical?"x":"y";
+      for(const side of [-1,1]) {
+        const player={x:wall.x,y:wall.y,floorLevel,collisionRadius:.22};
+        player[axis]+=side*.6;
+        const dx=vertical?-side*.04:0;
+        const dy=vertical?0:-side*.04;
+        for(let i=0;i<30;i++) moveWithSliding(player,dx,dy,island,grid,[],player.collisionRadius);
+        const separation=Math.abs(player[axis]-wall[axis]);
+        assert.ok(separation>=.29,
+          "floor "+floorLevel+" "+wall.orientation+" partition ("+wall.modelPiece.gx+","+wall.modelPiece.gy+")"+
+          " must block side "+side+"; separation="+separation);
+      }
+    }
+  }
+});
+
 test("building exterior corners cannot be entered diagonally through wall junctions",async()=>{
   const {moveWithSliding}=await import("../src/archipelago/engine/physics.js");
   const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
