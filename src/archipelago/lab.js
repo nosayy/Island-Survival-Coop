@@ -534,8 +534,14 @@ function updateStick(event){
 moveStick.addEventListener("pointerdown",event=>{
   event.preventDefault();
   event.stopPropagation();
+  if(stickPointerId!==null)return;
   stickPointerId=event.pointerId;
+  try{moveStick.setPointerCapture(event.pointerId)}catch{}
   updateStick(event);
+});
+moveStick.addEventListener("contextmenu",event=>event.preventDefault());
+moveStick.addEventListener("lostpointercapture",event=>{
+  if(event.pointerId===stickPointerId)releaseStick(event);
 });
 window.addEventListener("pointermove",event=>{
   if(event.pointerId!==stickPointerId)return;
