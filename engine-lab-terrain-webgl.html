@@ -58,8 +58,12 @@ try{
    chunkDraws.push({key,rect});
  }
  const canvasContext=canvas2d.context,gl=glRenderer.gl,samples=[],seenMaterials=new Set();
- const playerTile=visible.flatMap(chunk=>scene.renderChunks.get(chunk.x+","+chunk.y)??[]).find(item=>item.tile.material==="grass");
- if(!playerTile)throw new Error("No suitable terrain tile found for dynamic depth test.");
+ const playerTile=visible.flatMap(chunk=>scene.renderChunks.get(chunk.x+","+chunk.y)??[]).find(item=>{
+   if(item.tile.material!=="grass")return false;
+   const point=camera.worldToScreen(item.tileX,item.tileY,{elevation:item.tile.elevation});
+   return point.x>12&&point.x<width-12&&point.y>20&&point.y<height-10;
+ });
+ if(!playerTile)throw new Error("No on-screen grass tile found for dynamic depth test.");
  const playerPoint=camera.worldToScreen(playerTile.tileX,playerTile.tileY,{elevation:playerTile.tile.elevation});
  const playerDepth=Math.max(0,1-(playerTile.tileX+playerTile.tileY)/depthRange-.02);
  const playerColor=[1,0.12,0.08,1],playerVertices=[];
