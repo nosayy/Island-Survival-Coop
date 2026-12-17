@@ -170,6 +170,44 @@ test("second-floor cutaway resolves from the live player position even if cached
  assert.ok(front.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
    "Second-floor front walls must cut away from the active floor, not only on ground level.");
 });
+test("second-floor X-ray lowers the complete exterior front facade, including segments outside the active room",()=>{
+ const b=createThreeStoreyVilla();
+ const tile=b.floors.find(item=>item.floorLevel===1&&item.roomId!==null);
+ assert.ok(tile);
+ const p={x:tile.gx+.5,y:tile.gy+.5,floorLevel:1,wz:FLOOR_HEIGHT_PX};
+ updatePlayerVerticalTraversal(p,b);
+ updateBuildingXRay(b,p,.1,true);
+ const exteriorFront=b.pieces.filter(piece=>piece.floorLevel===1&&
+   ["wall","door","window","window-frame"].includes(piece.type)&&
+   ((piece.orientation==="S"&&piece.gy===b.bounds.maxY-1)||
+    (piece.orientation==="E"&&piece.gx===b.bounds.maxX-1)));
+ assert.ok(exteriorFront.length>0,"The second floor must contain a camera-facing exterior facade.");
+ assert.ok(exteriorFront.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+   "Every exterior front segment on the occupied second floor must be reduced to the low cutaway height.");
+});
+
+test("roof terrace does not cut away the technical-room wall from the outside",()=>{
+ const b=createThreeStoreyVilla();
+ const terraceTile=b.floors.find(item=>item.floorLevel===2&&item.gx===b.x+1&&item.gy===b.y+1);
+ assert.ok(terraceTile);
+ const p={x:terraceTile.gx+.5,y:terraceTile.gy+.5,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
+ updatePlayerVerticalTraversal(p,b);
+ const terraceRoomId=b.activeRoomId;
+ assert.notEqual(terraceRoomId,null);
+ const technicalFront=b.pieces.filter(piece=>piece.floorLevel===2&&
+   ["wall","door","window"].includes(piece.type)&&
+   (piece.orientation==="S"||piece.orientation==="E")&&
+   piece.adjacentRoomIds?.includes(terraceRoomId)&&piece.roomId!==terraceRoomId);
+ assert.ok(technicalFront.length>0,"The technical room must share a front-facing boundary with the roof terrace.");
+ updateBuildingXRay(b,p,.1,true);
+ assert.ok(technicalFront.every(piece=>!piece.cutaway&&piece.targetAlpha===1),
+   "Standing on the open terrace must not cut a triangular opening into the technical-room facade.");
+ const perimeter=b.railings.filter(piece=>piece.floorLevel===2&&
+   (piece.orientation==="S"||piece.orientation==="E"));
+ assert.ok(perimeter.every(piece=>!piece.cutaway&&piece.targetAlpha===1),
+   "Front terrace railings must retain their full height.");
+});
+
 test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
  const p={x:stair.gx+.5+stair.length*.55,y:stair.gy+.5,floorLevel:0,wz:0};
