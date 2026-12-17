@@ -15,7 +15,7 @@ function polygonIntersectsRect(polygon,rect){
     if(amax<bmin-1e-6||bmax<amin-1e-6)return false;
   }return true;
 }
-export function getPlayerBuildingOcclusion(building,player,{tileWidth=48,tileHeight=24,elevationStep=16,floorHeight=FLOOR_HEIGHT_PX,playerHalfWidth=7.5,playerTop=19,playerBottom=5.5}={}){
+export function getPlayerBuildingOcclusion(building,player,{tileWidth=48,tileHeight=24,elevationStep=16,floorHeight=FLOOR_HEIGHT_PX,playerHalfWidth=9,playerTop=22,playerBottom=6.5}={}){
   const occludedPieceIds=new Set();if(!building||!player)return {occluded:false,occludedPieceIds};
   const bounds=building.bounds;if(bounds&&player.x>=bounds.minX&&player.x<bounds.maxX&&player.y>=bounds.minY&&player.y<bounds.maxY)return {occluded:false,occludedPieceIds};
   const floorLevel=player.floorLevel??0,playerDepth=player.x+player.y;

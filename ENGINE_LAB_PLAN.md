@@ -321,3 +321,12 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 
 **Rozsah:** vypnuté je smerové zorné pole a jeho vplyv na renderovanie. Neodstraňuje sa topológia miestností, priehľadnosť stien ani X-ray.
 
+
+
+## 13. Jemné zväčšenie exteriérového X-ray (2026-12-17)
+
+- [x] Detekčná oblasť okolo postavy zväčšená približne o 20 %: polovica šírky 7.5 → 9 px, horný presah 19 → 22 px, dolný presah 5.5 → 6.5 px.
+- [x] Priehľadnosť X-ray zostáva alpha 0.25; mení sa iba rozsah foreground dielov, ktoré môžu byť označené ako prekážajúce.
+- [x] Interiérový X-ray, geometria budovy, kolízie a schodiská sa nemenia.
+- [x] Pridaný regresný test, že rozšírená oblasť neoznačí menej prekážajúcich dielov než predchádzajúca.
+- [ ] Android vizuálne potvrdenie používateľom.

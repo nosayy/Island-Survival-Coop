@@ -107,6 +107,18 @@ test("screen-space occlusion detects a player hidden behind the north-east villa
   assert.equal(building.behindBuildingOccluded,true);
   assert.equal(building.behindOccludedPieceCount,occlusion.occludedPieceIds.size);
 });
+test("exterior X-ray uses a slightly wider player coverage area",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const player={x:15.5,y:8.5,floorLevel:0,wz:0,elevation:0};
+  const previous=getPlayerBuildingOcclusion(building,player,{
+    playerHalfWidth:7.5,playerTop:19,playerBottom:5.5
+  });
+  const expanded=getPlayerBuildingOcclusion(building,player);
+  assert.ok(expanded.occludedPieceIds.size>=previous.occludedPieceIds.size,
+    "The expanded X-ray coverage must not detect fewer foreground blockers.");
+  assert.equal(expanded.occluded,true,"The existing exterior occlusion case must remain covered.");
+});
+
 test("screen-space occlusion ignores building geometry that is behind the player",()=>{
   const building=createThreeStoreyVilla({x:10,y:10});
   const player={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
