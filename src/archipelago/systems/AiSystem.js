@@ -87,6 +87,7 @@ export class AiSystem {
       ignoreTrailTimer: 0,
       trackLostTimer: 0,
       trackSourceId: null,
+      trackMarkId: null,
       lastKnownTarget: null,
       fleeTarget: null,
       path: [],
@@ -302,9 +303,10 @@ export class AiSystem {
           }
         } else if (animalTrack) {
           agent.targetEntity = null;
-          if (agent.state !== "track") {
+          if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId || agent.trackMarkId !== animalTrack.markId) {
             this._setState(agent, "track");
             agent.path = [];
+            agent.pathIndex = 0;
             agent.repathTimer = 0;
           }
           agent.lastKnownTarget = {
@@ -312,6 +314,7 @@ export class AiSystem {
             floorLevel: animalTrack.floorLevel
           };
           agent.trackSourceId = animalTrack.sourceId;
+          agent.trackMarkId = animalTrack.markId;
           agent.trackLostTimer = 2.2;
         } else {
           agent.targetEntity = null;
@@ -375,9 +378,10 @@ export class AiSystem {
         }
       } else if (animalTrack) {
         agent.targetEntity = null;
-        if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId) {
+        if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId || agent.trackMarkId !== animalTrack.markId) {
           this._setState(agent, "track");
           agent.path = [];
+          agent.pathIndex = 0;
           agent.repathTimer = 0;
         }
         agent.lastKnownTarget = {
@@ -385,6 +389,7 @@ export class AiSystem {
           floorLevel: animalTrack.floorLevel
         };
         agent.trackSourceId = animalTrack.sourceId;
+        agent.trackMarkId = animalTrack.markId;
         agent.trackLostTimer = 2.2;
       } else if (agent.state === "track") {
         agent.trackLostTimer = Math.max(0, agent.trackLostTimer - dt);
@@ -394,6 +399,7 @@ export class AiSystem {
           agent.pathIndex = 0;
           agent.lastKnownTarget = null;
           agent.trackSourceId = null;
+          agent.trackMarkId = null;
         }
       } else if (agent.state === "chase") {
         agent.lastSeenTimer = Math.max(0, agent.lastSeenTimer - dt);
@@ -479,7 +485,7 @@ export class AiSystem {
           agent.velocityX = 0;
           agent.velocityY = 0;
         } else if (needsPathRefresh(agent)) {
-          this.setTargetPath(agent, agent.lastKnownTarget, { island, building, spatialGrid, maxNodes: 650, approach: true });
+          this.setTargetPath(agent, agent.lastKnownTarget, { island, building, spatialGrid, maxNodes: 650, approach: agent.state === "investigate" });
           agent.repathTimer = 0.85;
         }
       } else if (agent.state === "return") {
