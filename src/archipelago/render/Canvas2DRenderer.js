@@ -190,9 +190,17 @@ export class Canvas2DRenderer {
       const alongX=(b[0]-a[0])*.19,alongY=(b[1]-a[1])*.19;
       const lowY=wy-wallHeight*.42,highY=wy-wallHeight*.78;
       const pts=[[wx-alongX,lowY],[wx+alongX,lowY+alongY],[wx+alongX,highY+alongY],[wx-alongX,highY]];
-      c.fillStyle="#34291f";c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.fill();
-      c.fillStyle="#8fd0e4";c.beginPath();c.moveTo(pts[0][0]+1.5*n,pts[0][1]-1.5*n);c.lineTo(pts[1][0]-1.5*n,pts[1][1]-1.5*n);c.lineTo(pts[2][0]-1.5*n,pts[2][1]+1.5*n);c.lineTo(pts[3][0]+1.5*n,pts[3][1]+1.5*n);c.closePath();c.fill();
-      c.strokeStyle="#d0b38b";c.lineWidth=Math.max(1.5*n,1);c.beginPath();c.moveTo(wx,lowY);c.lineTo(wx,highY);c.moveTo(pts[0][0],(lowY+highY)*.5);c.lineTo(pts[1][0],(lowY+highY)*.5+alongY);c.stroke();
+      // Recessed opening, inset glass and timber frame make the window read as part of the wall.
+      c.fillStyle="rgba(20,14,10,.72)";c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.fill();
+      const center=pts.reduce((p,v)=>[p[0]+v[0]/4,p[1]+v[1]/4],[0,0]);
+      const inset=pts.map(p=>[center[0]+(p[0]-center[0])*.78,center[1]+(p[1]-center[1])*.78]);
+      c.fillStyle="#493526";c.beginPath();c.moveTo(...inset[0]);for(let i=1;i<inset.length;i++)c.lineTo(...inset[i]);c.closePath();c.fill();
+      const glass=inset.map(p=>[center[0]+(p[0]-center[0])*.88,center[1]+(p[1]-center[1])*.88]);
+      c.fillStyle="#6fa9bd";c.beginPath();c.moveTo(...glass[0]);for(let i=1;i<glass.length;i++)c.lineTo(...glass[i]);c.closePath();c.fill();
+      c.fillStyle="rgba(224,248,255,.34)";c.beginPath();c.moveTo(glass[3][0],glass[3][1]);c.lineTo(glass[2][0],glass[2][1]);c.lineTo(center[0]+(glass[2][0]-center[0])*.38,center[1]+(glass[2][1]-center[1])*.38);c.lineTo(center[0]+(glass[3][0]-center[0])*.38,center[1]+(glass[3][1]-center[1])*.38);c.closePath();c.fill();
+      c.strokeStyle="#c59b6d";c.lineWidth=Math.max(2*n,1.2);c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.stroke();
+      c.strokeStyle="#e0c49a";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(...inset[0]);c.lineTo(...inset[1]);c.moveTo(...inset[3]);c.lineTo(...inset[2]);c.moveTo((inset[0][0]+inset[1][0])*.5,(inset[0][1]+inset[1][1])*.5);c.lineTo((inset[3][0]+inset[2][0])*.5,(inset[3][1]+inset[2][1])*.5);c.stroke();
+      c.strokeStyle="rgba(35,25,18,.9)";c.lineWidth=Math.max(1.4*n,1);c.beginPath();c.moveTo(wx,lowY);c.lineTo(wx,highY);c.stroke();
     }
     c.restore();this.lastDrawCount++;
   }
