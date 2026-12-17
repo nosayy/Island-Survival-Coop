@@ -184,8 +184,11 @@ export class Canvas2DRenderer {
         [p[0]-tangent[0]*postW*.5+normal[0]*postW*.5,p[1]-tangent[1]*postW*.5+normal[1]*postW*.5]
       ];
       c.fillStyle="#493526";c.beginPath();c.moveTo(corners[0][0],corners[0][1]);for(let i=1;i<4;i++)c.lineTo(corners[i][0],corners[i][1]);c.closePath();c.fill();
+      // Two shaded vertical faces and a closed top cap make each post read as a solid timber column.
       c.fillStyle="#60452f";c.beginPath();c.moveTo(corners[1][0],corners[1][1]);c.lineTo(corners[2][0],corners[2][1]);c.lineTo(corners[2][0],corners[2][1]-wallHeight);c.lineTo(corners[1][0],corners[1][1]-wallHeight);c.closePath();c.fill();
-      c.fillStyle="#a27a53";c.beginPath();c.moveTo(corners[2][0],corners[2][1]-wallHeight);c.lineTo(corners[3][0],corners[3][1]-wallHeight);c.lineTo(corners[3][0],corners[3][1]-wallHeight+Math.max(1,n));c.lineTo(corners[2][0],corners[2][1]-wallHeight+Math.max(1,n));c.closePath();c.fill();
+      c.fillStyle="#76563a";c.beginPath();c.moveTo(corners[0][0],corners[0][1]);c.lineTo(corners[1][0],corners[1][1]);c.lineTo(corners[1][0],corners[1][1]-wallHeight);c.lineTo(corners[0][0],corners[0][1]-wallHeight);c.closePath();c.fill();
+      c.fillStyle="#a27a53";c.beginPath();c.moveTo(corners[0][0],corners[0][1]-wallHeight);for(let i=1;i<4;i++)c.lineTo(corners[i][0],corners[i][1]-wallHeight);c.closePath();c.fill();
+      c.strokeStyle="rgba(225,194,151,.55)";c.lineWidth=Math.max(.8*n,.6);c.beginPath();c.moveTo(corners[0][0],corners[0][1]-wallHeight);c.lineTo(corners[3][0],corners[3][1]-wallHeight);c.stroke();
     }
     if(windowed&&!cutaway){
       const t=.5,wx=a[0]+(b[0]-a[0])*t,wy=a[1]+(b[1]-a[1])*t;
