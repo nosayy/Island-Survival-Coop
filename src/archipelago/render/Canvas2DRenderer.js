@@ -286,23 +286,24 @@ export class Canvas2DRenderer {
     const magnitude=Math.hypot(vx,vy)||1,sideX=(-vy/magnitude)*9,sideY=(vx/magnitude)*9;
     const steps=Math.max(5,Math.round(Math.max(1,length)*3));
     const totalX=vx*Math.max(1,length),totalY=vy*Math.max(1,length),stepHeight=FLOOR_HEIGHT_PX/steps;
-    c.save();c.lineJoin="round";c.lineWidth=Math.max(.8,n);
+    const point=(px,py,z=0)=>[x+px*n,y+(py-z)*n];
+    c.save();c.lineJoin="round";c.lineWidth=Math.max(.8*n,1);
     // Dark footprint makes the complete stair run legible against the floor.
     c.fillStyle="rgba(34,24,17,.78)";
-    c.beginPath();c.moveTo((x-sideX)*n,(y-sideY)*n);
-    c.lineTo((x+totalX-sideX)*n,(y+totalY-sideY)*n);
-    c.lineTo((x+totalX+sideX)*n,(y+totalY+sideY)*n);
-    c.lineTo((x+sideX)*n,(y+sideY)*n);c.closePath();c.fill();
+    c.beginPath();c.moveTo(...point(-sideX,-sideY));
+    c.lineTo(...point(totalX-sideX,totalY-sideY));
+    c.lineTo(...point(totalX+sideX,totalY+sideY));
+    c.lineTo(...point(sideX,sideY));c.closePath();c.fill();
     for(let i=0;i<steps;i++){
       const t0=i/steps,t1=(i+1)/steps,z=(i+1)*stepHeight;
-      const ax=x+totalX*t0,ay=y+totalY*t0,bx=x+totalX*t1,by=y+totalY*t1;
-      const leftA=[(ax-sideX)*n,(ay-sideY-z)*n],rightA=[(ax+sideX)*n,(ay+sideY-z)*n];
-      const leftB=[(bx-sideX)*n,(by-sideY-z)*n],rightB=[(bx+sideX)*n,(by+sideY-z)*n];
+      const ax=totalX*t0,ay=totalY*t0,bx=totalX*t1,by=totalY*t1;
+      const leftA=point(ax-sideX,ay-sideY,z),rightA=point(ax+sideX,ay+sideY,z);
+      const leftB=point(bx-sideX,by-sideY,z),rightB=point(bx+sideX,by+sideY,z);
       // Vertical riser at the leading edge.
-      const lower=(i)*stepHeight;
-      c.beginPath();c.moveTo((bx-sideX)*n,(by-sideY-lower)*n);
-      c.lineTo((bx+sideX)*n,(by+sideY-lower)*n);
-      c.lineTo(rightB[0],rightB[1]);c.lineTo(leftB[0],leftB[1]);c.closePath();
+      const lower=i*stepHeight;
+      c.beginPath();c.moveTo(...point(bx-sideX,by-sideY,lower));
+      c.lineTo(...point(bx+sideX,by+sideY,lower));
+      c.lineTo(...rightB);c.lineTo(...leftB);c.closePath();
       c.fillStyle=i%2===0?"#65452f":"#765239";c.fill();
       c.strokeStyle="#39291e";c.stroke();
       // Individual tread top, with a bright front nosing.
@@ -313,12 +314,11 @@ export class Canvas2DRenderer {
       c.strokeStyle="rgba(245,220,177,.9)";c.lineWidth=Math.max(1.3*n,1);c.stroke();
       c.lineWidth=Math.max(.8*n,1);
     }
-    // Landing arrow and compact direction label.
-    const tipX=(x+totalX)*n,tipY=(y+totalY-FLOOR_HEIGHT_PX)*n;
+    const tip=point(totalX,totalY,FLOOR_HEIGHT_PX);
     c.fillStyle="#fff0c8";c.strokeStyle="#3a281b";c.lineWidth=Math.max(2*n,1.4);
     c.font="bold "+(15*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
-    c.strokeText(indicator==="up"?"↑":"↓",tipX,tipY-5*n);
-    c.fillText(indicator==="up"?"↑":"↓",tipX,tipY-5*n);
+    c.strokeText(indicator==="up"?"↑":"↓",tip[0],tip[1]-5*n);
+    c.fillText(indicator==="up"?"↑":"↓",tip[0],tip[1]-5*n);
     c.restore();this.lastDrawCount++;
   }
   drawRoomRailing(x,y,side="north",cutaway=false){
