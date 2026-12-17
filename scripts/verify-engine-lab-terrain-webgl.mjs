@@ -8,7 +8,7 @@ try{
  await page.waitForFunction(()=>window.__terrainBridgeResult!==undefined,{timeout:15000});
  const result=await page.evaluate(()=>window.__terrainBridgeResult);
  if(errors.length)throw new Error("Browser errors: "+errors.join("; "));
- if(result.error||!result.allMatch)throw new Error("Real terrain WebGL2 bridge failed: "+JSON.stringify(result));
+ if(result.error||!result.allMatch||result.dynamicDrawCalls!==1||!result.dynamicVisible)throw new Error("Real terrain/dynamic depth bridge failed: "+JSON.stringify(result));
  await mkdir("artifacts/screenshots",{recursive:true});
  await page.locator("#canvas2d").screenshot({path:"artifacts/screenshots/engine-lab-terrain-canvas2d.png"});
  await page.locator("#webgl2").screenshot({path:"artifacts/screenshots/engine-lab-terrain-webgl2.png"});

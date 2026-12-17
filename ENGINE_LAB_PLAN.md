@@ -111,14 +111,14 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 **World/chunk projekcia — world/chunk projekčný adaptér (čiastočne overený, izolovaný):** `WebGL2ChunkProjection.js` prevádza world pozície na chunk-local clip-space vrátane elevation/WZ a počíta camera-relative kompozitný rect. Šesť pixelových kontrol v Playwright harness-e kreslí dve farebné značky do skutočnej WebGL2 chunk cache a overuje polohu pri počiatočnej kamere, po pan a po zoome vrátane orientácie textúry. Ďalší test vytvorí štyri susedné chunky a pixelovo kontroluje spoločnú východo-západnú hranu, severo-južnú hranu a roh štyroch chunkov pri počiatočnej kamere, po pan a po zoome. Samostatný test overuje dynamickú entitu prechádzajúcu cez hranicu dvoch chunkov: statická geometria ju zakrýva na oboch stranách a po presunutí entity pred geometriu je viditeľná; kontrola sa opakuje pri pan a zoome kamery. Screenshot workflow `50029822217` prešiel vrátane tohto testu. **Výškové vrstvy a WZ — pixelové overenie v WebGL2 (browser CI čaká na potvrdenie):** `engine-lab-depth-elevation.html` zobrazuje mobilne prispôsobenú testovaciu scénu s farebnou legendou a čitateľným stavom základnej kamery, pan a zoomu; surový JSON zostáva dostupný iba cez `window.__elevationWzResult` pre automatický Playwright test. Samotné pixelové kontroly sú nezmenené: tri značky (terén, elevácia +1, WZ 20 px) sa kontrolujú pri základnej kamere, po pan a po zoome. Toto zatiaľ nie je napojenie na `TerrainChunkCache` ani hlavný herný loop.
 ### LAB-004 — Integrácia WebGL2 do skutočného sveta a chunk systému
 
-**Stav: rozpracované.** WebGL2 renderer je automaticky overený izolovaný prototyp. Hlavná scéna stále používa Canvas2D.
+**Stav: rozpracované; skutočný terén automaticky overený.** WebGL2 renderer ostáva oddelený od hlavnej scény, ktorá stále používa Canvas2D.
 
 **Aktuálny integračný most:** nový čistý prevodník `src/archipelago/render/TerrainChunkGeometry.js` premieňa existujúce záznamy `scene.renderChunks` na WebGL2 trojuholníky. Zachováva materiály, výškové rohy a bočné steny terénu; hĺbka používa absolútnu world pozíciu, aby susedné chunky mali porovnateľnú depth hodnotu. Canvas2D `TerrainChunkCache` a fallback zatiaľ ostávajú bez zmeny.
 
 **Ďalší postup:**
 1. Pripojiť prevodník k existujúcim render chunk dátam bez zmeny ich vlastníctva.
-2. V samostatnej testovacej scéne vykresliť skutočný generovaný terén cez WebGL2 a porovnať ho s Canvas2D.
-3. Pridať dynamickú entitu s rovnakou world/depth projekciou a overiť prekrytie nad/pod terénom.
+2. **Automaticky overené:** samostatná scéna vykreslí skutočné generované chunky cez Canvas2D aj WebGL2; CI overuje materiálové pixely.
+3. **Aktuálny krok:** overiť dynamickú entitu nad skutočným terénom v rovnakom depth buffri; následne doplniť prekrytie pod/za terénom a kamerový pohyb.
 4. Až po pixelových regresiách rozhodnúť o voliteľnom WebGL2 render passe v hlavnom Engine Labe; Canvas2D musí zostať dostupný fallback.
 
 **Akceptácia:** skutočné chunky z `scene.renderChunks` sa zobrazia bez švov a posunu pri pan/zoom; výškové steny a materiály sa zachovajú; dynamická entita sa správne zakrýva; existujúce Canvas2D screenshoty a X-ray testy zostanú nezmenené.
@@ -149,7 +149,7 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 
 ## 6. Ďalší presný krok (Next Action)
 
-**LAB-004:** napojiť `TerrainChunkGeometry.js` na existujúce `scene.renderChunks`, vytvoriť samostatný browser test skutočného ostrovného terénu a overiť vizuálnu zhodu, švy, výškové steny a depth prekrytie. Canvas2D renderer a jeho screenshot baseline sa nesmú zmeniť.
+**LAB-004:** dokončiť dynamické entity v reálnom WebGL2 teréne: pixelovo overiť hráča nad terénom aj za/ pod terénom, potom pan/zoom a hraničné chunky. Až následne pripraviť voliteľné zapojenie do Engine Lab scény. Canvas2D renderer a jeho screenshot baseline sa nesmú zmeniť.
 
 ## 7. Dôležité súbory / cesty
 
