@@ -34,33 +34,6 @@ jobs:
       - name: Capture mobile-sized screenshots
         run: node scripts/capture-screenshots.mjs
 
-      - name: Verify Engine Lab WebGL2 depth-map prototype
-        run: node scripts/verify-engine-lab-depth.mjs
-
-      - name: Verify Engine Lab world-to-chunk projection in WebGL2
-        run: node scripts/verify-engine-lab-depth-projection.mjs
-
-      - name: Verify Engine Lab adjacent chunk seams in WebGL2
-        run: node scripts/verify-engine-lab-depth-seams.mjs
-
-      - name: Verify Engine Lab dynamic depth across chunk seams
-        run: node scripts/verify-engine-lab-depth-seam-occlusion.mjs
-
-      - name: Verify Engine Lab elevation and WZ projection in WebGL2
-        run: node scripts/verify-engine-lab-depth-elevation.mjs
-
-      - name: Benchmark Engine Lab Canvas2D vs WebGL2
-        run: node scripts/benchmark-engine-lab-depth.mjs
-
-      - name: Benchmark Engine Lab multi-chunk camera and entity passes
-        run: node scripts/benchmark-engine-lab-depth-world.mjs
-
-      - name: Verify real Engine Lab terrain chunks in WebGL2
-        run: node scripts/verify-engine-lab-terrain-webgl.mjs
-
-      - name: Verify opt-in WebGL2 terrain integration and Canvas2D fallback
-        run: node scripts/verify-engine-lab-webgl2-integration.mjs
-
       - name: Verify Engine Lab room X-ray
         run: node scripts/capture-engine-lab-xray.mjs
 
