@@ -334,8 +334,8 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
     if(!building.buildingVisible) target=0;
     else if(!isInside && behindBuilding) {
       // Fade only geometry proven to be in front of the exterior player.
-      // Floor cache surfaces are grouped by level, so fade the whole affected
-      // level when one of its floor tiles is an actual screen-space occluder.
+      // Floor cache surfaces are grouped by level and room, so fade only the
+      // affected room surface when one of its tiles is an actual occluder.
       const pieceU=piece.gx-piece.gy;
       const pieceV=piece.gx+piece.gy+1;
       const overlapsPlayerProjection=Math.abs(pieceU-playerU)<=1.25&&pieceV>playerV&&pieceV<=playerV+4;
