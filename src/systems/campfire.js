@@ -17,10 +17,3 @@ export function getCampfireWarmth(player, placedObjects) {
   return warmth;
 }
 
-export function getCampfireLightStrength(worldTime) {
-  if (!Number.isFinite(worldTime)) return 0;
-  const cycle = ((worldTime % 1200) + 1200) % 1200;
-  const night = cycle >= 600 ? 1 : 0;
-  if (!night) return 0;
-  return Math.min(1, Math.max(0, (cycle - 600) / 45, 0.18));
-}
