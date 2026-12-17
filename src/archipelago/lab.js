@@ -61,6 +61,11 @@ let dirty = true;
 let debugEnabled = false;
 let showAnimalSenses = true;
 let lastAnimalInspectorUpdate = 0;
+let animalTestWind = null;
+let animalTestMode = null;
+let contextActionDoor = null;
+const actionButton = document.querySelector("#action-button");
+const hint = document.querySelector("#hint");
 let followEnabled = false;
 let buildingTestScenario = "inside";
 let fps = 0;
@@ -184,7 +189,13 @@ function updateAnimalInspector(timestamp) {
   const panel=document.querySelector("#animal-inspector");
   if(!panel)return;
   const animals=scene.aiAgents.map(item=>item.agent).filter(agent=>agent.animalProfile);
-  if(!animals.length){panel.textContent="Zatiaľ bez zvierat. Spawnni vlka a jeleňa.";return;}
+  if(!animals.length){
+    const windLine = animalTestWind
+      ? "TEST ČUCHU: " + animalTestMode + " · vietor " + animalTestWind.x.toFixed(2) + ", " + animalTestWind.y.toFixed(2)
+      : "";
+    panel.textContent = [windLine, "Zatiaľ bez zvierat. Použi test čuchu alebo spawnni vlka a jeleňa."].filter(Boolean).join("\n\n");
+    return;
+  }
   panel.textContent=animals.map(agent=>{
     const isWolf=agent.species==="wolf",name=isWolf?"🐺 Vlk":"🦌 Jeleň",p=agent.animalPerception;
     const channels=p?[p.sight?"ZRAK":null,p.hearing?"SLUCH":null,p.smell?"ČUCH":null].filter(Boolean).join(" + ")||"nič":"žiadny zachytený podnet";
@@ -205,6 +216,10 @@ function updateAnimalInspector(timestamp) {
       : "";
     return [`${name} · ${agent.state.toUpperCase()}`,`Zachytil: ${target} / ${channels}`,sightLine,blockerLine,trackLine,routeLine,`Hráč: ${player||"nezachytený"}`,`Dosah Z/S/Č: ${agent.senses.visionRange}/${agent.senses.hearingRange}/${agent.senses.smellRange} · ${reaction}`].filter(Boolean).join("\n");
   }).join("\n\n");
+  if (animalTestWind) {
+    panel.textContent = "TEST ČUCHU: " + animalTestMode + " · vietor " +
+      animalTestWind.x.toFixed(2) + ", " + animalTestWind.y.toFixed(2) + "\n\n" + panel.textContent;
+  }
 }
 function buildDiagnosticReport(){
   const center=camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
@@ -277,6 +292,62 @@ function updateButtons() {
   }
 }
 
+function getNearestDoor() {
+  let nearest = null, best = Infinity;
+  for (const door of scene.building.doors) {
+    if (door.floorLevel !== scene.player.floorLevel) continue;
+    const doorX = door.gx + (door.orientation === "E" ? 1 : door.orientation === "W" ? 0 : 0.5);
+    const doorY = door.gy + (door.orientation === "S" ? 1 : door.orientation === "N" ? 0 : 0.5);
+    const distance = Math.hypot(doorX - scene.player.x, doorY - scene.player.y);
+    if (distance < best) { best = distance; nearest = door; }
+  }
+  return nearest ? { door: nearest, distance: best } : null;
+}
+
+function updateContextAction() {
+  if (!actionButton) return;
+  const nearest = getNearestDoor();
+  if (!nearest || nearest.distance > 2.7) {
+    contextActionDoor = null;
+    actionButton.hidden = true;
+    if (hint) hint.hidden = false;
+    return;
+  }
+  contextActionDoor = nearest.door;
+  const blocked = nearest.door.isOpen && !canCloseBuildingDoor(nearest.door, scene.player);
+  actionButton.disabled = blocked;
+  actionButton.textContent = blocked ? "UVOĽNI PRIECHOD" :
+    (nearest.door.isOpen ? "ZAVRIEŤ DVERE" : "OTVORIŤ DVERE");
+  actionButton.setAttribute("aria-label", actionButton.textContent + " · " + (nearest.door.label ?? "dvere"));
+  actionButton.hidden = false;
+  if (hint) hint.hidden = true;
+  const status = document.querySelector("#door-status");
+  if (status) status.textContent = (nearest.door.label ?? "Dvere") + " · " +
+    (blocked ? "priechod blokuješ" : nearest.door.isOpen ? "otvorené" : "zatvorené");
+}
+
+function performContextAction() {
+  const nearest = getNearestDoor();
+  if (!nearest || nearest.distance > 2.7) { updateContextAction(); return; }
+  const door = nearest.door;
+  if (door.isOpen && !canCloseBuildingDoor(door, scene.player)) {
+    document.querySelector("#door-status").textContent = "Zavrieť dvere nejde — stojíš v priechode.";
+    updateContextAction();
+    return;
+  }
+  toggleBuildingDoor(scene.building, door.id, !door.isOpen);
+  const entity = scene.buildingEntities.find(item => item.modelPiece === door);
+  if (entity) { entity.solid = door.blocksMovement; scene.spatialGrid.update(entity); }
+  for (const item of scene.buildingEntities) item.roomId = item.modelPiece.roomId;
+  eventBus.emit("building:doorToggled", {
+    doorId: door.id, label: door.label, isOpen: door.isOpen, floorLevel: door.floorLevel
+  });
+  document.querySelector("#door-status").textContent =
+    (door.label ?? "Dvere") + " · " + (door.isOpen ? "otvorené" : "zatvorené");
+  updateContextAction();
+  requestDraw();
+}
+
 function updateBuildingVisibilityState(stepSeconds) {
   scene.activeRoomId = scene.building.activeRoomId;
   scene.isInsideBuilding = scene.building.playerInside;
@@ -328,7 +399,11 @@ function updateSimulation(stepSeconds) {
   }
 
   updateBuildingVisibilityState(stepSeconds);
-  scene.aiSystem?.update(stepSeconds, { island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid, player: scene.player, trailSystem: scene.trailSystem });
+  scene.aiSystem?.update(stepSeconds, {
+    island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid,
+    player: scene.player, trailSystem: scene.trailSystem, wind: animalTestWind
+  });
+  updateContextAction();
   scene.trailSystem?.update(stepSeconds, scene.aiAgents.map(item => item.agent));
 
   if (scene.stressEnabled) {
@@ -1052,32 +1127,90 @@ document.querySelector("#animal-senses-toggle").addEventListener("click",event=>
   event.currentTarget.textContent=showAnimalSenses?"Zmysly: ZAPNUTÉ":"Zmysly: VYPNUTÉ";
   requestDraw();
 });
-document.querySelector("#spawn-animal-threat").addEventListener("click",()=>{const agent=scene.spawnAiAgent({type:"wolf",species:"wolf",animalProfile:"threat",x:scene.player.x+5,y:scene.player.y+2,floorLevel:0,state:"patrol"});document.querySelector("#scenario-status").textContent=agent?"Predátor (vlk) spawnnutý · zrak, sluch a čuch aktívne.":"Nenašlo sa voľné miesto pre vlka.";requestDraw()});
-document.querySelector("#spawn-animal-shy").addEventListener("click",()=>{const agent=scene.spawnAiAgent({type:"deer",species:"deer",animalProfile:"shy",x:scene.player.x-5,y:scene.player.y+2,floorLevel:0,state:"patrol"});document.querySelector("#scenario-status").textContent=agent?"Plaché zviera (jeleň) spawnnuté · zrak, sluch a čuch aktívne.":"Nenašlo sa voľné miesto pre jeleňa.";requestDraw()});
-document.querySelector("#clear-ai").addEventListener("click",()=>{scene.clearAiAgents();document.querySelector("#scenario-status").textContent="Všetky AI agenty vymazané.";requestDraw()});
-document.querySelector("#door-toggle").addEventListener("click",()=>{
-  let nearest=null,best=Infinity;
-  for(const door of scene.building.doors) {
-    if(door.floorLevel!==scene.player.floorLevel) continue;
-    const doorX=door.gx+(door.orientation==="E"?1:door.orientation==="W"?0:.5);
-    const doorY=door.gy+(door.orientation==="S"?1:door.orientation==="N"?0:.5);
-    const distance=Math.hypot(doorX-scene.player.x,doorY-scene.player.y);
-    if(distance<best){best=distance;nearest=door;}
-  }
-  const status=document.querySelector("#door-status");
-  if(!nearest||best>3.5){status.textContent="Žiadne dvere v dosahu.";return;}
-  if(nearest.isOpen&&!canCloseBuildingDoor(nearest,scene.player)){
-    status.textContent="Zavrieť dvere nejde — stojíš v priechode.";
+function startAnimalSmellTest(mode) {
+  scene.clearAiAgents();
+  scene.trailSystem?.clear();
+  const building = scene.building;
+  const row = building.y + building.size * 0.5 + 0.5;
+  const deer = scene.spawnAiAgent({
+    type: "deer", species: "deer", animalProfile: "shy",
+    x: building.x - 1.6, y: row, floorLevel: 0, state: "patrol"
+  });
+  const wolf = scene.spawnAiAgent({
+    type: "wolf", species: "wolf", animalProfile: "threat",
+    x: building.x + building.size + 1.6, y: row, floorLevel: 0, state: "patrol"
+  });
+  const status = document.querySelector("#scenario-status");
+  if (!deer || !wolf || deer.x >= building.x || wolf.x <= building.x + building.size) {
+    scene.clearAiAgents();
+    scene.trailSystem?.clear();
+    animalTestWind = null;
+    animalTestMode = null;
+    status.textContent = "Test čuchu sa nepodarilo pripraviť: nenašli sa dve bezpečné miesta po opačných stranách budovy.";
+    requestDraw();
     return;
   }
-  toggleBuildingDoor(scene.building,nearest.id,!nearest.isOpen);
-  const entity=scene.buildingEntities.find(item=>item.modelPiece===nearest);
-  if(entity){entity.solid=nearest.blocksMovement;scene.spatialGrid.update(entity);}
-  for(const item of scene.buildingEntities)item.roomId=item.modelPiece.roomId;
-  eventBus.emit("building:doorToggled", { doorId: nearest.id, label: nearest.label, isOpen: nearest.isOpen, floorLevel: nearest.floorLevel });
-  status.textContent=(nearest.label??"Dvere")+" · "+(nearest.isOpen?"otvorené":"zatvorené");
+
+  const dx = wolf.x - deer.x, dy = wolf.y - deer.y;
+  const distance = Math.hypot(dx, dy) || 1;
+  const direction = { x: dx / distance, y: dy / distance };
+  const downwind = mode === "downwind";
+  animalTestWind = {
+    x: direction.x * (downwind ? 1 : -1),
+    y: direction.y * (downwind ? 1 : -1),
+    strength: 1
+  };
+  animalTestMode = downwind ? "PO VETRE" : "PROTI VETRU";
+
+  wolf.facingX = -direction.x;
+  wolf.facingY = -direction.y;
+  wolf.senses.visionRange = 18;
+  wolf.senses.visionHalfAngle = Math.PI * 0.49;
+  wolf.senses.hearingRange = 0;
+  wolf.senses.smellRange = 13;
+  wolf.speed = 1.35;
+  deer.senses.visionRange = 0;
+  deer.senses.hearingRange = 0;
+  deer.senses.smellRange = 0;
+  deer.speed = 0;
+
+  scene.player.velocityX = 0;
+  scene.player.velocityY = 0;
+  followEnabled = false;
+  camera.setZoom(0.62);
+  camera.updateFollow(
+    { x: (deer.x + wolf.x) * 0.5, y: (deer.y + wolf.y) * 0.5 },
+    0.5, { smoothing: 30, lookAhead: 0 }
+  );
+  updateButtons();
+  status.textContent = downwind
+    ? "Test čuchu: vlk je po vetre od jeleňa. Zrak blokuje vila; sleduj kanál ČUCH a stav vlka."
+    : "Test čuchu: vietor fúka od vlka k jeleňovi. Vlk by jeleňa nemal zachytiť čuchom.";
+  updateContextAction();
+  requestDraw();
+}
+
+document.querySelector("#spawn-animal-threat").addEventListener("click",()=>{
+  animalTestWind=null;animalTestMode=null;
+  const agent=scene.spawnAiAgent({type:"wolf",species:"wolf",animalProfile:"threat",x:scene.player.x+5,y:scene.player.y+2,floorLevel:0,state:"patrol"});
+  document.querySelector("#scenario-status").textContent=agent?"Predátor (vlk) spawnnutý · zrak, sluch a čuch aktívne.":"Nenašlo sa voľné miesto pre vlka.";
   requestDraw();
 });
+document.querySelector("#spawn-animal-shy").addEventListener("click",()=>{
+  animalTestWind=null;animalTestMode=null;
+  const agent=scene.spawnAiAgent({type:"deer",species:"deer",animalProfile:"shy",x:scene.player.x-5,y:scene.player.y+2,floorLevel:0,state:"patrol"});
+  document.querySelector("#scenario-status").textContent=agent?"Plaché zviera (jeleň) spawnnuté · zrak, sluch a čuch aktívne.":"Nenašlo sa voľné miesto pre jeleňa.";
+  requestDraw();
+});
+document.querySelector("#smell-test-downwind").addEventListener("click",()=>startAnimalSmellTest("downwind"));
+document.querySelector("#smell-test-upwind").addEventListener("click",()=>startAnimalSmellTest("upwind"));
+document.querySelector("#clear-ai").addEventListener("click",()=>{
+  scene.clearAiAgents();scene.trailSystem?.clear();
+  animalTestWind=null;animalTestMode=null;
+  document.querySelector("#scenario-status").textContent="Zvieratá a ich stopy vymazané.";
+  updateContextAction();requestDraw();
+});
+actionButton.addEventListener("click",performContextAction);
 for(const [id,scale] of [["scale-1",1],["scale-15",1.5],["scale-2",2]]){
   document.querySelector("#"+id).addEventListener("click",()=>{renderScale=scale;renderer.setRenderScale(scale);resize();for(const b of ["scale-1","scale-15","scale-2"])document.querySelector("#"+b).setAttribute("aria-pressed",String(b===id))});
 }
