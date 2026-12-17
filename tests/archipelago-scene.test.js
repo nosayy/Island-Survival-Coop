@@ -106,6 +106,12 @@ test("starter camp contains game-relevant structures with collision footprints",
 test("large building walls are solid collision entities and doors remain open gaps",()=>{const scene=createEngineLabScene({seed:1847,width:64,height:64});const walls=scene.buildingEntities.filter(e=>e.type==="room-wall");assert.ok(walls.length>0);assert.ok(walls.every(e=>e.solid&&e.collisionShape==="box"));assert.ok(scene.buildingEntities.some(e=>e.type==="room-door"))});
 
 test("room flood fill creates four rooms and updates when a partition wall is removed",async()=>{const {createLargeBuildingLayout}=await import("../src/archipelago/systems/RoomSystem.js");const b=createLargeBuildingLayout({x:4,y:4,size:8});assert.equal(b.rooms.rooms.length,4);assert.ok(b.walls.length>=40);assert.equal(b.rooms.hasWall(7,8,"east"),true);assert.equal(b.rooms.hasWall(8,7,"south"),true);const revision=b.rooms.revision;assert.equal(b.rooms.removeWall(7,5,"east"),true);assert.ok(b.rooms.revision>revision);assert.ok(b.rooms.rooms.length<4)});
+test("building render anchors use tile centers while collision centers remain on structural edges",()=>{
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const boundary=scene.buildingEntities.find(entity=>entity.modelPiece.type==="wall"&&entity.orientation==="S");
+  assert.ok(boundary);assert.equal(boundary.pivotWorldX,boundary.modelPiece.x);assert.equal(boundary.pivotWorldY,boundary.modelPiece.y);
+  assert.equal(boundary.x,boundary.modelPiece.gx+.5);assert.equal(boundary.y,boundary.modelPiece.gy+1);
+});
 test("lab scene contains 8x8 building roofs, walls, doors, furniture and solid wall collision",()=>{const scene=createEngineLabScene({seed:1847,width:64,height:64});assert.equal(scene.building.size,8);assert.ok(scene.buildingEntities.some(e=>e.type==="room-roof"));assert.ok(scene.buildingEntities.some(e=>e.type==="room-wall"&&e.windowed));assert.ok(scene.buildingEntities.some(e=>e.type==="room-door"));assert.ok(scene.buildingEntities.some(e=>e.type==="room-furniture"));assert.ok(scene.buildingEntities.filter(e=>e.type==="room-wall").every(e=>e.solid&&e.collisionShape==="box"))});
 
 test("natural shoreline and forest micro-details are generated without collision",()=>{const scene=createEngineLabScene({seed:1847,width:64,height:64});for(const type of ["pebble","shell","grass-tuft","root"]){assert.ok(scene.objects.some(o=>o.type===type),"missing "+type);const entity=scene.renderables.find(e=>e.type===type);assert.ok(entity);assert.equal(entity.solid,false)}});

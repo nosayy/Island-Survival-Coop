@@ -106,6 +106,22 @@ try {
   assert(respawned.building.buildingPiecesCount>=150,"Spawn villa action lost building parts.");
   await page.screenshot({path:`${outputDir}/engine-lab-villa-respawned.png`,animations:"disabled"});
 
+  await page.locator("#scenario-behind").click();await waitForFade();
+  const behind=await diagnostics();
+  assert(behind.building.behindBuilding===true,"Behind-villa scenario must detect actual screen-space occlusion.");
+  assert(behind.building.behindOccludedPieceCount>0,"Behind-villa scenario must identify the occluding pieces.");
+  await page.locator("#scenario-outside").click();await waitForFade();
+  const outside=await diagnostics();
+  assert(outside.building.behindBuilding===false,"Front-side exterior scenario must not activate behind-building X-ray.");
+  await page.locator("#panel-hide").click();
+  for(const viewport of [{width:375,height:722},{width:834,height:375}]){
+    await page.setViewportSize(viewport);await page.waitForTimeout(100);
+    const toggle=await page.locator("#panel-toggle").boundingBox(),hint=await page.locator("#hint").boundingBox();
+    if(!toggle||!hint)throw new Error("Mobile hint or show-controls button is missing.");
+    const overlaps=toggle.x<hint.x+hint.width&&toggle.x+toggle.width>hint.x&&toggle.y<hint.y+hint.height&&toggle.y+toggle.height>hint.y;
+    assert(!overlaps,`Show-controls button overlaps the movement hint at ${viewport.width}x${viewport.height}.`);
+  }
+
   if(errors.length) throw new Error(errors.join("\n"));
   process.stdout.write("Three-storey villa, room flood-fill, doors, stair traversal, X-ray fade and floor cache checks passed.\n");
 } finally {

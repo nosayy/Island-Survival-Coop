@@ -312,11 +312,12 @@ export function canPlaceFloorTile(building,gx,gy,floorLevel) {
   validateLevel(floorLevel);
   return !building.stairs.some(stair=>stair.floorLevel+1===floorLevel&&stair.gx===gx&&stair.gy===gy);
 }
-export function updateBuildingXRay(building,player,dt,isInside=building.playerInside,{behindBuilding=false}={}) {
+export function updateBuildingXRay(building,player,dt,isInside=building.playerInside,{behindBuilding=false,occludedPieceIds=[]}={}) {
   if(!Number.isFinite(dt)||dt<0) throw new RangeError("dt must be finite and non-negative");
   const floorLevel=validateLevel(player.floorLevel??0);
   const activeRoomId=building.playerInside?building.activeRoomId:null;
   const speed=1-Math.exp(-10*dt);
+  const occludedIds=occludedPieceIds instanceof Set?occludedPieceIds:new Set(occludedPieceIds??[]);
   let visibleFloors=0,fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
   const playerU=player.x-player.y,playerV=player.x+player.y;
   for(const piece of building.pieces) {
@@ -328,7 +329,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       const pieceU=piece.gx-piece.gy;
       const pieceV=piece.gx+piece.gy+1;
       const overlapsPlayerProjection=Math.abs(pieceU-playerU)<=1.25&&pieceV>playerV&&pieceV<=playerV+4;
-      if(overlapsPlayerProjection&&(piece.type==="roof"||piece.floorLevel>floorLevel)) {
+      if(occludedIds.has(piece.id)||(overlapsPlayerProjection&&(piece.type==="roof"||piece.floorLevel>floorLevel))) {
         target=0;
         behindCulledPieces++;
       }
@@ -346,9 +347,9 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       }
       // Project-Zomboid-style cutaway: only camera-facing boundaries of the
       // player's current room become low stubs. Other rooms stay enclosed.
-      if(piece.floorLevel===floorLevel&&activeRoomId!==null&&
-        piece.adjacentRoomIds?.includes(activeRoomId)&&
-        (piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame")&&
+      const belongsToActiveRoom=activeRoomId!==null&&(piece.adjacentRoomIds?.includes(activeRoomId)||piece.roomId===activeRoomId);
+      if(piece.floorLevel===floorLevel&&belongsToActiveRoom&&
+        (piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing")&&
         (piece.orientation==="S"||piece.orientation==="E")) {target=Math.min(target,0.22);cutaway=true;}
     }
     piece.cutaway=cutaway;

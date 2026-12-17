@@ -1,3 +1,38 @@
+import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
+
+
+export function getRoomBoundaryEndpoints(x,y,side,halfWidth,halfHeight){
+  const edges={north:[[x,y-halfHeight],[x+halfWidth,y]],east:[[x+halfWidth,y],[x,y+halfHeight]],south:[[x,y+halfHeight],[x-halfWidth,y]],west:[[x-halfWidth,y],[x,y-halfHeight]]};
+  return edges[side]??edges.south;
+}
+function polygonIntersectsRect(polygon,rect){
+  const corners=[[rect.left,rect.top],[rect.right,rect.top],[rect.right,rect.bottom],[rect.left,rect.bottom]],axes=[[1,0],[0,1]];
+  for(let i=0;i<polygon.length;i++){const a=polygon[i],b=polygon[(i+1)%polygon.length],dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)+Math.abs(dy)>1e-8)axes.push([-dy,dx]);}
+  for(const [ax,ay] of axes){let amin=Infinity,amax=-Infinity,bmin=Infinity,bmax=-Infinity;
+    for(const [x,y] of polygon){const v=x*ax+y*ay;amin=Math.min(amin,v);amax=Math.max(amax,v);}
+    for(const [x,y] of corners){const v=x*ax+y*ay;bmin=Math.min(bmin,v);bmax=Math.max(bmax,v);}
+    if(amax<bmin-1e-6||bmax<amin-1e-6)return false;
+  }return true;
+}
+export function getPlayerBuildingOcclusion(building,player,{tileWidth=48,tileHeight=24,elevationStep=16,floorHeight=FLOOR_HEIGHT_PX,playerHalfWidth=6,playerTop=16,playerBottom=4}={}){
+  const occludedPieceIds=new Set();if(!building||!player)return {occluded:false,occludedPieceIds};
+  const bounds=building.bounds;if(bounds&&player.x>=bounds.minX&&player.x<bounds.maxX&&player.y>=bounds.minY&&player.y<bounds.maxY)return {occluded:false,occludedPieceIds};
+  const floorLevel=player.floorLevel??0,project=(x,y,elevation,wz)=>[(x-y)*tileWidth*.5,(x+y)*tileHeight*.5-elevation*elevationStep-wz];
+  const pp=project(player.x,player.y,player.elevation??building.terrainElevation??0,player.wz??floorLevel*floorHeight);
+  const rect={left:pp[0]-playerHalfWidth,right:pp[0]+playerHalfWidth,top:pp[1]-playerTop,bottom:pp[1]+playerBottom},hw=tileWidth*.5,hh=tileHeight*.5;
+  for(const piece of building.pieces){
+    const above=piece.floorLevel>floorLevel,front=piece.floorLevel===floorLevel&&["wall","window","door","railing"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E");
+    if(!above&&!front)continue;
+    if(piece.gx+piece.gy+1<=player.x+player.y)continue;
+    const base=project(piece.x,piece.y,piece.terrainElevation??building.terrainElevation??0,piece.floorLevel*floorHeight);
+    let polygon=null;
+    if(piece.type==="floor"||piece.type==="roof")polygon=[[base[0],base[1]-hh],[base[0]+hw,base[1]],[base[0],base[1]+hh],[base[0]-hw,base[1]]];
+    else if(["wall","window","door","railing"].includes(piece.type)){const [a,b]=getRoomBoundaryEndpoints(base[0],base[1],piece.orientation.toLowerCase(),hw,hh),h=piece.type==="railing"?13:piece.type==="door"?floorHeight*.82:floorHeight;polygon=[a,b,[b[0],b[1]-h],[a[0],a[1]-h]];}
+    if(polygon&&polygonIntersectsRect(polygon,rect))occludedPieceIds.add(piece.id);
+  }
+  return {occluded:occludedPieceIds.size>0,occludedPieceIds};
+}
+
 export function intersectsViewportRect(x, y, halfWidth, halfHeight, viewportWidth, viewportHeight) {
   return x + halfWidth >= 0 && x - halfWidth <= viewportWidth &&
     y + halfHeight >= 0 && y - halfHeight <= viewportHeight;
@@ -147,13 +182,7 @@ export class Canvas2DRenderer {
   drawRoomWall(x,y,side,alpha=1,windowed=false,cutaway=false){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
     const floorHeight=FLOOR_HEIGHT_PX*n;
-    const edges={
-      north:[[x,y-hh],[x+hw,y]],
-      east:[[x+hw,y],[x,y+hh]],
-      south:[[x,y+hh],[x-hw,y]],
-      west:[[x-hw,y],[x,y-hh]]
-    };
-    const edge=edges[side]??edges.south;
+    const edge=getRoomBoundaryEndpoints(x,y,side,hw,hh);
     const [a,b]=edge;
     const wallHeight=floorHeight*(cutaway?.2:1);
     const topA=[a[0],a[1]-wallHeight],topB=[b[0],b[1]-wallHeight];
@@ -208,8 +237,7 @@ export class Canvas2DRenderer {
   }
   drawRoomDoor(x,y,side,isOpen=false,cutaway=false){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,h=FLOOR_HEIGHT_PX*n;
-    const edges={north:[[x,y-hh],[x+hw,y]],east:[[x+hw,y],[x,y+hh]],south:[[x,y+hh],[x-hw,y]],west:[[x-hw,y],[x,y-hh]]};
-    const [a,b]=edges[side]??edges.south;
+    const [a,b]=getRoomBoundaryEndpoints(x,y,side,hw,hh);
     const mid=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dx=(b[0]-a[0])*.22,dy=(b[1]-a[1])*.22;
     const doorHeight=h*(cutaway?.2:.82);
     const p0=[mid[0]-dx,mid[1]-dy],p1=[mid[0]+dx,mid[1]+dy],p2=[p1[0],p1[1]-doorHeight],p3=[p0[0],p0[1]-doorHeight];
@@ -249,13 +277,12 @@ export class Canvas2DRenderer {
     c.fillStyle="#f1dfb6";c.font="bold "+(11*n)+"px system-ui";c.textAlign="center";c.fillText(indicator==="up"?"↑":"↓",x,y-12*n);
     c.restore();this.lastDrawCount++;
   }
-  drawRoomRailing(x,y,side="north"){
-    const c=this.context,n=this.zoom;let ax=x-12*n,ay=y, bx=x+12*n,by=y;
-    if(side==="south"){ay+=12*n;by+=12*n}
-    else if(side==="west"){ax-=12*n;bx-=12*n;ay+=6*n;by-=6*n}
-    else if(side==="east"){ax+=12*n;bx+=12*n;ay+=6*n;by-=6*n}
-    c.save();c.strokeStyle="#d7d1bc";c.lineWidth=Math.max(1.5,n*1.6);c.beginPath();c.moveTo(ax,ay-13*n);c.lineTo(bx,by-13*n);c.stroke();
-    for(let i=0;i<=2;i++){const t=i/2;c.beginPath();c.moveTo(ax+(bx-ax)*t,ay-13*n+(by-ay)*t);c.lineTo(ax+(bx-ax)*t,ay+2*n+(by-ay)*t);c.stroke()}
+  drawRoomRailing(x,y,side="north",cutaway=false){
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,[a,b]=getRoomBoundaryEndpoints(x,y,side,hw,hh);
+    const railHeight=(cutaway?3:13)*n,topA=[a[0],a[1]-railHeight],topB=[b[0],b[1]-railHeight];
+    c.save();c.strokeStyle="#d7d1bc";c.lineWidth=Math.max(1.25*n,1);c.lineCap="round";c.lineJoin="round";
+    c.beginPath();c.moveTo(...topA);c.lineTo(...topB);c.stroke();
+    for(let i=0;i<=2;i++){const t=i/2,bx=a[0]+(b[0]-a[0])*t,by=a[1]+(b[1]-a[1])*t;c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by-railHeight);c.stroke();}
     c.restore();this.lastDrawCount++;
   }
   drawRoomLight(x,y,radius=3,intensity=.5){

@@ -88,7 +88,7 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  const activeRoomCutaways=b.pieces.filter(piece=>piece.cutaway);
  assert.ok(activeRoomCutaways.length>0,"the active room must produce actual cutaway pieces");
  assert.ok(activeRoomCutaways.every(piece=>piece.floorLevel===0&&piece.adjacentRoomIds?.includes(b.activeRoomId)&&
-   ["wall","door","window","window-frame"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")),
+   ["wall","door","window","window-frame","railing"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")),
    "cutaway geometry must belong only to camera-facing boundaries adjacent to the active room");
  const otherRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.type==="wall"&&
    (piece.orientation==="S"||piece.orientation==="E")&&!piece.adjacentRoomIds?.includes(b.activeRoomId));
@@ -142,7 +142,10 @@ test("X-ray and camera-facing wall cutaway resolve independently on all three fl
   assert.ok(b.pieces.filter(piece=>piece.floorLevel>floorLevel).every(piece=>piece.targetAlpha===0),"Floors above "+floorLevel+" must be hidden.");
   const cutaways=b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.cutaway);
   assert.ok(cutaways.length>0,"Floor "+floorLevel+" must cut away camera-facing walls of the active room.");
-  assert.ok(cutaways.every(piece=>piece.adjacentRoomIds?.includes(b.activeRoomId)&&(piece.orientation==="S"||piece.orientation==="E")),"Floor "+floorLevel+" cutaways must belong to the active room camera-facing boundaries.");
+  assert.ok(cutaways.every(piece=>(piece.adjacentRoomIds?.includes(b.activeRoomId)||piece.roomId===b.activeRoomId)&&(piece.orientation==="S"||piece.orientation==="E")),"Floor "+floorLevel+" cutaways must belong to the active room camera-facing boundaries.");
+   const expectedFrontBoundaries=b.pieces.filter(piece=>piece.floorLevel===floorLevel&&["wall","door","window","window-frame","railing"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")&&(piece.adjacentRoomIds?.includes(b.activeRoomId)||piece.roomId===b.activeRoomId));
+   assert.ok(expectedFrontBoundaries.length>0,"Floor "+floorLevel+" must expose front-facing room boundaries.");
+   assert.ok(expectedFrontBoundaries.every(piece=>piece.cutaway),"Every front-facing boundary of the active room must cut away on floor "+floorLevel+".");
   assert.ok(b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.type==="wall"&&!piece.adjacentRoomIds?.includes(b.activeRoomId)).every(piece=>!piece.cutaway),"Unrelated room walls must remain intact on floor "+floorLevel+".");
  }
 });

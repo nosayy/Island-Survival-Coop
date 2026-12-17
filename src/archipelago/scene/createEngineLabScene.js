@@ -206,7 +206,8 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       const entity={
         type,modelPiece:piece,gx:piece.gx,gy:piece.gy,floorLevel:piece.floorLevel,
         orientation:piece.orientation,side:piece.orientation.toLowerCase(),
-        x:worldX,y:worldY,pivotWorldX:worldX,pivotWorldY:worldY,
+        // Collision centers stay on structural edges; render anchors stay at tile centers.
+        x:worldX,y:worldY,pivotWorldX:piece.x,pivotWorldY:piece.y,
         elevation:piece.terrainElevation??model.terrainElevation,sortDepth:piece.x+piece.y+piece.floorLevel*.001,
         roomId:piece.roomId,isFront:piece.orientation==="S"||piece.orientation==="E",
         windowed:Boolean(piece.windowed)||piece.type==="window",furniture:piece.furniture,
