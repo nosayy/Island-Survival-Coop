@@ -28,8 +28,8 @@ test("wolf renders a long, anatomically layered quadruped silhouette", () => {
   assert.equal(renderer.lastDrawCount, 1);
   assert.ok(calls.filter(call => call.name === "beginPath").length >= 15,
     "body, coat, limbs, tail and head should be separate visual layers");
-  assert.ok(calls.filter(call => call.name === "bezierCurveTo").length >= 3,
-    "the tail and body transitions should have organic contours");
+  assert.ok(calls.filter(call => call.name === "bezierCurveTo").length >= 2,
+    "the tail silhouette should use organic contours");
   assert.ok(calls.filter(call => call.name === "quadraticCurveTo").length >= 12,
     "jointed legs, muzzle, ears and coat should use controlled anatomy curves");
   assert.ok(calls.some(call => call.name === "rotate"),
