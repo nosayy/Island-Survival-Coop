@@ -213,11 +213,26 @@ export class Canvas2DRenderer {
     const cutaway=(side==="south"||side==="east")&&inheritedAlpha<.55;
     const doorHeight=h*(cutaway?.2:.82);
     const p0=[mid[0]-dx,mid[1]-dy],p1=[mid[0]+dx,mid[1]+dy],p2=[p1[0],p1[1]-doorHeight],p3=[p0[0],p0[1]-doorHeight];
-    c.save();
-    if(cutaway)c.globalAlpha=1;
-    c.fillStyle="#30251d";c.beginPath();c.moveTo(p0[0]-2*n,p0[1]);c.lineTo(p1[0]+2*n,p1[1]);c.lineTo(p2[0]+2*n,p2[1]);c.lineTo(p3[0]-2*n,p3[1]);c.closePath();c.fill();
-    c.fillStyle=isOpen?"#59432f":"#8c5c37";c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.closePath();c.fill();
-    c.strokeStyle="#c19462";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(p3[0]+2*n,p3[1]+2*n);c.lineTo(p2[0]-2*n,p2[1]+2*n);c.stroke();
+    c.save();if(cutaway)c.globalAlpha=1;
+    // Dark recess behind the leaf gives the doorway visible depth.
+    c.fillStyle="#211a15";c.beginPath();c.moveTo(p0[0]-4*n,p0[1]);c.lineTo(p1[0]+4*n,p1[1]);c.lineTo(p1[0]+4*n,p1[1]-doorHeight);c.lineTo(p0[0]-4*n,p0[1]-doorHeight);c.closePath();c.fill();
+    // Side jambs and lintel form a continuous timber frame around the opening.
+    const frameW=Math.max(3*n,2);
+    c.fillStyle="#493526";c.beginPath();c.moveTo(p0[0]-frameW,p0[1]);c.lineTo(p0[0]+frameW,p0[1]);c.lineTo(p0[0]+frameW,p3[1]);c.lineTo(p0[0]-frameW,p3[1]);c.closePath();c.fill();
+    c.fillStyle="#b18455";c.beginPath();c.moveTo(p1[0]-frameW,p1[1]);c.lineTo(p1[0]+frameW,p1[1]);c.lineTo(p1[0]+frameW,p2[1]);c.lineTo(p1[0]-frameW,p2[1]);c.closePath();c.fill();
+    c.fillStyle="#765236";c.fillRect(p0[0]-frameW,p3[1]-frameW*.7,(p1[0]-p0[0])+frameW*2,frameW*1.4);
+    // Door leaf is offset inside the recess; an open door swings toward one jamb.
+    if(isOpen){
+      const hinge=[p0[0],p0[1]],swing=[p0[0]+(p1[0]-p0[0])*.22,p0[1]+(p1[1]-p0[1])*.22];
+      c.fillStyle="#795438";c.beginPath();c.moveTo(...hinge);c.lineTo(...swing);c.lineTo(swing[0],swing[1]-doorHeight*.94);c.lineTo(hinge[0],hinge[1]-doorHeight*.94);c.closePath();c.fill();
+      c.strokeStyle="#c19462";c.lineWidth=Math.max(1.2*n,1);c.stroke();
+    }else{
+      c.fillStyle="#8c5c37";c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.closePath();c.fill();
+      c.strokeStyle="#c19462";c.lineWidth=Math.max(1.2*n,1);c.beginPath();c.moveTo(p3[0]+2*n,p3[1]+2*n);c.lineTo(p2[0]-2*n,p2[1]+2*n);c.stroke();
+      c.fillStyle="#d6b47e";c.beginPath();c.arc(mid[0]+dx*.58,mid[1]+dy*.58-doorHeight*.43,Math.max(1.5*n,1),0,Math.PI*2);c.fill();
+    }
+    // Raised threshold sits on the floor edge, not below the wall.
+    c.fillStyle="#493526";c.beginPath();c.moveTo(p0[0]-3*n,p0[1]);c.lineTo(p1[0]+3*n,p1[1]);c.lineTo(p1[0]+3*n,p1[1]+2*n);c.lineTo(p0[0]-3*n,p0[1]+2*n);c.closePath();c.fill();
     c.restore();this.lastDrawCount++;
   }
   drawRoomFurniture(x,y,type){const c=this.context,n=this.zoom;c.fillStyle=type==="bed"?"#a8b7b0":type==="table"?"#8e623c":type==="generator"?"#68777b":"#65452e";c.fillRect(x-8*n,y-7*n,16*n,8*n);c.fillStyle="rgba(0,0,0,.2)";c.fillRect(x-7*n,y+1*n,3*n,5*n);c.fillRect(x+4*n,y+1*n,3*n,5*n);this.lastDrawCount++}
