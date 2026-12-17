@@ -253,7 +253,8 @@ export function getRoomId(building,floorLevel,gx,gy) {
 export function getStairProgress(stair,gx,gy) {
   const [dx,dy]=DELTAS[stair.orientation];
   const px=gx-(stair.gx+0.5),py=gy-(stair.gy+0.5);
-  // Progress starts at the lower landing and reaches 1 at the upper floorCutout.\n  const progress=1-(px*dx+py*dy)/Math.max(1,stair.length);
+  // Progress starts at the lower landing and reaches 1 at the upper floorCutout.
+  const progress=1-(px*dx+py*dy)/Math.max(1,stair.length);
   const perpendicular=Math.abs(px*dy-py*dx);
   if(progress<0||progress>1||perpendicular>0.55) return null;
   return clamp01(progress);
@@ -320,7 +321,8 @@ export function canPlaceFloorTile(building,gx,gy,floorLevel) {
 }
 export function updateBuildingXRay(building,player,dt,isInside=building.playerInside,{behindBuilding=false,occludedPieceIds=[]}={}) {
   if(!Number.isFinite(dt)||dt<0) throw new RangeError("dt must be finite and non-negative");
-  const floorLevel=validateLevel(player.floorLevel??0);\n  const occludedIds=occludedPieceIds instanceof Set?occludedPieceIds:new Set(occludedPieceIds);
+  const floorLevel=validateLevel(player.floorLevel??0);
+  const occludedIds=occludedPieceIds instanceof Set?occludedPieceIds:new Set(occludedPieceIds);
   const bounds=building.bounds;
   const insideFootprint=Boolean(bounds&&player.x>=bounds.minX&&player.x<bounds.maxX&&
     player.y>=bounds.minY&&player.y<bounds.maxY);
@@ -383,7 +385,9 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   building.hiddenUpperFloors=building.buildingVisible&&insideBuilding?Math.max(0,2-floorLevel):0;
   building.fadedWallsCount=fadedWallsCount;
   building.roofCulledCount=roofCulledCount;
-  building.behindCulledPieces=behindCulledPieces;\n  building.behindBuildingOccluded=Boolean(behindBuilding);\n  building.behindOccludedPieceCount=occludedIds.size;
+  building.behindCulledPieces=behindCulledPieces;
+  building.behindBuildingOccluded=Boolean(behindBuilding);
+  building.behindOccludedPieceCount=occludedIds.size;
   building.activeRoomId=activeRoomId;
   return building;
 }

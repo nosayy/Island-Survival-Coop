@@ -314,7 +314,7 @@ test("roof terrace keeps its full perimeter railing and a real stairwell opening
  const stairwellTile=b.floors.find(tile=>tile.floorLevel===2&&tile.gx===stair.gx&&tile.gy===stair.gy);
  assert.equal(stairwellTile,undefined,"The roof must retain one real stairwell opening and no visual cap.");
  assert.equal(b.floors.filter(tile=>tile.floorLevel===2).length,63,"The roof must be a complete 8x8 surface except for the stairwell opening.");
- const p={x:stair.gx+.5,y:stair.gy+.5-stair.length,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
+ const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
  updatePlayerVerticalTraversal(p,b);
  updateBuildingXRay(b,p,.5,true);
  const perimeter=b.railings.filter(piece=>piece.floorLevel===2);
