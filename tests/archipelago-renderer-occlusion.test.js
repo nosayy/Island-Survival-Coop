@@ -3,6 +3,23 @@ import assert from "node:assert/strict";
 import { createThreeStoreyVilla, updateBuildingXRay } from "../src/archipelago/world/building/MultiFloorBuilding.js";
 import { getBuildingWallCornerPosts, getVisibleBuildingWallCornerPosts } from "../src/archipelago/scene/createEngineLabScene.js";
 import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints } from "../src/archipelago/render/Canvas2DRenderer.js";
+import { BuildingFloorCache } from "../src/archipelago/render/BuildingFloorCache.js";
+
+
+test("building floor cache clips tiles that are outside the current line of sight",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const tiles=building.floors.filter(tile=>tile.floorLevel===0);
+  for(const tile of tiles)tile.visibleByLOS=false;
+  tiles[0].visibleByLOS=true;
+  const cache=new BuildingFloorCache(building,{canvasFactory:(width,height)=>({
+    width,height,getContext:()=>({beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){},drawImage(){},save(){},restore(){}})
+  })});
+  let drawCalls=0;
+  const context={save(){},restore(){},drawImage(){drawCalls++;},beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){}};
+  const camera={zoom:1,worldToScreenInto(out,x,y){out.x=x*48;out.y=y*24;return out;}};
+  cache.draw(context,camera,0);
+  assert.equal(drawCalls,1,"Only the one visible floor tile should be copied from the cached room surface.");
+});
 
 test("corner posts are visible outside but hidden from interior views",()=>{
   const posts={start:true,end:false};
