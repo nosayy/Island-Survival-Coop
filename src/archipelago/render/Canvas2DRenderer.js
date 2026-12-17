@@ -2,8 +2,9 @@ import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 
 
 export function getRoomBoundaryEndpoints(x,y,side,halfWidth,halfHeight){
+  const normalized=({n:"north",e:"east",s:"south",w:"west"})[side]??side;
   const edges={north:[[x,y-halfHeight],[x+halfWidth,y]],east:[[x+halfWidth,y],[x,y+halfHeight]],south:[[x,y+halfHeight],[x-halfWidth,y]],west:[[x-halfWidth,y],[x,y-halfHeight]]};
-  return edges[side]??edges.south;
+  return edges[normalized]??edges.south;
 }
 function polygonIntersectsRect(polygon,rect){
   const corners=[[rect.left,rect.top],[rect.right,rect.top],[rect.right,rect.bottom],[rect.left,rect.bottom]],axes=[[1,0],[0,1]];
