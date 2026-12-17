@@ -587,18 +587,37 @@ window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(movementKeys.
 function setBuildingTestScenario(scenario) {
   const bounds=scene.building.bounds;
   const positions={
-    inside:{x:bounds.minX+1.5,y:bounds.minY+5.5,label:"Vnútri miestnosti"},
-    outside:{x:bounds.minX+4.5,y:bounds.maxY+1.5,label:"Pred budovou"},
-    behind:{x:bounds.minX+4.5,y:bounds.minY-1.5,label:"Za budovou"}
+    inside:{x:bounds.minX+1.5,y:bounds.minY+5.5,label:"Vnútri miestnosti",side:"inside"},
+    outside:{x:bounds.minX+4.5,y:bounds.maxY+1.5,label:"Pred budovou",side:"south"},
+    behind:{x:bounds.minX+4.5,y:bounds.minY-1.5,label:"Za budovou",side:"north"}
   };
   const target=positions[scenario];
   if(!target) return;
-  const tile=scene.island.getTile(target.x,target.y);
-  if(!tile) return;
+
+  // Resolve integer island cells and keep exterior scenarios on the intended side.
+  let chosen=null;
+  for(let radius=0;radius<=6&&!chosen;radius++) {
+    for(let oy=-radius;oy<=radius&&!chosen;oy++) for(let ox=-radius;ox<=radius;ox++) {
+      if(Math.max(Math.abs(ox),Math.abs(oy))!==radius) continue;
+      const gx=Math.floor(target.x)+ox,gy=Math.floor(target.y)+oy;
+      if(target.side==="south"&&gy<bounds.maxY) continue;
+      if(target.side==="north"&&gy>=bounds.minY) continue;
+      if(target.side==="inside"&&(gx<bounds.minX||gx>=bounds.maxX||gy<bounds.minY||gy>=bounds.maxY)) continue;
+      const tile=scene.island.getTile(gx,gy);
+      if(!tile||["water","shallow","deepWater"].includes(tile.material)) continue;
+      chosen={x:gx+0.5,y:gy+0.5,tile};
+      break;
+    }
+  }
+  if(!chosen) {
+    document.querySelector("#scenario-status").textContent="Test sa nedá spustiť: v požadovanej oblasti nie je vhodná pevnina.";
+    return;
+  }
+
   buildingTestScenario=scenario;
-  scene.player.x=target.x;scene.player.y=target.y;
+  scene.player.x=chosen.x;scene.player.y=chosen.y;
   scene.player.velocityX=0;scene.player.velocityY=0;
-  scene.player.floorLevel=0;scene.player.wz=0;scene.player.elevation=tile.elevation;
+  scene.player.floorLevel=0;scene.player.wz=0;scene.player.elevation=chosen.tile.elevation;
   updatePlayerVerticalTraversal(scene.player,scene.building);
   followEnabled=true;
   camera.updateFollow(scene.player,.5,{smoothing:30,lookAhead:0});
@@ -608,7 +627,7 @@ function setBuildingTestScenario(scenario) {
     button.setAttribute("aria-pressed",String(id==="scenario-"+scenario));
   }
   const status=document.querySelector("#scenario-status");
-  status.textContent="Test: "+target.label+" · X-ray sa vyhodnocuje podľa aktuálne implementovanej logiky.";
+  status.textContent="Test: "+target.label+" · dlaždica ["+Math.floor(chosen.x)+", "+Math.floor(chosen.y)+"] · X-ray podľa aktuálnej logiky.";
   lastFrameTime=0;
   requestDraw();
 }
