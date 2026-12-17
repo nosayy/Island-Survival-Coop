@@ -1027,3 +1027,6 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Prepínač dverí vyhľadáva najbližšie dvere podľa skutočnej polohy na hrane, nie podľa stredu dlaždice.
 
 - [x] Rozšírené regresné testy: hráč nesmie prejsť cez stenu pri prístupe zo žiadnej zo štyroch strán; okná musia blokovať v osi svojej steny.
+
+- [x] Odstránené dekorácie z pôdorysu vily a vstupného koridoru; táborové objekty sa namiesto mazania presúvajú na najbližší bezpečný terén.
+- [x] Pridaný regresný test, že žiadny objekt nezasahuje do budovy ani do prístupovej trasy a všetky základné táborové objekty zostanú v scéne.

@@ -230,3 +230,23 @@ test("solid window segments block crossing in their wall orientation",async()=>{
     assert.ok(separation>=.25,"window "+windowEntity.orientation+" must block the player");
   }
 });
+
+
+test("engine lab keeps scenery and camp fixtures out of the villa and entrance approach",()=>{
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const building=scene.building;
+  const entrance=building.doors.find(door=>door.label==="entrance");
+  const entranceY=entrance.gy+1;
+  const buildingArea={minX:building.x-.4,maxX:building.x+building.size+.4,minY:building.y-.4,maxY:building.y+building.size+.4};
+  const entryArea={minX:entrance.gx-.85,maxX:entrance.gx+1.85,minY:entranceY-1.5,maxY:entranceY+2.6};
+  const intersects=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minY<b.maxY&&a.maxY>b.minY;
+  for(const object of scene.objects) {
+    const pad=object.footprintW||object.footprintH?0.12:0.22;
+    const bounds={minX:object.x-(object.footprintW??.45)/2-pad,maxX:object.x+(object.footprintW??.45)/2+pad,
+      minY:object.y-(object.footprintH??.45)/2-pad,maxY:object.y+(object.footprintH??.45)/2+pad};
+    assert.equal(intersects(bounds,buildingArea),false,object.type+" must not overlap the villa");
+    assert.equal(intersects(bounds,entryArea),false,object.type+" must not block the entrance approach");
+  }
+  for(const type of ["shelter","workbench","chest","campfire","collector","drying-rack","raft"])
+    assert.ok(scene.objects.some(object=>object.type===type),"relocation must preserve "+type);
+});

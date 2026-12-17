@@ -129,6 +129,60 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   const buildingY=Math.max(2,Math.min(height-10,Math.floor(playerY-4)));
   const buildingElevation=island.getTile(buildingX,buildingY)?.elevation??0;
   let building=createThreeStoreyVilla({x:buildingX,y:buildingY,size:8,terrainElevation:buildingElevation});
+
+  // Keep the Engine Lab villa and its entrance free of pre-generated scenery.
+  // Camp fixtures are relocated to nearby valid terrain rather than deleted.
+  const entrance=building.doors.find(door=>door.label==="entrance");
+  const entranceX=entrance.gx+0.5;
+  const entranceY=entrance.gy+1;
+  const buildingClearance={minX:buildingX-0.4,maxX:buildingX+size+0.4,minY:buildingY-0.4,maxY:buildingY+size+0.4};
+  const entranceClearance={minX:entrance.gx-0.85,maxX:entrance.gx+1.85,minY:entranceY-1.5,maxY:entranceY+2.6};
+  const objectBounds=(object,x=object.x,y=object.y)=>{
+    const pad=object.footprintW||object.footprintH?0.12:0.22;
+    const halfW=(object.footprintW??0.45)/2+pad;
+    const halfH=(object.footprintH??0.45)/2+pad;
+    return {minX:x-halfW,maxX:x+halfW,minY:y-halfH,maxY:y+halfH};
+  };
+  const intersects=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minY<b.maxY&&a.maxY>b.minY;
+  const isReserved=(object,x=object.x,y=object.y)=>{
+    const bounds=objectBounds(object,x,y);
+    return intersects(bounds,buildingClearance)||intersects(bounds,entranceClearance);
+  };
+  const campSet=new Set(campObjects);
+  const safeObjects=[];
+  const canPlaceCampObject=(object,x,y)=>{
+    const tile=island.getTile(Math.floor(x),Math.floor(y));
+    if(!tile|| (object.type==="raft"?!["sand","shallow"].includes(tile.material):tile.material!=="grass")) return false;
+    if(isReserved(object,x,y)) return false;
+    const candidate=objectBounds(object,x,y);
+    return safeObjects.every(other=>{
+      const occupied=objectBounds(other);
+      const expanded={minX:occupied.minX-0.3,maxX:occupied.maxX+0.3,minY:occupied.minY-0.3,maxY:occupied.maxY+0.3};
+      return !intersects(candidate,expanded);
+    });
+  };
+  for(const object of objects) {
+    if(!isReserved(object)){safeObjects.push(object);continue;}
+    if(!campSet.has(object)) continue;
+    const maxRadius=object.type==="raft"?28:18;
+    let relocated=null;
+    for(let radius=1;radius<=maxRadius&&!relocated;radius++) {
+      for(let oy=-radius;oy<=radius&&!relocated;oy++) {
+        for(let ox=-radius;ox<=radius;ox++) {
+          if(Math.max(Math.abs(ox),Math.abs(oy))!==radius) continue;
+          const x=Math.floor(object.x)+ox+0.5,y=Math.floor(object.y)+oy+0.5;
+          if(canPlaceCampObject(object,x,y)){relocated={x,y};break;}
+        }
+      }
+    }
+    if(relocated) {
+      object.x=relocated.x;object.y=relocated.y;
+      object.elevation=island.getTile(Math.floor(object.x),Math.floor(object.y))?.elevation??0;
+      safeObjects.push(object);
+    }
+  }
+  objects.splice(0,objects.length,...safeObjects);
+
   player.x=buildingX+1.5;player.y=buildingY+5.5;player.floorLevel=0;player.wz=0;player.elevation=buildingElevation;
   player.pivotWorldX=player.x;player.pivotWorldY=player.y;player.sortDepth=player.x+player.y;
 
