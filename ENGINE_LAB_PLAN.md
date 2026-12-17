@@ -19,23 +19,13 @@ Lab nie je survival gameplay. Testovacie objekty a vila sú laboratórne fixture
 Pracovať po malých krokoch. Každý krok má mať konkrétnu zmenu v kóde, akceptačné kritérium a relevantný test. Samotné pridávanie testov bez opravy reálnej príčiny nie je dokončenie úlohy.
 
 ## 2. Aktuálny stav / Cieľ
-## 2A. Výskum existujúcich enginov a rozhodnutie pre náš renderer
+## 2A. Renderovacia technológia
 
-**Preverené verejné technické zdroje (2026-12-17):**
+**Rozhodnutie:** Engine Lab zostáva na pôvodnom Canvas2D rendereri (`src/archipelago/render/Canvas2DRenderer.js`) a existujúcich cache systémoch. Vlastný WebGL2 renderer ani WebGL2 integrácia nie sú súčasťou ďalšej práce. Experimentálne WebGL2 súbory a testy boli odstránené; `lab.js` a screenshot workflow sú obnovené na stav pred týmito experimentmi.
 
-- **Project Zomboid — Indie Stone, B42 engine:** [Play Your Cardz Right (2023)](https://projectzomboid.com/blog/news/2023/02/play-your-cardz-right/) opisuje depth map pre falošnú izometrickú 2D geometriu, chunk renderovanie do cache a opätovné použitie depth informácie pri kreslení hráča/zombie/objektov až po vykreslení chunku. Chunk sa znovu skladá iba po relevantnej zmene (napr. dvere, svetlo, položený/zdvihnutý objekt). [Zaumby Thursday (2024)](https://projectzomboid.com/blog/news/2024/03/zaumby-thursday/) potvrdzuje použitie depth bufferu aj pre prienik postavy s trávou a animované dvere.
-- **Project Zomboid — budovy:** [38 IWBUMS n' Roofs (2017)](https://projectzomboid.com/blog/news/2017/06/38-iwbums-n-roofs/) opisuje oddelené skrývanie striech/horných poschodí pri pohľade za budovu a požiadavku ponechať viditeľné zombie, ktoré hráč už videl. Neskôr plánovali samostatný Sims-like cutaway stien. Aktuálne pravidlá Build 42.21 sú sekundárne zhrnuté [tu](https://pzfans.com/project-zomboid-walls-not-disappearing/): kamera-facing steny aktívnej miestnosti sa znižujú na krátke stuby; cutaway je na vlastnom poschodí, miestnosti sa vyberajú podľa pozície hráča a viditeľnosti susedných miestností. Tento zdroj nie je oficiálna dokumentácia Indie Stone.
-- **Godot 4:** [TileMap/TileMapLayer](https://docs.godotengine.org/en/latest/classes/class_tilemap.html) poskytuje vrstvy, Y-sort a Y-sort origin; [2D lights and shadows](https://docs.godotengine.org/en/4.7/tutorials/2d/2d_lights_and_shadows.html) používa LightOccluder2D polygóny. Godot 2D renderer však nepoužíva depth buffer pre 2D draw order; [rendering architecture](https://docs.godotengine.org/en/4.7/engine_details/architecture/internal_rendering_architecture.html) oddeľuje 2D a 3D buffery.
-- **Unity 2D:** [2D renderer sorting](https://docs.unity.cn/6000.2/Documentation/Manual/2d-renderer-sorting.html) rieši sorting layers, order, custom axis a Sorting Groups. Je to robustný painter sorting, nie automatická náhrada per-pixel depth mapy pre naše čiastočné prekrytia.
-- **PixiJS 8:** [Render Layers](https://pixijs.com/8.x/guides/concepts/render-layers) oddeľujú logické rodičovstvo od poradia kreslenia a podporujú z-index. Samotné RenderLayers však neriešia per-pixel hĺbku izometrických stien a postáv.
+PixiJS sa nebude pridávať preventívne. Možno ho posúdiť iba vtedy, ak merania na cieľovom Android zariadení preukážu konkrétny problém výkonu, ktorý Canvas2D nedokáže zvládnuť. Žiadna zmena rendereru bez súhlasu používateľa a porovnateľného merania.
 
-**Architektonické rozhodnutie pre Engine Lab:**
-
-1. Zatiaľ nemeníme celý projekt na Godot/Unity ani nepridávame PixiJS len kvôli X-ray. Súčasný projekt je vlastný HTML5/ES-module engine a problém je konkrétne v renderovacom modeli, nie v chýbajúcom všeobecnom frameworku.
-2. Zachovať Canvas2D ako referenčný renderer a fallback, ale najbližší výskumný prototyp zamerať na **WebGL2 depth-map renderer s chunk cache**. PixiJS možno otestovať ako alternatívnu správu scén/textúr, nie ako hotové riešenie occlusion.
-3. Nezamieňať štyri odlišné systémy: (a) depth/occlusion pri kreslení objektov, (b) skrývanie strechy a horných poschodí pri pohľade za budovou, (c) room-based cutaway stien pri vstupe do miestnosti, (d) šírenie svetla cez steny/okná/dvere. V PZ sú to navzájom súvisiace, ale samostatné problémy.
-4. Najprv vyriešiť správnosť priestorovej hĺbky a chunk invalidáciu; až potom zovšeobecniť ľubovoľné poschodia/pivnice. Bez depth modelu by sme len rozširovali súčasné heuristiky.
-
+**Hranica:** aktuálna úloha je správnosť viacposchodového X-ray, miestností, dverí, schodov a kolízií. Neotvárať paralelný vývoj renderovacieho backendu.
 
 **Stav:** funkčný Canvas2D prototyp laboratória s deterministickou izometrickou scénou, testovacou trojposchodovou vilou, kolíziami, schodiskami, miestnosťami, X-ray a diagnostikou. Automatické Node testy a Playwright screenshot scenár existujú.
 
@@ -78,43 +68,24 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 
 ### LAB-002 — Zapojenie pevného simulačného kroku
 
-**Stav: neprešlo screenshot regresiou — oprava potrebná.**
-**Súbory:** `src/archipelago/core/FixedStepClock.js`, `src/archipelago/lab.js`, `scripts/capture-engine-lab-xray.mjs`.
+**Stav: automaticky overené.** Fixed 1/60 s simulation je zapojená; počiatočný odvodený stav miestnosti, poschodia a X-ray sa inicializuje aj pri prvom RAF frame s nulovou deltou. Oprava prešla automatickým screenshot scenárom X-ray. Simulácia sa neurychľuje umelým pohybom hráča.
 
-Fixed 1/60 s update je zapojený v `lab.js`, ale CI odhalilo chybu inicializácie. Pri prvom RAF frame je delta 0, takže sa nevykoná ani jeden simulačný krok. Počiatočný `updatePlayerVerticalTraversal` a `updateBuildingXRay` sa preto nespustia. Keďže scéna potom nemá aktívny fade ani pohyb, loop sa uspí v neinitializovanom stave.
+Render interpolácia zatiaľ nie je implementovaná. Nepridávať ju ako samostatný projekt, pokiaľ sa pri testovaní nepreukáže viditeľný problém.
 
-**Dôkaz:** screenshot workflow `50012694311` (commit `33929b7`) zlyhal v `Verify Engine Lab room X-ray` s hláseniami: room Flood-Fill nebol priradený, horné poschodia/strecha sa neskryli a predné steny sa neznížili. Screenshot capture samotný prešiel. M1 core checks a Deploy prešli.
+### LAB-003 — Dokončenie pôvodnej úlohy: viacposchodový X-ray v Canvas2D
 
-**Ďalšie kroky:**
-1. Pridať explicitnú inicializáciu odvodeného stavu scény pred prvým renderom (room/floor/player traversal a počiatočné X-ray ciele) bez simulovania falošného 1/60 s pohybu.
-2. Zabezpečiť, aby sa animácia X-ray dokončila aj vtedy, keď v danom RAF frame nevyšiel pevný simulation step.
-3. Oddeliť simulation update od render interpolácie; použiť alpha z `FixedStepClock` pre interpoláciu render stavu, alebo zdokumentovať a otestovať zámerné renderovanie posledného simulačného stavu bez interpolácie.
-4. Pridať test prvého frame s nulovou deltou, nečinného štartu, návratu z backgroundu, viacerých update krokov v jednom frame a dlhého frame.
-5. Spustiť `npm test` a Playwright screenshot scenár; overiť štartovaciu miestnosť, strechu, steny, dvere, schody a rýchlosť pohybu.
+**Stav: základ je implementovaný a automaticky overovaný; zostáva finálna kontrola správania na Android zariadení.**
 
-**Hotové až keď:** všetky uvedené testy prejdú; žiadny počiatočný stav nezávisí od toho, či hráč začne hýbať joystickom.
-### LAB-003 — WebGL2 depth map a chunk render cache (priorita po LAB-002)
+Pokračujeme výhradne v existujúcom Engine Lab a Canvas2D rendereri. Cieľom je spoľahlivo overiť a podľa konkrétnych chýb opraviť:
+1. Hranice miestností a ich prepojenie pri otváraní/zatváraní dverí.
+2. Izoláciu kolízií medzi poschodiami.
+3. Skrývanie strechy a horných poschodí podľa polohy hráča.
+4. Priehľadnosť alebo cutaway predných stien bez zmeny ich kolízií.
+5. Prechod po schodoch a plynulú zmenu výšky `wz`.
+6. Správny stav po štarte, nečinnosti, návrate z backgroundu a zmene poschodia.
 
-**Cieľ:** overiť princíp použitý v Project Zomboid B42, nie iba porovnať názvy render knižníc.
+**Akceptačné kritériá:** existujúce Node testy a Playwright X-ray scenár prejdú; žiadna vizuálna zmena nemení kolízie ani room topology; na fyzickom Androide sa overí dotyk, kamera, poschodia a čitateľnosť X-ray. Zistené chyby opravovať po jednej, s regresným testom.
 
-**Súbory:** `src/archipelago/render/Canvas2DRenderer.js`, `src/archipelago/render/TerrainChunkCache.js`, nový izolovaný WebGL2 renderer/prototyp v `src/archipelago/render/`, testovacia scéna.
-
-**Problém:** súčasné `sortDepth = x + y` a ručné render priechody sú painter's algorithm. Nevedia spoľahlivo rozhodnúť, že ľavá/pravá časť jedného izometrického wall/floor sprite-u má inú hĺbku, a dynamická postava sa preto môže nesprávne prekryť stenou, plotom, trávou alebo nábytkom.
-
-**Prototyp musí overiť:**
-1. Farebnú chunk textúru a zodpovedajúcu depth textúru/buffer pre statický terén, podlahy a steny.
-2. Hĺbku po pixeloch alebo po vhodne jemných plochách pre izometrické steny/podlahy; nie iba jednu hodnotu `x+y` na celý sprite.
-3. Kreslenie hráča, NPC/zombie testovacích entít, nábytku a predmetov po chunku s depth testom, aby mohli byť správne pred aj za rôznymi časťami tej istej steny.
-4. Chunk cache: statický chunk sa neskladá každý frame. Definovať invalidáciu pri zmene geometrie, dverí, okien, svetla/dennej doby, zničení alebo položení/zdvihnutí objektu.
-5. Dynamické entity a animované objekty nesmú byť omylom napevno zapečené do statickej cache.
-6. Transparentné objekty riešiť samostatne; depth write/order pre alpha-blended obsah musí mať explicitné pravidlá.
-7. Zachovať Canvas2D ako referenčný fallback.
-
-**Benchmark:** rovnaká deterministická scéna v Canvas2D a WebGL2: správnosť prekrytia, vizuálne artefakty, počet draw calls, CPU build time chunku, GPU frame time, pamäť cache, invalidácia a správanie pri zoome. Otestovať aspoň 500/2 000 entít a overiť WebGL2 dostupnosť na cieľových Android prehliadačoch.
-
-**PixiJS 8:** iba voliteľná tretia varianta, ak pomôže so správou textúr/scény. RenderLayers samotné nie sú depth map ani occlusion systém.
-
-**Hotové až keď:** máme porovnateľný obrazový test, merania a rozhodnutie, či WebGL2 backend prináša dostatočný prínos oproti Canvas2D na Android zariadení.
 ### LAB-004 — Budovy: oddeliť roof collapse a room cutaway
 
 **Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`, renderer, testy budov.
@@ -200,13 +171,13 @@ Kroky:
 4. **Obmedzenie budov:** iba úrovne 0–2; žiadne pivnice.
 5. **Obmedzenie dverí:** stav sa prepína okamžite; chýba animované krídlo a pohyblivá kolízia.
 6. **Obmedzenie svetla:** radiálny vizuálny efekt bez geometrického blokovania.
-7. **Čas simulácie (LAB-002):** fixed 1/60 s je zapojený. Oprava nulovej delty teraz synchronizuje room/floor/X-ray ciele bez simulovaného pohybu; čaká na CI screenshot regresiu. Render interpolácia sa zatiaľ nepoužíva.
+7. **Čas simulácie (LAB-002):** fixed 1/60 s je zapojený a nulová delta prvého frame inicializuje room/floor/X-ray stav bez simulovaného pohybu. Automatická X-ray regresia prešla; render interpolácia sa zatiaľ nepoužíva.
 8. **Neoverené na zariadení:** fyzický Android výkon, GPU, dotyk a dlhodobá stabilita. CI nie je Android certifikácia.
-9. **Aktuálny CI stav (commit `33929b7`):** M1 core checks success, Deploy success, Automated game screenshots failure v `Verify Engine Lab room X-ray`. Príčina je reprodukovaná v LAB-002.
+9. **Renderer:** Engine Lab používa Canvas2D. Vlastný WebGL2 prototyp bol stiahnutý z projektu; PixiJS sa zvažuje iba po dôkaze potreby cez merania na Android.
 
 ## 6. Ďalší presný krok (Next Action)
 
-**Overiť opravu LAB-002 v CI:** spustiť automatické testy a screenshot workflow. Potvrdiť štartovaciu vilu bez pohybu hráča, roof/wall cutaway, dvere a schody. Ak regresia prejde, označiť LAB-002 ako automaticky overené; až potom pokračovať na LAB-003 WebGL2 depth-map chunk prototyp.
+**Dokončiť pôvodnú X-ray úlohu:** potvrdiť aktuálny CI screenshot test po obnovení Canvas2D a následne pokračovať v kontrolách viacposchodovej vily, miestností, dverí, schodov a kolízií. Žiadny nový renderer.
 
 ## 7. Dôležité súbory / cesty
 
