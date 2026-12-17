@@ -153,6 +153,7 @@
     const stats=document.getElementById("stats");
     const compactStats=()=>{
       const raw=stats.textContent||"";
+      if(raw.includes("Draw ops:")&&raw.includes("Update:"))stats.dataset.fullStats=raw;
       const pick=(pattern,label)=>{
         const match=raw.match(pattern);
         return match?label+match[1]:null;
