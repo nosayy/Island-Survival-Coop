@@ -1,0 +1,8 @@
+{
+  "name": "archipelago-survival",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check src/main.js && node --test"
+  }
+}

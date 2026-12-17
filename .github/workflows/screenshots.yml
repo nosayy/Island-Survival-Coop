@@ -1,0 +1,47 @@
+name: Automated game screenshots
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Playwright package
+        run: npm install --no-save --no-package-lock playwright@1.58.2
+
+      - name: Start local game server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/island-survival-server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/island-survival-server.log
+          exit 1
+
+      - name: Capture mobile-sized screenshots
+        run: node scripts/capture-screenshots.mjs
+
+      - name: Verify Engine Lab room X-ray
+        run: node scripts/capture-engine-lab-xray.mjs
+
+      - name: Upload screenshots and browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-survival-screenshots-${{ github.run_number }}
+          path: artifacts/screenshots/
+          if-no-files-found: warn
+          retention-days: 14

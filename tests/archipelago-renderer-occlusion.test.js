@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createThreeStoreyVilla, updateBuildingXRay } from "../src/archipelago/world/building/MultiFloorBuilding.js";
+import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints } from "../src/archipelago/render/Canvas2DRenderer.js";
+
+test("front south and east wall geometry shares one exact lower corner",()=>{
+  const south=getRoomBoundaryEndpoints(120,80,"south",24,12),east=getRoomBoundaryEndpoints(120,80,"east",24,12);
+  assert.deepEqual(south[0],east[1],"South and east wall segments must meet at the same projected corner.");
+});
+test("screen-space occlusion detects a player hidden behind the north-east villa walls",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10}),player={x:15.5,y:8.5,floorLevel:0,wz:0,elevation:0};
+  const occlusion=getPlayerBuildingOcclusion(building,player);
+  assert.equal(occlusion.occluded,true,"The player sprite intersects a camera-facing wall polygon.");
+  assert.ok(occlusion.occludedPieceIds.size>0);updateBuildingXRay(building,player,.2,false,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
+  assert.ok(building.pieces.every(piece=>piece.targetAlpha===.35),
+    "Occlusion must fade the building as one coherent layer rather than isolated boxes.");
+});
+test("screen-space occlusion ignores building geometry that is behind the player",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const player={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
+  const result=getPlayerBuildingOcclusion(building,player);
+  assert.equal(result.occluded,false,"A wall behind the player must not activate exterior X-ray.");
+});
+test("screen-space occlusion does not trigger for a player standing in front of the villa",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10}),player={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
+  assert.equal(getPlayerBuildingOcclusion(building,player).occluded,false);
+});
+
+test("screen-space occlusion also detects the rear north wall",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const player={x:14.5,y:8.5,floorLevel:0,wz:0,elevation:0};
+  const result=getPlayerBuildingOcclusion(building,player);
+  assert.equal(result.occluded,true,"The rear north wall must not leave the player hidden.");
+  assert.ok([...result.occludedPieceIds].some(id=>building.pieces.find(piece=>piece.id===id)?.orientation==="N"),
+    "At least one north-facing wall must be identified as an occluder.");
+});
+
+test("Canvas2D wall drawing preserves the X-ray alpha supplied by the building model",()=>{
+  const assignedAlpha=[];
+  const assignedStyles=[];
+  const context=new Proxy({globalAlpha:1},{
+    get(target,key){return key in target?target[key]:(()=>{});},
+    set(target,key,value){if(key==="globalAlpha")assignedAlpha.push(value);if(key==="strokeStyle")assignedStyles.push(value);target[key]=value;return true;}
+  });
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  renderer.drawRoomWall(100,100,"south",.2,false,false);
+  assert.ok(assignedAlpha.includes(.2),
+    "A faded foreground wall must remain translucent in the actual Canvas2D draw call.");
+  assignedAlpha.length=0;
+  renderer.drawRoomWall(100,100,"south",.2,false,true);
+  assert.ok(assignedAlpha.includes(1),
+    "A low cutaway wall should remain opaque while its height is reduced.");
+  assert.ok(assignedStyles.includes("#211710"),"The top edge of the cutaway wall must have a dark cut line.");
+});
+
+test("second-floor cutaway wall geometry is rendered as a low opaque rail",()=>{
+  const points=[];
+  const context=new Proxy({globalAlpha:1},{
+    get(target,key){return key in target?target[key]:(()=>{});},
+    set(target,key,value){target[key]=value;return true;}
+  });
+  context.moveTo=(x,y)=>points.push([x,y]);
+  context.lineTo=(x,y)=>points.push([x,y]);
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  renderer.drawRoomWall(100,100,"south",.2,false,true);
+  assert.ok(points.length>=4);
+  const baseA=points[0][1],topA=points[3][1];
+  assert.ok(Math.abs((baseA-topA)-4)<=.01,
+    "The cutaway wall body must be reduced to the 4px low rail, not the full 68px storey.");
+});
