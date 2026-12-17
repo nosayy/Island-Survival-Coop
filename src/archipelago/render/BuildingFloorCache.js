@@ -18,7 +18,7 @@ export class BuildingFloorCache {
     this.tileWidth=tileWidth;this.tileHeight=tileHeight;this.canvasFactory=canvasFactory;
     this.marginX=building.size*tileWidth/2+24;this.marginY=building.size*tileHeight/2+32;
     this.width=Math.ceil(building.size*tileWidth+48);this.height=Math.ceil(building.size*tileHeight+64);
-    this.entries=new Map();this.origin={x:0,y:0};this.buildCount=0;this.lastDrawCount=0;
+    this.entries=new Map();this.origin={x:0,y:0};this.tileScreen={x:0,y:0};this.buildCount=0;this.lastDrawCount=0;
     this.setBuilding(building);
   }
   setBuilding(building) {
@@ -74,18 +74,39 @@ export class BuildingFloorCache {
     this.lastDrawCount=0;
     for(const entry of this.entries.values()) {
       if(floorLevelFilter!==null&&entry.floorLevel!==floorLevelFilter) continue;
-      const sample=entry.tiles[0],alpha=sample.currentAlpha,darken=sample.darkenAlpha;
-      if(alpha>.005) {
-        camera.worldToScreenInto(this.origin,this.building.x,this.building.y,this.building.terrainElevation);
-        const x=this.origin.x-this.marginX*camera.zoom;
-        const y=this.origin.y-this.marginY*camera.zoom-entry.floorLevel*FLOOR_HEIGHT_PX*camera.zoom;
-        ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(entry.canvas,x,y,this.width*camera.zoom,this.height*camera.zoom);ctx.restore();
-        this.lastDrawCount++;
-        if(darken>.005) {
-          ctx.save();ctx.globalAlpha=darken;ctx.drawImage(entry.shade,x,y,this.width*camera.zoom,this.height*camera.zoom);ctx.restore();
-          this.lastDrawCount++;
+      const tiles=entry.tiles;
+      if(!tiles.length) continue;
+      camera.worldToScreenInto(this.origin,this.building.x,this.building.y,this.building.terrainElevation);
+      const x=this.origin.x-this.marginX*camera.zoom;
+      const y=this.origin.y-this.marginY*camera.zoom-entry.floorLevel*FLOOR_HEIGHT_PX*camera.zoom;
+      const drawLayer=(surface,getAlpha)=>{
+        const firstAlpha=getAlpha(tiles[0]);
+        if(tiles.every(tile=>Math.abs(getAlpha(tile)-firstAlpha)<1e-4)) {
+          if(firstAlpha>.005) {
+            ctx.save();ctx.globalAlpha=firstAlpha;
+            ctx.drawImage(surface,x,y,this.width*camera.zoom,this.height*camera.zoom);
+            ctx.restore();this.lastDrawCount++;
+          }
+          return;
         }
-      }
+        // A room cache can contain tiles with different X-ray targets. Clip the
+        // cached image per tile so one faded front tile cannot erase/fill an
+        // unrelated part of the roof or upper-floor surface.
+        const halfW=this.tileWidth*camera.zoom*.5,halfH=this.tileHeight*camera.zoom*.5;
+        for(const tile of tiles) {
+          const alpha=getAlpha(tile);
+          if(alpha<=.005) continue;
+          camera.worldToScreenInto(this.tileScreen,tile.gx+.5,tile.gy+.5,this.building.terrainElevation);
+          const cx=this.tileScreen.x,cy=this.tileScreen.y-entry.floorLevel*FLOOR_HEIGHT_PX*camera.zoom;
+          ctx.save();ctx.globalAlpha=alpha;
+          ctx.beginPath();ctx.moveTo(cx,cy-halfH);ctx.lineTo(cx+halfW,cy);
+          ctx.lineTo(cx,cy+halfH);ctx.lineTo(cx-halfW,cy);ctx.closePath();ctx.clip();
+          ctx.drawImage(surface,x,y,this.width*camera.zoom,this.height*camera.zoom);
+          ctx.restore();this.lastDrawCount++;
+        }
+      };
+      drawLayer(entry.canvas,tile=>tile.currentAlpha);
+      if(tiles.some(tile=>tile.darkenAlpha>.005)) drawLayer(entry.shade,tile=>tile.darkenAlpha);
     }
     return this.lastDrawCount;
   }
