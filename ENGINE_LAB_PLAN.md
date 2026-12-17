@@ -205,3 +205,24 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - Pohyb po rampe používa `moveWithSliding` a rovnaký `SpatialGrid` ako bežný pohyb, ale joystick sa premieta iba na os rampy.
 - Regresie pokrývajú obe schodiská v oboch smeroch, vizuálny cutout bez prepadu, vstupné smery, plynulú výšku, stabilitu X-ray/room state, cooldown, kolízie a plnú trasu prízemie → poschodie → strecha a späť.
 - Automatické screenshoty sa nespúšťajú pri bežnom commite; vizuálne potvrdenie zostáva na fyzickom Androide používateľa.
+
+## 11. Vizuálny základ testovacej vily — strecha a napojenie stien (2026-12-17)
+
+**Rozsah:** iba vizuálne vykresľovanie testovacej vily v Engine Labe. Herný plán a herné systémy sem nepatria. Geometria budovy, pôdorys, kolízie, výšky poschodí a schodiská sa týmito úpravami nemenia.
+
+### Hotové v kóde
+- [x] Strecha technickej miestnosti má izometrickú hrúbku, samostatné bočné plochy a jemné spoje strešnej membrány. Detaily sú orezané na existujúci diamantový pôdorys; jeden strešný diel zostáva jedným render itemom. Renderer commit: `e36fcb6`.
+- [x] Základ stien dostal samostatnú nízku tmavú plintu s jemnou hornou hranou, aby bolo čitateľné napojenie steny na podlahu. Plinta je súčasťou existujúceho wall render itemu a preberá jeho X-ray alpha; nemení hitbox, výšku ani pôdorys. Renderer commit: `1c77cac`.
+- [x] Regresné testy overujú vrstvenú strechu, orezanie detailov, zachovanie jedného render itemu a vykreslenie plinty s X-ray alpha. Test commit: `27171b0`.
+
+### Automatické overenie
+- [x] M1 core checks pre finálny commit tejto etapy `8b98fb2` prešli.
+- [ ] GitHub Pages deploy pre `8b98fb2` treba overiť ako dokončený pred ďalším grafickým blokom.
+- [ ] Vizuálne potvrdenie na fyzickom Androide čaká na používateľa; automatické screenshoty sa pri bežných commitoch nespúšťajú.
+
+### Ďalší presný krok
+- [ ] Po úspešnom Pages deploy skontrolovať rohové napojenia stien, stĺpiky a spoje pri oknách a dverách v existujúcom render poradí.
+- [ ] Zachovať cutaway/X-ray, priehľadnosť stien, mierku a existujúce kolízne hranice.
+- [ ] Pridať cielené renderer regresie; bez screenshot workflow, pokiaľ si ho používateľ výslovne nevyžiada alebo nie je potrebný na konkrétnu diagnostiku.
+
+**Dôkazy v Git histórii:** `e36fcb6` (strecha), `1c77cac` (plinta), `27171b0` (test plinty), `8b98fb2` (záznam a finálny M1 CI). Git história je detailný záznam zmien; táto sekcia drží iba aktuálny stav a najbližší krok.
