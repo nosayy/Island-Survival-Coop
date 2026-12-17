@@ -458,9 +458,19 @@ function draw(timestamp) {
     renderer.lastDrawCount+=scene.buildingFloorCache.draw(renderer.context,camera,renderFloor);
     // 2. Rear NW/NE walls frame the room before anything inside it is drawn.
     for(const entity of scene.renderables) if(isRearWall(entity)) drawFloorEntity(entity,renderFloor);
-    // 3. Interior contents, stairs and player retain their x+y depth sort.
-    for(const entity of scene.renderables) if(!isRearWall(entity)&&!isFrontWall(entity)) drawFloorEntity(entity,renderFloor);
-    // 4. Front SW/SE walls are always last so cutaway walls cannot cover the player.
+    // 3. Draw each floor's contents in depth order. The player is deferred until
+    // all upper floor surfaces have been drawn, otherwise they cover the sprite.
+    for(const entity of scene.renderables) {
+      if(entity.type==="player"||isRearWall(entity)||isFrontWall(entity)) continue;
+      drawFloorEntity(entity,renderFloor);
+    }
+  }
+  // Draw the player above the floor caches and interior contents, but below
+  // the front walls. Faded front walls then preserve depth while revealing them.
+  drawFloorEntity(scene.playerRenderable,scene.player.floorLevel);
+  // Front SW/SE walls remain the final pass; their live X-ray alpha/cutaway
+  // determines how much of the player remains visible behind the building.
+  for(let renderFloor=0;renderFloor<=2;renderFloor++) {
     for(const entity of scene.renderables) if(isFrontWall(entity)) drawFloorEntity(entity,renderFloor);
   }
 
