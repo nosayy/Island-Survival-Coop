@@ -2,6 +2,7 @@ import { createTestIsland } from "../world/createTestIsland.js";
 import { worldToScreen } from "../math/isometric.js";
 import { SpatialGrid } from "../engine/spatialGrid.js";
 import { Player } from "../entities/player.js";
+import { getFacingIndexFromWorldVector } from "../entities/playerMovement.js";
 import { createThreeStoreyVilla } from "../world/building/MultiFloorBuilding.js";
 import { BuildingFloorCache } from "../render/BuildingFloorCache.js";
 import { AiSystem } from "../systems/AiSystem.js";
@@ -500,6 +501,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       aggroRadius: animalProfile ? 0 : 7,
       leashRadius: 14
     });
+    if (animalProfile) agent.facingIndex = getFacingIndexFromWorldVector(player.x - agent.x, player.y - agent.y);
     // The AI agent itself is the renderable and the SpatialGrid entity.
     agent.entityType = "ai-agent";
     aiAgents.push({ agent, renderable: agent });
