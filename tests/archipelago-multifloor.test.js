@@ -60,6 +60,18 @@ test("upper-floor perimeter has safe railing edges while unprotected openings st
  assert.equal(isSafeFloorEdge(b,4,4,2,"N"),false);
 });
 
+test("zero-delta X-ray synchronization initializes targets without advancing fades",()=>{
+ const b=createThreeStoreyVilla(),p={x:2.5,y:2.5,floorLevel:0,wz:0};
+ updatePlayerVerticalTraversal(p,b);
+ const roof=b.roofs[0],initialAlpha=roof.currentAlpha;
+ updateBuildingXRay(b,p,0,true);
+ assert.notEqual(b.activeRoomId,null,"room flood-fill must be initialized on a zero-delta frame");
+ assert.equal(roof.targetAlpha,0,"roof fade target must be initialized before the first fixed step");
+ assert.equal(roof.currentAlpha,initialAlpha,"zero-delta synchronization must not advance animation");
+ updateBuildingXRay(b,p,1/60,true);
+ assert.ok(roof.currentAlpha<initialAlpha,"the first real fixed step must advance the fade");
+});
+
 test("X-ray eases roof and upper-floor alpha while fading front walls and dimming lower levels",()=>{
  const b=createThreeStoreyVilla(),p={x:2.5,y:2.5,floorLevel:0,wz:0};
  updatePlayerVerticalTraversal(p,b);

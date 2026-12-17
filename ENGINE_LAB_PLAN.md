@@ -200,13 +200,13 @@ Kroky:
 4. **Obmedzenie budov:** iba úrovne 0–2; žiadne pivnice.
 5. **Obmedzenie dverí:** stav sa prepína okamžite; chýba animované krídlo a pohyblivá kolízia.
 6. **Obmedzenie svetla:** radiálny vizuálny efekt bez geometrického blokovania.
-7. **Čas simulácie:** fixed 1/60 s je zapojený, ale prvotná inicializácia odvodeného stavu chýba; screenshot regresia preto zlyhala. Render interpolácia sa zatiaľ nepoužíva.
+7. **Čas simulácie (LAB-002):** fixed 1/60 s je zapojený. Oprava nulovej delty teraz synchronizuje room/floor/X-ray ciele bez simulovaného pohybu; čaká na CI screenshot regresiu. Render interpolácia sa zatiaľ nepoužíva.
 8. **Neoverené na zariadení:** fyzický Android výkon, GPU, dotyk a dlhodobá stabilita. CI nie je Android certifikácia.
 9. **Aktuálny CI stav (commit `33929b7`):** M1 core checks success, Deploy success, Automated game screenshots failure v `Verify Engine Lab room X-ray`. Príčina je reprodukovaná v LAB-002.
 
 ## 6. Ďalší presný krok (Next Action)
 
-**Opraviť LAB-002:** inicializovať room/floor/X-ray stav pred prvým renderom aj pri nulovej delte. Potom overiť štartovaciu vilu bez pohybu hráča, roof/wall cutaway, dvere a schody cez Playwright. Až po úspechu pokračovať na LAB-003 WebGL2 depth-map chunk prototyp.
+**Overiť opravu LAB-002 v CI:** spustiť automatické testy a screenshot workflow. Potvrdiť štartovaciu vilu bez pohybu hráča, roof/wall cutaway, dvere a schody. Ak regresia prejde, označiť LAB-002 ako automaticky overené; až potom pokračovať na LAB-003 WebGL2 depth-map chunk prototyp.
 
 ## 7. Dôležité súbory / cesty
 

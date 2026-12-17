@@ -119,6 +119,13 @@ function updateButtons() {
   followButton.textContent = followEnabled ? "Sledovať hráča: ON" : "Sledovať hráča: OFF";
 }
 
+function updateBuildingVisibilityState(stepSeconds) {
+  scene.activeRoomId = scene.building.activeRoomId;
+  scene.isInsideBuilding = scene.building.playerInside;
+  const behindBuilding = isPlayerBehindBuilding(scene.player, scene.building);
+  updateBuildingXRay(scene.building, scene.player, stepSeconds, scene.isInsideBuilding, { behindBuilding });
+}
+
 function updateSimulation(stepSeconds) {
   const previousPlayer = {
     x: scene.player.x, y: scene.player.y,
@@ -139,10 +146,7 @@ function updateSimulation(stepSeconds) {
     updatePlayerVerticalTraversal(scene.player, scene.building);
   }
 
-  scene.activeRoomId = scene.building.activeRoomId;
-  scene.isInsideBuilding = scene.building.playerInside;
-  const behindBuilding = isPlayerBehindBuilding(scene.player, scene.building);
-  updateBuildingXRay(scene.building, scene.player, stepSeconds, scene.isInsideBuilding, { behindBuilding });
+  updateBuildingVisibilityState(stepSeconds);
 
   if (scene.stressEnabled) {
     for (const entity of scene.dynamicEntities) {
@@ -183,6 +187,12 @@ function drawFrame(timestamp) {
   const timing = fixedStepClock.advance(frameDeltaSeconds);
   for (let step = 0; step < timing.steps; step += 1) {
     updateSimulation(fixedStepClock.stepSeconds);
+  }
+  // A render can be requested before the first fixed step (or after a UI/lifecycle
+  // change). Synchronize derived room/X-ray targets without advancing simulation.
+  if (timing.steps === 0) {
+    updatePlayerVerticalTraversal(scene.player, scene.building);
+    updateBuildingVisibilityState(0);
   }
   lastUpdateMs = performance.now() - updateStarted;
 
