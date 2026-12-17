@@ -57,13 +57,13 @@ export function consumeCrabMeat(state) {
   return { ok: true, item: "crab_meat" };
 }
 
-export function useHotbarItem(state, hotbar, slot) {
+export function consumeCookedCrabMeat(state) {\n  if (!state?.inventory || !state?.player ||\n      !Number.isSafeInteger(state.inventory.cooked_crab_meat) || state.inventory.cooked_crab_meat < 1 ||\n      !removeItem(state.inventory, "cooked_crab_meat", 1)) {\n    return { ok: false, reason: "missing_item" };\n  }\n  state.player.hunger = Math.min(100, Math.max(0, state.player.hunger) + 28);\n  return { ok: true, item: "cooked_crab_meat" };\n}\n\nexport function useHotbarItem(state, hotbar, slot) {
   if (!Array.isArray(hotbar) || !Number.isInteger(slot) || slot < 0 || slot >= HOTBAR_SIZE) {
     return { ok: false, reason: "invalid_slot" };
   }
   const itemId = hotbar[slot];
   if (!itemId || !Object.hasOwn(ITEM_DATA, itemId)) return { ok: false, reason: "empty_slot" };
   if (itemId === "coconut") return consumeCoconut(state);
-  if (itemId === "crab_meat") return consumeCrabMeat(state);
+  if (itemId === "crab_meat") return consumeCrabMeat(state);\n  if (itemId === "cooked_crab_meat") return consumeCookedCrabMeat(state);
   return { ok: false, reason: "not_usable" };
 }
