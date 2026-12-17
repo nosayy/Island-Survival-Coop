@@ -297,10 +297,12 @@ export class Canvas2DRenderer {
     for(let i=0;i<steps;i++){
       const t0=i/steps,t1=(i+1)/steps,z=(i+1)*stepHeight;
       const ax=totalX*t0,ay=totalY*t0,bx=totalX*t1,by=totalY*t1;
-      const leftA=point(ax-sideX,ay-sideY,z),rightA=point(ax+sideX,ay+sideY,z);
-      const leftB=point(bx-sideX,by-sideY,z),rightB=point(bx+sideX,by+sideY,z);
+      const descending=indicator==="down";
+      const treadZ=descending?FLOOR_HEIGHT_PX-(i+1)*stepHeight:(i+1)*stepHeight;
+      const lower=descending?FLOOR_HEIGHT_PX-i*stepHeight:i*stepHeight;
+      const leftA=point(ax-sideX,ay-sideY,treadZ),rightA=point(ax+sideX,ay+sideY,treadZ);
+      const leftB=point(bx-sideX,by-sideY,treadZ),rightB=point(bx+sideX,by+sideY,treadZ);
       // Vertical riser at the leading edge.
-      const lower=i*stepHeight;
       c.beginPath();c.moveTo(...point(bx-sideX,by-sideY,lower));
       c.lineTo(...point(bx+sideX,by+sideY,lower));
       c.lineTo(...rightB);c.lineTo(...leftB);c.closePath();
@@ -314,7 +316,7 @@ export class Canvas2DRenderer {
       c.strokeStyle="rgba(245,220,177,.9)";c.lineWidth=Math.max(1.3*n,1);c.stroke();
       c.lineWidth=Math.max(.8*n,1);
     }
-    const tip=point(totalX,totalY,FLOOR_HEIGHT_PX);
+    const tip=point(totalX,totalY,indicator==="up"?FLOOR_HEIGHT_PX:0);
     c.fillStyle="#fff0c8";c.strokeStyle="#3a281b";c.lineWidth=Math.max(2*n,1.4);
     c.font="bold "+(15*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
     c.strokeText(indicator==="up"?"↑":"↓",tip[0],tip[1]-5*n);
