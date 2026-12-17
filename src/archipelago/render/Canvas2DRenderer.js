@@ -729,8 +729,8 @@ export class Canvas2DRenderer {
     const arrowPt=point(0.95,0,0);
     c.font="bold "+(14*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
     c.lineWidth=Math.max(2*n,1.3);c.strokeStyle="#332419";c.fillStyle="#fff0c8";
-    c.strokeText(indicator==="up"?"â":"â",arrowPt[0],arrowPt[1]-7*n);
-    c.fillText(indicator==="up"?"â":"â",arrowPt[0],arrowPt[1]-7*n);
+    c.strokeText(indicator==="up"?"\u2191":"\u2193",arrowPt[0],arrowPt[1]-7*n);
+    c.fillText(indicator==="up"?"\u2191":"\u2193",arrowPt[0],arrowPt[1]-7*n);
     c.restore();this.lastDrawCount++;
   }
   drawRoomStairOpening(x,y,direction="E",length=2,floorLevel=1){
@@ -805,7 +805,7 @@ export class Canvas2DRenderer {
     const ind=isoPt(-0.29,0,0);
     c.font="bold "+(10.5*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
     c.fillStyle="#fff0c8";c.strokeStyle="#302117";c.lineWidth=Math.max(2*n,1);
-    c.strokeText("â",ind[0],ind[1]);c.fillText("â",ind[0],ind[1]);
+    c.strokeText("\u2193",ind[0],ind[1]);c.fillText("\u2193",ind[0],ind[1]);
     c.restore();this.lastDrawCount++;
   }
   drawRoomRailing(x,y,side="north",cutaway=false){
