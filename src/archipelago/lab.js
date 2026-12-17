@@ -57,6 +57,19 @@ let previousPinchCenter = null;
 let lastPointer = null;
 
 
+function isPlayerBehindBuilding(player,building) {
+  if(player.floorLevel!==0) return false;
+  const bounds=building.bounds;
+  const minU=bounds.minX-bounds.maxY;
+  const maxU=bounds.maxX-bounds.minY;
+  const playerU=player.x-player.y;
+  const playerV=player.x+player.y;
+  const buildingCenterV=(bounds.minX+bounds.maxX+bounds.minY+bounds.maxY)/2;
+  const insideFootprint=player.x>=bounds.minX&&player.x<bounds.maxX&&player.y>=bounds.minY&&player.y<bounds.maxY;
+  // Isometric screen-space overlap: the building silhouette is in front of the player.
+  return !insideFootprint&&playerU>=minU&&playerU<=maxU&&playerV<buildingCenterV;
+}
+
 function buildDiagnosticReport(){
   const center=camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
   let pointerTile="not available";
@@ -71,7 +84,7 @@ function buildDiagnosticReport(){
     performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
     camera:{zoom:Number(camera.zoom.toFixed(4)),worldCenter:[Number(center.x.toFixed(3)),Number(center.y.toFixed(3))],followEnabled,activePointers:pointers.size,lastPointer:lastPointer?{x:Number(lastPointer.x.toFixed(1)),y:Number(lastPointer.y.toFixed(1))}:null,pointerTile,debugOverlay:debugEnabled},
     player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3)),playerFloorLevel:scene.player.floorLevel,playerWZ:Number(scene.player.wz.toFixed(2)),onStairs:scene.player.onStairs,stairProgress:Number(scene.player.stairProgress.toFixed(3))},
-    building:{testScenario:buildingTestScenario,behindBuildingXRay:"not implemented; scenario only",visible:scene.buildingVisible,buildingPiecesCount:scene.building.pieces.length,activeRoomId:scene.building.activeRoomId??null,isInside:scene.building.playerInside,visibleFloors:scene.building.visibleFloors,hiddenUpperFloors:scene.building.hiddenUpperFloors,fadedWallsCount:scene.building.fadedWallsCount,roofCulledCount:scene.building.roofCulledCount,roomCount:[0,1,2].reduce((sum,floor)=>sum+(scene.building.roomsByFloor.get(floor)?.length??0),0),floorCutouts:scene.building.stairs.length,floorCacheSurfaces:scene.buildingFloorCache.surfaces,doorsOpen:scene.building.doors.filter(door=>door.isOpen).length,terrainChunkCacheCount:terrainCache.count,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),drawCalls:renderer.lastDrawCount},
+    building:{testScenario:buildingTestScenario,behindBuilding:isPlayerBehindBuilding(scene.player,scene.building),visible:scene.buildingVisible,buildingPiecesCount:scene.building.pieces.length,activeRoomId:scene.building.activeRoomId??null,isInside:scene.building.playerInside,visibleFloors:scene.building.visibleFloors,hiddenUpperFloors:scene.building.hiddenUpperFloors,fadedWallsCount:scene.building.fadedWallsCount,roofCulledCount:scene.building.roofCulledCount,roomCount:[0,1,2].reduce((sum,floor)=>sum+(scene.building.roomsByFloor.get(floor)?.length??0),0),floorCutouts:scene.building.stairs.length,floorCacheSurfaces:scene.buildingFloorCache.surfaces,doorsOpen:scene.building.doors.filter(door=>door.isOpen).length,terrainChunkCacheCount:terrainCache.count,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),drawCalls:renderer.lastDrawCount},
     stressTest:{active:scene.stressEnabled,staticObstacles:scene.stressStaticEntities.length,dynamicEntities:scene.dynamicEntities.length,expectedTotal:scene.stressEntityCount,scenario:scene.stressEntityCount===2000?"heavy":scene.stressEntityCount===500?"standard":"custom"},
     instructions:"Vlož celý tento JSON do ChatGPT. Ak testuješ problém, pridaj jednu vetu čo si práve urobil (napr. rýchly pinch, pohyb pri pobreží, 500 alebo 2 000 entít)."
   };
@@ -124,8 +137,8 @@ function drawFrame(timestamp) {
   }
   scene.activeRoomId=scene.building.activeRoomId;
   scene.isInsideBuilding=scene.building.playerInside;
-  // X-ray is interior-only; keep the complete exterior opaque while outside.
-  updateBuildingXRay(scene.building,scene.player,dt,scene.isInsideBuilding);
+  const behindBuilding=isPlayerBehindBuilding(scene.player,scene.building);
+  updateBuildingXRay(scene.building,scene.player,dt,scene.isInsideBuilding,{behindBuilding});
   const playerDraw = scene.playerRenderable;
   playerDraw.x=scene.player.x;playerDraw.y=scene.player.y;
   playerDraw.pivotWorldX=scene.player.x;playerDraw.pivotWorldY=scene.player.y;
