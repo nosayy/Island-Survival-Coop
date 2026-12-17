@@ -109,3 +109,36 @@ test("room flood fill creates four rooms and updates when a partition wall is re
 test("lab scene contains 8x8 building roofs, walls, doors, furniture and solid wall collision",()=>{const scene=createEngineLabScene({seed:1847,width:64,height:64});assert.equal(scene.building.size,8);assert.ok(scene.buildingEntities.some(e=>e.type==="room-roof"));assert.ok(scene.buildingEntities.some(e=>e.type==="room-wall"&&e.windowed));assert.ok(scene.buildingEntities.some(e=>e.type==="room-door"));assert.ok(scene.buildingEntities.some(e=>e.type==="room-furniture"));assert.ok(scene.buildingEntities.filter(e=>e.type==="room-wall").every(e=>e.solid&&e.collisionShape==="box"))});
 
 test("natural shoreline and forest micro-details are generated without collision",()=>{const scene=createEngineLabScene({seed:1847,width:64,height:64});for(const type of ["pebble","shell","grass-tuft","root"]){assert.ok(scene.objects.some(o=>o.type===type),"missing "+type);const entity=scene.renderables.find(e=>e.type===type);assert.ok(entity);assert.equal(entity.solid,false)}});
+
+
+test("room X-ray hides only the active room roof and leaves neighboring room roofs visible", async () => {
+  const { getRoomRenderState } = await import("../src/archipelago/systems/roomRenderState.js");
+  const activeRoof = getRoomRenderState({ type: "room-roof", roomId: 2 }, 2);
+  const neighborRoof = getRoomRenderState({ type: "room-roof", roomId: 3 }, 2);
+  assert.deepEqual(activeRoof, { visible: false, roofHidden: true, wallAlpha: 1 });
+  assert.deepEqual(neighborRoof, { visible: true, roofHidden: false, wallAlpha: 1 });
+});
+
+test("room X-ray makes only active-room front walls translucent", async () => {
+  const { getRoomRenderState } = await import("../src/archipelago/systems/roomRenderState.js");
+  assert.equal(getRoomRenderState({ type: "room-wall", roomId: 1, isFront: true }, 1).wallAlpha, 0.25);
+  assert.equal(getRoomRenderState({ type: "room-wall", roomId: 1, isFront: false }, 1).wallAlpha, 1);
+  assert.equal(getRoomRenderState({ type: "room-wall", roomId: 2, isFront: true }, 1).wallAlpha, 1);
+});
+
+test("building visibility toggle hides every building piece but not world entities", async () => {
+  const { getRoomRenderState } = await import("../src/archipelago/systems/roomRenderState.js");
+  for (const type of ["room-floor", "room-roof", "room-wall", "room-furniture", "room-door"]) {
+    assert.equal(getRoomRenderState({ type, roomId: 1 }, 1, false).visible, false, type);
+  }
+  assert.equal(getRoomRenderState({ type: "player" }, 1, false).visible, true);
+  assert.equal(getRoomRenderState({ type: "tree" }, 1, false).visible, true);
+});
+
+test("X-ray diagnostics count only active-room roofs hidden by the X-ray policy", async () => {
+  const { getRoomRenderState } = await import("../src/archipelago/systems/roomRenderState.js");
+  const roofs = [1, 1, 1, 2, 2].map(roomId => ({ type: "room-roof", roomId }));
+  const hidden = roofs.filter(entity => getRoomRenderState(entity, 1).roofHidden).length;
+  assert.equal(hidden, 3);
+  assert.equal(roofs.filter(entity => getRoomRenderState(entity, 1, false).roofHidden).length, 0);
+});
