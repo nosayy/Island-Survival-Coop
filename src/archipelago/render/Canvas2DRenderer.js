@@ -141,6 +141,41 @@ export function buildElevationFaces(
   return faces;
 }
 
+function drawWolfPaw(ctx,x,y,angle,scale=1,alpha=.35){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.scale(scale,scale*.72);
+  ctx.fillStyle=`rgba(22, 32, 24, ${alpha})`;
+
+  // Central pad.
+  ctx.beginPath();
+  ctx.moveTo(-2.6,0);
+  ctx.quadraticCurveTo(-2.2,-1.8,-.5,-1.5);
+  ctx.quadraticCurveTo(.8,0,-.5,1.5);
+  ctx.quadraticCurveTo(-2.2,1.8,-2.6,0);
+  ctx.fill();
+
+  // Four toes with subtle claw tips.
+  const toes=[
+    {x:1.9,y:-.95,rx:1.15,ry:.7},
+    {x:1.9,y:.95,rx:1.15,ry:.7},
+    {x:.7,y:-2.2,rx:1.05,ry:.65},
+    {x:.7,y:2.2,rx:1.05,ry:.65}
+  ];
+  for(const toe of toes){
+    ctx.beginPath();
+    ctx.ellipse(toe.x,toe.y,toe.rx,toe.ry,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(toe.x+toe.rx*.9,toe.y-.2);
+    ctx.lineTo(toe.x+toe.rx+.65,toe.y);
+    ctx.lineTo(toe.x+toe.rx*.9,toe.y+.2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export class Canvas2DRenderer {
   constructor(canvas, { tileWidth = 48, tileHeight = 24, elevationStep = 7 } = {}) {
     if (!canvas || typeof canvas.getContext !== "function") throw new TypeError("Canvas2DRenderer requires a canvas");
@@ -281,40 +316,20 @@ export class Canvas2DRenderer {
     const fallbackAngle=((mark.facingIndex??4)%8)*Math.PI/4;
     const facingX=Number.isFinite(mark.facingX)?mark.facingX:Math.cos(fallbackAngle);
     const facingY=Number.isFinite(mark.facingY)?mark.facingY:Math.sin(fallbackAngle);
-    // Convert the world-space travel vector into the renderer's isometric screen axes.
+    // Project the world-space travel vector into isometric screen axes.
     const screenX=(facingX-facingY)*this.tileWidth*.5;
     const screenY=(facingX+facingY)*this.tileHeight*.5;
-    const angle=Math.atan2(screenY,screenX)+Math.PI*.5;
 
     c.save();
     c.globalAlpha*=Math.max(0,Math.min(1,alpha));
-    c.translate(x,y);
-    c.rotate(angle);
-
     if(wolf){
-      // Soft compressed-earth edge, then the four toes and broad canine heel pad.
-      c.fillStyle="rgba(22,20,17,.19)";
-      c.beginPath();c.ellipse(0,.3*n,4.9*n,6.1*n,0,0,Math.PI*2);c.fill();
-      c.fillStyle="rgba(48,42,35,.88)";
-      c.strokeStyle="rgba(194,178,151,.72)";
-      c.lineWidth=Math.max(.65,n*.28);
-      for(const toe of [-3.25,-1.1,1.1,3.25]){
-        c.beginPath();c.ellipse(toe*n,-3.35*n,1.05*n,1.55*n,toe*.035,0,Math.PI*2);
-        c.fill();c.stroke();
-      }
-      c.beginPath();
-      c.moveTo(-2.8*n,1.5*n);
-      c.bezierCurveTo(-3.4*n,-.2*n,-2.5*n,-1.25*n,-1.25*n,-1.2*n);
-      c.quadraticCurveTo(0,-.55*n,1.25*n,-1.2*n);
-      c.bezierCurveTo(2.5*n,-1.25*n,3.4*n,-.2*n,2.8*n,1.5*n);
-      c.bezierCurveTo(2.35*n,4.1*n,1.25*n,4.65*n,0,4.1*n);
-      c.bezierCurveTo(-1.25*n,4.65*n,-2.35*n,4.1*n,-2.8*n,1.5*n);
-      c.closePath();c.fill();c.stroke();
-      c.strokeStyle="rgba(232,219,196,.24)";
-      c.lineWidth=Math.max(.5,n*.18);
-      c.beginPath();c.moveTo(-1.6*n,2.2*n);c.quadraticCurveTo(0,3.35*n,1.6*n,2.2*n);c.stroke();
+      // The supplied paw faces along local +X; the helper handles its own transform.
+      drawWolfPaw(c,x,y,Math.atan2(screenY,screenX),n,.35);
     }else{
-      // One cloven hoof per footfall: two pointed toes separated by a narrow cleft.
+      // Keep the existing split-hoof artwork and its original orientation unchanged.
+      c.save();
+      c.translate(x,y);
+      c.rotate(Math.atan2(screenY,screenX)+Math.PI*.5);
       c.fillStyle="rgba(28,23,18,.17)";
       c.beginPath();c.ellipse(0,.2*n,4.2*n,5.7*n,0,0,Math.PI*2);c.fill();
       c.fillStyle="rgba(105,75,43,.9)";
@@ -333,8 +348,8 @@ export class Canvas2DRenderer {
       c.strokeStyle="rgba(242,218,180,.34)";
       c.lineWidth=Math.max(.45,n*.16);
       c.beginPath();c.moveTo(0,-3.15*n);c.lineTo(0,2.35*n);c.stroke();
+      c.restore();
     }
-
     c.restore();
     this.lastDrawCount++;
   }
