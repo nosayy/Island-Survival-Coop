@@ -199,7 +199,7 @@ try {
     const canvas = document.querySelector("#lab");
     const stats = document.querySelector("#stats")?.textContent ?? "";
     return canvas instanceof HTMLCanvasElement && canvas.width > 0 && canvas.height > 0 &&
-      stats.includes("Draw ops:");
+      stats.includes("FPS") && stats.includes("Floor");
   }, { timeout: 15000 });
   const initialFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
   await labPage.locator("#zoom-in").click();
