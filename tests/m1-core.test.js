@@ -1313,7 +1313,7 @@ test("storage chest requires a foundation and costs five wood", () => {
 test("storage transfers are atomic, capacity-limited and respect backpack weight", () => {
   const inventory = createInventory();
   inventory.wood = 4;
-  const chest = { id: "building-2", type: "chest", x: 1, y: 1, storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0 } };
+  const chest = { id: "building-2", type: "chest", x: 1, y: 1, storage: { wood: 0, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0, spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0, cooked_crab_meat: 0 } };
   const state = { inventory, buildings: [chest], player: { x: 1, y: 1 } };
   assert.equal(findNearbyStorage(state), chest);
   assert.deepEqual(transferToStorage(state, chest, "wood"), { ok: true, item: "wood", amount: 1, count: 1 });
