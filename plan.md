@@ -1038,3 +1038,6 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Kolízny test stien rozšírený na prístup z oboch strán pre všetky štyri orientácie N/E/S/W; ide o rozšírenie automatického pokrytia, nie zmenu fyziky.
 
 - [x] Engine Lab: zjednotené kolízne rozmery stavebných hrán na celú dĺžku 1 dlaždice. Predchádzajúca dĺžka 0,82 nechávala 0,18 medzery medzi susednými segmentmi; dvere po otvorení naďalej odstránia celý segment. Pridaná kontrola rozmerov všetkých stien, okien a dverí. Čaká na CI.
+
+
+- [x] Engine Lab: pohyb s kolíziami teraz kontroluje diagonálnu trajektóriu po krátkych krokoch a pri blokovaní skúsi voľnú os. Odstránené pevné poradie X→Y, ktoré mohlo zachytiť hráča o rám pri šikmom vstupe do otvorených dverí. Pridaný test vstupu z oboch strán osi dverí; čaká na CI.

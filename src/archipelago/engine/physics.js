@@ -26,22 +26,31 @@ function blocked(x,y,radius,self,island,grid,out) {
 }
 export function moveWithSliding(entity,dx,dy,island,grid,out,radius=entity.collisionRadius??.22) {
   const sx=entity.x,sy=entity.y;
-  // Sweep movement in short axis-aligned steps. Checking only the final
-  // position lets fast entities tunnel through thin walls and door frames.
+  // Sweep the actual movement vector in short steps. Resolve blocked diagonal
+  // steps along the available axis so narrow doorways do not inherit a fixed
+  // X-before-Y movement bias.
   const maxStep=Math.max(.05,Math.min(.12,radius*.5));
-  const moveAxis=(axis,distance)=>{
-    if(!distance)return;
-    const steps=Math.max(1,Math.ceil(Math.abs(distance)/maxStep));
-    const step=distance/steps;
-    for(let i=0;i<steps;i++){
-      const x=axis==="x"?entity.x+step:entity.x;
-      const y=axis==="y"?entity.y+step:entity.y;
-      if(blocked(x,y,radius,entity,island,grid,out))break;
-      entity[axis]=axis==="x"?x:y;
+  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/maxStep));
+  const stepX=dx/steps,stepY=dy/steps;
+  for(let i=0;i<steps;i++){
+    const nextX=entity.x+stepX,nextY=entity.y+stepY;
+    if(!blocked(nextX,nextY,radius,entity,island,grid,out)){
+      entity.x=nextX;entity.y=nextY;
+      continue;
     }
-  };
-  moveAxis("x",dx);
-  moveAxis("y",dy);
+    const canX=stepX!==0&&!blocked(nextX,entity.y,radius,entity,island,grid,out);
+    const canY=stepY!==0&&!blocked(entity.x,nextY,radius,entity,island,grid,out);
+    if(canX&&canY){
+      if(Math.abs(stepX)>=Math.abs(stepY)){
+        entity.x=nextX;
+        if(!blocked(entity.x,nextY,radius,entity,island,grid,out))entity.y=nextY;
+      }else{
+        entity.y=nextY;
+        if(!blocked(nextX,entity.y,radius,entity,island,grid,out))entity.x=nextX;
+      }
+    }else if(canX)entity.x=nextX;
+    else if(canY)entity.y=nextY;
+  }
   entity.velocityX=entity.x-sx;entity.velocityY=entity.y-sy;
   const tile=island.getTile(entity.x,entity.y);
   entity.elevation=tile?.elevation??0;entity.terrain=tile?.material??"water";

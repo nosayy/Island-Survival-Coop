@@ -359,3 +359,22 @@ test("adjacent structural wall segments meet without collision gaps while the do
   assert.equal(doorEntity.collisionWidth,1);
   assert.equal(doorEntity.collisionHeight,.16);
 });
+
+
+test("diagonal approach can pass through an opened entrance without fixed-axis snagging",async()=>{
+  const {moveWithSliding}=await import("../src/archipelago/engine/physics.js");
+  const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const door=scene.building.doors.find(item=>item.label==="entrance");
+  const doorEntity=scene.buildingEntities.find(item=>item.modelPiece.id===door.id);
+  const grid=new SpatialGrid({cellSize:4});
+  for(const obstacle of scene.buildingEntities)if(obstacle.solid)grid.insert(obstacle);
+  const island={getTile:()=>({material:"grass",elevation:0})};
+  for(const offset of [-.35,.35]){
+    door.isOpen=true;doorEntity.solid=false;grid.update(doorEntity);
+    const player={x:door.gx+.5+offset,y:door.gy+2.4,floorLevel:0,collisionRadius:.22};
+    moveWithSliding(player,-offset,-2,island,grid,[],player.collisionRadius);
+    assert.ok(player.y<door.gy+.7,
+      "diagonal approach from offset "+offset+" should pass the open doorway; stopped at "+player.x+","+player.y);
+  }
+});
