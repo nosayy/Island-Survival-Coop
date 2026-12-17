@@ -70,6 +70,10 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="E"&&piece.targetAlpha===.22));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="N"&&piece.targetAlpha===1));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="W"&&piece.targetAlpha===1));
+ const otherRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.type==="wall"&&
+   (piece.orientation==="S"||piece.orientation==="E")&&piece.roomId!==b.activeRoomId);
+ assert.ok(otherRoomFrontWalls.length>0,"villa should contain front-facing walls in another room");
+ assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===1),"front walls of other rooms must remain opaque");
  assert.ok(b.pieces.every(piece=>piece.currentAlpha>0&&piece.currentAlpha<=1));
 });
 

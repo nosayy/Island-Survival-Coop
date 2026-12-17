@@ -314,9 +314,14 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
         target=0.38;darken=0.2;
       }
       else if(piece.floorLevel===floorLevel&&activeRoomId!==null&&piece.roomId!==null&&piece.roomId!==activeRoomId) {
-        target=Math.min(target,0.28);darken=0.22;
+        // Keep room boundaries opaque; only the contents/floor of other rooms are subdued.
+        const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
+        if(!isBoundary){target=Math.min(target,piece.type==="floor"?0.38:0.28);darken=0.22;}
       }
-      if(piece.floorLevel===floorLevel&&(piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame")&&
+      // Project-Zomboid-style cutaway: only camera-facing boundaries of the
+      // player's current room become low stubs. Other rooms stay enclosed.
+      if(piece.floorLevel===floorLevel&&activeRoomId!==null&&piece.roomId===activeRoomId&&
+        (piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame")&&
         (piece.orientation==="S"||piece.orientation==="E")) target=Math.min(target,0.22);
     }
     piece.targetAlpha=target;piece.targetDarkenAlpha=darken;
