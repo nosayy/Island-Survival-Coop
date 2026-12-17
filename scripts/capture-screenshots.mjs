@@ -235,7 +235,7 @@ try {
   await labPage.screenshot({ path: `${outputDir}/engine-lab-debug-landscape.png`, animations: "disabled" });
   await labPage.locator("#stress-500").click();
   await labPage.waitForTimeout(700);
-  const standardStressStats = await labPage.locator("#stats").textContent();
+  const standardStressStats = await labPage.locator("#stats").evaluate(element=>element.dataset.fullStats??element.textContent??"");
   const standardGridCount = Number(standardStressStats.match(/Grid: (\d+)/)?.[1] ?? 0);
   if (standardGridCount < 500 || !standardStressStats.includes("Stress: 500") ||
       !standardStressStats.includes("Entity:") || !standardStressStats.includes("Update:") ||
@@ -245,7 +245,7 @@ try {
   await labPage.screenshot({ path: `${outputDir}/engine-lab-stress-500-landscape.png`, animations: "disabled" });
   await labPage.locator("#stress-2000").click();
   await labPage.waitForTimeout(1400);
-  const heavyStressStats = await labPage.locator("#stats").textContent();
+  const heavyStressStats = await labPage.locator("#stats").evaluate(element=>element.dataset.fullStats??element.textContent??"");
   const heavyGridCount = Number(heavyStressStats.match(/Grid: (\d+)/)?.[1] ?? 0);
   if (heavyGridCount < 2000 || !heavyStressStats.includes("Stress: 2000") ||
       !heavyStressStats.includes("Entity:") || !heavyStressStats.includes("Update:") ||
