@@ -316,14 +316,15 @@ test("wolf tracking advances after reaching a deer footprint instead of selectin
 
 test("wolf walks directly to the selected footprint instead of stopping on an adjacent tile",()=>{
   const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
-  const ai=new AiSystem();
+  const ai=new AiSystem(),grid=new SpatialGrid();
   const wolf=ai.createAgent({id:"wolf-track-direct",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"track"});
+  grid.insert(wolf);
   wolf.trackScanTimer=1;
   wolf.trackLostTimer=2;
   wolf.lastKnownTarget={x:8.5,y:5.5,floorLevel:0};
   let approachValue=null;
   ai.setTargetPath=(agent,target,context)=>{approachValue=context.approach;agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
-  ai.update(1/60,{island,player:null});
+  ai.update(1/60,{island,player:null,spatialGrid:grid});
   assert.equal(approachValue,false);
   assert.equal(wolf.path.at(-1).x,8.5);
 });
