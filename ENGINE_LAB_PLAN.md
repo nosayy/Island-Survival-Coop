@@ -491,3 +491,13 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Add a regression test proving that repeated 60 Hz simulation updates do not trigger a full trail scan every frame.
 - [ ] Re-run Android stress test with 30 deer and 30 wolves; compare update time, FPS and animal behavior against the captured baseline (10.4 FPS / 81.3 ms update).
 - [ ] This is a targeted workload reduction, not a claim that 60 animals are the final supported mobile population.
+
+
+## 27. Animal vision line-of-sight diagnostics (2026-12-17)
+
+- [x] Sight assessment reports the exact blocking building edge (piece type, ID/label, grid cell and direction), not only a boolean LOS result.
+- [x] Engine Lab sight rays use distinct states: green = visible, orange/red = blocked by wall/closed door, yellow = outside vision cone, grey = out of range or another floor.
+- [x] The blocking edge is marked directly on the map with a red ring and cross.
+- [x] The live inspector explains why the animal does not see the target and names the blocking piece and grid coordinate when available.
+- [x] Add regression coverage for blocker identity and edge direction.
+- [ ] Verify on Android that the overlay is readable and the marked blocker aligns with the visible wall/door.
