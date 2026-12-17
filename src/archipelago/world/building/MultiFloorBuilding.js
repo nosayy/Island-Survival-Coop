@@ -305,7 +305,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   let visibleFloors=0,fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
   const playerU=player.x-player.y,playerV=player.x+player.y;
   for(const piece of building.pieces) {
-    let target=1,darken=0;
+    let target=1,darken=0,cutaway=false;
     if(!building.buildingVisible) target=0;
     else if(!isInside && behindBuilding) {
       // Cull only upper/roof pieces whose isometric footprint overlaps the
@@ -333,8 +333,9 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       // player's current room become low stubs. Other rooms stay enclosed.
       if(piece.floorLevel===floorLevel&&activeRoomId!==null&&piece.roomId===activeRoomId&&
         (piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame")&&
-        (piece.orientation==="S"||piece.orientation==="E")) target=Math.min(target,0.22);
+        (piece.orientation==="S"||piece.orientation==="E")) {target=Math.min(target,0.22);cutaway=true;}
     }
+    piece.cutaway=cutaway;
     piece.targetAlpha=target;piece.targetDarkenAlpha=darken;
     piece.currentAlpha=lerp(piece.currentAlpha,target,speed);
     piece.darkenAlpha=lerp(piece.darkenAlpha,darken,speed);

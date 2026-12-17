@@ -385,9 +385,9 @@ function draw(timestamp) {
     if(piece) renderer.context.globalAlpha=piece.currentAlpha*(1-piece.darkenAlpha);
     if(entity.type==="room-floor") renderer.drawRoomFloor(screen.x,screen.y);
     else if(entity.type==="room-roof") renderer.drawRoomRoof(screen.x,screen.y);
-    else if(entity.type==="room-wall") renderer.drawRoomWall(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,1,entity.windowed);
+    else if(entity.type==="room-wall") renderer.drawRoomWall(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,1,entity.windowed,piece?.cutaway??false);
     else if(entity.type==="room-furniture") renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
-    else if(entity.type==="room-door") renderer.drawRoomDoor(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?.isOpen??false);
+    else if(entity.type==="room-door") renderer.drawRoomDoor(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?.isOpen??false,piece?.cutaway??false);
     else if(entity.type==="room-stairs") renderer.drawRoomStairs(screen.x,screen.y,entity.orientation,piece?.indicatorDirection??"up");
     else if(entity.type==="room-railing") renderer.drawRoomRailing(screen.x,screen.y,entity.side);
     else if(entity.type==="room-light") renderer.drawRoomLight(screen.x,screen.y,piece?.radius??3,piece?.intensity??.5);

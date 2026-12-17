@@ -70,6 +70,8 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="E"&&piece.targetAlpha===.22));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="N"&&piece.targetAlpha===1));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="W"&&piece.targetAlpha===1));
+ assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.roomId===b.activeRoomId&&piece.type==="wall"&&(piece.orientation==="S"||piece.orientation==="E")).every(piece=>piece.cutaway===true),"only active-room camera-facing walls carry explicit cutaway geometry");
+ assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.roomId!==b.activeRoomId&&piece.type==="wall").every(piece=>piece.cutaway===false),"other rooms must not inherit cutaway geometry");
  const otherRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.type==="wall"&&
    (piece.orientation==="S"||piece.orientation==="E")&&piece.roomId!==b.activeRoomId);
  assert.ok(otherRoomFrontWalls.length>0,"villa should contain front-facing walls in another room");

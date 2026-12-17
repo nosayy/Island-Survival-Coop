@@ -144,7 +144,7 @@ export class Canvas2DRenderer {
     c.restore();
   }
   drawRoomRoof(x,y){this.drawDiamond(x,y,"#9a7951",null)}
-  drawRoomWall(x,y,side,alpha=1,windowed=false){
+  drawRoomWall(x,y,side,alpha=1,windowed=false,cutaway=false){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
     const floorHeight=FLOOR_HEIGHT_PX*n;
     const edges={
@@ -155,9 +155,6 @@ export class Canvas2DRenderer {
     };
     const edge=edges[side]??edges.south;
     const [a,b]=edge;
-    const inheritedAlpha=c.globalAlpha;
-    const isFront=side==="south"||side==="east";
-    const cutaway=isFront&&inheritedAlpha<.55;
     const wallHeight=floorHeight*(cutaway?.2:1);
     const topA=[a[0],a[1]-wallHeight],topB=[b[0],b[1]-wallHeight];
     const shade=side==="north"?.82:side==="west"?.88:side==="east"?.98:1;
@@ -209,13 +206,11 @@ export class Canvas2DRenderer {
     }
     c.restore();this.lastDrawCount++;
   }
-  drawRoomDoor(x,y,side,isOpen=false){
+  drawRoomDoor(x,y,side,isOpen=false,cutaway=false){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,h=FLOOR_HEIGHT_PX*n;
     const edges={north:[[x,y-hh],[x+hw,y]],east:[[x+hw,y],[x,y+hh]],south:[[x,y+hh],[x-hw,y]],west:[[x-hw,y],[x,y-hh]]};
     const [a,b]=edges[side]??edges.south;
     const mid=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dx=(b[0]-a[0])*.22,dy=(b[1]-a[1])*.22;
-    const inheritedAlpha=c.globalAlpha;
-    const cutaway=(side==="south"||side==="east")&&inheritedAlpha<.55;
     const doorHeight=h*(cutaway?.2:.82);
     const p0=[mid[0]-dx,mid[1]-dy],p1=[mid[0]+dx,mid[1]+dy],p2=[p1[0],p1[1]-doorHeight],p3=[p0[0],p0[1]-doorHeight];
     c.save();if(cutaway)c.globalAlpha=1;
