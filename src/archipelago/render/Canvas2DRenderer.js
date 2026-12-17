@@ -392,7 +392,8 @@ export class Canvas2DRenderer {
     const angle=movingSpeed>0.035
       ? Math.atan2((agent.velocityX+agent.velocityY)*0.5,agent.velocityX-agent.velocityY)
       : directionIndex*Math.PI/4-Math.PI/2;
-    const state=agent.state==="flee"?"FLEE":
+    const state=agent.state==="jump"?"JUMP":
+      agent.state==="flee"?"BOUND":
       ["track","investigate","alert","chase","attack"].includes(agent.state)?"ALERT":
       agent.state==="idle"?"GRAZE":"PATROL";
     DeerRig.draw(this.context,x,y,{
