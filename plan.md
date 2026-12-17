@@ -967,6 +967,11 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Budova obsahuje pevné steny, podlahy, strechu, okná, dverné otvory, stoly, postele a truhlice; samostatný prepínač ON/OFF umožňuje porovnať záťaž.
 - [x] Terén má mokrý piesok, plytčinu, lesný materiál a animovaný pobrežný overlay; statické dlaždice sa rasterizujú raz do Offscreen Chunk Cache.
 - [x] Diagnostika rozlišuje počet stavebných dielov, aktívnu miestnosť, stav interiéru a počet skrytých strešných dielov.
+- [x] X-ray render policy je oddelená a pokrytá testami: skryje iba strechu aktívnej miestnosti; strechy susedných miestností zostávajú viditeľné.
+- [x] Predné steny aktívnej miestnosti majú alpha 0.25; zadné steny a steny susedných miestností zostávajú nepriehľadné.
+- [x] Prepínač budovy teraz skutočne vynechá všetky jej renderovacie diely bez skrytia hráča a prírodných objektov.
+- [x] roofCulledCount sa resetuje pred každým render priechodom a počíta iba strechy skryté X-ray režimom.
+- [x] Pridaný Playwright smoke test Engine Labu: aktívna miestnosť, skryté strechy, ON/OFF budovy a obnovenie X-ray.
 - [ ] CI a screenshot automatizácia pre nový commit sa ešte musia potvrdiť; Android vizuál/FPS čaká na fyzický test.
 
 - [x] Doplnené samostatné cached sprite detaily: kamienky, mušle, trsy trávy a korene; dekorácie neblokujú pohyb.
