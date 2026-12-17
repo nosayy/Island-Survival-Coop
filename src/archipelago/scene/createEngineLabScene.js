@@ -135,7 +135,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   const entrance=building.doors.find(door=>door.label==="entrance");
   const entranceX=entrance.gx+0.5;
   const entranceY=entrance.gy+1;
-  const buildingClearance={minX:buildingX-0.4,maxX:buildingX+size+0.4,minY:buildingY-0.4,maxY:buildingY+size+0.4};
+  const buildingClearance={minX:buildingX-0.4,maxX:buildingX+building.size+0.4,minY:buildingY-0.4,maxY:buildingY+size+0.4};
   const entranceClearance={minX:entrance.gx-0.85,maxX:entrance.gx+1.85,minY:entranceY-1.5,maxY:entranceY+2.6};
   const objectBounds=(object,x=object.x,y=object.y)=>{
     const pad=object.footprintW||object.footprintH?0.12:0.22;
