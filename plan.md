@@ -1059,3 +1059,13 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Spawn vlka používa najbližšie voľné miesto k hráčovi namiesto núteného presunu na vzdialený roh vily.
 - [x] Tlačidlo jasne uvádza, že vlk sa vytvorí pri hráčovi; spawn vypíše aj súradnice.
 - [ ] Android manuálne overenie: rolovanie karty Zvieratá prstom, spawn vlka pri hráčovi, viditeľnosť pri aktuálnom zoome a pri otočení zariadenia.
+
+
+## Vizuál vlka — anatomická revízia (2026-12-17)
+
+- [x] Odstránená pôvodná karikatúrna skladba z krátkych elíps; nový statický model používa dlhší trup, hlboký hrudník, užší profil, dlhé kĺbované nohy, nízko nesený rovný huňatý chvost a hlavu nesenú približne v línii chrbta.
+- [x] Hlava má pretiahnutú papuľu, malé zaoblené trojuholníkové uši, malé jantárové oko, tmavý nos a svetlejšiu papuľovú masku; srsť má tmavší chrbát, svetlejšie boky a spodok.
+- [x] Vizuálna zmena je izolovaná v Canvas2DRenderer.drawWolf; nemení AI, pohyb, kolízie, stopy ani rozmery hitboxu.
+- [x] Regresné testy kontrolujú oddelené anatomické vrstvy a všetkých osem smerov.
+- [ ] Android vizuálne potvrdenie používateľom; proporcie a čitateľnosť sa nesmú označiť za schválené pred fyzickým testom.
+- [ ] Po potvrdení statickej siluety samostatne navrhnúť a otestovať chôdzu; zatiaľ bez animácií.
