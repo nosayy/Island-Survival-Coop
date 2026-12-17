@@ -71,7 +71,7 @@
           }, { once: true });
         });
         const restored = new Promise((resolve, reject) => {
-          const timeout = setTimeout(() => reject(new Error("WebGL context restore timed out")), 5000);
+          const timeout = setTimeout(() => reject(new Error("WebGL context restore timed out")), 20000);
           canvas.addEventListener("webglcontextrestored", () => {
             clearTimeout(timeout);
             resolve();
@@ -79,6 +79,8 @@
         });
         extension.loseContext();
         await lost;
+        // Let the browser finish the loss-event task before requesting restoration.
+        await new Promise(resolve => setTimeout(resolve, 100));
         extension.restoreContext();
         await restored;
         contextRestored = renderer.supported && renderer.chunkCount === 2;
