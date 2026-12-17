@@ -101,12 +101,22 @@ test("wolf footprints use the supplied four-toe paw with claw tips and 2.5D flat
     "The paw's forward toes must align with the isometric projection of travel.");
 });
 
-test("deer footprints keep their original split-hoof rendering",()=>{
+test("deer footprints use the supplied two-part pointed hoof with 2.5D flattening",()=>{
   const {renderer,calls}=createRendererWithTrace();
   renderer.drawAnimalTrack(120,80,{species:"deer",facingX:1,facingY:0},.8);
   assert.equal(renderer.lastDrawCount,1);
-  assert.equal(calls.filter(call=>call.name==="ellipse").length,1,
-    "The deer retains its soft hoof contact shadow.");
-  assert.equal(calls.filter(call=>call.name==="lineTo").length,1,
-    "The deer retains its central cloven-hoof cleft.");
+  assert.equal(calls.filter(call=>call.name==="beginPath").length,2,
+    "The hoof must be drawn as two separate halves.");
+  assert.equal(calls.filter(call=>call.name==="fill").length,2,
+    "Both halves of the cloven hoof must be filled.");
+  assert.equal(calls.filter(call=>call.name==="quadraticCurveTo").length,8,
+    "The two pointed halves must retain the supplied curved outline.");
+  const flatten=calls.find(call=>call.name==="scale");
+  assert.ok(flatten);
+  assert.ok(Math.abs(flatten.args[0]-1.45)<1e-9);
+  assert.ok(Math.abs(flatten.args[1]-.72*1.45)<1e-9,
+    "The deer hoof must be compressed vertically for the 2.5D ground plane.");
+  const rotation=calls.find(call=>call.name==="rotate");
+  assert.ok(Math.abs(rotation.args[0]-Math.atan2(12,24))<1e-9,
+    "The pointed toes must face along the projected direction of travel.");
 });
