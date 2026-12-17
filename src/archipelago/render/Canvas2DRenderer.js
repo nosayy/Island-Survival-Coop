@@ -262,6 +262,13 @@ export class Canvas2DRenderer {
       c.beginPath();c.moveTo(px,py);c.lineTo(px,py-wallHeight);c.stroke();
     }
     c.restore();
+    // A shallow stone/timber plinth separates the wall from the floor without changing its footprint.
+    const plinthDepth=3*n;
+    c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);
+    c.lineTo(b[0],b[1]+plinthDepth);c.lineTo(a[0],a[1]+plinthDepth);c.closePath();
+    c.fillStyle="#3d2b20";c.fill();
+    c.strokeStyle="rgba(190,151,105,.62)";c.lineWidth=Math.max(.9*n,.65);
+    c.beginPath();c.moveTo(a[0],a[1]+.65*n);c.lineTo(b[0],b[1]+.65*n);c.stroke();
     // Dark timber baseboard and a narrow, light top cap follow the exact wall edge.
     c.strokeStyle="#493526";c.lineWidth=Math.max(2*n,1.5);c.beginPath();c.moveTo(a[0],a[1]-1*n);c.lineTo(b[0],b[1]-1*n);c.stroke();
     if(cutaway){c.strokeStyle="#211710";c.lineWidth=Math.max(2.5*n,1.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
