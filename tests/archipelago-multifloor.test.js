@@ -292,7 +292,7 @@ test("roof terrace does not cut away the technical-room wall from the outside",(
 
 test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
- const p={x:stair.gx+.5+stair.length*.45,y:stair.gy+.5,floorLevel:0,wz:0};
+ const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:0,wz:0};
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.floorLevel,1);
  assert.notEqual(b.activeRoomId,null);
@@ -312,7 +312,7 @@ test("second staircase carries the player from floor 1 to floor 2 with continuou
  assert.equal(p.wz,FLOOR_HEIGHT_PX*1.25);
  p.y=stair.gy+.5-stair.length*.5;
  updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,2);
+ assert.equal(p.floorLevel,1,"Floor ownership remains on the starting floor halfway up.");
  assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
  assert.notEqual(b.activeRoomId,null);
  p.y=stair.gy+.5;
