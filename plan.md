@@ -1,3 +1,11 @@
+## Vizuál zvierat — Masterpiece Wolf (2026-12-17)
+- [x] Nahradený predchádzajúci jednoduchý procedurálny vzhľad novým vrstveným anatomickým modelom: pretiahnutý hrudník, zúžený pás, svalnaté stehná, oddelené horné/dolné segmenty končatín, kĺby, labky s prstami, objemný nízko nesený chvost a samostatné masy lebky/papuľy.
+- [x] Osem smerov má vlastné proporčné korekcie a foreshortening; hlava, trup a končatiny sa projekčne prispôsobujú smeru bez rotovania jednej plochej siluety.
+- [x] Materiál má viacstupňové gradienty, tmavý saddle/chrbtovú srsť, svetlejšie boky a hrudník, smerové guard-hair ťahy, lícne/chest locks, ostré tmavé obrysy a dvojitý kontaktný tieň.
+- [x] Jemný gait, zdvih labiek, dýchanie a pohyb chvosta používajú existujúci animationTime a rýchlosť agenta; AI, pathfinding, kolízie, hitboxy a stopy sa nemenia.
+- [x] Testy rozšírené o minimálny počet vrstiev, materiálové gradienty, anatomické krivky, osem smerov a zmenu pózy pri chôdzi.
+- [ ] CI a Pages deploy pre tento commit; následne fyzické vizuálne potvrdenie na Android tablete pri bežnom zoome a všetkých ôsmich smeroch. Toto ešte nie je používateľom schválený finálny asset.
+
 # Archipelago Survival — pracovný plán
 
 ## Vizuál zvierat — anatomický vlk v Engine Labe (2026-12-17)
