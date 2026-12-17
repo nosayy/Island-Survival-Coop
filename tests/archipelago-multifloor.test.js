@@ -85,7 +85,7 @@ test("reversing direction at the top stair landing keeps floor ownership until t
  p.x=stair.gx+.5+stair.length*.5;
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.floorLevel,1,"Turning back onto the ramp must retain the upper floor.");
- assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*.5,"The player must descend smoothly through the same ramp height.");
  p.x=stair.gx+.5+stair.length;
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.floorLevel,0,"The floor changes back only at the lower endpoint.");
