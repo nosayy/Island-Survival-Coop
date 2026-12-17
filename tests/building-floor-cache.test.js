@@ -20,6 +20,8 @@ test("roof cache preserves the entrance floor tile and applies X-ray alpha per t
   };
   const canvasFactory=(width,height)=>({width,height,getContext:()=>context});
   const cache=new BuildingFloorCache(building,{canvasFactory});
+  assert.equal(cache.width,432,"The 8x8 villa cache must retain its expected horizontal footprint.");
+  assert.equal(cache.height,328,"The cache must include the complete south tip of the isometric footprint.");
   const roofEntries=[...cache.entries.values()].filter(entry=>entry.floorLevel===2);
   assert.ok(roofEntries.length>0);
   const target=roofEntries[0].tiles[0];
