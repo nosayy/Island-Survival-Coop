@@ -1118,3 +1118,12 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Upravená veľkosť vykreslenia a cache verzia assetu.
 - [ ] Android vizuálne potvrdenie pri bežnom zoome a v ôsmich smeroch; screenshoty sa nerobia automaticky.
 - [ ] Po potvrdení statického vzhľadu samostatne riešiť chôdzu a beh.
+
+
+## Engine Lab — nové vlčie odtlačky (2026-12-18)
+- [x] Vlčia stopa používa nový tvar labky: centrálny vankúšik, štyri samostatné prsty a jemné pazúriky.
+- [x] Odtlačok je sploštený v pomere 1 : 0,72 pre 2.5D povrch a orientovaný podľa izometricky premietnutého smeru pohybu.
+- [x] Zachovaná priehľadnosť a postupné miznutie stôp; tvorba stôp, čuchové sledovanie a AI logika zostali nezmenené.
+- [x] Jelenie rozdelené kopyto ponechané bez zmeny.
+- [x] Pridané regresné testy tvaru vlčej labky, pazúrikov, sploštenia, orientácie a zachovania jelenieho kopyta.
+- [ ] Vizuálne potvrdenie na Android tablete čaká na používateľa.
