@@ -259,11 +259,9 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
         // segments aligned to their N/E/S/W edge.
         collisionWidth:isFurniture?(piece.collisionWidth??.72):(isVerticalEdge?.16:1),
         collisionHeight:isFurniture?(piece.collisionHeight??.72):(!isVerticalEdge?.16:1),
-        solid:piece.type==="wall"||piece.type==="window"||piece.type==="railing"||(piece.type==="door"&&!piece.isOpen)||
-          (piece.type==="furniture"&&piece.collision),
+        solid:Boolean(piece.blocksMovement)||(piece.type==="furniture"&&piece.collision),
         collisionRadius:.2
       };
-      if(piece.type==="door") entity.solid=!piece.isOpen;
       mapped.push(entity);
     }
     return mapped;
