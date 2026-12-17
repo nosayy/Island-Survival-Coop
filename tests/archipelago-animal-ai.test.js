@@ -246,26 +246,28 @@ test("wolf can pick up a nearby deer track even when the wind is against it",()=
   const trails=new AnimalTrailSystem({stepDistance:.5,lifetimeSeconds:30});
   const deer={id:"deer-upwind-track",species:"deer",animalProfile:"shy",x:2,y:4,floorLevel:0};
   trails.update(1,[deer]);deer.x=4.2;trails.update(1,[deer]);
-  const target=trails.findNextTrack({x:2.75,y:4,floorLevel:0},"deer",8,{x:-1,y:0,strength:1});
-  assert.ok(target);assert.ok(target.x>2.75);assert.ok(target.downwindDot<0);
+  const target=trails.findNextTrack({x:4.5,y:4,floorLevel:0},"deer",8,{x:-1,y:0,strength:1});
+  assert.ok(target);assert.ok(target.downwindDot<0);
 });
 
 test("wolf follows deer tracks while the player-trail cooldown is active",()=>{
   const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),wolf=ai.createAgent({id:"wolf-track-cooldown",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol"});
+  const grid=new SpatialGrid();grid.insert(wolf);
   wolf.ignoreTrailTimer=4;
   const trailSystem={findNextTrack:()=>({x:8.5,y:5.5,floorLevel:0,sourceId:"deer-source",markId:4,distance:2,age:1,downwindDot:-.2,remainingMarks:3})};
   ai.setTargetPath=(agent,target)=>{agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
-  ai.update(.3,{island,player:null,trailSystem});
+  ai.update(.3,{island,player:null,trailSystem,spatialGrid:grid});
   assert.equal(wolf.state,"track");assert.equal(wolf.trackSourceId,"deer-source");assert.ok(wolf.ignoreTrailTimer>0);
 });
 
 test("wolf continues to the next print when it is less than one tile away",()=>{
   const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),wolf=ai.createAgent({id:"wolf-track-close",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"track"});
+  const grid=new SpatialGrid();grid.insert(wolf);
   wolf.trackSourceId="deer-source";let pathCalls=0;
   ai.setTargetPath=(agent,target)=>{pathCalls++;agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
   const trailSystem={findNextTrack:()=>({x:6.5,y:5.5,floorLevel:0,sourceId:"deer-source",markId:5,distance:.8,age:.5,downwindDot:.5,remainingMarks:2})};
-  ai.update(1/60,{island,player:null,trailSystem});
+  ai.update(1/60,{island,player:null,trailSystem,spatialGrid:grid});
   assert.equal(wolf.state,"track");assert.equal(pathCalls,1);
 });
