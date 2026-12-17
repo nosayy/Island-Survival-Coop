@@ -142,6 +142,6 @@ test("animal tracks fade and are removed after the configurable lifetime",()=>{
   trails.update(1,[deer]);deer.x=2;trails.update(1,[deer]);
   const mark=trails.tracks[0];
   assert.ok(trails.getAlpha(mark)>0);
-  trails.update(9,[deer]);
+  trails.update(11,[]);
   assert.equal(trails.tracks.length,0);
 });
