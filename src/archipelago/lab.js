@@ -668,7 +668,9 @@ document.querySelector("#door-toggle").addEventListener("click",()=>{
   let nearest=null,best=Infinity;
   for(const door of scene.building.doors) {
     if(door.floorLevel!==scene.player.floorLevel) continue;
-    const distance=Math.hypot(door.gx+.5-scene.player.x,door.gy+.5-scene.player.y);
+    const doorX=door.gx+(door.orientation==="E"?1:door.orientation==="W"?0:.5);
+    const doorY=door.gy+(door.orientation==="S"?1:door.orientation==="N"?0:.5);
+    const distance=Math.hypot(doorX-scene.player.x,doorY-scene.player.y);
     if(distance<best){best=distance;nearest=door;}
   }
   const status=document.querySelector("#door-status");

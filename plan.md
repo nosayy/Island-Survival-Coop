@@ -1023,3 +1023,5 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Nábytok používa plnohodnotný pôdorysný hitbox namiesto tenkého obdĺžnika odvodeného od orientácie steny.
 - [x] Pridané regresné testy zarovnania okien, pôdorysov nábytku a priechodnosti vstupných dverí v zatvorenom/otvorenom stave.
 - [ ] Overiť M1 testy, browser screenshot QA a deploy; následne samostatne odstrániť zostávajúci blok schodiskového testu podľa jeho presnej kolíznej polohy.
+
+- [x] Prepínač dverí vyhľadáva najbližšie dvere podľa skutočnej polohy na hrane, nie podľa stredu dlaždice.
