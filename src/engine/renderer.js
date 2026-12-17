@@ -3,6 +3,28 @@ import { drawLightingOverlay, getNightOpacity } from "./lighting.js";
 import { getCameraViewBounds } from "./camera.js";
 export { getNightOpacity } from "./lighting.js";
 
+function drawCampfireGlows(ctx, width, height, state, offsetX, offsetY, zoom) {
+  const nightOpacity = getNightOpacity(state.worldTime);
+  if (nightOpacity <= 0.02) return;
+  const radius = 138 * zoom;
+  for (const object of state.placedObjects || []) {
+    if (object.type !== "campfire") continue;
+    const point = toScreen(object.x, object.y);
+    const x = width / 2 + (point.x + offsetX - width / 2) * zoom;
+    const y = height / 2 + (point.y + offsetY - height / 2) * zoom;
+    if (x < -radius || y < -radius || x > width + radius || y > height + radius) continue;
+    const glow = ctx.createRadialGradient(x, y, 2, x, y, radius);
+    glow.addColorStop(0, `rgba(255, 164, 83, ${nightOpacity * 0.34})`);
+    glow.addColorStop(0.38, `rgba(255, 126, 54, ${nightOpacity * 0.15})`);
+    glow.addColorStop(1, "rgba(255, 106, 45, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+
 const COLORS = {
   grass: "#477b59",
   sand: "#c5ae78",
@@ -1153,6 +1175,7 @@ export function render(ctx, canvas, state) {
   ctx.restore();
 
   drawLightingOverlay(ctx, width, height, playerScreenX, playerScreenY, state.worldTime);
+  drawCampfireGlows(ctx, width, height, state, offsetX, offsetY, zoom);
   const damageFlash = Number(effects.damageUntil) > state.worldTime
     ? Math.max(0, (effects.damageUntil - state.worldTime) / 0.22) : 0;
   const coldAmount = Math.max(0, Math.min(1, (38 - (state.player.temperature ?? 75)) / 38));
