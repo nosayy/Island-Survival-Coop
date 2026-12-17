@@ -36,6 +36,7 @@ let frameHandle = 0;
 let dirty = true;
 let debugEnabled = false;
 let followEnabled = false;
+let buildingTestScenario = "inside";
 let fps = 0;
 let fpsLastFrameTime = 0;
 let lastFrameTime = 0;
@@ -70,7 +71,7 @@ function buildDiagnosticReport(){
     performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
     camera:{zoom:Number(camera.zoom.toFixed(4)),worldCenter:[Number(center.x.toFixed(3)),Number(center.y.toFixed(3))],followEnabled,activePointers:pointers.size,lastPointer:lastPointer?{x:Number(lastPointer.x.toFixed(1)),y:Number(lastPointer.y.toFixed(1))}:null,pointerTile,debugOverlay:debugEnabled},
     player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3)),playerFloorLevel:scene.player.floorLevel,playerWZ:Number(scene.player.wz.toFixed(2)),onStairs:scene.player.onStairs,stairProgress:Number(scene.player.stairProgress.toFixed(3))},
-    building:{visible:scene.buildingVisible,buildingPiecesCount:scene.building.pieces.length,activeRoomId:scene.building.activeRoomId??null,isInside:scene.building.playerInside,visibleFloors:scene.building.visibleFloors,hiddenUpperFloors:scene.building.hiddenUpperFloors,fadedWallsCount:scene.building.fadedWallsCount,roofCulledCount:scene.building.roofCulledCount,roomCount:[0,1,2].reduce((sum,floor)=>sum+(scene.building.roomsByFloor.get(floor)?.length??0),0),floorCutouts:scene.building.stairs.length,floorCacheSurfaces:scene.buildingFloorCache.surfaces,doorsOpen:scene.building.doors.filter(door=>door.isOpen).length,terrainChunkCacheCount:terrainCache.count,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),drawCalls:renderer.lastDrawCount},
+    building:{testScenario:buildingTestScenario,behindBuildingXRay:"not implemented; scenario only",visible:scene.buildingVisible,buildingPiecesCount:scene.building.pieces.length,activeRoomId:scene.building.activeRoomId??null,isInside:scene.building.playerInside,visibleFloors:scene.building.visibleFloors,hiddenUpperFloors:scene.building.hiddenUpperFloors,fadedWallsCount:scene.building.fadedWallsCount,roofCulledCount:scene.building.roofCulledCount,roomCount:[0,1,2].reduce((sum,floor)=>sum+(scene.building.roomsByFloor.get(floor)?.length??0),0),floorCutouts:scene.building.stairs.length,floorCacheSurfaces:scene.buildingFloorCache.surfaces,doorsOpen:scene.building.doors.filter(door=>door.isOpen).length,terrainChunkCacheCount:terrainCache.count,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),drawCalls:renderer.lastDrawCount},
     stressTest:{active:scene.stressEnabled,staticObstacles:scene.stressStaticEntities.length,dynamicEntities:scene.dynamicEntities.length,expectedTotal:scene.stressEntityCount,scenario:scene.stressEntityCount===2000?"heavy":scene.stressEntityCount===500?"standard":"custom"},
     instructions:"Vlož celý tento JSON do ChatGPT. Ak testuješ problém, pridaj jednu vetu čo si práve urobil (napr. rýchly pinch, pohyb pri pobreží, 500 alebo 2 000 entít)."
   };
@@ -585,6 +586,35 @@ function updateKeyboardMovement(){
 }
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){movementKeys.add(k);updateKeyboardMovement()}});
 window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(movementKeys.delete(k))updateKeyboardMovement()});
+function setBuildingTestScenario(scenario) {
+  const bounds=scene.building.bounds;
+  const positions={
+    inside:{x:bounds.minX+1.5,y:bounds.minY+5.5,label:"Vnútri miestnosti"},
+    outside:{x:bounds.minX+4.5,y:bounds.maxY+1.5,label:"Pred budovou"},
+    behind:{x:bounds.minX+4.5,y:bounds.minY-1.5,label:"Za budovou"}
+  };
+  const target=positions[scenario];
+  if(!target) return;
+  const tile=scene.island.getTile(target.x,target.y);
+  if(!tile) return;
+  buildingTestScenario=scenario;
+  scene.player.x=target.x;scene.player.y=target.y;
+  scene.player.velocityX=0;scene.player.velocityY=0;
+  scene.player.floorLevel=0;scene.player.wz=0;scene.player.elevation=tile.elevation;
+  updatePlayerVerticalTraversal(scene.player,scene.building);
+  followEnabled=true;
+  camera.updateFollow(scene.player,.5,{smoothing:30,lookAhead:0});
+  updateButtons();
+  for(const id of ["scenario-inside","scenario-outside","scenario-behind"]) {
+    const button=document.querySelector("#"+id);
+    button.setAttribute("aria-pressed",String(id==="scenario-"+scenario));
+  }
+  const status=document.querySelector("#scenario-status");
+  status.textContent="Test: "+target.label+" · X-ray sa vyhodnocuje podľa aktuálne implementovanej logiky.";
+  lastFrameTime=0;
+  requestDraw();
+}
+
 function activateStressTest(staticCount, dynamicCount, button) {
   scene.createStressTest({ staticCount, dynamicCount });
   for (const id of ["stress-500", "stress-2000"]) {
@@ -596,6 +626,7 @@ function activateStressTest(staticCount, dynamicCount, button) {
 document.querySelector("#stress-500").addEventListener("click", event => activateStressTest(300, 200, event.currentTarget));
 document.querySelector("#stress-2000").addEventListener("click", event => activateStressTest(1200, 800, event.currentTarget));
 copyReportButton.addEventListener("click",copyDiagnostics);
+for(const [id,scenario] of [["scenario-inside","inside"],["scenario-outside","outside"],["scenario-behind","behind"]]) {\n  document.querySelector("#"+id).addEventListener("click",()=>setBuildingTestScenario(scenario));\n}
 
 scene.buildingVisible=true;
 const buildingButton=document.querySelector("#building-toggle");

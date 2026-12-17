@@ -985,6 +985,12 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - Android vizuál a FPS nie sú potvrdené.
 
 
+### Engine Lab — reprodukovateľné X-ray scenáre (2026-12-17)
+- [x] Pridané samostatné testovacie polohy: vo vnútri, pred budovou a za budovou.
+- [x] Prepnutie scenára premiestni hráča na stabilnú pozíciu, obnoví vertikálny stav a zapne sledovanie kamerou.
+- [x] Diagnostický JSON zaznamenáva zvolený scenár a výslovne označuje, že automatický behind-building X-ray zatiaľ nie je implementovaný.
+- [ ] Overiť tri scenáre v mobilnom prehliadači; následne implementovať skutočnú detekciu zakrytia, nie iba pozičný odhad.
+
 ## Engine Lab — viacposchodová architektúra a X-ray (2026-12-17)
 
 Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gameplay ani do Save/Load.
