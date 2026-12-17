@@ -16,7 +16,7 @@
     #actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
     button{border:1px solid #6b858c;border-radius:8px;background:#244550;color:white;padding:8px 10px;font:inherit;min-height:38px}
     button[aria-pressed="true"]{background:#386b57;border-color:#76c49a}
-    #copy-status{font:11px/1.4 ui-monospace,monospace;color:#a8e7c2;margin-top:7px;min-height:15px}#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#10242ccc;color:#d4e5e3;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+    #copy-status{font:11px/1.4 ui-monospace,monospace;color:#a8e7c2;margin-top:7px;min-height:15px}#panel-toggle{position:absolute;z-index:5;right:10px;bottom:54px;box-shadow:0 4px 16px #0008}#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#10242ccc;color:#d4e5e3;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
     @media(max-width:520px){#panel{top:8px;left:8px;padding:9px 10px;max-width:calc(100vw - 16px)}#panel strong{font-size:13px}#stats{font-size:10px}button{padding:7px 8px;min-height:36px;font-size:12px}#hint{font-size:11px;bottom:8px}}
   </style>
 </head>
@@ -26,7 +26,7 @@
     <strong>ARCHIPELAGO ENGINE · CAMERA & RENDERER LAB</strong>
     <div id="stats">Pripravujem testovaciu scénu…</div>
     <div id="actions">
-      <button id="zoom-in" type="button">Zoom +</button>
+      <button id="panel-hide" type="button">Skryť panel</button><button id="zoom-in" type="button">Zoom +</button>
       <button id="zoom-out" type="button">Zoom −</button>
       <button id="reset" type="button">Reset</button>
       <button id="follow-toggle" type="button" aria-pressed="false">Sledovať hráča: OFF</button>
@@ -42,6 +42,7 @@
     <div id="copy-status" role="status" aria-live="polite">Po teste stlač „Kopírovať diagnostiku“ a vlož text do chatu.</div>
     <div id="door-status" role="status" style="font:11px/1.4 ui-monospace,monospace;color:#c5d8c8;margin-top:5px">Dvere: pripravené</div>
   </section>
+  <button id="panel-toggle" type="button" hidden aria-controls="panel" aria-expanded="false">Zobraziť ovládanie</button>
   <div id="hint">WASD/šípky: pohyb · schodisko: plynulý prechod poschodí · dvere: tlačidlo · 1 prst: kamera · 2 prsty: pinch</div>
   <script type="module" src="./src/archipelago/lab.js"></script>
 </body>

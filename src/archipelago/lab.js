@@ -16,6 +16,9 @@ const debugButton = document.querySelector("#debug-toggle");
 const followButton = document.querySelector("#follow-toggle");
 const copyReportButton=document.querySelector("#copy-report");
 const copyStatus=document.querySelector("#copy-status");
+const panel=document.querySelector("#panel");
+const panelHideButton=document.querySelector("#panel-hide");
+const panelToggleButton=document.querySelector("#panel-toggle");
 const renderer = new Canvas2DRenderer(canvas);
 renderer.setSpriteCache(new SpriteCache());
 const scene = createEngineLabScene();
@@ -532,6 +535,8 @@ function activateStressTest(staticCount, dynamicCount, button) {
 document.querySelector("#stress-500").addEventListener("click", event => activateStressTest(300, 200, event.currentTarget));
 document.querySelector("#stress-2000").addEventListener("click", event => activateStressTest(1200, 800, event.currentTarget));
 copyReportButton.addEventListener("click",copyDiagnostics);
+panelHideButton.addEventListener("click",()=>{panel.hidden=true;panelToggleButton.hidden=false;panelToggleButton.setAttribute("aria-expanded","false")});
+panelToggleButton.addEventListener("click",()=>{panel.hidden=false;panelToggleButton.hidden=true;panelToggleButton.setAttribute("aria-expanded","true")});
 scene.buildingVisible=true;
 const buildingButton=document.querySelector("#building-toggle");
 buildingButton.addEventListener("click",()=>{scene.buildingVisible=!scene.buildingVisible;buildingButton.setAttribute("aria-pressed",String(scene.buildingVisible));buildingButton.textContent=scene.buildingVisible?"Veľká budova: ON":"Veľká budova: OFF";requestDraw()});
