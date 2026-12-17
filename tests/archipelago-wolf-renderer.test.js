@@ -215,3 +215,74 @@ test("wolf and deer are scaled below the default tree sprite size",()=>{
   assert.ok(wolfScale<1&&deerScale<1,"both animals are smaller than before");
   assert.ok(deerScale>wolfScale,"deer remains slightly larger than the wolf");
 });
+
+
+test("deer uses distinct walk, trot and rotary gallop leg cycles",()=>{
+  const render=(state,speed,time)=>{
+    const calls=[];
+    const context=new Proxy({},{
+      get(target,key){
+        if(key in target)return target[key];
+        if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
+        return (...args)=>calls.push({name:key,args});
+      },
+      set(target,key,value){target[key]=value;return true;}
+    });
+    DeerRig.draw(context,0,0,{state,speed,time,angle:0});
+    return calls;
+  };
+  const legAngles=calls=>calls.filter(call=>call.name==="rotate").map(call=>call.args[0]).slice(0,6);
+  const walk=legAngles(render("PATROL",.7,.21));
+  const trot=legAngles(render("PATROL",1.45,.21));
+  const gallop=legAngles(render("BOUND",2.8,.21));
+  assert.notDeepEqual(walk,trot,"trot uses a quicker diagonal rhythm than walking");
+  assert.notDeepEqual(trot,gallop,"fleeing switches to a staggered rotary gallop");
+});
+
+test("deer bound gait visibly suspends the body and tightens its ground shadow",()=>{
+  const render=(time)=>{
+    const calls=[];
+    const context=new Proxy({},{
+      get(target,key){
+        if(key in target)return target[key];
+        if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
+        return (...args)=>calls.push({name:key,args});
+      },
+      set(target,key,value){target[key]=value;return true;}
+    });
+    DeerRig.draw(context,0,0,{state:"BOUND",speed:2.8,time,angle:0});
+    return calls;
+  };
+  const grounded=render(0);
+  const airborne=render(.18);
+  const groundedBody=grounded.filter(call=>call.name==="translate")[1].args[1];
+  const airborneBody=airborne.filter(call=>call.name==="translate")[1].args[1];
+  assert.ok(airborneBody<groundedBody,"gallop periodically lifts the deer above the ground");
+  const groundShadow=grounded.find(call=>call.name==="ellipse").args;
+  const airShadow=airborne.find(call=>call.name==="ellipse").args;
+  assert.ok(airShadow[1]<groundShadow[1],"the contact shadow narrows during suspension");
+});
+
+test("deer jump state animates takeoff, airborne tuck and landing",()=>{
+  const render=time=>{
+    const calls=[];
+    const context=new Proxy({},{
+      get(target,key){
+        if(key in target)return target[key];
+        if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
+        return (...args)=>calls.push({name:key,args});
+      },
+      set(target,key,value){target[key]=value;return true;}
+    });
+    DeerRig.draw(context,0,0,{state:"JUMP",speed:0,time,angle:0});
+    return calls;
+  };
+  const takeoff=render(.12), flight=render(.48), landing=render(.91);
+  const bodyY=calls=>calls.filter(call=>call.name==="translate")[1].args[1];
+  assert.ok(bodyY(flight)<bodyY(takeoff),"flight lifts the torso");
+  assert.notDeepEqual(
+    flight.filter(call=>call.name==="rotate").map(call=>call.args[0]),
+    landing.filter(call=>call.name==="rotate").map(call=>call.args[0]),
+    "legs tuck in flight and extend for landing"
+  );
+});
