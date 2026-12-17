@@ -265,8 +265,12 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     a.sortDepth - b.sortDepth || a.pivotWorldX - b.pivotWorldX || a.pivotWorldY - b.pivotWorldY
   );
   for (const entity of renderables) {
-    entity.x = entity.pivotWorldX;
-    entity.y = entity.pivotWorldY;
+    // Building entities keep edge-centered collision coordinates in x/y;
+    // their renderer uses the independent tile-center pivotWorldX/pivotWorldY.
+    if (!entity.modelPiece) {
+      entity.x = entity.pivotWorldX;
+      entity.y = entity.pivotWorldY;
+    }
     if (entity.solid) {
       staticEntities.push(entity);
       spatialGrid.insert(entity);

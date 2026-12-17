@@ -49,7 +49,7 @@ export function getTerrainCullVerticalBoundsInto(out,baseY,tileHeight,elevationS
   out.centerY=baseY+(bottom-top)/2;out.halfHeight=(top+bottom)/2;return out
 }
 
-import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
+
 
 const MATERIALS = Object.freeze({water:"#164b64",shallow:"#37aeb0",wetSand:"#9e946f",sand:"#d0b77f",grass:"#5b8955",forest:"#356b45",rock:"#777d7a"});
 
