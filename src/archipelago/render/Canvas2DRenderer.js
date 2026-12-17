@@ -386,18 +386,4 @@ export class Canvas2DRenderer {
     ctx.fillRect(x - 4 * size, y - 7 * size, 8 * size, 11 * size);
     this.lastDrawCount += 1;
   }
-  drawPlayerSilhouette(x,y){
-    const c=this.context,n=this.zoom;
-    c.save();c.lineJoin="round";c.lineCap="round";
-    // Cool outline keeps the survivor readable without changing building opacity.
-    c.strokeStyle="rgba(151,224,246,.96)";c.lineWidth=Math.max(3*n,2);
-    c.shadowColor="rgba(104,205,238,.72)";c.shadowBlur=5*n;
-    c.beginPath();c.arc(x,y-11*n,6.2*n,0,Math.PI*2);c.stroke();
-    c.beginPath();c.roundRect(x-5.3*n,y-7.5*n,10.6*n,13*n,2*n);c.stroke();
-    c.shadowBlur=0;c.fillStyle="rgba(197,218,224,.92)";
-    c.beginPath();c.arc(x,y-11*n,4.7*n,0,Math.PI*2);c.fill();
-    c.fillStyle="rgba(118,169,185,.92)";
-    c.beginPath();c.roundRect(x-3.8*n,y-7*n,7.6*n,10.5*n,1.5*n);c.fill();
-    c.restore();this.lastDrawCount++;
-  }
 }
