@@ -69,6 +69,47 @@ test("stair trigger rejects the cutout edge until the player enters the ramp foo
  assert.equal(inside.onStairs,true);
 });
 
+test("entering a stair locks the player to its ramp and permits climbing to the next floor",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
+ const p={x:g.x+g.length+.1,y:g.y,floorLevel:0,wz:0,collisionRadius:.22,onStairs:false,stairProgress:0};
+ assert.equal(getStairProgress(stair,p.x,p.y),0,"The lower landing entry margin must catch a normal movement step.");
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,true);
+ assert.ok(Math.abs(p.x-(g.x+g.length))<1e-8,"The player is attached to the lower ramp endpoint.");
+ p.x=g.x+g.length*.5;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.stairProgress,.5);
+ assert.equal(p.floorLevel,0,"Floor ownership stays on the lower floor during ascent.");
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*.5);
+ p.y+=.8;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,true,"Sideways input cannot detach the player from the stair.");
+ assert.ok(Math.abs(p.y-(g.y+(g.width/2-p.collisionRadius)))<1e-8,"The player is clamped inside the stair's safe width.");
+ p.x=g.x;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,1,"The player reaches the upper floor at the top endpoint.");
+ assert.equal(p.wz,FLOOR_HEIGHT_PX);
+ assert.equal(p.onStairs,false,"The ramp lock releases only after reaching the landing.");
+});
+
+test("the upper staircase can also be climbed and holds the player inside its ramp",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.floorLevel===1),g=stair.stairGeometry;
+ const p={x:g.x,y:g.y-g.length-.1,floorLevel:1,wz:FLOOR_HEIGHT_PX,collisionRadius:.22,onStairs:false,stairProgress:0};
+ assert.equal(getStairProgress(stair,p.x,p.y),0);
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,true);
+ p.y=g.y-g.length*.5;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.stairProgress,.5);
+ assert.equal(p.floorLevel,1);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
+ p.y=g.y;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,2);
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*2);
+ assert.equal(p.onStairs,false);
+});
+
 test("stairs keep the player's floor ownership until the far endpoint",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
  const p={x:stair.gx+.5+stair.length*.75,y:stair.gy+.5,floorLevel:0,wz:0};
