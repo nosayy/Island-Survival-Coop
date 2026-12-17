@@ -91,3 +91,18 @@ test("villa furniture uses distinct isometric silhouettes and material faces",()
   }
   assert.equal(renderer.lastDrawCount,1);
 });
+
+test("villa roof renders as a layered isometric slab with restrained membrane seams",()=>{
+  const calls=[],fillStyles=[];
+  const context=new Proxy({globalAlpha:1},{
+    get(target,key){if(key in target)return target[key];return (...args)=>calls.push({name:String(key),args});},
+    set(target,key,value){if(key==="fillStyle")fillStyles.push(value);target[key]=value;return true;}
+  });
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  renderer.drawRoomRoof(100,80);
+  assert.ok(calls.filter(call=>call.name==="fill").length>=3,"Roof must expose separate slab faces.");
+  assert.ok(calls.filter(call=>call.name==="stroke").length>=4,"Roof surface must include restrained membrane seams.");
+  assert.ok(calls.some(call=>call.name==="clip"),"Roof seams must stay clipped to the unchanged diamond footprint.");
+  assert.ok(fillStyles.includes("#777064"),"Roof top must use the weathered mineral surface material.");
+  assert.equal(renderer.lastDrawCount,1,"A roof tile remains one render item.");
+});
