@@ -48,9 +48,15 @@ try {
   const doorClosed=await diagnostics();
   assert(doorClosed.building.doorsOpen===0,"Nearby door did not close.");
 
-  await page.keyboard.down("ArrowRight");
-  await page.waitForTimeout(760);
-  await page.keyboard.up("ArrowRight");
+  const stick=await page.locator("#move-stick").boundingBox();
+  if(!stick) throw new Error("Movement stick is missing from Engine Lab.");
+  const stickRadius=stick.width*.34;
+  // Screen vector (2:1) maps to world +X only, matching the lower E-facing stair.
+  await page.mouse.move(stick.x+stick.width/2+stickRadius*.894427,
+    stick.y+stick.height/2+stickRadius*.447214);
+  await page.mouse.down();
+  await page.waitForTimeout(465);
+  await page.mouse.up();
   await waitForFade();
   const first=await diagnostics();
   assert(first.player.playerFloorLevel===1,"Player did not traverse the lower staircase to floor 1.");

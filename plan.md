@@ -1011,3 +1011,4 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [~] CI jednotkové a Playwright overenie čaká na výsledok nového commitu; fyzické Android vizuálne/FPS overenie zostáva otvorené.
 - [ ] Potvrdiť stabilných 60 FPS na konkrétnom Androide; CI ani desktopový browser to nenahrádzajú.
 - [x] Engine Lab: strengthen X-ray regression checks so cutaway geometry must exist and belong only to camera-facing boundaries in the active room.
+- [x] Engine Lab screenshot regression: drive the lower staircase with a calibrated isometric joystick vector and stop before overshooting the stair endpoint.
