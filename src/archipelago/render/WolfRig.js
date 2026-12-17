@@ -56,13 +56,19 @@ export function drawWolfRig(ctx,x,y,agent,zoom=1,tileWidth=48,tileHeight=24){
   // Eight hand-tuned view profiles: front/rear and diagonal views are broader
   // and shorter than the two side silhouettes, with a small per-angle correction.
   const viewProfiles=[
-    {length:.91,width:1.09,head:.94},{length:1.02,width:.96,head:1.02},
-    {length:1.12,width:.86,head:1.08},{length:1.02,width:.96,head:1.02},
-    {length:.91,width:1.09,head:.94},{length:1.02,width:.96,head:1.02},
-    {length:1.12,width:.86,head:1.08},{length:1.02,width:.96,head:1.02}
+    {length:.91,width:1.09,headLength:.82,headWidth:1.12},
+    {length:1.02,width:.96,headLength:.94,headWidth:1.04},
+    {length:1.12,width:.86,headLength:1.08,headWidth:.88},
+    {length:1.02,width:.96,headLength:1.02,headWidth:1.06},
+    {length:.91,width:1.09,headLength:.84,headWidth:1.16},
+    {length:1.02,width:.96,headLength:1.04,headWidth:1.02},
+    {length:1.12,width:.86,headLength:1.12,headWidth:.9},
+    {length:1.02,width:.96,headLength:.96,headWidth:1.08}
   ];
   const view=viewProfiles[facingIndex];
   const axis={x:ax*view.length,y:ay*view.length},side={x:-ay*view.width,y:ax*view.width};
+  const headAxis={x:axis.x*view.headLength,y:axis.y*view.headLength};
+  const headSide={x:side.x*view.headWidth,y:side.y*view.headWidth};
   const n=zoom,phase=Number.isFinite(agent.animationTime)?agent.animationTime:0;
   const speed=Math.hypot(agent.velocityX??0,agent.velocityY??0);
   const moving=speed>.035&&!["idle","wait"].includes(agent.state);
@@ -126,33 +132,33 @@ export function drawWolfRig(ctx,x,y,agent,zoom=1,tileWidth=48,tileHeight=24){
   ],"#5a6058",null);
 
   // Head, cheek ruff and tapered muzzle are built as separate masses.
-  pathShape(ctx,axis,side,x,y-bob*n,n,[
+  pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",17,-5],["Q",21,-12,28,-10],["Q",34,-8,34,-2],
     ["Q",32,5,25,6],["Q",18,4,16,0],["Z"]
   ],"#858477","#343a34",.95);
-  pathShape(ctx,axis,side,x,y-bob*n,n,[
+  pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",23,-3],["Q",30,-6,39,-2],["Q",42,0,38,3],
     ["Q",31,5,24,2],["Z"]
   ],"#c0b49a","#454941",.8);
-  pathShape(ctx,axis,side,x,y-bob*n,n,[
+  pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",37,-1],["Q",41,-2,42,1],["Q",41,4,38,3],["Z"]
   ],"#242824",null);
   // Two ears are offset across the skull; the far ear is deliberately smaller.
-  pathShape(ctx,axis,side,x,y-bob*n,n,[
+  pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",20,-7],["Q",17,-15,21,-18],["Q",27,-16,27,-8],["Z"]
   ],"#555b54","#303630",.8);
-  pathShape(ctx,axis,side,x,y-bob*n,n,[
+  pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",27,3],["Q",28,-4,33,-5],["Q",36,-1,33,5],["Z"]
   ],"#555b54","#303630",.75);
-  pathShape(ctx,axis,side,x,y-bob*n,n,[
+  pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",21,-14],["L",23,-9],["Z"],["M",30,-2],["L",32,2],["Z"]
   ],null,"#bd9180",.85);
 
   // Eye and muzzle markings stay on the camera-facing cheek.
-  const eye=makePoint(axis,side,29,nearSign*3.2,n,x,y-bob*n);
+  const eye=makePoint(headAxis,headSide,29,nearSign*3.2,n,x,y-bob*n);
   ctx.fillStyle="#d49a4b";ctx.beginPath();ctx.ellipse(eye[0],eye[1],1.05*n,.82*n,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#191d19";ctx.beginPath();ctx.arc(eye[0]+axis.x*.25*n,eye[1]+axis.y*.25*n,.42*n,0,Math.PI*2);ctx.fill();
-  pathShape(ctx,axis,side,x,y-bob*n,n,[
+  pathShape(ctx,headAxis,headSide,x,y-bob*n,n,[
     ["M",26,4],["Q",32,6,38,4]
   ],null,"rgba(80,67,54,.75)",.7);
 
