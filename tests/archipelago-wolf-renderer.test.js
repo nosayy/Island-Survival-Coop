@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Canvas2DRenderer } from "../src/archipelago/render/Canvas2DRenderer.js";
 import { WolfRig } from "../src/archipelago/render/WolfRig.js";
+import { DeerRig } from "../src/archipelago/render/DeerRig.js";
 
 function createRendererWithTrace(){
   const calls=[];
@@ -71,13 +72,50 @@ test("chase posture is passed into the supplied wolf rig",()=>{
   );
 });
 
-test("deer keeps its existing renderer and does not invoke WolfRig",()=>{
+test("user supplied DeerRig is used by the game renderer",()=>{
+  assert.equal(typeof DeerRig.draw,"function");
   const {renderer,calls}=createRendererWithTrace();
-  renderer.drawAiAgent(40,30,{type:"deer",species:"deer",animalProfile:"shy",state:"patrol",facingIndex:4});
+  renderer.drawAiAgent(40,30,{
+    type:"deer",species:"deer",animalProfile:"shy",state:"patrol",
+    facingIndex:4,animationTime:1.2,velocityX:0,velocityY:0
+  });
   assert.equal(renderer.lastDrawCount,1);
-  assert.ok(calls.some(call=>call.name==="arc"));
-  assert.equal(calls.some(call=>call.name==="createRadialGradient"),false);
-  assert.equal(calls.some(call=>call.name==="drawImage"),false);
+  assert.ok(calls.some(call=>call.name==="createRadialGradient"),"deer casts its own soft grounded shadow");
+  assert.ok(calls.filter(call=>call.name==="createLinearGradient").length>=3,
+    "torso, neck and head use the supplied material gradients");
+  assert.ok(calls.some(call=>call.name==="quadraticCurveTo"),"deer anatomy is drawn as articulated vector shapes");
+  assert.equal(calls.some(call=>call.name==="drawImage"),false,"deer rig is rendered procedurally");
+});
+
+test("deer walk and flee states animate the legs and head",()=>{
+  const render=(state,speed,time)=>{
+    const {renderer,calls}=createRendererWithTrace();
+    renderer.drawAiAgent(40,30,{
+      type:"deer",species:"deer",animalProfile:"shy",state,
+      facingIndex:2,animationTime:time,velocityX:speed,velocityY:0
+    });
+    return calls.filter(call=>call.name==="rotate").map(call=>call.args[0]);
+  };
+  const walk=render("patrol",1.1,.42);
+  const flee=render("flee",2.8,.72);
+  assert.notDeepEqual(walk,flee,"fleeing posture and faster gait must differ from walking");
+});
+
+test("deer coat options control antlers and pale coat palette",()=>{
+  const render=coat=>{
+    const {renderer,calls}=createRendererWithTrace();
+    renderer.drawAiAgent(40,30,{
+      type:"deer",species:"deer",animalProfile:"shy",state:"patrol",
+      facingIndex:4,animationTime:0,coat
+    });
+    return calls;
+  };
+  const stag=render("stag");
+  const doe=render("doe");
+  const white=render("white");
+  assert.ok(stag.filter(call=>call.name==="lineTo").length>doe.filter(call=>call.name==="lineTo").length,
+    "stag antlers are present while the doe has none");
+  assert.ok(white.some(call=>call.name==="createLinearGradient"));
 });
 
 
