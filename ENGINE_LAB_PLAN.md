@@ -520,3 +520,10 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - Engine Lab inspector now exposes route found/blocked, path node count/index, distance to target and stuck timer.
 - Added regression coverage for occupied print tiles and physical movement across sequential prints.
 - CI and Android verification pending.
+
+
+## 30. Short-lived animal footprints
+- Default footprint lifetime is 18 seconds (within the requested 15–20 second window); fading starts after 45% of that lifetime and marks are removed at expiry.
+- The same lifetime governs visible prints and scent-track availability, so wolves cannot follow stale trails across the whole map.
+- Added regression coverage for the default lifetime, visible fading, and complete cleanup after expiry.
+- Automated CI and Android verification pending.
