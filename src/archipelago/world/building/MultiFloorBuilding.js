@@ -46,7 +46,7 @@ function addWall(building, gx, gy, floorLevel, orientation, extra={}) {
 }
 function addWindow(building,gx,gy,floorLevel,orientation) {
   const piece=addPiece(building,"window",gx,gy,floorLevel,orientation,{windowed:true,collision:true});
-  building.windows.push(piece);addEdge(building,gx,gy,orientation);return piece;
+  building.windows.push(piece);addEdge(building,gx,gy,floorLevel,orientation);return piece;
 }
 function addDoor(building,gx,gy,floorLevel,orientation,extra={}) {
   const [dx,dy]=DELTAS[orientation];
@@ -64,7 +64,7 @@ function addDoor(building,gx,gy,floorLevel,orientation,extra={}) {
   }
   const piece=addPiece(building,"door",gx,gy,floorLevel,orientation,{isOpen:false, ...extra});
   building.doors.push(piece);
-  addEdge(building,gx,gy,orientation);
+  addEdge(building,gx,gy,floorLevel,orientation);
   return piece;
 }
 function addFloorTile(building,gx,gy,floorLevel,extra={}) {
@@ -253,8 +253,8 @@ export function toggleBuildingDoor(building,doorId,isOpen) {
   const door=building.doors.find(item=>item.id===doorId || item.label===doorId);
   if(!door) return false;
   door.isOpen=Boolean(isOpen);
-  if(door.isOpen) removeEdge(building,door.gx,door.gy,door.orientation);
-  else addEdge(building,door.gx,door.gy,door.orientation);
+  if(door.isOpen) removeEdge(building,door.gx,door.gy,door.floorLevel,door.orientation);
+  else addEdge(building,door.gx,door.gy,door.floorLevel,door.orientation);
   rebuildRooms(building);
   return true;
 }
