@@ -221,7 +221,7 @@ export function createThreeStoreyVilla({x=0,y=0,size=8,terrainElevation=0}={}) {
   addDoor(building,x+3,y+3,1,"E",{label:"bedroom-east"});
   addDoor(building,x+3,y+5,1,"E",{label:"bedroom-west"});
   addStair(building,{gx:x+6,gy:y+6,floorLevel:1,toFloor:2,direction:"N",length:2,id:"first-to-roof"});
-  for(const [type,gx,gy] of [["bed",x+1,y+2],["wardrobe",x+2,y+2],["bed",x+5,y+2],["table",x+6,y+4]]) {
+  for(const [type,gx,gy] of [["bed",x+1,y+2],["wardrobe",x+2,y+2],["bed",x+5,y+2],["table",x+5,y+4]]) {
     const piece=addPiece(building,"furniture",gx,gy,1,"N",{furniture:type,collision:true}); building.furniture.push(piece);
   }
   building.lights.push(addPiece(building,"light",x+5,y+2,1,"N",{radius:3,intensity:0.6}));

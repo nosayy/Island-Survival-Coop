@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FLOOR_HEIGHT_PX } from "../src/archipelago/math/isometric.js";
+import { createEngineLabScene } from "../src/archipelago/scene/createEngineLabScene.js";
 import {
   createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,
   updatePlayerVerticalTraversal,toggleBuildingDoor,canOccupyBuildingCell,
@@ -154,6 +155,34 @@ test("the upper staircase can also be climbed and holds the player inside its ra
  assert.equal(p.stairLandingFloor,2,"The roof stairwell opening is a valid safe landing.");
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.onStairs,false,"The roof landing must not pull the player back into the ramp while stationary.");
+});
+
+test("physical movement can climb and descend both staircases without furniture blocking the upper entry",()=>{
+ const scene=createEngineLabScene(),p=scene.player,b=scene.building,obstacles=[];
+ const moveUntilFloor=(inputX,inputY,targetFloor)=>{
+  for(let i=0;i<240&&p.floorLevel!==targetFloor;i++){
+   p.update(inputX,inputY,1/60,scene.island,scene.spatialGrid,obstacles);
+   updatePlayerVerticalTraversal(p,b);
+  }
+  assert.equal(p.floorLevel,targetFloor,"The player must reach floor "+targetFloor+" through normal collision-aware movement.");
+  assert.equal(p.onStairs,false,"The player must be released safely at the destination landing.");
+ };
+ const resetAt=(stair,floor,x,y)=>{
+  p.x=x;p.y=y;p.floorLevel=floor;p.wz=floor*FLOOR_HEIGHT_PX;
+  p.velocityX=0;p.velocityY=0;p.onStairs=false;p.stairId=null;
+  p.stairStartFloor=null;p.stairProgress=0;p.stairLandingId=null;
+  p.stairLandingFloor=null;p.stairLandingProgress=null;
+  updatePlayerVerticalTraversal(p,b);
+ };
+ const lower=b.stairs.find(stair=>stair.floorLevel===0),g=lower.stairGeometry;
+ resetAt(lower,0,g.x+g.length+.1,g.y);
+ moveUntilFloor(-1,0,1);
+ moveUntilFloor(1,0,0);
+
+ const upper=b.stairs.find(stair=>stair.floorLevel===1),u=upper.stairGeometry;
+ resetAt(upper,1,u.x,u.y-u.length-.1);
+ moveUntilFloor(0,1,2);
+ moveUntilFloor(0,-1,1);
 });
 
 test("stairs keep the player's floor ownership until the far endpoint",()=>{
