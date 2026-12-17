@@ -98,12 +98,6 @@ function boundaryForEdge(building,gx,gy,floorLevel,direction) {
   return null;
 }
 
-const CARDINALS = Object.freeze([
-  {direction:"E",dx:1,dy:0},
-  {direction:"S",dx:0,dy:1},
-  {direction:"W",dx:-1,dy:0},
-  {direction:"N",dx:0,dy:-1}
-]);
 export function hasBuildingLineOfSight(building,floorLevel,fromX,fromY,toX,toY,{ignoreBoundaryId=null}={}) {
   validateLevel(floorLevel);
   if(![fromX,fromY,toX,toY].every(Number.isFinite)) throw new TypeError("Line-of-sight coordinates must be finite");
