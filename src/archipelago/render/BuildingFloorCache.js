@@ -85,7 +85,7 @@ export class BuildingFloorCache {
       const x=this.origin.x-this.marginX*camera.zoom;
       const y=this.origin.y-this.marginY*camera.zoom-entry.floorLevel*FLOOR_HEIGHT_PX*camera.zoom;
       const drawLayer=(surface,getAlpha)=>{
-        const visibleAlpha=tile=>tile.visibleByLOS===false?0:getAlpha(tile);
+        const visibleAlpha=getAlpha;
         const firstAlpha=visibleAlpha(tiles[0]);
         if(tiles.every(tile=>Math.abs(visibleAlpha(tile)-firstAlpha)<1e-4)) {
           if(firstAlpha>.005) {

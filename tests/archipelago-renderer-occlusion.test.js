@@ -6,7 +6,7 @@ import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints 
 import { BuildingFloorCache } from "../src/archipelago/render/BuildingFloorCache.js";
 
 
-test("building floor cache clips tiles that are outside the current line of sight",()=>{
+test("building floor cache ignores disabled line-of-sight flags",()=>{
   const building=createThreeStoreyVilla({x:10,y:10});
   const tiles=building.floors.filter(tile=>tile.floorLevel===0);
   for(const tile of tiles)tile.visibleByLOS=false;
@@ -18,7 +18,7 @@ test("building floor cache clips tiles that are outside the current line of sigh
   const context={save(){},restore(){},drawImage(){drawCalls++;},beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){}};
   const camera={zoom:1,worldToScreenInto(out,x,y){out.x=x*48;out.y=y*24;return out;}};
   cache.draw(context,camera,0);
-  assert.equal(drawCalls,1,"Only the one visible floor tile should be copied from the cached room surface.");
+  assert.equal(drawCalls,1,"The complete cached floor surface must render regardless of stale LOS flags.");
 });
 
 test("corner posts are visible outside but hidden from interior views",()=>{

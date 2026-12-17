@@ -307,15 +307,17 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 **Doladenie intenzity masky:** po spätnej väzbe z mobilného testu bola nepriehľadná čierna maska znížená z alpha 0,58 na 0,18. Viditeľnostné pravidlá ostávajú nezmenené; upravuje sa iba intenzita stmavenia.
 
 
-## 12. Odstránenie globálnej LOS tmavej masky (2026-12-17)
+## 12. Vypnutie smerového zorného poľa (2026-12-17)
 
-**Stav: implementované; automatické overenie čaká na CI, Android vizuálne potvrdenie čaká na používateľa.**
+**Stav: implementované v kóde; automatické overenie čaká na CI. Android vizuálne potvrdenie čaká na používateľa.**
 
-- [x] Globálne stmavovanie sveta podľa buniek mimo zorného poľa je odstránené z render passu Engine Labu.
-- [x] Metóda `Canvas2DRenderer.drawWorldVisibilityMask` bola odstránená; renderer už nemá API na vykreslenie tejto globálnej masky.
-- [x] `updateWorldLineOfSight` zostáva aktívne a naďalej nastavuje `visibleByLOS` pre podlahové dlaždice a diely budovy. `BuildingFloorCache` ich stále filtruje; X-ray stien, cutaway a pravidlá miestností sa nemenia.
-- [x] Test zachováva kontrakt, že renderer globálnu masku neposkytuje; existujúce testy na filtrovanie podlahy podľa LOS a X-ray ostávajú v sade.
-- [ ] Používateľ vizuálne overí na Androide: celý exteriér bez tmavého závoja, správne náhľady do budovy, X-ray iba na zakrývajúcich stenách a bez zmeny schodov/pohybu.
-- [ ] Deň/noc ostáva samostatným osvetľovacím systémom hlavnej hry; táto zmena nevytvára ani nemení herný čas.
+- [x] Globálna tmavá LOS maska je odstránená z render passu (predchádzajúca etapa).
+- [x] Smerový výpočet `updateWorldLineOfSight` už Engine Lab počas simulácie nespúšťa.
+- [x] Renderer už neskrýva stavebné diely podľa zastaraného `visibleByLOS` príznaku.
+- [x] `BuildingFloorCache` ignoruje LOS príznaky a vždy vykreslí kompletný povrch podlahy; zachováva samostatné X-ray alpha/darken hodnoty.
+- [x] Zachované: `updateBuildingXRay`, cutaway, skrývanie vyšších poschodí podľa polohy hráča, miestnosti, dvere, kolízie a schodiskový traversal.
+- [x] Testy kontrolujú, že staré LOS príznaky už nefiltrujú podlahu; čisté LOS helpery ostávajú mimo runtime cesty pre prípad budúceho prepracovania.
+- [ ] Android vizuálne potvrdenie: bez preblikávania pri pohybe a otáčaní; stabilné X-ray, miestnosti a podlažia.
 
-**Rozsah:** iba globálny render overlay. Výpočet LOS pre interiéry budov sa zámerne nemení.
+**Rozsah:** vypnuté je smerové zorné pole a jeho vplyv na renderovanie. Neodstraňuje sa topológia miestností, priehľadnosť stien ani X-ray.
+
