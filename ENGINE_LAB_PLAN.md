@@ -504,7 +504,8 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 
 
 ## 28. Continuous wolf footprint tracking
-- Fixed repeated selection of the same deer print: once the wolf reaches the next print, the scent query advances to the following footfall.
+- Fixed repeated selection of the same deer print: once the wolf reaches the next print (within the 0.32-tile arrival radius), the scent query advances to the following footfall.
+- Fixed a reaction-timer reset that could repeatedly restart while the same deer remained detectable; the wolf now completes its reaction and stays in the tracking behavior.
 - Tracking now routes to the actual footprint position; investigation still approaches a nearby target tile.
 - The active footprint ID invalidates stale paths when the next mark is selected.
 - Added regression tests for sequential footprint advancement and direct navigation.
