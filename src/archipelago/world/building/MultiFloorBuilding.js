@@ -345,7 +345,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
         if(piece.type==="floor"&&activeRoomId!==null&&piece.roomId!==activeRoomId) targetDarken=.86;
         else if(!isBoundary&&piece.type!=="roof"&&activeRoomId!==null&&
           piece.roomId!==null&&piece.roomId!==activeRoomId) targetAlpha=.76;
-        else if(isBoundary&&activeRoomId!==null&&!belongsToActiveRoom) targetAlpha=.88;
+        else if(isBoundary&&activeRoomId!==null&&!belongsToActiveRoom&&!(piece.floorLevel===2&&piece.type==="railing")) targetAlpha=.88;
         const isCameraFacing=piece.orientation==="S"||piece.orientation==="E";
         const isExteriorFront=piece.floorLevel<2&&(
           (piece.orientation==="S"&&piece.gy===bounds?.maxY-1)||
