@@ -576,6 +576,20 @@ function draw(timestamp) {
     if(scene.isInsideBuilding&&renderFloor>activeVisualFloor) continue;
     // 1. Complete floor surface for this level.
     renderer.lastDrawCount+=scene.buildingFloorCache.draw(renderer.context,camera,renderFloor);
+    // Animal tracks are ground decals: draw them after terrain/floor and before entities.
+    // This keeps prints visible while allowing trees, rocks and animals to overlap them naturally.
+    if (!scene.isInsideBuilding || renderFloor === activeVisualFloor) {
+      for (const mark of scene.trailSystem?.tracks ?? []) {
+        if ((mark.floorLevel ?? 0) !== renderFloor) continue;
+        const alpha = scene.trailSystem.getAlpha(mark);
+        if (alpha <= 0.025) continue;
+        const elevation = getElevationAtWorld(mark.x, mark.y);
+        const point = camera.worldToScreenInto(screenPoint, mark.x, mark.y, elevation, renderFloor);
+        const pad = 9 * camera.zoom;
+        if (!intersectsViewportRect(point.x, point.y, pad, pad, width, height)) continue;
+        renderer.drawAnimalTrack(point.x, point.y, mark, alpha);
+      }
+    }
     // 2. Collect all entities on this floor and sort by true isometric edge/pivot depth
     //    (Project Zomboid style: NW walls -> room contents/player -> SE walls).
     floorQueue.length = 0;

@@ -273,7 +273,36 @@ export class Canvas2DRenderer {
   drawGrassTuft(x,y,scale=1){this.drawSprite("grass-tuft",x,y,scale,28,26)}
   drawRoots(x,y,scale=1){this.drawSprite("root",x,y,scale,52,24)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
-  drawAnimalTrack(x,y,mark,alpha=1){const c=this.context,n=this.zoom;c.save();c.globalAlpha*=Math.max(0,Math.min(1,alpha));c.translate(x,y);const angle=((mark.facingIndex??4)%8)*Math.PI/4;c.rotate(angle);c.fillStyle=mark.species==="wolf"?"#403a32":"#6c5940";c.strokeStyle=mark.species==="wolf"?"rgba(20,18,16,.55)":"rgba(38,31,22,.55)";c.lineWidth=Math.max(.55,n*.55);if(mark.species==="deer"){for(const side of [-1,1]){c.save();c.translate(side*2.2*n,0);c.rotate(-.25);c.beginPath();c.ellipse(0,0,1.05*n,2.7*n,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}}else{c.beginPath();c.ellipse(0,1.2*n,2.1*n,2.5*n,0,0,Math.PI*2);c.fill();c.stroke();for(let i=0;i<4;i++){const a=(-.95+i*.63);c.beginPath();c.arc(Math.cos(a)*2.7*n,Math.sin(a)*2.7*n-2*n,.85*n,0,Math.PI*2);c.fill();}}c.restore();this.lastDrawCount++;}
+  drawAnimalTrack(x,y,mark,alpha=1){
+    const c=this.context,n=this.zoom*1.75;
+    c.save();
+    c.globalAlpha*=Math.max(0,Math.min(1,alpha));
+    c.translate(x,y);
+    const angle=((mark.facingIndex??4)%8)*Math.PI/4;
+    c.rotate(angle);
+    const wolf=mark.species==="wolf";
+    c.fillStyle=wolf?"rgba(42,38,33,.88)":"rgba(91,67,40,.88)";
+    c.strokeStyle=wolf?"rgba(224,211,188,.9)":"rgba(238,207,157,.95)";
+    c.lineWidth=Math.max(.9,n*.55);
+    if(!wolf){
+      // Split cloven hoof: two clearly separated pointed impressions.
+      for(const side of [-1,1]){
+        c.save();c.translate(side*2.1*n,0);c.rotate(-.25);
+        c.beginPath();c.ellipse(0,0,1.15*n,2.8*n,0,0,Math.PI*2);c.fill();c.stroke();
+        c.restore();
+      }
+    }else{
+      // Wolf paw: central pad plus four toe pads.
+      c.beginPath();c.ellipse(0,1.1*n,2.45*n,2.9*n,0,0,Math.PI*2);c.fill();c.stroke();
+      for(let i=0;i<4;i++){
+        const a=-1.05+i*.7;
+        c.beginPath();c.arc(Math.cos(a)*3.05*n,Math.sin(a)*3.05*n-2.15*n,1.05*n,0,Math.PI*2);
+        c.fill();c.stroke();
+      }
+    }
+    c.restore();
+    this.lastDrawCount++;
+  }
   drawAiAgent(x,y,agent){const c=this.context,n=this.zoom,animal=Boolean(agent.animalProfile);c.save();c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.ellipse(x,y+2*n,9*n,4.5*n,0,0,Math.PI*2);c.fill();const color=agent.state==="chase"?"#e05656":agent.state==="flee"?"#e8c66a":agent.animalProfile==="threat"?"#b85c4a":agent.animalProfile==="shy"?"#79a96b":agent.state==="patrol"?"#4ea8de":"#a8dadc";c.fillStyle=color;c.beginPath();c.arc(x,y-9*n,7*n,0,Math.PI*2);c.fill();c.strokeStyle="#1d3557";c.lineWidth=1.4*n;c.stroke();c.fillStyle="#fff";c.font="bold "+(10*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";const label=agent.state==="chase"?"!":agent.state==="flee"?"↗":animal?(agent.animalProfile==="threat"?"V":"J"):agent.type==="guard"?"G":"AI";c.fillText(label,x,y-9*n);c.restore();this.lastDrawCount++}
 
   drawShoreline(x,y,material,time=0){const c=this.context,n=this.zoom,p=(time*.8+x*.013+y*.017)%1;c.save();c.strokeStyle=material==="shallow"?"rgba(226,255,247,"+(.2+(1-p)*.35)+")":"rgba(244,231,190,.25)";c.lineWidth=Math.max(.6,n*.8);c.beginPath();c.ellipse(x,y+3*n,(8+p*8)*n,(2+p*2)*n,0,0,Math.PI*2);c.stroke();c.restore();this.lastDrawCount++}

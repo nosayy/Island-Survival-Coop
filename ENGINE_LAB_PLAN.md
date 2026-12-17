@@ -438,3 +438,11 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Znížená hustota stromov, borovíc, kríkov, kameňov a balvanov v Engine Lab testovacom svete. Kolízie a priechodnosť terénu sa nemenia; upravuje sa iba počet procedurálne generovaných dekorácií/prekážok.
 - [x] Doplnená regresia, ktorá simuluje nedosiahnuteľný cieľ plachého zvieraťa a overuje, že pathfinding sa neopakuje každý frame.
 - [ ] Fyzicky overiť na Androide: nechať hráča stáť a sledovať pohyb zvierat/starnutie stôp; overiť, že jeleň obchádza prekážky a Engine Lab sa pri AI už nezasekáva.
+
+
+## 22. Viditeľné zvieracie stopy v Engine Lab (2026-12-17)
+
+- [x] Opravené chýbajúce napojenie rendereru: predchádzajúci commit kreslil stopu metódou Canvas2DRenderer, ale lab ju nikdy nevolal.
+- [x] Stopy sa kreslia na príslušnej výške terénu po podlahe a pred entitami, aby ich objekty prirodzene prekrývali.
+- [x] Zväčšené a zvýšený kontrast odtlačkov; vlk má labku, jeleň má rozdelené kopýtka.
+- [ ] Fyzicky overiť na Androide, či sú odtlačky dobre čitateľné pri bežnom zoome a či sa prirodzene strácajú pod vegetáciou/objektmi.
