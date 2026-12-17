@@ -356,48 +356,57 @@ function draw(timestamp) {
     visibleTileCount++;
   }
 
-  for(let renderFloor=0;renderFloor<=2;renderFloor++) {
-    renderer.lastDrawCount+=scene.buildingFloorCache.draw(renderer.context,camera,renderFloor);
-    for (const entity of scene.renderables) {
-    if((entity.floorLevel??0)!==renderFloor) continue;
-    if (entity.pivotWorldX < bounds.minX - 1 || entity.pivotWorldX > bounds.maxX + 1 ||
-        entity.pivotWorldY < bounds.minY - 1 || entity.pivotWorldY > bounds.maxY + 1) continue;
-    const screen = camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
+  function drawFloorEntity(entity,renderFloor) {
+    if((entity.floorLevel??0)!==renderFloor) return;
+    if(entity.pivotWorldX<bounds.minX-1||entity.pivotWorldX>bounds.maxX+1||
+      entity.pivotWorldY<bounds.minY-1||entity.pivotWorldY>bounds.maxY+1) return;
+    const screen=camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
     const verticalOffset=entity.type==="player"?scene.player.wz:(entity.floorLevel??0)*FLOOR_HEIGHT_PX;
     screen.y-=verticalOffset*camera.zoom;
     const piece=entity.modelPiece;
-    if(piece&&piece.currentAlpha<=.005) continue;
-    const visualPad = ["tree","palm","rock","bush","fern","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type) ? 58 * (entity.scale ?? 1) * camera.zoom : 20 * camera.zoom;
-    if (!intersectsViewportRect(screen.x, screen.y, visualPad, visualPad, width, height)) continue;
+    if(piece&&piece.currentAlpha<=.005) return;
+    const visualPad=["tree","palm","rock","bush","fern","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)?58*(entity.scale??1)*camera.zoom:20*camera.zoom;
+    if(!intersectsViewportRect(screen.x,screen.y,visualPad,visualPad,width,height)) return;
     if(piece) renderer.context.save();
     if(piece) renderer.context.globalAlpha=piece.currentAlpha*(1-piece.darkenAlpha);
-    if(entity.type==="room-floor")renderer.drawRoomFloor(screen.x,screen.y);
-    else if(entity.type==="room-roof")renderer.drawRoomRoof(screen.x,screen.y);
-    else if(entity.type==="room-wall")renderer.drawRoomWall(screen.x,screen.y,entity.side,1,entity.windowed);
-    else if(entity.type==="room-furniture")renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
-    else if(entity.type==="room-door")renderer.drawRoomDoor(screen.x,screen.y,entity.side,piece?.isOpen??false);
-    else if(entity.type==="room-stairs")renderer.drawRoomStairs(screen.x,screen.y,entity.orientation,piece?.indicatorDirection??"up");
-    else if(entity.type==="room-railing")renderer.drawRoomRailing(screen.x,screen.y,entity.side);
-    else if(entity.type==="room-light")renderer.drawRoomLight(screen.x,screen.y,piece?.radius??3,piece?.intensity??.5);
+    if(entity.type==="room-floor") renderer.drawRoomFloor(screen.x,screen.y);
+    else if(entity.type==="room-roof") renderer.drawRoomRoof(screen.x,screen.y);
+    else if(entity.type==="room-wall") renderer.drawRoomWall(screen.x,screen.y,entity.side,1,entity.windowed);
+    else if(entity.type==="room-furniture") renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
+    else if(entity.type==="room-door") renderer.drawRoomDoor(screen.x,screen.y,entity.side,piece?.isOpen??false);
+    else if(entity.type==="room-stairs") renderer.drawRoomStairs(screen.x,screen.y,entity.orientation,piece?.indicatorDirection??"up");
+    else if(entity.type==="room-railing") renderer.drawRoomRailing(screen.x,screen.y,entity.side);
+    else if(entity.type==="room-light") renderer.drawRoomLight(screen.x,screen.y,piece?.radius??3,piece?.intensity??.5);
     if(piece) renderer.context.restore();
-    else if (entity.type === "tree") renderer.drawTree(screen.x, screen.y, entity.scale);
-    else if (entity.type === "palm") renderer.drawPalm(screen.x, screen.y, entity.scale);
-    else if (entity.type === "bush") renderer.drawBush(screen.x, screen.y, entity.scale);
-    else if (entity.type === "fern") renderer.drawFern(screen.x, screen.y, entity.scale);
-    else if (entity.type === "rock") renderer.drawRock(screen.x, screen.y, entity.scale);
-    else if(entity.type==="pebble")renderer.drawPebble(screen.x,screen.y,entity.scale);
-    else if(entity.type==="shell")renderer.drawShell(screen.x,screen.y,entity.scale);
-    else if(entity.type==="grass-tuft")renderer.drawGrassTuft(screen.x,screen.y,entity.scale);
-    else if(entity.type==="root")renderer.drawRoots(screen.x,screen.y,entity.scale);
-    else if (entity.type === "test-entity") renderer.drawTestEntity(screen.x, screen.y, entity.phase);
-    else if (["shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)) {
+    else if(entity.type==="tree") renderer.drawTree(screen.x,screen.y,entity.scale);
+    else if(entity.type==="palm") renderer.drawPalm(screen.x,screen.y,entity.scale);
+    else if(entity.type==="bush") renderer.drawBush(screen.x,screen.y,entity.scale);
+    else if(entity.type==="fern") renderer.drawFern(screen.x,screen.y,entity.scale);
+    else if(entity.type==="rock") renderer.drawRock(screen.x,screen.y,entity.scale);
+    else if(entity.type==="pebble") renderer.drawPebble(screen.x,screen.y,entity.scale);
+    else if(entity.type==="shell") renderer.drawShell(screen.x,screen.y,entity.scale);
+    else if(entity.type==="grass-tuft") renderer.drawGrassTuft(screen.x,screen.y,entity.scale);
+    else if(entity.type==="root") renderer.drawRoots(screen.x,screen.y,entity.scale);
+    else if(entity.type==="test-entity") renderer.drawTestEntity(screen.x,screen.y,entity.phase);
+    else if(["shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)) {
       const dims={shelter:[112,92],workbench:[64,48],chest:[48,38],campfire:[52,42],collector:[62,66],"drying-rack":[70,58],raft:[96,66]}[entity.type];
       renderer.drawBuilding(entity.type,screen.x,screen.y,entity.scale,...dims);
-    }
-    else if (entity.type === "wall") renderer.drawWall(screen.x, screen.y);
-    else if (entity.type === "player") renderer.drawPlayer(screen.x, screen.y, scene.player.terrain, scene.player.rippleTime);
-    visibleEntityCount += 1;
-    }
+    } else if(entity.type==="wall") renderer.drawWall(screen.x,screen.y);
+    else if(entity.type==="player") renderer.drawPlayer(screen.x,screen.y,scene.player.terrain,scene.player.rippleTime);
+    visibleEntityCount++;
+  }
+  const isWallPiece=entity=>entity.type==="room-wall"||entity.type==="room-door"||entity.type==="room-railing";
+  const isRearWall=entity=>isWallPiece(entity)&&(entity.side==="n"||entity.side==="w");
+  const isFrontWall=entity=>isWallPiece(entity)&&(entity.side==="s"||entity.side==="e");
+  for(let renderFloor=0;renderFloor<=2;renderFloor++) {
+    // 1. Complete floor surface for this level.
+    renderer.lastDrawCount+=scene.buildingFloorCache.draw(renderer.context,camera,renderFloor);
+    // 2. Rear NW/NE walls frame the room before anything inside it is drawn.
+    for(const entity of scene.renderables) if(isRearWall(entity)) drawFloorEntity(entity,renderFloor);
+    // 3. Interior contents, stairs and player retain their x+y depth sort.
+    for(const entity of scene.renderables) if(!isRearWall(entity)&&!isFrontWall(entity)) drawFloorEntity(entity,renderFloor);
+    // 4. Front SW/SE walls are always last so cutaway walls cannot cover the player.
+    for(const entity of scene.renderables) if(isFrontWall(entity)) drawFloorEntity(entity,renderFloor);
   }
 
   if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
