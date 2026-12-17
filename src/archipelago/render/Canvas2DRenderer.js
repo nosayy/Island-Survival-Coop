@@ -1,5 +1,5 @@
 import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
-import { drawWolfRig } from "./WolfRig.js";
+import { WolfRig } from "./WolfRig.js";
 
 
 export function getRoomBoundaryEndpoints(x,y,side,halfWidth,halfHeight){
@@ -339,7 +339,25 @@ export class Canvas2DRenderer {
     this.lastDrawCount++;
   }
   drawWolf(x,y,agent){
-    drawWolfRig(this.context,x,y,agent,this.zoom,this.tileWidth,this.tileHeight);
+    // AI facingIndex is screen-relative (0=up, 2=right, 4=down, 6=left).
+    // Convert world velocity back to screen-space so the supplied rig faces
+    // the same direction as the existing AI navigation sprite.
+    const movingSpeed=Math.hypot(agent.velocityX??0,agent.velocityY??0);
+    const directionIndex=((agent.facingIndex??4)%8+8)%8;
+    const angle=movingSpeed>0.035
+      ? Math.atan2((agent.velocityX+agent.velocityY)*0.5,agent.velocityX-agent.velocityY)
+      : directionIndex*Math.PI/4-Math.PI/2;
+    const state=agent.state==="chase"?"CHASE":
+      agent.state==="attack"?"ATTACK":
+      ["track","investigate","alert"].includes(agent.state)?"ALERT":"PATROL";
+    WolfRig.draw(this.context,x,y,{
+      angle,
+      speed:movingSpeed,
+      time:agent.animationTime??0,
+      scale:this.zoom,
+      state,
+      coat:agent.coat??"grey"
+    });
     this.lastDrawCount++;
   }
   drawAiAgent(x,y,agent){
