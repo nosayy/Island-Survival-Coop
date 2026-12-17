@@ -1,6 +1,6 @@
 import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
-import { findNearbyCampfire, getCampfireWarmth, addCampfireFuel, lightCampfire, extinguishCampfire, startCampfireCooking, collectCampfireCooking, updateCampfires, CAMPFIRE_MAX_FUEL_SECONDS } from "./systems/campfire.js";
+import { findNearbyCampfire, getCampfireWarmth, addCampfireFuel, lightCampfire, extinguishCampfire, startCampfireCooking, collectCampfireCooking, updateCampfires, CAMPFIRE_MAX_FUEL_SECONDS, CAMPFIRE_FUEL } from "./systems/campfire.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius, isGameplayInputBlocked } from "./ui/hud.js";
@@ -177,8 +177,9 @@ function updateCampfireUI() {
   const fire = activeCampfire;
   const fuel = Number.isFinite(fire.fuelSeconds) ? Math.max(0, Math.min(CAMPFIRE_MAX_FUEL_SECONDS, fire.fuelSeconds)) : 0;
   const lit = fire.lit === true && fuel > 0;
-  const minutes = Math.floor(fuel / 60);
-  const seconds = Math.ceil(fuel % 60);
+  const totalSeconds = Math.ceil(fuel);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
   campfireScreen.querySelector("#campfire-status").textContent = lit
     ? "Oheň horí · poskytuje teplo a môžeš na ňom piecť."
     : fuel > 0 ? "Oheň je uhasený · palivo zostalo zachované."
@@ -191,8 +192,8 @@ function updateCampfireUI() {
     if (button) button.disabled = Boolean(disabled);
   };
   const full = fuel >= CAMPFIRE_MAX_FUEL_SECONDS;
-  setDisabled("add-wood", state.inventory.wood < 1 || full);
-  setDisabled("add-driftwood", state.inventory.driftwood < 1 || full);
+  setDisabled("add-wood", state.inventory.wood < 1 || fuel + CAMPFIRE_FUEL.wood > CAMPFIRE_MAX_FUEL_SECONDS);
+  setDisabled("add-driftwood", state.inventory.driftwood < 1 || fuel + CAMPFIRE_FUEL.driftwood > CAMPFIRE_MAX_FUEL_SECONDS);
   setDisabled("light", lit || fuel <= 0);
   setDisabled("extinguish", !lit);
   const cooking = fire.cookingState === "cooking";
@@ -236,6 +237,7 @@ campfireScreen.addEventListener("click", (event) => {
   const result = actions[action]?.();
   const messages = {
     fuel_full: "Ohnisko má maximálnu zásobu paliva.",
+    fuel_capacity: "V ohnisku nie je dosť voľného miesta pre tento kus paliva.",
     missing_fuel: "Nemáš potrebné palivo v batohu.",
     no_fuel: "Najprv pridaj drevo alebo naplavené drevo.",
     fire_not_lit: "Najprv zapáľ ohnisko.",
