@@ -501,3 +501,11 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] The live inspector explains why the animal does not see the target and names the blocking piece and grid coordinate when available.
 - [x] Add regression coverage for blocker identity and edge direction.
 - [ ] Verify on Android that the overlay is readable and the marked blocker aligns with the visible wall/door.
+
+
+## 28. Continuous wolf footprint tracking
+- Fixed repeated selection of the same deer print: once the wolf reaches the next print, the scent query advances to the following footfall.
+- Tracking now routes to the actual footprint position; investigation still approaches a nearby target tile.
+- The active footprint ID invalidates stale paths when the next mark is selected.
+- Added regression tests for sequential footprint advancement and direct navigation.
+- Automated CI and Android verification pending.
