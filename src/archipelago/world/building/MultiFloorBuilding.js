@@ -323,8 +323,10 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
     : null;
   const speed=1-Math.exp(-10*dt);
   const occludedIds=occludedPieceIds instanceof Set?occludedPieceIds:new Set(occludedPieceIds??[]);
-  const occludedFloorLevels=new Set();
-  for(const piece of building.pieces) if(occludedIds.has(piece.id)&&piece.type==="floor") occludedFloorLevels.add(piece.floorLevel);
+  const occludedFloorGroups=new Set();
+  for(const piece of building.pieces) if(occludedIds.has(piece.id)&&piece.type==="floor") {
+    occludedFloorGroups.add(piece.floorLevel+":"+piece.roomId);
+  }
   let visibleFloors=0,fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
   const playerU=player.x-player.y,playerV=player.x+player.y;
   for(const piece of building.pieces) {
@@ -340,7 +342,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       if(occludedIds.has(piece.id)) {
         target=(piece.type==="floor"||piece.type==="roof") ? 0.12 : 0.2;
         behindCulledPieces++;
-      } else if((piece.type==="floor"&&occludedFloorLevels.has(piece.floorLevel))||
+      } else if((piece.type==="floor"&&occludedFloorGroups.has(piece.floorLevel+":"+piece.roomId))||
         (overlapsPlayerProjection&&(piece.type==="roof"||piece.floorLevel>floorLevel))) {
         target=.16;
         behindCulledPieces++;
