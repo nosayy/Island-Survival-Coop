@@ -37,33 +37,45 @@ function compileShader(gl, type, source) {
 }
 
 function createProgram(gl, vertexSource, fragmentSource) {
-  const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
-  const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
-  const program = gl.createProgram();
-  if (!program) throw new Error("Unable to allocate WebGL program");
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    const message = gl.getProgramInfoLog(program) || "Unknown program link error";
-    gl.deleteProgram(program);
-    throw new Error(message);
+  let vertex = null;
+  let fragment = null;
+  let program = null;
+  try {
+    vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
+    fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
+    program = gl.createProgram();
+    if (!program) throw new Error("Unable to allocate WebGL program");
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) || "Unknown program link error");
+    }
+    return program;
+  } catch (error) {
+    if (program) gl.deleteProgram(program);
+    throw error;
+  } finally {
+    if (vertex) gl.deleteShader(vertex);
+    if (fragment) gl.deleteShader(fragment);
   }
-  return program;
 }
 
 function createTexture(gl, width, height, internalFormat, format, type) {
   const texture = gl.createTexture();
   if (!texture) throw new Error("Unable to allocate WebGL texture");
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, width, height, 0, format, type, null);
-  return texture;
+  try {
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, width, height, 0, format, type, null);
+    return texture;
+  } catch (error) {
+    gl.deleteTexture(texture);
+    throw error;
+  }
 }
 
 export class WebGL2DepthMapRenderer {
@@ -108,30 +120,37 @@ export class WebGL2DepthMapRenderer {
     if (current?.version === version && current.width === width && current.height === height) return false;
     const data = validateDepthGeometry(vertices);
     const gl = this.gl;
-    const framebuffer = gl.createFramebuffer();
-    const colorTexture = createTexture(gl, width, height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE);
-    const depthTexture = createTexture(gl, width, height, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT);
-    if (!framebuffer) throw new Error("Unable to allocate chunk framebuffer");
-    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colorTexture, 0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthTexture, 0);
-    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+    let framebuffer = null;
+    let colorTexture = null;
+    let depthTexture = null;
+    try {
+      framebuffer = gl.createFramebuffer();
+      if (!framebuffer) throw new Error("Unable to allocate chunk framebuffer");
+      colorTexture = createTexture(gl, width, height, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE);
+      depthTexture = createTexture(gl, width, height, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colorTexture, 0);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthTexture, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+        throw new Error("Chunk color/depth framebuffer is incomplete");
+      }
+      gl.viewport(0, 0, width, height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clearDepth(1);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LESS);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      this.drawGeometry(data);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.deleteFramebuffer(framebuffer);
-      gl.deleteTexture(colorTexture);
-      gl.deleteTexture(depthTexture);
-      throw new Error("Chunk color/depth framebuffer is incomplete");
+    } catch (error) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (framebuffer) gl.deleteFramebuffer(framebuffer);
+      if (colorTexture) gl.deleteTexture(colorTexture);
+      if (depthTexture) gl.deleteTexture(depthTexture);
+      throw error;
     }
-    gl.viewport(0, 0, width, height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clearDepth(1);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LESS);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    this.drawGeometry(data);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     if (current) this.deleteChunkResources(current);
     this.chunks.set(key, { framebuffer, colorTexture, depthTexture, width, height, version });
     return true;
@@ -197,9 +216,13 @@ export class WebGL2DepthMapRenderer {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    const transparentDrawCalls = this.drawGeometry(transparent);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
+    let transparentDrawCalls = 0;
+    try {
+      transparentDrawCalls = this.drawGeometry(transparent);
+    } finally {
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
     drawCalls += transparentDrawCalls;
     this.lastStats = { drawCalls, chunks: visibleChunks, dynamicDrawCalls, transparentDrawCalls };
     return this.lastStats;

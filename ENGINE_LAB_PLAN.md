@@ -76,59 +76,38 @@ Zmeny v `scripts/capture-engine-lab-xray.mjs`:
 
 Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla.
 
-### LAB-002 — Zapojenie pevného simulačného kroku
+### LAB-002 — Pevný simulačný krok
+**Stav: automaticky overené.** Commit `72998a9`; M1 core checks, deploy aj screenshot workflow vrátane X-ray regresie prešli.
 
-**Stav: neprešlo screenshot regresiou — oprava potrebná.**
-**Súbory:** `src/archipelago/core/FixedStepClock.js`, `src/archipelago/lab.js`, `scripts/capture-engine-lab-xray.mjs`.
+- Simulácia používa pevný krok 1/60 s; update a render sú oddelené.
+- Nulová delta pri prvom frame explicitne inicializuje odvodený room/floor/X-ray stav bez umelého pohybu.
+- Pri návrate z backgroundu sa hodiny resetujú.
+- **Zostáva:** render interpolácia nie je implementovaná; fyzické Android meranie nie je vykonané.
 
-Fixed 1/60 s update je zapojený v `lab.js`, ale CI odhalilo chybu inicializácie. Pri prvom RAF frame je delta 0, takže sa nevykoná ani jeden simulačný krok. Počiatočný `updatePlayerVerticalTraversal` a `updateBuildingXRay` sa preto nespustia. Keďže scéna potom nemá aktívny fade ani pohyb, loop sa uspí v neinitializovanom stave.
+### LAB-003 — WebGL2 depth map a chunk render cache
+**Stav: prototyp hotový v izolovanom laboratóriu, automaticky overený v CI; integrácia do hry zatiaľ neschválená.**
 
-**Dôkaz:** screenshot workflow `50012694311` (commit `33929b7`) zlyhal v `Verify Engine Lab room X-ray` s hláseniami: room Flood-Fill nebol priradený, horné poschodia/strecha sa neskryli a predné steny sa neznížili. Screenshot capture samotný prešiel. M1 core checks a Deploy prešli.
+Implementácia v `src/archipelago/render/WebGL2DepthMapRenderer.js`:
+- Statický chunk sa vykreslí do RGBA8 color a DEPTH_COMPONENT24 depth textúr.
+- Pri kompozícii sa depth prenesie cez `gl_FragDepth`; dynamická geometria sa následne depth-testuje po pixeloch.
+- Cache podporuje reuse podľa `version`, rebuild pri zmene verzie a explicitnú invalidáciu.
+- Transparentná geometria má samostatný alpha pass s depth testom a vypnutým depth write.
+- Canvas2D zostáva nedotknutý ako fallback.
+- Pixelový Playwright test preukázal, že stena zakryje iba ľavú časť postavy a pravá časť zostane viditeľná.
 
-**Ďalšie kroky:**
-1. Pridať explicitnú inicializáciu odvodeného stavu scény pred prvým renderom (room/floor/player traversal a počiatočné X-ray ciele) bez simulovania falošného 1/60 s pohybu.
-2. Zabezpečiť, aby sa animácia X-ray dokončila aj vtedy, keď v danom RAF frame nevyšiel pevný simulation step.
-3. Oddeliť simulation update od render interpolácie; použiť alpha z `FixedStepClock` pre interpoláciu render stavu, alebo zdokumentovať a otestovať zámerné renderovanie posledného simulačného stavu bez interpolácie.
-4. Pridať test prvého frame s nulovou deltou, nečinného štartu, návratu z backgroundu, viacerých update krokov v jednom frame a dlhého frame.
-5. Spustiť `npm test` a Playwright screenshot scenár; overiť štartovaciu miestnosť, strechu, steny, dvere, schody a rýchlosť pohybu.
+**CI benchmark (17. 12. 2026, Playwright + SwiftShader, 640×480, 20 warmup + 120 meraných frame):**
 
-**Hotové až keď:** všetky uvedené testy prejdú; žiadny počiatočný stav nezávisí od toho, či hráč začne hýbať joystickom.
-### LAB-003 — WebGL2 depth map a chunk render cache (priorita po LAB-002)
+| Objekty | Canvas2D median / P95 CPU submit | WebGL2 median / P95 CPU submit | WebGL2 build chunku |
+|---:|---:|---:|---:|
+| 500 | 0.70 / 1.10 ms | 0.00 / 0.10 ms | 62.3 ms |
+| 2 000 | 1.40 / 3.80 ms | 0.00 / 0.10 ms | 141 ms |
 
-**Cieľ:** overiť princíp použitý v Project Zomboid B42, nie iba porovnať názvy render knižníc.
+Canvas2D vykonal 500/2 000 draw calls; WebGL2 jeden kompozitný draw call. Jedna 640×480 color+depth cache textúra má odhad 2 457 600 bajtov. Meranie je **iba CPU submission time** a nezahŕňa asynchrónne GPU vykonanie; ide o jednoduchú statickú scénu, nie celý herný workload. Výsledky preto nie sú dôkazom FPS ani Android výkonu.
 
-**Súbory:** `src/archipelago/render/Canvas2DRenderer.js`, `src/archipelago/render/TerrainChunkCache.js`, nový izolovaný WebGL2 renderer/prototyp v `src/archipelago/render/`, testovacia scéna.
+**Ďalšie obmedzenia:** chunk geometria používa lokálne clip-space súradnice; renderer nie je napojený na `TerrainChunkCache` ani hlavný herný loop. Chýba kontext restore, rozpočet/evikcia GPU cache, world/chunk transformácia a benchmark dynamických entít, viacerých chunkov, kamery a transparentných objektov.
 
-**Problém:** súčasné `sortDepth = x + y` a ručné render priechody sú painter's algorithm. Nevedia spoľahlivo rozhodnúť, že ľavá/pravá časť jedného izometrického wall/floor sprite-u má inú hĺbku, a dynamická postava sa preto môže nesprávne prekryť stenou, plotom, trávou alebo nábytkom.
+**Ďalší krok:** spevniť správu GPU zdrojov a obnovu render state pri chybách; potom rozšíriť benchmark na realistickejší viac-chunkový workload. Android kompatibilitu overiť až na fyzickom zariadení.
 
-**Prototyp musí overiť:**
-1. Farebnú chunk textúru a zodpovedajúcu depth textúru/buffer pre statický terén, podlahy a steny.
-2. Hĺbku po pixeloch alebo po vhodne jemných plochách pre izometrické steny/podlahy; nie iba jednu hodnotu `x+y` na celý sprite.
-3. Kreslenie hráča, NPC/zombie testovacích entít, nábytku a predmetov po chunku s depth testom, aby mohli byť správne pred aj za rôznymi časťami tej istej steny.
-4. Chunk cache: statický chunk sa neskladá každý frame. Definovať invalidáciu pri zmene geometrie, dverí, okien, svetla/dennej doby, zničení alebo položení/zdvihnutí objektu.
-5. Dynamické entity a animované objekty nesmú byť omylom napevno zapečené do statickej cache.
-6. Transparentné objekty riešiť samostatne; depth write/order pre alpha-blended obsah musí mať explicitné pravidlá.
-7. Zachovať Canvas2D ako referenčný fallback.
-
-**Benchmark:** rovnaká deterministická scéna v Canvas2D a WebGL2: správnosť prekrytia, vizuálne artefakty, počet draw calls, CPU build time chunku, GPU frame time, pamäť cache, invalidácia a správanie pri zoome. Otestovať aspoň 500/2 000 entít a overiť WebGL2 dostupnosť na cieľových Android prehliadačoch.
-
-**PixiJS 8:** iba voliteľná tretia varianta, ak pomôže so správou textúr/scény. RenderLayers samotné nie sú depth map ani occlusion systém.
-
-**Hotové až keď:** máme porovnateľný obrazový test, merania a rozhodnutie, či WebGL2 backend prináša dostatočný prínos oproti Canvas2D na Android zariadení.
-### LAB-003 — WebGL2 depth map a chunk render cache (rozpracované)
-**CI nález (17. 12. 2026):** prvý Playwright smoke test správne zlyhal na `perPixelDepthOcclusion`. Cache create/reuse/rebuild/invalidate prešli, ale obe čítané pixely boli červené. Príčina: kompozitný vertex shader násobil clip-space vrcholy `[-1,1]` rozmerom rect bez normalizácie na `[0,1]`, takže chunk nebol mapovaný na celý viewport. Oprava: `rect.xy + (aPosition * 0.5 + 0.5) * rect.zw`. Musí sa znovu overiť pixelový test; LAB-003 zostáva rozpracovaný.
-
-**Stav:** prvý izolovaný prototyp je implementovaný v src/archipelago/render/WebGL2DepthMapRenderer.js. Nezasahuje do hlavného Canvas2D render loopu ani do hernej scény.
-
-- Statický chunk sa vykreslí do samostatnej RGBA color textúry a DEPTH_COMPONENT24 depth textúry.
-- Pri kompozícii chunku sa jeho depth textúra zapíše do cieľového depth bufferu cez gl_FragDepth; dynamické entity sa potom depth-testujú voči hĺbke každého pixelu.
-- Chunk cache používa explicitnú version; rovnaká verzia sa znovu nestavia, zmena verzie nahradí GPU zdroje a invalidateChunk ich uvoľní.
-- Alpha-blended geometria má samostatný pass s depth testom zapnutým a depth write vypnutým. Transparentný obsah sa zatiaľ nezapečie do statickej cache.
-- Canvas2D zostáva nedotknutý ako referenčný renderer a fallback.
-- engine-lab-depth.html a scripts/verify-engine-lab-depth.mjs overujú prípad, kde tá istá stena zakrýva ľavú časť postavy a pravú nechá pred sebou.
-- **Zatiaľ neoverené:** výkon, veľkosť cache, reálne Android WebGL2 ovládače, reálne mapovanie world/chunk súradníc a invalidácia pri herných udalostiach. Prototyp používa lokálne clip-space chunk geometriu a zatiaľ nie je napojený na TerrainChunkCache.
-
-**Akceptácia ďalšieho kroku:** Playwright musí potvrdiť pixelové prekrytie, cache reuse/rebuild/invalidation; Node testy musia odmietnuť chybné geometrie. Potom pridať benchmark s rovnakou geometriou Canvas2D vs WebGL2 a zmerať GPU/CPU/memory; až potom rozhodnúť o integrácii.
 ### LAB-004 — Budovy: oddeliť roof collapse a room cutaway
 
 **Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`, renderer, testy budov.
@@ -220,7 +199,7 @@ Kroky:
 
 ## 6. Ďalší presný krok (Next Action)
 
-**LAB-003 pokračuje:** overiť izolovaný WebGL2 depth-map renderer pomocou Playwright pixelového smoke testu a Node testov; následne pridať benchmark rovnakých scén Canvas2D vs WebGL2. Renderer zatiaľ neprepájať do hlavnej hry, kým nepreukáže korektnosť, merateľný prínos a Android kompatibilitu.
+**LAB-003 hardening:** dokončiť bezpečné uvoľňovanie WebGL zdrojov pri zlyhaní alokácie/linkovania a obnovu render state pri chybe transparentného passu. Potom pridať testy životného cyklu GPU zdrojov. Renderer zatiaľ neprepájať do hlavnej hry; benchmark v CI je iba orientačný CPU submission test, nie Android výkon.
 
 ## 7. Dôležité súbory / cesty
 
