@@ -114,36 +114,35 @@ export class AnimalTrailSystem {
   findNextTrack(observer, species = "deer", range = 13, wind = null) {
     if (!observer || !Number.isFinite(observer.x) || !Number.isFinite(observer.y)) return null;
     const windLength = wind ? Math.hypot(wind.x, wind.y) : 0;
-    let best = null;
-    let bestDistance = Infinity;
+    let best = null, bestScore = Infinity;
     for (const list of this.sources.values()) {
       if (!list.length || list[0].species !== species) continue;
       for (let i = 0; i < list.length; i += 1) {
         const mark = list[i];
         if (mark.floorLevel !== (observer.floorLevel ?? 0) || this.getAlpha(mark) <= 0.08) continue;
-        const dx = observer.x - mark.x;
-        const dy = observer.y - mark.y;
+        const dx = observer.x - mark.x, dy = observer.y - mark.y;
         const distance = Math.hypot(dx, dy);
-        if (distance > range || distance >= bestDistance) continue;
-        if (wind && windLength > 1e-6) {
-          const downwind = distance < 1e-6 ? 1 : (dx * wind.x + dy * wind.y) / (distance * windLength);
-          if (downwind < 0.08) continue;
+        if (distance > range) continue;
+        let downwindDot = 0;
+        if (wind && windLength > 1e-6 && distance > 1e-6) {
+          downwindDot = (dx * wind.x + dy * wind.y) / (distance * windLength);
+          if (downwindDot < -0.15 && distance > Math.min(3.5, range * 0.4)) continue;
         }
+        const isNewest = i === list.length - 1;
+        if (isNewest && distance < 0.65) continue;
         const next = list[i + 1] ?? mark;
-        if (Math.hypot(next.x - observer.x, next.y - observer.y) < 0.65 && i === list.length - 1) continue;
-        best = {
-          x: next.x,
-          y: next.y,
-          floorLevel: next.floorLevel,
-          sourceId: mark.sourceId,
-          species,
-          markId: next.id,
-          distance,
-          age: this.elapsed - mark.createdAt
-        };
-        bestDistance = distance;
+        if (this.getAlpha(next) <= 0.08) continue;
+        const age = Math.max(0, this.elapsed - mark.createdAt);
+        const windPenalty = windLength > 1e-6 ? Math.max(0, 0.15 - downwindDot) * 1.4 : 0;
+        const score = distance + age * 0.003 + windPenalty;
+        if (score >= bestScore) continue;
+        best = {x:next.x,y:next.y,floorLevel:next.floorLevel,sourceId:mark.sourceId,species,
+          markId:next.id,anchorMarkId:mark.id,anchorIndex:i,distance,age,downwindDot,
+          remainingMarks:list.length-i-1};
+        bestScore = score;
       }
     }
     return best;
+  }
   }
 }
