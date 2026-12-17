@@ -151,6 +151,12 @@ function addStair(building,{gx,gy,floorLevel,toFloor,direction="E",length=2,id})
     indicatorDirection:toFloor>floorLevel?"up":"down"
   });
   building.stairs.push(stair);
+  // Add a visible landing on the destination floor so the stair opening is
+  // recognizable from both sides, not only from the lower storey.
+  addPiece(building,"stairs",gx,gy,toFloor,OPPOSITE[direction],{
+    toFloor:floorLevel,length,stairId:id+"-landing",indicatorDirection:"down",
+    isLanding:true,cutoutGX:gx,cutoutGY:gy
+  });
   const upper=building.floorLookup.get((floorLevel+1)+":"+key(gx,gy));
   if(upper) {
     upper.isStairwellCutout=true;
