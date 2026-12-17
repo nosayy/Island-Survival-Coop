@@ -49,6 +49,7 @@ Pracovať po malých krokoch. Každý krok má mať konkrétnu zmenu v kóde, ak
 ## 4. Rozpracované / Chýba — presné technické úlohy
 
 ### LAB-001 — Opraviť dôveryhodnosť X-ray browser testu
+<badge>Automaticky overené</badge>
 **Súbor:** `scripts/capture-engine-lab-xray.mjs`
 
 Aktuálny zdroj obsahuje regex:
@@ -64,12 +65,15 @@ Kroky:
 4. Spustiť `node scripts/capture-engine-lab-xray.mjs` cez screenshot workflow.
 5. Overiť pozitívny priechod aj to, že test zlyhá pri simulovanom nedosiahnutí koncového stavu.
 
-**Hotové až keď:** regex zodpovedá skutočnému textu HUD, timeout je fail-fast a screenshot workflow prejde s reálnym dosiahnutím poschodia.
+**Stav:** hotové v kóde aj automaticky overené. Commit `cb315272ddcb36052261d920976d3101dc57bd69`; workflow `50012189667` prešiel vrátane kroku `Verify Engine Lab room X-ray`.
+
+**Výsledok:** regex zodpovedá HUD, timeout ukončuje test chybou a joystick sa uvoľní aj pri zlyhaní.
 
 ### LAB-002 — Zapojenie pevného simulačného kroku
+**Stav: rozpracované — čaká na automatické testy.**
 **Súbory:** `src/archipelago/core/FixedStepClock.js`, `src/archipelago/core/GameLoop.js`, `src/archipelago/lab.js`.
 
-Moduly pevného kroku a loopu existujú a majú unit testy, ale `lab.js` ich nepoužíva. Aktuálny `drawFrame` počíta variabilné `dt` s horným limitom 0,033 s a priamo aktualizuje hráča a X-ray.
+Moduly pevného kroku a loopu existujú a majú unit testy, ale `lab.js` ich nepoužíva. Pred touto zmenou `drawFrame` počítal variabilné `dt` s horným limitom 0,033 s a priamo aktualizoval hráča a X-ray. Implementácia teraz používa `FixedStepClock` s krokom 1/60 s; stavové aktualizácie sú oddelené do `updateSimulation(stepSeconds)` a render sa vykoná raz za RAF frame.
 
 Kroky:
 1. Zmapovať všetky stavové aktualizácie v `drawFrame` a oddeliť simulation update od kreslenia.
@@ -78,7 +82,9 @@ Kroky:
 4. Doplniť testy pre viac update krokov v jednom frame, dlhý frame, skrytie/obnovenie stránky a deterministický pohyb.
 5. Porovnať schodisko a kolízie pred/po na rovnakej testovacej scéne.
 
-**Hotové až keď:** Engine Lab používa fixed 1/60 s update a render je nezávislý; žiadne dvojité update ani zmena rýchlosti pohybu.
+**Zmena v tejto iterácii:** `lab.js` akumuluje čas cez `FixedStepClock`, vykoná 0 až 5 simulačných krokov po 1/60 s na jeden RAF frame a potom samostatne vykreslí scénu. Pohyb hráča, vertikálny prechod, miestnosti, X-ray a stresové entity používajú pevný krok. Pri skrytí stránky sa akumulátor resetuje, aby sa po návrate nevykonávali staré kroky.
+
+**Zostáva overiť:** `npm test`, screenshot workflow vrátane schodiska a regresiu pohybu/kolízií. Akceptácia LAB-002 až po úspešnom CI a kontrole, že rýchlosť pohybu zostala rovnaká.
 
 ### LAB-003 — Hĺbkové vykresľovanie: najväčšia renderovacia medzera
 **Súbory:** `src/archipelago/render/Canvas2DRenderer.js`, `src/archipelago/lab.js`, `src/archipelago/scene/createEngineLabScene.js`; nový izolovaný prototyp môže byť v `src/archipelago/render/`.
@@ -165,21 +171,19 @@ Kroky:
 
 ## 5. Známe chyby a blokery
 
-1. **LAB-001 — opravené v kóde, čaká na CI:** regex teraz zodpovedá HUD textu `WZ: 68.0 px`; timeout už nie je ignorovaný a joystick sa uvoľní aj pri chybe. Úspech potvrdí až nový screenshot workflow.
+1. **LAB-001 — automaticky overené:** screenshot workflow `50012189667` prešiel vrátane `Verify Engine Lab room X-ray`.
 2. **Obmedzenie renderera:** Canvas2D painter sorting podľa `x+y` a ručné vrstvenie nie sú všeobecné per-pixel occlusion.
 3. **Obmedzenie X-ray:** behind-building logika je odhad pre jednu kameru a jednu vilu, nie všeobecný visibility systém.
 4. **Obmedzenie budov:** iba úrovne 0–2; žiadne pivnice.
 5. **Obmedzenie dverí:** stav sa prepína okamžite; chýba animované krídlo a pohyblivá kolízia.
 6. **Obmedzenie svetla:** radiálny vizuálny efekt bez geometrického blokovania.
-7. **Čas simulácie:** pevný clock/loop existuje, ale nie je zapojený v `lab.js`.
+7. **Čas simulácie:** `FixedStepClock` je teraz zapojený v `lab.js` s krokom 1/60 s; čaká na CI regresiu. `GameLoop` zostáva zatiaľ nepoužitý, pretože súčasný lab potrebuje vlastné uspávanie kreslenia pri nečinnosti.
 8. **Neoverené na zariadení:** fyzický Android výkon, GPU, dotyk a dlhodobá stabilita. CI nie je Android certifikácia.
 9. **Žiadny potvrdený aktuálny CI blocker** na auditovanom implementačnom commite `7466419`; všetky tri workflowy prešli. Nový commit s dokumentačnými zmenami musí CI opäť potvrdiť.
 
 ## 6. Ďalší presný krok (Next Action)
 
-**Dokončiť iba LAB-001:** oprava je commitnutá v `scripts/capture-engine-lab-xray.mjs`. Teraz overiť nový `Automated game screenshots` workflow: musí potvrdiť Floor 1 / WZ 68.0 px a nesmie prejsť pri timeout-e.
-
-Nerobiť súčasne fixed timestep, WebGL, dvere ani ďalšie zmeny. LAB-002 začne až po úspešnom overení LAB-001.
+**Dokončiť LAB-002:** spustiť celú Node testovaciu sadu a Playwright screenshot workflow nad aktuálnou implementáciou pevného kroku. Skontrolovať hlavne schody (Floor 1 / WZ 68.0 px), pohyb hráča a kolízie. Ak testy prejdú, označiť LAB-002 ako automaticky overené; ak nie, opraviť iba príčinu regresie.
 
 ## 7. Dôležité súbory / cesty
 

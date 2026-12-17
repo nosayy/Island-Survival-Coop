@@ -5,6 +5,7 @@ import { SpriteCache } from "./engine/spriteCache.js";
 import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
+import { FixedStepClock } from "./core/FixedStepClock.js";
 import {
   updatePlayerVerticalTraversal, updateBuildingXRay, toggleBuildingDoor,
   getFloorTile
@@ -40,6 +41,7 @@ let buildingTestScenario = "inside";
 let fps = 0;
 let fpsLastFrameTime = 0;
 let lastFrameTime = 0;
+const fixedStepClock = new FixedStepClock({ stepSeconds: 1 / 60, maxFrameSeconds: 0.25, maxStepsPerFrame: 5 });
 let lastDrawMs = 0;
 let lastUpdateMs = 0;
 let renderScale = 1.5;
@@ -117,64 +119,102 @@ function updateButtons() {
   followButton.textContent = followEnabled ? "Sledovať hráča: ON" : "Sledovať hráča: OFF";
 }
 
-function drawFrame(timestamp) {
-  frameHandle = 0;
-  const needsBuildingFade=scene.building.pieces.some(piece=>
-    Math.abs(piece.currentAlpha-piece.targetAlpha)>.004||
-    Math.abs(piece.darkenAlpha-piece.targetDarkenAlpha)>.004);
-  if (!dirty && !followEnabled && pointers.size === 0 && !scene.stressEnabled && !inputX && !inputY && !needsBuildingFade) return;
-  const updateStarted = performance.now();
-  const dt = lastFrameTime ? Math.min((timestamp-lastFrameTime)/1000,0.033) : 1/60;
-  const previousPlayer={x:scene.player.x,y:scene.player.y,floorLevel:scene.player.floorLevel,wz:scene.player.wz};
-  if (inputX || inputY) scene.player.update(inputX,inputY,dt,scene.island,scene.spatialGrid,collisionCandidates);
-  updatePlayerVerticalTraversal(scene.player,scene.building);
-  if(scene.player.floorLevel>0&&!scene.player.onStairs&&
-    !getFloorTile(scene.building,scene.player.floorLevel,Math.floor(scene.player.x),Math.floor(scene.player.y))) {
-    scene.player.x=previousPlayer.x;scene.player.y=previousPlayer.y;
-    scene.player.floorLevel=previousPlayer.floorLevel;scene.player.wz=previousPlayer.wz;
-    scene.player.velocityX=0;scene.player.velocityY=0;
-    updatePlayerVerticalTraversal(scene.player,scene.building);
+function updateSimulation(stepSeconds) {
+  const previousPlayer = {
+    x: scene.player.x, y: scene.player.y,
+    floorLevel: scene.player.floorLevel, wz: scene.player.wz
+  };
+  if (inputX || inputY) {
+    scene.player.update(inputX, inputY, stepSeconds, scene.island, scene.spatialGrid, collisionCandidates);
   }
-  scene.activeRoomId=scene.building.activeRoomId;
-  scene.isInsideBuilding=scene.building.playerInside;
-  const behindBuilding=isPlayerBehindBuilding(scene.player,scene.building);
-  updateBuildingXRay(scene.building,scene.player,dt,scene.isInsideBuilding,{behindBuilding});
-  const playerDraw = scene.playerRenderable;
-  playerDraw.x=scene.player.x;playerDraw.y=scene.player.y;
-  playerDraw.pivotWorldX=scene.player.x;playerDraw.pivotWorldY=scene.player.y;
-  playerDraw.sortDepth=scene.player.x+scene.player.y+scene.player.floorLevel*.001;
-  playerDraw.elevation=scene.player.elevation;playerDraw.floorLevel=scene.player.floorLevel;playerDraw.wz=scene.player.wz;
-  for(const entity of scene.buildingEntities) {
-    const piece=entity.modelPiece;
-    entity.roomId=piece.roomId;
-    entity.solid=piece.type==="wall"||piece.type==="window"||piece.type==="railing"||(piece.type==="door"&&!piece.isOpen)||
-      (piece.type==="furniture"&&piece.collision);
+  updatePlayerVerticalTraversal(scene.player, scene.building);
+  if (scene.player.floorLevel > 0 && !scene.player.onStairs &&
+      !getFloorTile(scene.building, scene.player.floorLevel, Math.floor(scene.player.x), Math.floor(scene.player.y))) {
+    scene.player.x = previousPlayer.x;
+    scene.player.y = previousPlayer.y;
+    scene.player.floorLevel = previousPlayer.floorLevel;
+    scene.player.wz = previousPlayer.wz;
+    scene.player.velocityX = 0;
+    scene.player.velocityY = 0;
+    updatePlayerVerticalTraversal(scene.player, scene.building);
   }
-  if(scene.stressEnabled){
-    for(const entity of scene.dynamicEntities){
-      entity.phase+=dt*2;
-      const steer=Math.sin(entity.phase*.7);
-      const dx=(entity.directionX*entity.speed+steer*.18)*dt;
-      const dy=(entity.directionY*entity.speed-steer*.18)*dt;
-      const moved=moveWithSliding(entity,dx,dy,scene.island,scene.spatialGrid,collisionCandidates,entity.collisionRadius);
-      if(!moved){entity.directionX=-entity.directionX;entity.directionY=-entity.directionY}
+
+  scene.activeRoomId = scene.building.activeRoomId;
+  scene.isInsideBuilding = scene.building.playerInside;
+  const behindBuilding = isPlayerBehindBuilding(scene.player, scene.building);
+  updateBuildingXRay(scene.building, scene.player, stepSeconds, scene.isInsideBuilding, { behindBuilding });
+
+  if (scene.stressEnabled) {
+    for (const entity of scene.dynamicEntities) {
+      entity.phase += stepSeconds * 2;
+      const steer = Math.sin(entity.phase * 0.7);
+      const dx = (entity.directionX * entity.speed + steer * 0.18) * stepSeconds;
+      const dy = (entity.directionY * entity.speed - steer * 0.18) * stepSeconds;
+      const moved = moveWithSliding(entity, dx, dy, scene.island, scene.spatialGrid, collisionCandidates, entity.collisionRadius);
+      if (!moved) {
+        entity.directionX = -entity.directionX;
+        entity.directionY = -entity.directionY;
+      }
       scene.spatialGrid.update(entity);
-      entity.pivotWorldX=entity.x;entity.pivotWorldY=entity.y;entity.sortDepth=entity.x+entity.y;
-      entity.elevation=scene.island.getTile(entity.x,entity.y)?.elevation??0;
+      entity.pivotWorldX = entity.x;
+      entity.pivotWorldY = entity.y;
+      entity.sortDepth = entity.x + entity.y;
+      entity.elevation = scene.island.getTile(entity.x, entity.y)?.elevation ?? 0;
     }
   }
-  if(scene.stressEnabled||inputX||inputY)scene.renderables.sort(sortRenderables);
-  lastUpdateMs=performance.now()-updateStarted;
-  if (followEnabled) {
-    const deltaSeconds = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 1000, 0.1) : 1 / 60;
-    camera.updateFollow(scene.player, deltaSeconds, { smoothing: 8, lookAhead: 0.4 });
-  }
+
+  if (scene.stressEnabled || inputX || inputY) scene.renderables.sort(sortRenderables);
+}
+
+function drawFrame(timestamp) {
+  frameHandle = 0;
+  const needsBuildingFade = scene.building.pieces.some(piece =>
+    Math.abs(piece.currentAlpha - piece.targetAlpha) > 0.004 ||
+    Math.abs(piece.darkenAlpha - piece.targetDarkenAlpha) > 0.004
+  );
+  if (!dirty && !followEnabled && pointers.size === 0 && !scene.stressEnabled &&
+      !inputX && !inputY && !needsBuildingFade) return;
+
+  const frameDeltaSeconds = lastFrameTime
+    ? Math.max(0, (timestamp - lastFrameTime) / 1000)
+    : 0;
   lastFrameTime = timestamp;
+  const updateStarted = performance.now();
+  const timing = fixedStepClock.advance(frameDeltaSeconds);
+  for (let step = 0; step < timing.steps; step += 1) {
+    updateSimulation(fixedStepClock.stepSeconds);
+  }
+  lastUpdateMs = performance.now() - updateStarted;
+
+  const playerDraw = scene.playerRenderable;
+  playerDraw.x = scene.player.x;
+  playerDraw.y = scene.player.y;
+  playerDraw.pivotWorldX = scene.player.x;
+  playerDraw.pivotWorldY = scene.player.y;
+  playerDraw.sortDepth = scene.player.x + scene.player.y + scene.player.floorLevel * 0.001;
+  playerDraw.elevation = scene.player.elevation;
+  playerDraw.floorLevel = scene.player.floorLevel;
+  playerDraw.wz = scene.player.wz;
+
+  for (const entity of scene.buildingEntities) {
+    const piece = entity.modelPiece;
+    entity.roomId = piece.roomId;
+    entity.solid = piece.type === "wall" || piece.type === "window" || piece.type === "railing" ||
+      (piece.type === "door" && !piece.isOpen) ||
+      (piece.type === "furniture" && piece.collision);
+  }
+
+  if (followEnabled) {
+    camera.updateFollow(scene.player, frameDeltaSeconds, { smoothing: 8, lookAhead: 0.4 });
+  }
   draw(timestamp);
-  const buildingFading=scene.building.pieces.some(piece=>
-    Math.abs(piece.currentAlpha-piece.targetAlpha)>.004||
-    Math.abs(piece.darkenAlpha-piece.targetDarkenAlpha)>.004);
-  if ((followEnabled || pointers.size > 0 || scene.stressEnabled || inputX || inputY || buildingFading) && !document.hidden) {
+
+  const buildingFading = scene.building.pieces.some(piece =>
+    Math.abs(piece.currentAlpha - piece.targetAlpha) > 0.004 ||
+    Math.abs(piece.darkenAlpha - piece.targetDarkenAlpha) > 0.004
+  );
+  if ((followEnabled || pointers.size > 0 || scene.stressEnabled || inputX || inputY || buildingFading) &&
+      !document.hidden) {
     frameHandle = requestAnimationFrame(drawFrame);
   }
 }
@@ -720,6 +760,7 @@ followButton.addEventListener("click", () => {
   followEnabled = !followEnabled;
   if (followEnabled) camera.updateFollow(scene.player, 0.1, { smoothing: 30, lookAhead: 0.4 });
   lastFrameTime = 0;
+  fixedStepClock.reset();
   updateButtons();
   requestDraw();
 });
@@ -729,6 +770,7 @@ document.addEventListener("visibilitychange", () => {
     if (frameHandle) cancelAnimationFrame(frameHandle);
     frameHandle = 0;
     lastFrameTime = 0;
+    fixedStepClock.reset();
   } else {
     requestDraw();
   }
