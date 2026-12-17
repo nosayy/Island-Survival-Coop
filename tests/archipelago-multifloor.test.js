@@ -89,7 +89,7 @@ test("reversing direction at the top stair landing keeps floor ownership until t
  p.x=stair.gx+.5+stair.length;
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.floorLevel,0,"The floor changes back only at the lower endpoint.");
- assert.equal(p.wz,FLOOR_HEIGHT_PX);
+ assert.equal(p.wz,0,"The lower landing must return to the ground-floor height.");
 });
 
 test("closed doors block movement and opening a door merges flood-filled rooms",()=>{
