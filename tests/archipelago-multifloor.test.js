@@ -301,7 +301,7 @@ test("second staircase carries the player from floor 1 to floor 2 with continuou
  assert.equal(p.floorLevel,2);
  assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
  assert.notEqual(b.activeRoomId,null);
- p.y=stair.gy+.5-stair.length;
+ p.y=stair.gy+.5;
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.floorLevel,2);
  assert.equal(p.wz,FLOOR_HEIGHT_PX*2);
