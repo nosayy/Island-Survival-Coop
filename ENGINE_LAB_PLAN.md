@@ -164,3 +164,31 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
   - **Blokované** — je pomenovaná konkrétna prekážka.
 - Nezapisovať do tohto súboru herný roadmap, herné úlohy, Android checklist používateľa ani staré poznámky.
 - Pred každou zmenou skontrolovať tento plán a aktuálny kód. Ak sa plán a kód rozchádzajú, pravdu má aktuálny kód a testy; plán opraviť.
+
+
+## 9. Používateľom schválený budúci rozsah Engine Labu (2026-12-17)
+
+**Stav: SCHVÁLENÁ VÍZIA / DEFERRED — nezačínať, kým sa neuzavrie aktuálna oprava viacposchodového pohybu, schodov a X-ray.** Toto je zaznamenaný cieľový rozsah, nie povolenie rozbehnúť nové systémy súčasne.
+
+### Systémy, ktoré sa oplatí technicky overiť
+1. **Jedna hráčska postava:** technický animačný systém pre chôdzu, útok a držanie predmetu; orientácia v 8 smeroch s 5 unikátnymi grafickými smermi (hore, hore-vpravo, vpravo, dole-vpravo, dole) a horizontálne zrkadlenie ostatných; tieň pod nohami; správne držanie/natočenie nástroja. Finálny skin a kompletná grafická sada patria až do hry.
+2. **Jedna jednoduchá testovacia príšera:** detekcia/nájdenie hráča, pathfinding okolo stien a rohov, prechod cez otvorené dvere, blokovanie zatvorenými dverami, kolízie a jednoduchý útok. Overiť aj vo vnútri viacposchodovej budovy.
+3. **Dvere a predmety:** otváranie/zatváranie dverí s korektným blokovaním priechodu a jednoduché zdvihnutie predmetu zo zeme.
+4. **Viacposchodový základ:** hráč sa musí plynulo pohybovať a spoľahlivo chodiť hore aj dole po schodoch bez prepadnutia, zaseknutia alebo nesprávneho zakrytia stenami. Toto je aktuálny blokátor, nie budúca odložená úloha.
+
+### Pohyb a smerová grafika — technické pravidlá
+- Pohybová trajektória ostáva spojitá v 360°; 8 smerov sa používa iba na výber orientácie/spritu, nikdy na kvantovanie samotného pohybu.
+- Po izometrickom prevode normalizovať výsledný world-space vektor (dĺžka cez Math.hypot(dx, dy)), aby bola rýchlosť rovnaká vo všetkých smeroch. Overiť rovnakú dĺžku kroku pri kardinalite aj diagonále.
+- Pri hraniciach 8 smerových sektorov pridať hysteréziu/stabilizačné pásmo (orientačne 5°) proti blikaniu medzi susednými spritmi; zachovať posledný smer pri zastavení.
+- Päť unikátnych snímok zrkadliť horizontálne pre zostávajúce tri smery. Počítať s tým, že sa zrkadlí aj nástroj/zbraň; ak je potrebné, samostatne korigovať jeho držanie.
+
+### Čo výslovne NIE JE úlohou Engine Labu
+- Všetky druhy príšer, ich štatistiky, zvuky a balans.
+- Finálna grafika oblečenia, zbraní a všetkých animácií.
+- Príbeh, crafting recepty, plnohodnotný inventár, deň/noc, hlad a smäd.
+- Ďalšie herné systémy len preto, že by sa dali technicky simulovať v laboratóriu.
+
+### Kritérium ukončenia tejto vízie
+Engine Lab považovať za pripravený na prechod do hlavnej hry, keď jedna testovacia postava plynulo chodí s funkčnou základnou animáciou, bezpečne prechádza všetkými podlažiami a nie je nesprávne zakrývaná stenami; jedna testovacia príšera ju dokáže nájsť a navigovať cez otvorené priechody, ale zostane zablokovaná zatvorenými dverami; dvere a jednoduché zdvihnutie predmetu fungujú; automatické regresie prejdú a používateľ potvrdí fyzické správanie na Androide.
+
+Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hre ako znovupoužiteľné systémy — Engine Lab sa nebude ďalej rozširovať o príbehové, ekonomické ani obsahové systémy.
