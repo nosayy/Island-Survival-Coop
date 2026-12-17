@@ -17,6 +17,15 @@
     <output id="result">Running WebGL2 depth-map test…</output>
   </main>
   <script type="module">
+    const output = document.querySelector("#result");
+    window.addEventListener("error", event => {
+      window.__depthTestResult = { supported: true, error: event.message, stack: event.error?.stack || "" };
+      output.textContent = JSON.stringify(window.__depthTestResult, null, 2);
+    });
+    window.addEventListener("unhandledrejection", event => {
+      window.__depthTestResult = { supported: true, error: String(event.reason), stack: event.reason?.stack || "" };
+      output.textContent = JSON.stringify(window.__depthTestResult, null, 2);
+    });
     import { WebGL2DepthMapRenderer } from "./src/archipelago/render/WebGL2DepthMapRenderer.js";
     const canvas = document.querySelector("#depth-test");
     const renderer = new WebGL2DepthMapRenderer(canvas, {
@@ -24,7 +33,6 @@
       chunkHeight: 240,
       maxCacheBytes: 2 * 320 * 240 * 8
     });
-    const output = document.querySelector("#result");
     if (!renderer.supported) {
       window.__depthTestResult = { supported: false, reason: "WebGL2 is unavailable" };
       output.textContent = JSON.stringify(window.__depthTestResult);
@@ -40,6 +48,7 @@
       const versionRebuild = renderer.buildChunk("depth-wall", { vertices: wall, version: 2 });
       const stats = renderer.render({ chunks: [{ key: "depth-wall" }], dynamicVertices: player });
       renderer.buildChunk("lru-b", { vertices: wall, version: 1 });
+      renderer.render({ chunks: [{ key: "depth-wall" }] });
       renderer.buildChunk("lru-c", { vertices: wall, version: 1 });
       const lruEvictedOldest = !renderer.chunks.has("lru-b");
       const lruKeptRecentlyUsed = renderer.chunks.has("depth-wall");
