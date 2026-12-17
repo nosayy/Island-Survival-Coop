@@ -1176,3 +1176,12 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Zmeny sú výhradne vizuálne; AI, fyzický pohyb, pathfinding, kolízie, hitboxy a stopy sa nemenia.
 - [x] Pridané regresné testy chôdze/klusu/cvalu, fázy letu a samostatného skoku.
 - [ ] Android vizuálne potvrdenie: skontrolovať cval a odrazové fázy pri úteku, stabilný ground pivot a plynulý dopad.
+
+
+## Engine Lab — jemné dodatočné zmenšenie zvierat (2026-12-18)
+- [x] Vizuálna mierka vlka znížená z 72 % na 66 % pôvodnej veľkosti (približne o 8,3 % oproti predchádzajúcej verzii).
+- [x] Vizuálna mierka jeleňa znížená zo 78 % na 72 % pôvodnej veľkosti (približne o 7,7 % oproti predchádzajúcej verzii).
+- [x] Jeleň zostáva vizuálne o niečo väčší než vlk.
+- [x] Zmena sa týka iba vykreslenia; AI, pohyb, animácie, kolízie, hitboxy, tiene a stopy zostávajú nezmenené.
+- [x] Aktualizovaný regresný test mierky a cache token Engine Lab.
+- [ ] Android vizuálne potvrdenie: čitateľnosť zvierat, proporcie voči stromom a kontakt tieňov/labiek pri bežnom aj vzdialenom zoome.
