@@ -4,6 +4,7 @@
 > Repo: `nosayy/Island-Survival-Coop` · branch: `main`
 > Stav skontrolovaný proti zdrojovému kódu: 2026-12-17
 > Auditovaný implementačný základ: `74664196a373d7e960d2b861b5ae6c82ef804774`
+> Android potvrdenie používateľa (2026-12-18): fyzicky overil schody a X-ray; tento konkrétny blocker je uzavretý, nie však automaticky všetky ostatné kritériá Engine Labu.
 
 ## 1. Účel a hranice laboratória
 
@@ -22,7 +23,7 @@ Pracovať po malých krokoch. Každý krok má mať konkrétnu zmenu v kóde, ak
 
 **STAV: PROTOTYP / VALIDÁCIA**
 
-**Kde sme:** Engine Lab je funkčný Canvas2D prototyp izometrického sveta s kamerou, terénom, testovacou trojposchodovou vilou, miestnosťami, dverami, schodmi, kolíziami a základným X-ray. Má automatické Node a Playwright testy. Nie sme na začiatku enginu, ale ešte nemáme hotový a na Androide overený stavebný/X-ray základ.
+**Kde sme:** Engine Lab je funkčný Canvas2D prototyp izometrického sveta s kamerou, terénom, testovacou trojposchodovou vilou, miestnosťami, dverami, schodmi, kolíziami a základným X-ray. Používateľ 2026-12-18 potvrdil fyzické Android overenie schodov a X-ray. Celkové uzavretie laboratória však zostáva podmienené zvyšnými akceptačnými kritériami a regresnými testami.
 
 **Čo teraz dokončujeme:** jednu ohraničenú úlohu — spoľahlivé správanie viacposchodovej vily a X-ray. Nie nový renderer, nie kompletný všeobecný engine a nie všetky budúce systémy naraz.
 
@@ -56,7 +57,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: BLOKOVANÉ fyzickým Android správaním — používateľ hlási nestabilný pohyb a nesprávne prepínanie podlaží.** Základný problém nie je uzavretý napriek úspešnému Node testu. Nový krok oddeľuje pohyb po rampe od bežnej kolíznej simulácie: počas pobytu na schodoch sa joystick premieta iba na os rampy, bočný vstup nemôže odtlačiť hráča a opačný vstup okamžite obráti smer. Bežná kolízna fyzika sa obnoví po pristátí.
+**Stav: fyzické Android overenie schodov a X-ray používateľom potvrdené (2026-12-18).** Pôvodný blocker nestabilného pohybu a prepínania podlaží je pre používateľa vyriešený. Automatické regresné testy a zvyšné akceptačné kritériá (najmä miestnosti/dvere) sa naďalej posudzujú samostatne.
 
 **Nové potvrdené príčiny a zvolená oprava:**
 - Predchádzajúca logika miešala postupnú alpha interpoláciu horných poschodí s per-tile cache kreslením. Výsledkom boli čiastočne viditeľné horné diely a rozbité plochy.
@@ -73,7 +74,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - GitHub Pages: deploy pre commit `209d21e` úspešne dokončený; fyzické načítanie na Androide ešte čaká na používateľa.
 - Playwright screenshoty sú iba doplnková diagnostika, nie podmienka dokončenia; vizuálne správanie potvrdzuje používateľ na Androide.
 - Android: používateľ potvrdil meranie pri 2 817 entitách / 1 779 viditeľných: 41,2 FPS, update 14,4 ms, Canvas2D render 4,6 ms a pamäť 14,5 MB. Výsledok ukazuje na update slučku, nie na renderer; optimalizácia je zatiaľ odložená podľa zadania.
-- Mierne zväčšená oblasť vonkajšieho X-ray, uzamknutie rampy a bezpečné pristátia bez opätovného spustenia schodov sú automaticky overené; fyzické Android potvrdenie výstupu a bočného držania na rampe ešte čaká.
+- Mierne zväčšená oblasť vonkajšieho X-ray, uzamknutie rampy a bezpečné pristátia bez opätovného spustenia schodov sú automaticky overené; používateľ fyzické Android správanie schodov a X-ray potvrdil 2026-12-18.
 - Zistený blokátor druhého schodiska: stôl na poschodí 1 zaberá presne dlaždicu spodného nástupu. Presunutý o jednu dlaždicu, aby bol nástup voľný. Regresia používa reálny screen-space joystick a Player.update + SpatialGrid pri nástupe; po zachytení rampy testuje aj samostatný pohyb po osi rampy, bočný vstup a okamžité cúvanie. Úspech automatického testu nenahrádza fyzické Android potvrdenie.
 
 1. **Floor slicing:** pri hráčovi na 0/1 sa všetky vyššie podlažia a strešné diely skryjú okamžite a kompletne; pri hráčovi na 2. úrovni zostane strešná terasa dostupná.
@@ -82,7 +83,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 4. **Kontrast miestností:** aktívna miestnosť zostáva jasná; ostatné miestnosti majú nepriehľadnú podlahu s tmavým overlay a jemne utlmený obsah.
 4. **Miestnosti a dvere:** zatiaľ nezačaté.
 5. **Schody a kolízie:** jedna geometria `x/y/width/length/direction` riadi vizuálny let, floorCutout aj trigger; po vstupe sa hráč drží v bezpečnej šírke rampy, WZ sa interpoluje a floorLevel sa prepne až pri dosiahnutí pristátia. Automatické testy prešli; Android priechod čaká na overenie.
-6. **Android potvrdenie:** čaká sa na fyzický retest po úspešnom nasadení Pages.
+6. **Android potvrdenie:** [x] používateľ 2026-12-18 potvrdil fyzické overenie schodov a X-ray. Ostatné kritériá LAB-003 tým nie sú automaticky uzavreté.
 
 **Akceptačné kritériá uzavretia:** všetky automatické testy prejdú; žiadny X-ray efekt nemení kolízie ani topológiu miestnosti; všetky tri existujúce podlažia a schody fungujú; používateľ potvrdí základné správanie na Androide.
 
