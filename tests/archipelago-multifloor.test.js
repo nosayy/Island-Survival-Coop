@@ -179,3 +179,18 @@ test("second staircase carries the player from floor 1 to floor 2 with continuou
  assert.equal(p.floorLevel,2);
  assert.equal(p.wz,FLOOR_HEIGHT_PX*2);
 });
+
+test("roof terrace keeps its full perimeter railing and visually covers the stairwell tile",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.toFloor===2);
+ assert.ok(stair,"Upper staircase must exist.");
+ assert.equal(getFloorTile(b,2,stair.gx,stair.gy),null,"The stairwell collision opening must remain empty.");
+ const visualCap=b.floors.find(tile=>tile.visualOnly&&tile.floorLevel===2&&tile.gx===stair.gx&&tile.gy===stair.gy);
+ assert.ok(visualCap,"A visual-only roof tile must cover the exposed triangular stairwell gap.");
+ const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
+ updatePlayerVerticalTraversal(p,b);
+ updateBuildingXRay(b,p,.5,true);
+ const perimeter=b.railings.filter(piece=>piece.floorLevel===2);
+ assert.equal(perimeter.length,32);
+ assert.ok(perimeter.every(piece=>piece.cutaway===false&&piece.targetAlpha===1),
+   "The complete white terrace railing must stay full-height on the roof.");
+});
