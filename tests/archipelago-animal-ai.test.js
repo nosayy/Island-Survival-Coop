@@ -104,3 +104,44 @@ test("Threat investigation expires even while the player remains detectable by s
   ai.update(.2,{island,player,spatialGrid:grid});
   assert.equal(wolf.state,"patrol");
 });
+
+
+import { AnimalTrailSystem } from "../src/archipelago/systems/AnimalTrailSystem.js";
+
+test("animal trail system leaves species-specific tracks after movement",()=>{
+  const trails=new AnimalTrailSystem({stepDistance:.5,lifetimeSeconds:20});
+  const deer={id:"deer-1",species:"deer",animalProfile:"shy",x:2,y:2,floorLevel:0,elevation:0,facingIndex:2};
+  trails.update(1,[deer]);
+  deer.x=3.2;
+  trails.update(1,[deer]);
+  assert.ok(trails.tracks.length>=2);
+  assert.ok(trails.tracks.every(mark=>mark.species==="deer"));
+  const wolf={id:"wolf-1",species:"wolf",animalProfile:"threat",x:5,y:5,floorLevel:0,facingIndex:4};
+  trails.update(1,[deer,wolf]);
+  wolf.y=6.2;
+  trails.update(1,[deer,wolf]);
+  assert.ok(trails.tracks.some(mark=>mark.species==="wolf"));
+});
+
+test("wolf can follow a downwind deer trail toward its newer prints",()=>{
+  const trails=new AnimalTrailSystem({stepDistance:.5,lifetimeSeconds:30});
+  const deer={id:"deer-track",species:"deer",animalProfile:"shy",x:2,y:4,floorLevel:0,facingIndex:2};
+  trails.update(1,[deer]);
+  deer.x=3.2;
+  trails.update(1,[deer]);
+  const wolf={x:2.7,y:4,floorLevel:0};
+  const target=trails.findNextTrack(wolf,"deer",8,{x:1,y:0,strength:1});
+  assert.ok(target);
+  assert.ok(target.x>wolf.x);
+  assert.equal(target.species,"deer");
+});
+
+test("animal tracks fade and are removed after the configurable lifetime",()=>{
+  const trails=new AnimalTrailSystem({stepDistance:.4,lifetimeSeconds:10,fadeStartRatio:.5});
+  const deer={id:"deer-fade",species:"deer",animalProfile:"shy",x:1,y:1,floorLevel:0};
+  trails.update(1,[deer]);deer.x=2;trails.update(1,[deer]);
+  const mark=trails.tracks[0];
+  assert.ok(trails.getAlpha(mark)>0);
+  trails.update(9,[deer]);
+  assert.equal(trails.tracks.length,0);
+});

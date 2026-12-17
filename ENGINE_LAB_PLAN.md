@@ -414,3 +414,18 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 
 
 **Dodatočné pravidlo správania:** po vypršaní vyšetrovania sa zviera vráti k bežnému správaniu a na 4 sekundy ignoruje tú istú neobnovenú pachovú/zvukovú stopu. Zrak má stále prednosť, takže pri opätovnom vizuálnom kontakte sa predátor môže znovu prepnúť do prenasledovania. Regresný test overuje, že pretrvávajúci pach nespustí vyšetrovanie hneď v ďalšom update.
+
+
+## 20. Animal footprints and scent tracking — Engine Lab (2026-12-17)
+
+**Status: implemented prototype; awaiting CI and Android visual/gameplay verification.**
+
+- [x] New lightweight `AnimalTrailSystem` records movement prints for spawned animals, separately tagged as wolf or deer.
+- [x] Renderer draws distinct wolf paw prints and split deer hoof marks on the ground, underneath entities.
+- [x] Track opacity fades over a configurable lifetime and old marks are removed; the current 180-second default is a temporary test value, not final balance.
+- [x] Wolf can detect downwind deer scent marks and path toward progressively newer prints; direct sight of the player still takes priority.
+- [x] Track count is bounded to keep mobile memory and rendering costs predictable.
+- [x] Unit tests cover species identity, downwind trail following, fading, and cleanup.
+- [ ] Verify CI and Pages deployment.
+- [ ] Android tablet check: print readability at normal zoom, correct direction, fade behavior, and wolf tracking.
+- [ ] Player footprints and wolf tracking of the player are intentionally deferred.

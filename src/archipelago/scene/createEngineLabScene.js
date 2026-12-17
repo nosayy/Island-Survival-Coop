@@ -6,6 +6,7 @@ import { getFacingIndexFromWorldVector } from "../entities/playerMovement.js";
 import { createThreeStoreyVilla } from "../world/building/MultiFloorBuilding.js";
 import { BuildingFloorCache } from "../render/BuildingFloorCache.js";
 import { AiSystem } from "../systems/AiSystem.js";
+import { AnimalTrailSystem } from "../systems/AnimalTrailSystem.js";
 
 // Interior views keep wall junctions flush; corner posts are an exterior-only detail.
 export function getVisibleBuildingWallCornerPosts(cornerPosts,isInsideBuilding) {
@@ -426,6 +427,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   }
 
   const aiSystem = new AiSystem();
+  const trailSystem = new AnimalTrailSystem();
   const aiAgents = [];
 
   const aiSpawnScratch = [];
@@ -527,7 +529,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   const scene = {
     island, objects, player, renderTiles, renderTileGrid, renderChunks, renderables, buildingEntities,
     buildingFloorCache, spatialGrid, staticEntities, dynamicEntities, stressStaticEntities, playerRenderable,
-    aiSystem, aiAgents, spawnAiAgent, clearAiAgents,
+    aiSystem, aiAgents, trailSystem, spawnAiAgent, clearAiAgents,
     spawnVilla() {
       for(const entity of buildingEntities) {
         spatialGrid.remove(entity);

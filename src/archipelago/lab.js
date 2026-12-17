@@ -217,7 +217,8 @@ function updateSimulation(stepSeconds) {
   }
 
   updateBuildingVisibilityState(stepSeconds);
-  scene.aiSystem?.update(stepSeconds, { island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid, player: scene.player });
+  scene.aiSystem?.update(stepSeconds, { island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid, player: scene.player, trailSystem: scene.trailSystem });
+  scene.trailSystem?.update(stepSeconds, scene.aiAgents.map(item => item.agent));
 
   if (scene.stressEnabled) {
     for (const entity of scene.dynamicEntities) {
@@ -623,7 +624,7 @@ function draw(timestamp) {
     const picked = camera.pickWorldAt(lastPointer.x, lastPointer.y, getElevationAtWorld);
     pointerTile = "[" + Math.round(picked.x) + ", " + Math.round(picked.y) + "]";
   }
-  const isAnimating = followEnabled || pointers.size > 0 || scene.stressEnabled || TIME_PRESETS[timePresetIndex].hours === null || inputX !== 0 || inputY !== 0;
+  const isAnimating = followEnabled || pointers.size > 0 || scene.stressEnabled || scene.aiAgents.length > 0 || TIME_PRESETS[timePresetIndex].hours === null || inputX !== 0 || inputY !== 0;
   if (isAnimating && fpsLastFrameTime > 0) {
     const frameDelta = Math.max(1, timestamp - fpsLastFrameTime);
     const instantaneousFps = 1000 / frameDelta;

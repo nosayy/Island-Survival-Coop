@@ -65,6 +65,8 @@ export class AiSystem {
       investigateTimer: 0,
       lastSeenTimer: 0,
       ignoreTrailTimer: 0,
+      trackLostTimer: 0,
+      trackSourceId: null,
       lastKnownTarget: null,
       fleeTarget: null,
       path: [],
@@ -183,6 +185,9 @@ export class AiSystem {
       building: context.building, worldTime: this.elapsedTime, windSeed: context.island.seed ?? 1847
     });
     agent.perception = perception;
+    const animalTrack = agent.species === "wolf"
+      ? context.trailSystem?.findNextTrack(agent, "deer", agent.senses?.smellRange ?? 13, perception.wind)
+      : null;
     if (agent.animalProfile === "shy") {
       if (perception.detected) {
         agent.alertTimer = 2.5;
@@ -208,6 +213,24 @@ export class AiSystem {
           this._setState(agent, "chase");
           agent.path = [];
           agent.repathTimer = 0;
+        }
+      } else if (animalTrack && agent.ignoreTrailTimer <= 0) {
+        if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId) {
+          this._setState(agent, "track");
+          agent.path = [];
+          agent.repathTimer = 0;
+        }
+        agent.lastKnownTarget = { x: animalTrack.x, y: animalTrack.y, floorLevel: animalTrack.floorLevel };
+        agent.trackSourceId = animalTrack.sourceId;
+        agent.trackLostTimer = 2.2;
+      } else if (agent.state === "track") {
+        agent.trackLostTimer = Math.max(0, agent.trackLostTimer - dt);
+        if (agent.trackLostTimer <= 0) {
+          this._setState(agent, "patrol");
+          agent.path = [];
+          agent.pathIndex = 0;
+          agent.lastKnownTarget = null;
+          agent.trackSourceId = null;
         }
       } else if (agent.state === "chase") {
         agent.lastSeenTimer = Math.max(0, agent.lastSeenTimer - dt);
@@ -241,7 +264,7 @@ export class AiSystem {
     }
   }
 
-  update(dt, { island, building = null, spatialGrid = null, player = null } = {}) {
+  update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null } = {}) {
     if (!island || !Number.isFinite(dt) || dt <= 0) return;
     this.elapsedTime += dt;
     for (const agent of this.agents.values()) {
@@ -250,7 +273,7 @@ export class AiSystem {
       agent.ignoreTrailTimer = Math.max(0, agent.ignoreTrailTimer - dt);
       agent.rippleTime += dt;
 
-      if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player });
+      if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player, trailSystem });
 
       if (!agent.animalProfile && agent.aggroRadius > 0 && player && (player.floorLevel ?? 0) === agent.floorLevel) {
         const distPlayer = Math.hypot(player.x - agent.x, player.y - agent.y);
@@ -274,7 +297,7 @@ export class AiSystem {
           this.setTargetPath(agent, player, { island, building, spatialGrid, maxNodes: 650, approach: true });
           agent.repathTimer = 0.55;
         }
-      } else if (agent.state === "investigate" && agent.lastKnownTarget) {
+      } else if ((agent.state === "investigate" || agent.state === "track") && agent.lastKnownTarget) {
         const targetDistance = Math.hypot(agent.x - agent.lastKnownTarget.x, agent.y - agent.lastKnownTarget.y);
         if (targetDistance < 1.45) {
           agent.path = [];
