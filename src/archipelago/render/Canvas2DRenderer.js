@@ -2,6 +2,10 @@ import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 import { WolfRig } from "./WolfRig.js";
 import { DeerRig } from "./DeerRig.js";
 
+const WOLF_VISUAL_SCALE = 0.72;
+const DEER_VISUAL_SCALE = 0.78;
+
+
 
 export function getRoomBoundaryEndpoints(x,y,side,halfWidth,halfHeight){
   const normalized=({n:"north",e:"east",s:"south",w:"west"})[side]??side;
@@ -376,7 +380,7 @@ export class Canvas2DRenderer {
       angle,
       speed:movingSpeed,
       time:agent.animationTime??0,
-      scale:this.zoom,
+      scale:this.zoom*WOLF_VISUAL_SCALE,
       state,
       coat:agent.coat??"grey"
     });
@@ -395,7 +399,7 @@ export class Canvas2DRenderer {
       angle,
       speed:movingSpeed,
       time:agent.animationTime??0,
-      scale:this.zoom,
+      scale:this.zoom*DEER_VISUAL_SCALE,
       state,
       coat:agent.coat??"stag",
       antlers:agent.antlers

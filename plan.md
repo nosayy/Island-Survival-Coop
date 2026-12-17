@@ -1156,3 +1156,12 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] AI rýchlosť, pathfinding, kolízie, percepcia, stopy, hitbox a DeerRig zostávajú nezmenené.
 - [x] Regresné testy rozlišujú walk/trot/gallop, kontrolujú silnejší cval a deterministický čas animácie.
 - [ ] Android vizuálne potvrdenie: vlk pri patrol/track kráča alebo kluše a pri chase viditeľne prejde do plného cvalu.
+
+
+## Engine Lab — mierka vlka a jeleňa voči stromom (2026-12-18)
+- [x] Vlk zmenšený na 72 % pôvodnej vizuálnej mierky.
+- [x] Jeleň zmenšený na 78 % pôvodnej vizuálnej mierky; zostáva mierne väčší než vlk.
+- [x] Mierka sa aplikuje iba na kreslenie rigov v Canvas2DRenderer; AI, rýchlosť, kolízie, hitboxy, stopy, tiene a animácia sa nemenia.
+- [x] Stromy zostávajú v existujúcej mierke 64 × 78 px pri zoome 1; zvieratá sú teraz menšie než stromový sprite.
+- [x] Pridaný regresný test mierky oboch druhov.
+- [ ] Android vizuálne potvrdenie: porovnať vlka a jeleňa priamo pri strome na bežnom zoome.

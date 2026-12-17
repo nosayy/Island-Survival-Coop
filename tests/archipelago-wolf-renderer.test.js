@@ -199,3 +199,19 @@ test("wolf animation is deterministic when the caller supplies the same simulati
   };
   assert.deepEqual(draw(),draw());
 });
+
+
+test("wolf and deer are scaled below the default tree sprite size",()=>{
+  const wolf=drawWolf();
+  const wolfScale=wolf.calls.find(call=>call.name==="scale").args[0];
+  const {renderer,calls}=createRendererWithTrace();
+  renderer.drawAiAgent(120,80,{
+    type:"deer",species:"deer",animalProfile:"shy",state:"patrol",
+    facingIndex:4,animationTime:0,velocityX:0,velocityY:0
+  });
+  const deerScale=calls.find(call=>call.name==="scale").args[0];
+  assert.equal(wolfScale,.72,"wolf uses 72% of the former rig size");
+  assert.equal(deerScale,.78,"deer uses 78% of the former rig size");
+  assert.ok(wolfScale<1&&deerScale<1,"both animals are smaller than before");
+  assert.ok(deerScale>wolfScale,"deer remains slightly larger than the wolf");
+});

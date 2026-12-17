@@ -1458,3 +1458,10 @@ Diagnostika musí obsahovať `playerFloorLevel`, `playerWZ`, `activeRoomId`, `is
 - [ ] Pri prenasledovaní jeleňa overiť prechod do výrazného rotačného cvalu, odraz tela a natiahnutie trupu.
 - [ ] Overiť otočenie vlka počas behu, stabilitu ground pivotu a kontakt labiek s terénom.
 - [ ] Potvrdiť, že jeleň, jeho animácie, AI, kolízie a stopy sa nezmenili.
+
+
+## Engine Lab — Android kontrola mierky zvierat (2026-12-18)
+- [ ] Porovnaj vlka so stromom: vlk má byť zreteľne menší než strom, ale stále čitateľný.
+- [ ] Porovnaj jeleňa so stromom: jeleň má byť o trochu väčší než vlk, no nižší než strom aj s parožím.
+- [ ] Skontroluj mierku pri bežnom zoome aj pri oddialení; tiene a labky musia zostať na zemi.
+- [ ] Potvrď, že chôdza, klus, cval, útek, kolízie a stopy zostali nezmenené.
