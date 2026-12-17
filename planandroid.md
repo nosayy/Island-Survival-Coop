@@ -454,6 +454,19 @@ Používateľ odškrtáva iba po fyzickom otestovaní na Android mobile/tablete.
 - [ ] Nočné osvetlenie a čitateľnosť sveta sú prijateľné.
 
 ### M1-B: tutoriál, nástroje a pasca (po implementácii chýbajúcich funkcií)
+### M1-B: ohnisko – palivo a varenie (nová implementácia)
+- [ ] Kontextové tlačidlo otvorí panel správneho ohniska v dosahu.
+- [ ] Jedno drevo pridá 3 minúty paliva a naplavené drevo 2 minúty; zásoba sa zastaví na 10 minútach.
+- [ ] Zapálené ohnisko poskytuje teplo a nočnú svetelnú auru; po minutí paliva sa samo vypne.
+- [ ] Manuálne zhasnutie zastaví oheň, ale zachová zvyšné palivo; opätovné zapálenie pokračuje zo zvyšnej zásoby.
+- [ ] Počas horenia možno pridať ďalšie drevo bez zhasnutia ohňa.
+- [ ] Surové krabie mäso sa dá vložiť na oheň a po 24 sekundách aktívneho horenia sa zmení na pečené.
+- [ ] Ak sa oheň počas pečenia uhasí, odpočet sa pozastaví a po opätovnom zapálení pokračuje.
+- [ ] Hotové mäso možno vyzdvihnúť; pri plnom batohu zostane v ohnisku bez straty.
+- [ ] Pečené mäso sa dá priradiť do hotbaru, zjesť a obnoví viac hladu než surové.
+- [ ] Po zatvorení panelu, reload-e a obnovení hry sa zachová palivo, zapálenie aj rozpracované/hotové jedlo.
+- [ ] Panel blokuje pohyb hráča, dá sa zavrieť tlačidlom aj Escape a funguje v portrait aj landscape.
+
 ### M1-B: kamenná sekera — nová funkcia na otestovanie
 - [ ] Stromy sú vizuálne rozpoznateľné od naplaveného dreva na zemi.
 - [ ] Pri strome bez sekery kontextová akcia oznámi, že je potrebná kamenná sekera.
