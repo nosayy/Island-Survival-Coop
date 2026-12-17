@@ -47,7 +47,7 @@ export class BuildingFloorCache {
         ctx.fillStyle=group.floorLevel===0?"#887052":group.floorLevel===1?"#9c8668":"#b3a17e";
         ctx.fill();
         // Seamless floor surface: no bright tile outlines or internal grid strokes.
-        shadeCtx.fillStyle="rgba(5,10,16,.15)";
+        shadeCtx.fillStyle="rgba(5,10,16,.34)";
         shadeCtx.fill();
         // Restrained contact shadow along both rear-facing edges.
         shadeCtx.beginPath();

@@ -316,8 +316,6 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   if(!Number.isFinite(dt)||dt<0) throw new RangeError("dt must be finite and non-negative");
   const floorLevel=validateLevel(player.floorLevel??0);
   const bounds=building.bounds;
-  // A player can be inside the footprint while the room flag briefly lags
-  // during a stair transition or while standing on the stairwell cutout.
   const insideFootprint=Boolean(bounds&&player.x>=bounds.minX&&player.x<bounds.maxX&&
     player.y>=bounds.minY&&player.y<bounds.maxY);
   const insideBuilding=Boolean(isInside||insideFootprint);
@@ -325,81 +323,58 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
     ? (resolvePlayerRoom(building,player) ?? building.activeRoomId)
     : null;
   const speed=1-Math.exp(-10*dt);
-  const occludedIds=occludedPieceIds instanceof Set?occludedPieceIds:new Set(occludedPieceIds??[]);
-  const occludedFloorGroups=new Set();
-  for(const piece of building.pieces) if(occludedIds.has(piece.id)&&piece.type==="floor") {
-    occludedFloorGroups.add(piece.floorLevel+":"+piece.roomId);
-  }
-  let visibleFloors=0,fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
-  const playerU=player.x-player.y,playerV=player.x+player.y;
+  let fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
   for(const piece of building.pieces) {
-    let target=1,darken=0,cutaway=false;
-    if(!building.buildingVisible) target=0;
-    else if(!insideBuilding && behindBuilding) {
-      // Fade only geometry proven to be in front of the exterior player.
-      // Floor cache surfaces are grouped by level and room, so fade only the
-      // affected room surface when one of its tiles is an actual occluder.
-      const pieceU=piece.gx-piece.gy;
-      const pieceV=piece.gx+piece.gy+1;
-      const overlapsPlayerProjection=Math.abs(pieceU-playerU)<=1.25&&pieceV>playerV&&pieceV<=playerV+4;
-      if(occludedIds.has(piece.id)) {
-        target=(piece.type==="floor"||piece.type==="roof") ? 0.12 : 0.2;
-        behindCulledPieces++;
-      } else if((piece.type==="floor"&&occludedFloorGroups.has(piece.floorLevel+":"+piece.roomId))||
-        (overlapsPlayerProjection&&(piece.type==="roof"||piece.floorLevel>floorLevel))) {
-        target=.16;
-        behindCulledPieces++;
-      }
-    }
+    let targetAlpha=1,targetDarken=0,cutaway=false;
+    if(!building.buildingVisible) targetAlpha=0;
     else if(insideBuilding) {
-      // Hide only floors above the player. Roof pieces on the roof's own
-      // level are part of the walkable terrace silhouette and must remain.
-      if(piece.floorLevel>floorLevel) target=0;
-      else if(piece.floorLevel<floorLevel) darken=0.18;
-      else if(piece.type==="floor"&&activeRoomId!==null&&piece.roomId!==activeRoomId) {
-        target=0.38;darken=0.2;
+      // Upper storeys are removed as complete levels, never faded tile by tile.
+      if(piece.floorLevel>floorLevel) {
+        piece.currentAlpha=0;piece.darkenAlpha=0;piece.cutaway=false;
+        piece.targetAlpha=0;piece.targetDarkenAlpha=0;
+        if(piece.type==="roof") roofCulledCount++;
+        continue;
       }
-      else if(piece.type!=="roof"&&piece.floorLevel===floorLevel&&activeRoomId!==null&&piece.roomId!==null&&piece.roomId!==activeRoomId) {
-        // Keep room boundaries opaque; only the contents/floor of other rooms are subdued.
-        const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
-        if(!isBoundary){target=Math.min(target,piece.type==="floor"?0.38:0.28);darken=0.22;}
+      if(piece.floorLevel<floorLevel) {
+        if(piece.type==="floor") targetDarken=.38;
+        else targetAlpha=.84;
+      } else {
+        const isBoundary=["wall","door","window","window-frame","railing"].includes(piece.type);
+        const belongsToActiveRoom=activeRoomId!==null&&
+          (piece.adjacentRoomIds?.includes(activeRoomId)||piece.roomId===activeRoomId);
+        if(piece.type==="floor"&&activeRoomId!==null&&piece.roomId!==activeRoomId) targetDarken=.86;
+        else if(!isBoundary&&piece.type!=="roof"&&activeRoomId!==null&&
+          piece.roomId!==null&&piece.roomId!==activeRoomId) targetAlpha=.76;
+        else if(isBoundary&&activeRoomId!==null&&!belongsToActiveRoom) targetAlpha=.88;
+        const isCameraFacing=piece.orientation==="S"||piece.orientation==="E";
+        const isExteriorFront=piece.floorLevel<2&&(
+          (piece.orientation==="S"&&piece.gy===bounds?.maxY-1)||
+          (piece.orientation==="E"&&piece.gx===bounds?.maxX-1));
+        const roofPerimeterRailing=floorLevel===2&&piece.floorLevel===2&&piece.type==="railing";
+        const cutawayBelongs=floorLevel===2
+          ? activeRoomId!==null&&piece.roomId===activeRoomId
+          : belongsToActiveRoom||isExteriorFront;
+        if(!roofPerimeterRailing&&isBoundary&&isCameraFacing&&cutawayBelongs) {
+          targetAlpha=1;targetDarken=0;cutaway=true;
+        }
       }
-      // Project-Zomboid-style cutaway: only camera-facing boundaries of the
-      // player's current room become low stubs. Other rooms stay enclosed.
-      const belongsToActiveRoom=activeRoomId!==null&&(piece.adjacentRoomIds?.includes(activeRoomId)||piece.roomId===activeRoomId);
-      const isCameraFacingBoundary=piece.orientation==="S"||piece.orientation==="E";
-      const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
-      // Cut the complete exterior front facade on the active occupied floor,
-      // not only the segment whose grid cell happens to own the active room.
-      const isExteriorFrontBoundary=piece.floorLevel<2&&(
-        (piece.orientation==="S"&&piece.gy===building.bounds?.maxY-1)||
-        (piece.orientation==="E"&&piece.gx===building.bounds?.maxX-1));
-      // The roof is an open terrace around a separate technical room. A wall
-      // shared with the terrace must stay intact unless the player is inside
-      // that technical room; otherwise it creates a diagonal notch above the facade.
-      const belongsToCutawayRoom=floorLevel===2
-        ? activeRoomId!==null&&piece.roomId===activeRoomId
-        : belongsToActiveRoom;
-      // The top terrace perimeter railing always remains full-height.
-      const roofPerimeterRailing=floorLevel===2&&piece.floorLevel===2&&piece.type==="railing";
-      const activeFloorBoundary=piece.floorLevel===floorLevel&&(isExteriorFrontBoundary||belongsToCutawayRoom);
-      if(!roofPerimeterRailing&&activeFloorBoundary&&isBoundary&&isCameraFacingBoundary) {
-        target=Math.min(target,0.22);cutaway=true;
-      }
+    } else if(behindBuilding) {
+      // A single exterior occlusion state prevents isolated translucent boxes.
+      targetAlpha=.35;behindCulledPieces++;
     }
     piece.cutaway=cutaway;
-    piece.targetAlpha=target;piece.targetDarkenAlpha=darken;
-    piece.currentAlpha=lerp(piece.currentAlpha,target,speed);
-    piece.darkenAlpha=lerp(piece.darkenAlpha,darken,speed);
-    if(piece.type==="wall"&&piece.currentAlpha<0.98) fadedWallsCount++;
-    if(building.buildingVisible&&(isInside||behindBuilding)&&piece.type==="roof"&&piece.currentAlpha<0.05) roofCulledCount++;
+    piece.targetAlpha=targetAlpha;
+    piece.targetDarkenAlpha=targetDarken;
+    piece.currentAlpha=lerp(piece.currentAlpha,targetAlpha,speed);
+    piece.darkenAlpha=lerp(piece.darkenAlpha,targetDarken,speed);
+    if(piece.type==="wall"&&cutaway) fadedWallsCount++;
+    if(piece.type==="roof"&&targetAlpha===0) roofCulledCount++;
   }
   const flags=building.visibleFloorFlags;
   flags[0]=false;flags[1]=false;flags[2]=false;
-  for(const tile of building.floors) if(tile.currentAlpha>0.05) flags[tile.floorLevel]=true;
-  visibleFloors=(flags[0]?1:0)+(flags[1]?1:0)+(flags[2]?1:0);
-  building.visibleFloors=visibleFloors;
-  building.hiddenUpperFloors=building.buildingVisible&&(insideBuilding||behindBuilding)?Math.max(0,2-floorLevel):0;
+  for(const tile of building.floors) if(tile.currentAlpha>.05) flags[tile.floorLevel]=true;
+  building.visibleFloors=(flags[0]?1:0)+(flags[1]?1:0)+(flags[2]?1:0);
+  building.hiddenUpperFloors=building.buildingVisible&&insideBuilding?Math.max(0,2-floorLevel):0;
   building.fadedWallsCount=fadedWallsCount;
   building.roofCulledCount=roofCulledCount;
   building.behindCulledPieces=behindCulledPieces;

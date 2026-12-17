@@ -12,9 +12,8 @@ test("screen-space occlusion detects a player hidden behind the north-east villa
   const occlusion=getPlayerBuildingOcclusion(building,player);
   assert.equal(occlusion.occluded,true,"The player sprite intersects a camera-facing wall polygon.");
   assert.ok(occlusion.occludedPieceIds.size>0);updateBuildingXRay(building,player,.2,false,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
-  assert.ok([...occlusion.occludedPieceIds].every(id=>building.pieces.find(piece=>piece.id===id)?.targetAlpha<1));
-  assert.ok([...occlusion.occludedPieceIds].some(id=>building.pieces.find(piece=>piece.id===id)?.targetAlpha===.2),
-    "Foreground walls must become translucent rather than vanish abruptly.");
+  assert.ok(building.pieces.every(piece=>piece.targetAlpha===.35),
+    "Occlusion must fade the building as one coherent layer rather than isolated boxes.");
 });
 test("screen-space occlusion ignores building geometry that is behind the player",()=>{
   const building=createThreeStoreyVilla({x:10,y:10});
@@ -38,9 +37,10 @@ test("screen-space occlusion also detects the rear north wall",()=>{
 
 test("Canvas2D wall drawing preserves the X-ray alpha supplied by the building model",()=>{
   const assignedAlpha=[];
+  const assignedStyles=[];
   const context=new Proxy({globalAlpha:1},{
     get(target,key){return key in target?target[key]:(()=>{});},
-    set(target,key,value){if(key==="globalAlpha")assignedAlpha.push(value);target[key]=value;return true;}
+    set(target,key,value){if(key==="globalAlpha")assignedAlpha.push(value);if(key==="strokeStyle")assignedStyles.push(value);target[key]=value;return true;}
   });
   const renderer=new Canvas2DRenderer({getContext:()=>context});
   renderer.drawRoomWall(100,100,"south",.2,false,false);
@@ -50,4 +50,5 @@ test("Canvas2D wall drawing preserves the X-ray alpha supplied by the building m
   renderer.drawRoomWall(100,100,"south",.2,false,true);
   assert.ok(assignedAlpha.includes(1),
     "A low cutaway wall should remain opaque while its height is reduced.");
+  assert.ok(assignedStyles.includes("#211710"),"The top edge of the cutaway wall must have a dark cut line.");
 });

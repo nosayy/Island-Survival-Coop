@@ -419,6 +419,7 @@ function draw(timestamp) {
       ? camera.worldToScreenWZInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation,scene.player.wz)
       : camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation,entity.floorLevel??0);
     const piece=entity.modelPiece;
+    if(piece&&scene.isInsideBuilding&&piece.floorLevel>scene.player.floorLevel) return;
     if(piece&&piece.currentAlpha<=.005) return;
     const visualPad=["tree","palm","rock","bush","fern","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)?58*(entity.scale??1)*camera.zoom:20*camera.zoom;
     if(!intersectsViewportRect(screen.x,screen.y,visualPad,visualPad,width,height)) return;
@@ -454,6 +455,8 @@ function draw(timestamp) {
   const isRearWall=entity=>isWallPiece(entity)&&(entity.side==="n"||entity.side==="w");
   const isFrontWall=entity=>isWallPiece(entity)&&(entity.side==="s"||entity.side==="e");
   for(let renderFloor=0;renderFloor<=2;renderFloor++) {
+    // Indoor floor slicing is categorical: never draw a partial upper level.
+    if(scene.isInsideBuilding&&renderFloor>scene.player.floorLevel) continue;
     // 1. Complete floor surface for this level.
     renderer.lastDrawCount+=scene.buildingFloorCache.draw(renderer.context,camera,renderFloor);
     // 2. Rear NW/NE walls frame the room before anything inside it is drawn.

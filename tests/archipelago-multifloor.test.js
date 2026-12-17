@@ -60,26 +60,23 @@ test("upper-floor perimeter has safe railing edges while unprotected openings st
  assert.equal(isSafeFloorEdge(b,4,4,2,"N"),false);
 });
 
-test("zero-delta X-ray synchronization initializes targets without advancing fades",()=>{
+test("upper floors are removed immediately when the player occupies the ground floor",()=>{
  const b=createThreeStoreyVilla(),p={x:2.5,y:2.5,floorLevel:0,wz:0};
  updatePlayerVerticalTraversal(p,b);
- const roof=b.roofs[0],initialAlpha=roof.currentAlpha;
  updateBuildingXRay(b,p,0,true);
- assert.notEqual(b.activeRoomId,null,"room flood-fill must be initialized on a zero-delta frame");
- assert.equal(roof.targetAlpha,0,"roof fade target must be initialized before the first fixed step");
- assert.equal(roof.currentAlpha,initialAlpha,"zero-delta synchronization must not advance animation");
- updateBuildingXRay(b,p,1/60,true);
- assert.ok(roof.currentAlpha<initialAlpha,"the first real fixed step must advance the fade");
+ assert.notEqual(b.activeRoomId,null);
+ assert.ok(b.pieces.filter(piece=>piece.floorLevel>0).every(piece=>piece.targetAlpha===0&&piece.currentAlpha===0&&!piece.cutaway));
+ assert.ok(b.floors.filter(tile=>tile.floorLevel>0).every(tile=>tile.currentAlpha===0));
 });
 
-test("X-ray eases roof and upper-floor alpha while fading front walls and dimming lower levels",()=>{
+test("indoor floor slicing is strict and room contrast uses dark overlays instead of alpha holes",()=>{
  const b=createThreeStoreyVilla(),p={x:2.5,y:2.5,floorLevel:0,wz:0};
  updatePlayerVerticalTraversal(p,b);
  updateBuildingXRay(b,p,.1,true);
  assert.ok(b.roofs.every(piece=>piece.targetAlpha===0));
  assert.ok(b.pieces.some(piece=>piece.type==="floor"&&piece.floorLevel===1&&piece.targetAlpha===0));
- assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="S"&&piece.targetAlpha===.22));
- assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="E"&&piece.targetAlpha===.22));
+ assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="S"&&piece.cutaway&&piece.targetAlpha===1));
+  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="E"&&piece.cutaway&&piece.targetAlpha===1));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="N"&&piece.targetAlpha===1));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="W"&&piece.targetAlpha===1));
  const activeRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.adjacentRoomIds?.includes(b.activeRoomId)&&piece.type==="wall"&&(piece.orientation==="S"||piece.orientation==="E"));
@@ -95,7 +92,7 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
    "cutaway geometry must belong to the active room or the complete exterior front facade");
  const otherRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.type==="wall"&&
    (piece.orientation==="S"||piece.orientation==="E")&&!piece.adjacentRoomIds?.includes(b.activeRoomId)&&!isExteriorFront(piece));
- assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===1&&piece.cutaway===false),"unrelated interior room walls must remain opaque and full-height");
+ assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===.88&&piece.cutaway===false),"unrelated interior room walls remain full-height and subtly subdued");
  const rightRoomPlayer={x:5.5,y:2.5,floorLevel:1,wz:68};
  updatePlayerVerticalTraversal(rightRoomPlayer,b);
  const sharedPartition=b.pieces.find(piece=>piece.type==="wall"&&piece.floorLevel===1&&piece.gx===3&&piece.gy===2&&piece.orientation==="E");
@@ -103,20 +100,20 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  assert.ok(sharedPartition.adjacentRoomIds?.includes(b.activeRoomId),"shared partition must know the active room on its opposite side");
  updateBuildingXRay(b,rightRoomPlayer,.1,true);
  assert.equal(sharedPartition.cutaway,true,"the same shared wall must cut away when the player enters the room on its opposite side");
- assert.ok(b.pieces.every(piece=>piece.currentAlpha>0&&piece.currentAlpha<=1));
+ assert.ok(b.pieces.filter(piece=>piece.floorLevel>1).every(piece=>piece.currentAlpha===0));
+  const otherRoomFloor=b.floors.find(tile=>tile.floorLevel===1&&tile.roomId!==b.activeRoomId);
+  assert.ok(otherRoomFloor);
+  assert.equal(otherRoomFloor.targetAlpha,1);
+  assert.equal(otherRoomFloor.targetDarkenAlpha,.86);
 });
 
-test("outside behind-building cutaway hides only upper pieces in the player's isometric projection",()=>{
+test("outside behind-building occlusion fades the complete villa as one coherent layer",()=>{
  const b=createThreeStoreyVilla(),p={x:4.5,y:-.5,floorLevel:0};
  updateBuildingXRay(b,p,.1,false,{behindBuilding:true});
- assert.ok(b.roofs.some(piece=>piece.targetAlpha<1),"roof pieces overlapping the player projection should become translucent");
- assert.ok(b.roofs.some(piece=>piece.targetAlpha===1),"distant roof pieces should remain visible");
- const upper=b.pieces.filter(piece=>piece.floorLevel>0);
- assert.ok(upper.some(piece=>piece.targetAlpha<1),"overlapping upper-storey pieces should become translucent");
- assert.ok(upper.some(piece=>piece.targetAlpha===1),"upper-storey pieces outside the projection should remain visible");
+ assert.ok(b.pieces.every(piece=>piece.targetAlpha===.35),"Every building component shares the same exterior occlusion alpha.");
  assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.type!=="roof").every(piece=>piece.targetAlpha===1),
    "ground-floor walls and contents must remain fully opaque");
- assert.ok(b.behindCulledPieces>0,"diagnostics should count selectively culled pieces");
+ assert.equal(b.behindCulledPieces,b.pieces.length,"diagnostics count the unified building fade.");
  updateBuildingXRay(b,p,.1,false,{behindBuilding:false});
  assert.ok(b.pieces.every(piece=>piece.targetAlpha===1),"all pieces should restore outside the occlusion zone");
 });
@@ -175,7 +172,7 @@ test("roof technical room cuts its own front wall only while the player is insid
    piece.roomId===roomId);
  assert.ok(front.length>0,"The technical room must have a camera-facing wall.");
  updateBuildingXRay(b,p,.1,true);
- assert.ok(front.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+ assert.ok(front.every(piece=>piece.cutaway&&piece.targetAlpha===1),
    "When inside the technical room, its own camera-facing wall must cut away.");
 });
 
@@ -196,7 +193,7 @@ test("second-floor cutaway resolves from the live player position even if cached
    (piece.orientation==="S"||piece.orientation==="E")&&
    (piece.adjacentRoomIds?.includes(roomId)||piece.roomId===roomId));
  assert.ok(front.length>0);
- assert.ok(front.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+ assert.ok(front.every(piece=>piece.cutaway&&piece.targetAlpha===1),
    "Second-floor front walls must cut away from the active floor, not only on ground level.");
 });
 test("second-floor X-ray lowers the complete exterior front facade, including segments outside the active room",()=>{
@@ -211,7 +208,7 @@ test("second-floor X-ray lowers the complete exterior front facade, including se
    ((piece.orientation==="S"&&piece.gy===b.bounds.maxY-1)||
     (piece.orientation==="E"&&piece.gx===b.bounds.maxX-1)));
  assert.ok(exteriorFront.length>0,"The second floor must contain a camera-facing exterior facade.");
- assert.ok(exteriorFront.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+ assert.ok(exteriorFront.every(piece=>piece.cutaway&&piece.targetAlpha===1),
    "Every exterior front segment on the occupied second floor must be reduced to the low cutaway height.");
 });
 
@@ -323,6 +320,6 @@ test("second-floor exterior facade cuts away even when the cached inside flag is
    ((piece.orientation==="S"&&piece.gy===b.bounds.maxY-1)||
     (piece.orientation==="E"&&piece.gx===b.bounds.maxX-1)));
  assert.ok(facade.length>0);
- assert.ok(facade.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+ assert.ok(facade.every(piece=>piece.cutaway&&piece.targetAlpha===1),
    "The occupied second-floor exterior facade must not depend on a stale playerInside flag.");
 });

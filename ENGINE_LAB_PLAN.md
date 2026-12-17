@@ -56,14 +56,14 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: rozpracované — tri Android vizuálne chyby majú cielené opravy v kóde; čaká sa na automatické CI a následný fyzický retest.**
+**Stav: rozpracované — X-ray bol prepracovaný na prísne poschodové rezanie, nízky rez stien a jednotný vonkajší zákryt; čaká sa na CI a fyzický Android retest.**
 
-**Nové overené príčiny z posledného Android testu a CI logov:**
-- **Predné steny 2. podlažia:** cutaway sa predtým aplikoval iba na steny susediace s práve aktívnou miestnosťou. Ostatné segmenty vonkajšej fasády preto zostávali plnej výšky. Teraz sa na obsadenom podlaží znižuje celá predná vonkajšia fasáda; vnútorné priečky naďalej rešpektujú aktívnu miestnosť.
-- **Trojuholníkový výrez na streche:** otvorená terasa a technická miestnosť zdieľajú hranice. Pri státí na terase sa technická stena považovala za hranicu aktívnej miestnosti a znižovala sa. Na streche sa teraz technická stena znižuje iba vtedy, keď hráč stojí priamo v technickej miestnosti. Obvodové zábradlie zostáva plnej výšky.
-- **Zákryt postavy za budovou:** funkcia vykresľujúca steny posielala do drawRoomWall natvrdo alpha 1. Funkcia tým prepísala alpha z modelu a znefunkčnila priehľadnosť stien. Teraz dostáva skutočné currentAlpha * (1 - darkenAlpha).
-- **Screenshot CI:** engine-lab.html skracuje diagnostický HUD cez MutationObserver a odstraňuje text Draw ops:. Screenshot test naň čakal, preto končil timeoutom ešte pred X-ray scenárom. Čakanie je zmenené na stabilné kompaktné polia HUD; test schodov tiež používa kompaktný text a následne overuje presnú výšku cez diagnostiku.
-- **GitHub Pages:** opakované spustenie neúspešného jobu vytvorilo viac artefaktov s rovnakým názvom github-pages. Upload a deploy teraz používajú názov unikátny pre github.run_attempt, aby opakovanie jobu nespôsobilo kolíziu.
+**Nové potvrdené príčiny a zvolená oprava:**
+- Predchádzajúca logika miešala postupnú alpha interpoláciu horných poschodí s per-tile cache kreslením. Výsledkom boli čiastočne viditeľné horné diely a rozbité plochy.
+- Predné steny používali cutaway výšku 20 % podlažia (približne 14 px) a bez tmavej hornej línie. Nový rez je nízky, nepriehľadný a má tmavú linku.
+- Vonkajší zákryt vyberal jednotlivé diely cez izometrický odhad a dával im rozdielne alpha hodnoty. Nové pravidlo používa jednotnú alpha 0.35 pre celú budovu.
+- Podlahy iných miestností už nestrácajú alpha. Zostávajú nepriehľadné a dostávajú tmavý overlay; obsah a steny ostatných miestností sa len jemne utlmia.
+- Render pass aj floor cache majú samostatnú poistku: pri pobyte v budove sa úrovne nad hráčom vôbec nevykreslia.
 
 **Automatické výsledky aktuálneho buildu:**
 - M1: **275/275 testov úspešných** na commite `8f4d305` (Node.js 24).
@@ -72,9 +72,10 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - Android: používateľ potvrdil meranie pri 2 817 entitách / 1 779 viditeľných: 41,2 FPS, update 14,4 ms, Canvas2D render 4,6 ms a pamäť 14,5 MB. Výsledok ukazuje na update slučku, nie na renderer; optimalizácia je zatiaľ odložená podľa zadania.
 - Fyzické Android vizuálne potvrdenie troch opráv ešte čaká na používateľa.
 
-1. **X-ray na 2. podlaží:** celá predná vonkajšia fasáda aktívneho podlažia sa zníži; vnútorné steny iných miestností zostanú zachované.
-2. **Zákryt zvonka:** alpha modelu sa musí zachovať až do reálneho Canvas2D kreslenia steny.
-3. **Strecha:** technická miestnosť sa pri státí na otvorenej terase nesmie vyrezať; zábradlie zostane celé a vysoké.
+1. **Floor slicing:** pri hráčovi na 0/1 sa všetky vyššie podlažia a strešné diely skryjú okamžite a kompletne; pri hráčovi na 2. úrovni zostane strešná terasa dostupná.
+2. **Cutaway lišta:** predné S/E steny aktívnej miestnosti sa kreslia ako nepriehľadný nízky okraj s tmavou hornou líniou.
+3. **Vonkajší zákryt:** pri zakrytí hráča sa celá vila spriehľadní jednotnou alpha 0.35.
+4. **Kontrast miestností:** aktívna miestnosť zostáva jasná; ostatné miestnosti majú nepriehľadnú podlahu s tmavým overlay a jemne utlmený obsah.
 4. **Miestnosti a dvere:** zatiaľ nezačaté.
 5. **Schody a kolízie:** zatiaľ nezačaté.
 6. **Android potvrdenie:** čaká sa na fyzický retest po úspešnom nasadení Pages.

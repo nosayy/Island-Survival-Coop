@@ -197,7 +197,7 @@ export class Canvas2DRenderer {
     const floorHeight=FLOOR_HEIGHT_PX*n;
     const edge=getRoomBoundaryEndpoints(x,y,side,hw,hh);
     const [a,b]=edge;
-    const wallHeight=floorHeight*(cutaway?.2:1);
+    const wallHeight=cutaway?Math.max(4*n,3):floorHeight;
     const topA=[a[0],a[1]-wallHeight],topB=[b[0],b[1]-wallHeight];
     const shade=side==="north"?.82:side==="west"?.88:side==="east"?.98:1;
     const wallColor=side==="north"?"#76543d":side==="west"?"#806047":"#96704d";
@@ -209,7 +209,8 @@ export class Canvas2DRenderer {
     c.fillStyle="rgba(20,14,10,"+(1-shade)+")";c.fill();
     // Dark timber baseboard and a narrow, light top cap follow the exact wall edge.
     c.strokeStyle="#493526";c.lineWidth=Math.max(2*n,1.5);c.beginPath();c.moveTo(a[0],a[1]-1*n);c.lineTo(b[0],b[1]-1*n);c.stroke();
-    if(!cutaway){c.strokeStyle="rgba(225,194,151,.72)";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
+    if(cutaway){c.strokeStyle="#211710";c.lineWidth=Math.max(2.5*n,1.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
+    else{c.strokeStyle="rgba(225,194,151,.72)";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
     // Thick corner posts tie adjoining wall planes together.
     const postW=Math.max(4*n,3);
     const edgeX=b[0]-a[0],edgeY=b[1]-a[1],edgeLength=Math.hypot(edgeX,edgeY)||1;
@@ -252,7 +253,7 @@ export class Canvas2DRenderer {
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,h=FLOOR_HEIGHT_PX*n;
     const [a,b]=getRoomBoundaryEndpoints(x,y,side,hw,hh);
     const mid=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dx=(b[0]-a[0])*.22,dy=(b[1]-a[1])*.22;
-    const doorHeight=h*(cutaway?.2:.82);
+    const doorHeight=cutaway?Math.max(4*n,3):h*.82;
     const p0=[mid[0]-dx,mid[1]-dy],p1=[mid[0]+dx,mid[1]+dy],p2=[p1[0],p1[1]-doorHeight],p3=[p0[0],p0[1]-doorHeight];
     c.save();if(cutaway)c.globalAlpha=1;
     // Dark recess behind the leaf gives the doorway visible depth.
@@ -272,6 +273,7 @@ export class Canvas2DRenderer {
       c.strokeStyle="#c19462";c.lineWidth=Math.max(1.2*n,1);c.beginPath();c.moveTo(p3[0]+2*n,p3[1]+2*n);c.lineTo(p2[0]-2*n,p2[1]+2*n);c.stroke();
       c.fillStyle="#d6b47e";c.beginPath();c.arc(mid[0]+dx*.58,mid[1]+dy*.58-doorHeight*.43,Math.max(1.5*n,1),0,Math.PI*2);c.fill();
     }
+    if(cutaway){c.strokeStyle="#211710";c.lineWidth=Math.max(2.5*n,1.8);c.beginPath();c.moveTo(p0[0],p0[1]-doorHeight);c.lineTo(p1[0],p1[1]-doorHeight);c.stroke()}
     // Raised threshold sits on the floor edge, not below the wall.
     c.fillStyle="#493526";c.beginPath();c.moveTo(p0[0]-3*n,p0[1]);c.lineTo(p1[0]+3*n,p1[1]);c.lineTo(p1[0]+3*n,p1[1]+2*n);c.lineTo(p0[0]-3*n,p0[1]+2*n);c.closePath();c.fill();
     c.restore();this.lastDrawCount++;
