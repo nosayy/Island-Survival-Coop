@@ -129,7 +129,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   const buildingY=Math.max(2,Math.min(height-10,Math.floor(playerY-4)));
   const buildingElevation=island.getTile(buildingX,buildingY)?.elevation??0;
   let building=createThreeStoreyVilla({x:buildingX,y:buildingY,size:8,terrainElevation:buildingElevation});
-  player.x=buildingX+1.5;player.y=buildingY+1.5;player.floorLevel=0;player.wz=0;player.elevation=buildingElevation;
+  player.x=buildingX+1.5;player.y=buildingY+5.5;player.floorLevel=0;player.wz=0;player.elevation=buildingElevation;
   player.pivotWorldX=player.x;player.pivotWorldY=player.y;player.sortDepth=player.x+player.y;
 
   const buildingFloorCache=new BuildingFloorCache(building,{tileWidth,tileHeight});
@@ -310,7 +310,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
         renderables.push(entity);
         if(entity.solid){staticEntities.push(entity);spatialGrid.insert(entity)}
       }
-      player.x=buildingX+1.5;player.y=buildingY+1.5;player.floorLevel=0;player.wz=0;player.elevation=buildingElevation;
+      player.x=buildingX+1.5;player.y=buildingY+5.5;player.floorLevel=0;player.wz=0;player.elevation=buildingElevation;
       player.velocityX=0;player.velocityY=0;player.onStairs=false;
       playerRenderable.x=player.x;playerRenderable.y=player.y;
       playerRenderable.pivotWorldX=player.x;playerRenderable.pivotWorldY=player.y;

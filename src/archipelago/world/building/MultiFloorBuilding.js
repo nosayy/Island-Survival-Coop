@@ -45,6 +45,16 @@ function addWall(building, gx, gy, floorLevel, orientation, extra={}) {
   return piece;
 }
 function addWindow(building,gx,gy,floorLevel,orientation) {
+  const [dx,dy]=DELTAS[orientation];
+  const wallIndex=building.walls.findIndex(w=>w.floorLevel===floorLevel&&(
+    (w.gx===gx&&w.gy===gy&&w.orientation===orientation)||
+    (w.gx===gx+dx&&w.gy===gy+dy&&w.orientation===OPPOSITE[orientation])
+  ));
+  if(wallIndex>=0) {
+    const wall=building.walls.splice(wallIndex,1)[0];
+    const pieceIndex=building.pieces.indexOf(wall);if(pieceIndex>=0)building.pieces.splice(pieceIndex,1);
+    removeEdge(building,gx,gy,floorLevel,orientation);
+  }
   const piece=addPiece(building,"window",gx,gy,floorLevel,orientation,{windowed:true,collision:true});
   building.windows.push(piece);addEdge(building,gx,gy,floorLevel,orientation);return piece;
 }
@@ -176,12 +186,12 @@ export function createThreeStoreyVilla({x=0,y=0,size=8,terrainElevation=0}={}) {
     if(floor<2) addRoomWalls(building,x,y,size,floor,floor===1);
   }
   addDoor(building,x+3,y+7,0,"S",{label:"entrance"});
-  for(const gy of [y+2,y+4,y+5]) addWall(building,x+3,gy,0,"E");
-  addDoor(building,x+3,y+3,0,"E",{label:"living-to-store"});
-  addWindow(building,x+6,y+1,0,"S");
-  addWindow(building,x+5,y+2,0,"S");
-  addStair(building,{gx:x+1,gy:y+1,floorLevel:0,toFloor:1,direction:"E",length:2,id:"ground-to-first"});
-  for(const [type,gx,gy] of [["chest",x+5,y+1],["chest",x+6,y+2],["table",x+2,y+5],["sofa",x+1,y+5]]) {
+  for(let i=0;i<size;i++) if(i!==3) addWall(building,x+i,y+3,0,"S");
+  addDoor(building,x+3,y+3,0,"S",{label:"living-to-store"});
+  addWindow(building,x+6,y,0,"N");
+  addWindow(building,x+7,y+2,0,"E");
+  addStair(building,{gx:x+1,gy:y+5,floorLevel:0,toFloor:1,direction:"E",length:2,id:"ground-to-first"});
+  for(const [type,gx,gy] of [["chest",x+5,y+1],["chest",x+6,y+2],["table",x+2,y+4],["sofa",x+1,y+4]]) {
     const piece=addPiece(building,"furniture",gx,gy,0,"N",{furniture:type,collision:true}); building.furniture.push(piece);
   }
   building.lights.push(addPiece(building,"light",x+2,y+5,0,"N",{radius:4,intensity:0.75}));

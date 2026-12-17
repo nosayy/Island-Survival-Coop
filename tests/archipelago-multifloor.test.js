@@ -41,14 +41,14 @@ test("stairs interpolate continuous wz and switch floor ownership at progress 0.
 
 test("closed doors block movement and opening a door merges flood-filled rooms",()=>{
  const b=createThreeStoreyVilla(),door=b.doors.find(d=>d.label==="living-to-store");
- const left=getRoomId(b,0,door.gx,door.gy),right=getRoomId(b,0,door.gx+1,door.gy);
+ const left=getRoomId(b,0,door.gx,door.gy),right=getRoomId(b,0,door.gx,door.gy+1);
  assert.notEqual(left,right);
- assert.equal(canOccupyBuildingCell(b,door.gx+1,door.gy,0,door.gx,door.gy),false);
+ assert.equal(canOccupyBuildingCell(b,door.gx,door.gy+1,0,door.gx,door.gy),false);
  const revision=b.roomRevision;
  assert.equal(toggleBuildingDoor(b,door.id,true),true);
  assert.ok(b.roomRevision>revision);
- assert.equal(canOccupyBuildingCell(b,door.gx+1,door.gy,0,door.gx,door.gy),true);
- assert.equal(getRoomId(b,0,door.gx,door.gy),getRoomId(b,0,door.gx+1,door.gy));
+ assert.equal(canOccupyBuildingCell(b,door.gx,door.gy+1,0,door.gx,door.gy),true);
+ assert.equal(getRoomId(b,0,door.gx,door.gy),getRoomId(b,0,door.gx,door.gy+1));
 });
 
 test("upper-floor perimeter has safe railing edges while unprotected openings stay unsafe",()=>{
@@ -89,8 +89,8 @@ test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
 
 test("wall and door collision edges are isolated by floorLevel",()=>{
  const b=createThreeStoreyVilla(),x=b.x,y=b.y;
- assert.equal(canOccupyBuildingCell(b,x+1,y+4,0,x+1,y+3),true);
- assert.equal(canOccupyBuildingCell(b,x+1,y+4,1,x+1,y+3),false);
+ assert.equal(canOccupyBuildingCell(b,x+4,y+2,0,x+3,y+2),true);
+ assert.equal(canOccupyBuildingCell(b,x+4,y+2,1,x+3,y+2),false);
 });
 
 test("second staircase carries the player from floor 1 to floor 2 with continuous WZ",()=>{

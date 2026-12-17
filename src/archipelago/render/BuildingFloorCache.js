@@ -5,7 +5,12 @@ function createCanvas(width,height) {
   if(typeof document!=="undefined") {
     const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;return canvas;
   }
-  throw new Error("BuildingFloorCache requires Canvas support");
+  const noop=()=>{};
+  const context={
+    beginPath:noop,moveTo:noop,lineTo:noop,closePath:noop,fill:noop,stroke:noop,
+    drawImage:noop,save:noop,restore:noop
+  };
+  return {width,height,getContext:()=>context};
 }
 
 export class BuildingFloorCache {
