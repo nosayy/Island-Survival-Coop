@@ -6,11 +6,9 @@ import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints 
 import { BuildingFloorCache } from "../src/archipelago/render/BuildingFloorCache.js";
 
 
-test("building floor cache ignores disabled line-of-sight flags",()=>{
+test("building floor cache renders the complete floor surface",()=>{
   const building=createThreeStoreyVilla({x:10,y:10});
   const tiles=building.floors.filter(tile=>tile.floorLevel===0);
-  for(const tile of tiles)tile.visibleByLOS=false;
-  tiles[0].visibleByLOS=true;
   const cache=new BuildingFloorCache(building,{canvasFactory:(width,height)=>({
     width,height,getContext:()=>({beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){},drawImage(){},save(){},restore(){}})
   })});
@@ -18,7 +16,7 @@ test("building floor cache ignores disabled line-of-sight flags",()=>{
   const context={save(){},restore(){},drawImage(){drawCalls++;},beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){}};
   const camera={zoom:1,worldToScreenInto(out,x,y){out.x=x*48;out.y=y*24;return out;}};
   cache.draw(context,camera,0);
-  assert.equal(drawCalls,1,"The complete cached floor surface must render regardless of stale LOS flags.");
+  assert.equal(drawCalls,1,"The complete cached floor surface must render without player-visibility filtering.");
 });
 
 test("corner posts are visible outside but hidden from interior views",()=>{
@@ -223,5 +221,5 @@ test("villa wall foundation plinth is a separate shallow material layer and resp
 test("renderer no longer exposes a global world visibility darkness mask",()=>{
   const renderer=new Canvas2DRenderer({getContext:()=>({})});
   assert.equal(typeof renderer.drawWorldVisibilityMask,"undefined",
-    "World visibility must not apply a global darkness overlay; building floor and piece LOS remains independently tested above.");
+    "World visibility must not apply a global darkness overlay; X-ray and floor layering remain independent.");
 });

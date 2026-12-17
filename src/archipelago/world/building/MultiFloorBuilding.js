@@ -23,7 +23,6 @@ function addPiece(building, type, gx, gy, floorLevel, orientation="N", extra={})
     wz:floorLevel*FLOOR_HEIGHT_PX,
     currentAlpha:1, targetAlpha:1, darkenAlpha:0, targetDarkenAlpha:0,
     blocksMovement:type==="wall"||type==="window"||type==="railing"||(type==="door"&&!extra.isOpen),
-    blocksVision:type==="wall"||(type==="door"&&!extra.isOpen),
     roomId:null, ...extra
   };
   building.pieces.push(piece);
@@ -98,152 +97,12 @@ function boundaryForEdge(building,gx,gy,floorLevel,direction) {
   return null;
 }
 
-export function hasBuildingLineOfSight(building,floorLevel,fromX,fromY,toX,toY,{ignoreBoundaryId=null,opaqueCells=null}={}) {
-  validateLevel(floorLevel);
-  if(![fromX,fromY,toX,toY].every(Number.isFinite)) throw new TypeError("Line-of-sight coordinates must be finite");
-  let gx=Math.floor(fromX),gy=Math.floor(fromY);
-  const targetGX=Math.floor(toX),targetGY=Math.floor(toY);
-  if(gx===targetGX&&gy===targetGY) return true;
-  const dx=toX-fromX,dy=toY-fromY;
-  const stepX=Math.sign(dx),stepY=Math.sign(dy);
-  const deltaX=stepX===0?Infinity:Math.abs(1/dx);
-  const deltaY=stepY===0?Infinity:Math.abs(1/dy);
-  let maxX=stepX>0?(gx+1-fromX)/dx:stepX<0?(fromX-gx)/-dx:Infinity;
-  let maxY=stepY>0?(gy+1-fromY)/dy:stepY<0?(fromY-gy)/-dy:Infinity;
-  const canCross=(x,y,direction)=>{
-    const edge=getBuildingEdgeProperties(building,x,y,floorLevel,direction);
-    return !edge.blocksVision||edge.piece?.id===ignoreBoundaryId;
-  };
-  const startGX=gx,startGY=gy;
-  const maxSteps=Math.abs(targetGX-gx)+Math.abs(targetGY-gy)+2;
-  for(let step=0;step<maxSteps&&(gx!==targetGX||gy!==targetGY);step++) {
-    if(opaqueCells&&(gx!==startGX||gy!==startGY)&&!(gx===targetGX&&gy===targetGY)&&opaqueCells.has(key(gx,gy))) return false;
-    if(Math.abs(maxX-maxY)<1e-10) {
-      if(stepX&&!canCross(gx,gy,stepX>0?"E":"W")) return false;
-      if(stepY&&!canCross(gx,gy,stepY>0?"S":"N")) return false;
-      // A ray touching a grid corner cannot leak diagonally between two walls.
-      if(stepX&&stepY&&(
-        !canCross(gx+stepX,gy,stepY>0?"S":"N")||
-        !canCross(gx,gy+stepY,stepX>0?"E":"W")
-      )) return false;
-      gx+=stepX;gy+=stepY;maxX+=deltaX;maxY+=deltaY;
-    } else if(maxX<maxY) {
-      if(!canCross(gx,gy,stepX>0?"E":"W")) return false;
-      gx+=stepX;maxX+=deltaX;
-    } else {
-      if(!canCross(gx,gy,stepY>0?"S":"N")) return false;
-      gy+=stepY;maxY+=deltaY;
-    }
-  }
-  return gx===targetGX&&gy===targetGY;
-}
-export function updateBuildingLineOfSight(building,player,{maxDistance=14}={}) {
-  if(!Number.isFinite(maxDistance)||maxDistance<0) throw new RangeError("Line-of-sight distance must be finite and non-negative");
-  const floorLevel=validateLevel(player.floorLevel??0);
-  const visibleCells=new Set(),visiblePieceIds=new Set();
-  for(const tile of building.floors) {
-    if(tile.floorLevel!==floorLevel) {tile.visibleByLOS=true;continue;}
-    const dx=tile.gx+.5-player.x,dy=tile.gy+.5-player.y;
-    const visible=dx*dx+dy*dy<=maxDistance*maxDistance&&
-      hasBuildingLineOfSight(building,floorLevel,player.x,player.y,tile.gx+.5,tile.gy+.5);
-    tile.visibleByLOS=visible;
-    if(visible) visibleCells.add(key(tile.gx,tile.gy));
-  }
-  for(const piece of building.pieces) {
-    if(piece.floorLevel!==floorLevel) {piece.visibleByLOS=true;continue;}
-    let visible=false;
-    if(["wall","door","window","window-frame","railing"].includes(piece.type)) {
-      const [dx,dy]=DELTAS[piece.orientation];
-      const targets=[[piece.gx+.5,piece.gy+.5],[piece.gx+dx+.5,piece.gy+dy+.5]];
-      visible=targets.some(([x,y])=>{
-        const ox=x-player.x,oy=y-player.y;
-        return ox*ox+oy*oy<=maxDistance*maxDistance&&
-          hasBuildingLineOfSight(building,floorLevel,player.x,player.y,x,y,{ignoreBoundaryId:piece.id});
-      });
-    } else {
-      const x=piece.x??piece.gx+.5,y=piece.y??piece.gy+.5,ox=x-player.x,oy=y-player.y;
-      visible=ox*ox+oy*oy<=maxDistance*maxDistance&&
-        hasBuildingLineOfSight(building,floorLevel,player.x,player.y,x,y);
-    }
-    piece.visibleByLOS=visible;
-    if(visible) visiblePieceIds.add(piece.id);
-  }
-  building.visibleCellsByLOS=visibleCells;
-  building.visiblePieceIdsByLOS=visiblePieceIds;
-  building.lineOfSightFloor=floorLevel;
-  return {floorLevel,visibleCells,visiblePieceIds};
-}
-export function updateWorldLineOfSight(building,player,island,entities=[],{maxDistance=14,fieldOfView=Math.PI}={}) {
-  if(!island||typeof island.getTile!=="function") throw new TypeError("World visibility requires an island tile lookup");
-  if(!Number.isFinite(maxDistance)||maxDistance<0) throw new RangeError("Line-of-sight distance must be finite and non-negative");
-  if(!Number.isFinite(fieldOfView)||fieldOfView<=0||fieldOfView>Math.PI*2) throw new RangeError("Field of view must be between 0 and 2π");
-  const floorLevel=validateLevel(player.floorLevel??0);
-  const facingVectors=[[0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]];
-  const [screenX,screenY]=facingVectors[((player.facingIndex??4)%8+8)%8];
-  // Convert the sprite's screen-facing direction back into the isometric world axes.
-  const facingX=screenX+2*screenY, facingY=2*screenY-screenX;
-  const facingLength=Math.hypot(facingX,facingY)||1, fx=facingX/facingLength, fy=facingY/facingLength;
-  const cosHalfFov=Math.cos(fieldOfView*.5);
-  const opaqueCells=new Set();
-  for(const entity of entities) {
-    const type=entity.type;
-    const blocksVision=type==="tree"||type==="palm"||type==="shelter"||type==="workbench"||
-      type==="room-furniture"||entity.blocksVision===true;
-    if(!blocksVision||(entity.floorLevel??0)!==floorLevel) continue;
-    const x=entity.pivotWorldX??entity.x,y=entity.pivotWorldY??entity.y;
-    if(Number.isFinite(x)&&Number.isFinite(y)) opaqueCells.add(key(Math.floor(x),Math.floor(y)));
-  }
-  const visibleCells=new Set();
-  const minX=Math.max(0,Math.floor(player.x-maxDistance)),maxX=Math.min(island.width-1,Math.floor(player.x+maxDistance));
-  const minY=Math.max(0,Math.floor(player.y-maxDistance)),maxY=Math.min(island.height-1,Math.floor(player.y+maxDistance));
-  for(let gy=minY;gy<=maxY;gy++) for(let gx=minX;gx<=maxX;gx++) {
-    if(!island.getTile(gx,gy)) continue;
-    const dx=gx+.5-player.x,dy=gy+.5-player.y,distance=Math.hypot(dx,dy);
-    if(distance>maxDistance) continue;
-    if(distance>1e-8&&(dx*fx+dy*fy)/distance<cosHalfFov) continue;
-    if(!hasBuildingLineOfSight(building,floorLevel,player.x,player.y,gx+.5,gy+.5,{opaqueCells})) continue;
-    visibleCells.add(key(gx,gy));
-  }
-  const bounds=building.bounds;
-  const playerOutside=Boolean(bounds&&(player.x<bounds.minX||player.x>=bounds.maxX||player.y<bounds.minY||player.y>=bounds.maxY));
-  const peekingIntoBuilding=playerOutside&&[...visibleCells].some(cell=>{
-    const comma=cell.indexOf(","),gx=Number(cell.slice(0,comma)),gy=Number(cell.slice(comma+1));
-    return gx>=bounds.minX&&gx<bounds.maxX&&gy>=bounds.minY&&gy<bounds.maxY&&
-      Boolean(getFloorTile(building,floorLevel,gx,gy));
-  });
-  const visiblePieceIds=new Set();
-  for(const tile of building.floors) {
-    if(tile.floorLevel!==floorLevel) {tile.visibleByLOS=!peekingIntoBuilding;continue;}
-    tile.visibleByLOS=visibleCells.has(key(tile.gx,tile.gy));
-    if(tile.visibleByLOS) visiblePieceIds.add(tile.id);
-  }
-  for(const piece of building.pieces) {
-    if(piece.floorLevel!==floorLevel) {
-      piece.visibleByLOS=!peekingIntoBuilding;
-      if(piece.visibleByLOS) visiblePieceIds.add(piece.id);
-      continue;
-    }
-    let visible=false;
-    if(["wall","door","window","window-frame","railing"].includes(piece.type)) {
-      const [dx,dy]=DELTAS[piece.orientation];
-      visible=visibleCells.has(key(piece.gx,piece.gy))||visibleCells.has(key(piece.gx+dx,piece.gy+dy));
-    } else visible=visibleCells.has(key(piece.gx,piece.gy));
-    piece.visibleByLOS=visible;
-    if(visible) visiblePieceIds.add(piece.id);
-  }
-  building.visibleCellsByLOS=visibleCells;
-  building.visiblePieceIdsByLOS=visiblePieceIds;
-  building.lineOfSightFloor=floorLevel;
-  building.peekingIntoBuilding=peekingIntoBuilding;
-  return {floorLevel,visibleCells,visiblePieceIds,peekingIntoBuilding};
-}
-
 export function getBuildingEdgeProperties(building,gx,gy,floorLevel,direction) {
   validateLevel(floorLevel);
   if(!BUILDING_DIRECTIONS.includes(direction)) throw new RangeError("Invalid building edge direction");
   const piece=boundaryForEdge(building,gx,gy,floorLevel,direction);
-  if(!piece) return {type:null,piece:null,blocksMovement:false,blocksVision:false};
-  return {type:piece.type,piece,blocksMovement:Boolean(piece.blocksMovement),blocksVision:Boolean(piece.blocksVision)};
+  if(!piece) return {type:null,piece:null,blocksMovement:false};
+  return {type:piece.type,piece,blocksMovement:Boolean(piece.blocksMovement)};
 }
 function roomFloodFill(building,floorLevel) {
   const roomIds=new Map(), rooms=[];
@@ -542,7 +401,6 @@ export function toggleBuildingDoor(building,doorId,isOpen) {
   if(!door) return false;
   door.isOpen=Boolean(isOpen);
   door.blocksMovement=!door.isOpen;
-  door.blocksVision=!door.isOpen;
   if(door.isOpen) removeEdge(building,door.gx,door.gy,door.floorLevel,door.orientation);
   else addEdge(building,door.gx,door.gy,door.floorLevel,door.orientation);
   rebuildRooms(building);

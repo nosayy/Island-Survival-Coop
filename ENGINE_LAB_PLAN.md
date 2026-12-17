@@ -309,17 +309,19 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 
 ## 12. Vypnutie smerového zorného poľa (2026-12-17)
 
-**Stav: implementované v kóde; automatické overenie čaká na CI. Android vizuálne potvrdenie čaká na používateľa.**
+**Stav: pôvodné odpojenie je nahradené úplným odstránením nepoužívaného hráčskeho LOS z Engine Lab modelu.**
 
 - [x] Globálna tmavá LOS maska je odstránená z render passu (predchádzajúca etapa).
 - [x] Smerový výpočet `updateWorldLineOfSight` už Engine Lab počas simulácie nespúšťa.
 - [x] Renderer už neskrýva stavebné diely podľa zastaraného `visibleByLOS` príznaku.
 - [x] `BuildingFloorCache` ignoruje LOS príznaky a vždy vykreslí kompletný povrch podlahy; zachováva samostatné X-ray alpha/darken hodnoty.
 - [x] Zachované: `updateBuildingXRay`, cutaway, skrývanie vyšších poschodí podľa polohy hráča, miestnosti, dvere, kolízie a schodiskový traversal.
-- [x] Testy kontrolujú, že staré LOS príznaky už nefiltrujú podlahu; čisté LOS helpery ostávajú mimo runtime cesty pre prípad budúceho prepracovania.
+- [x] Odstránené nepoužívané `hasBuildingLineOfSight`, `updateBuildingLineOfSight` a `updateWorldLineOfSight` vrátane výpočtov FOV, viditeľných buniek a `visibleByLOS` stavov.
+- [x] Odstránený `blocksVision` kontrakt z dielov a hrán Engine Lab budovy; miestnosti a kolízie naďalej používajú výhradne `blocksMovement` a `wallEdges`.
+- [x] Odstránené zastarané testy, ktoré potvrdzovali hráčsky LOS; zostali testy miestností, dverí, kolízií, X-ray a podlažných vrstiev.
 - [ ] Android vizuálne potvrdenie: bez preblikávania pri pohybe a otáčaní; stabilné X-ray, miestnosti a podlažia.
 
-**Rozsah:** vypnuté je smerové zorné pole a jeho vplyv na renderovanie. Neodstraňuje sa topológia miestností, priehľadnosť stien ani X-ray.
+**Rozsah:** hráčsky LOS/FOV je odstránený z Engine Lab modelu aj vykresľovacej cesty. Neodstraňuje sa topológia miestností, dverové priechody, kolízie ani X-ray. `src/systems/senses.js` a `src/engine/lighting.js` patria k odloženej percepcii budúcich zvierat/AI a k nočnému ambientnému osvetleniu; nie sú napojené na hráčske skrývanie sveta v Engine Lab. Ich správanie sa týmto zásahom nemení.
 
 
 
@@ -330,3 +332,13 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Interiérový X-ray, geometria budovy, kolízie a schodiská sa nemenia.
 - [x] Pridaný regresný test, že rozšírená oblasť neoznačí menej prekážajúcich dielov než predchádzajúca.
 - [ ] Android vizuálne potvrdenie používateľom.
+
+
+## 13. Úplné odstránenie hráčskeho LOS z Engine Labu (2026-12-17)
+
+- [x] Z `MultiFloorBuilding.js` odstránené DDA raycasty, radiálny/smerový LOS a stavové príznaky viditeľnosti.
+- [x] Hrany budovy poskytujú iba `blocksMovement`; flood-fill miestností naďalej oddeľuje bunky podľa fyzických stien a zatvorených dverí.
+- [x] `toggleBuildingDoor` mení iba priechodnosť a následne prepočíta miestnosti.
+- [x] X-ray, cutaway, skrývanie poschodí a schodiskový traversal ostávajú samostatné.
+- [ ] Node test suite a GitHub Actions po tomto commite.
+- [ ] Fyzické Android potvrdenie používateľom; automatické screenshoty sa nespúšťajú.

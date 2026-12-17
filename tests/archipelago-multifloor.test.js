@@ -5,13 +5,12 @@ import { screenToWorldMovement } from "../src/archipelago/entities/playerMovemen
 import { createEngineLabScene } from "../src/archipelago/scene/createEngineLabScene.js";
 import {
   createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,getBuildingEdgeProperties,
-  hasBuildingLineOfSight,updateBuildingLineOfSight,updateWorldLineOfSight,
   updatePlayerVerticalTraversal,toggleBuildingDoor,canOccupyBuildingCell,
   isSafeFloorEdge,updateBuildingXRay,canPlaceFloorTile
 } from "../src/archipelago/world/building/MultiFloorBuilding.js";
 
 
-test("building boundaries separate movement blocking from vision blocking",()=>{
+test("building boundaries control movement and room connectivity only",()=>{
  const b=createThreeStoreyVilla();
  const window=b.windows[0];
  const windowEdge=getBuildingEdgeProperties(b,window.gx,window.gy,window.floorLevel,window.orientation);
@@ -46,37 +45,6 @@ test("building boundaries separate movement blocking from vision blocking",()=>{
  assert.equal(doorEdge().blocksVision,true);
 });
 
-
-test("line of sight respects opaque walls, open doors and transparent windows",()=>{
- const b=createThreeStoreyVilla();
- const x=b.x,y=b.y;
- assert.equal(hasBuildingLineOfSight(b,0,x+3.5,y+3.5,x+3.5,y+4.5),false,
-  "A closed internal door must block the view.");
- const door=b.doors.find(piece=>piece.label==="living-to-store");
- assert.equal(toggleBuildingDoor(b,door.id,true),true);
- assert.equal(hasBuildingLineOfSight(b,0,x+3.5,y+3.5,x+3.5,y+4.5),true,
-  "An open internal door must reveal the adjacent room.");
- assert.equal(hasBuildingLineOfSight(b,0,x+5.5,y-1.5,x+5.5,y+.5),false,
-  "An opaque exterior wall must block the view.");
- assert.equal(hasBuildingLineOfSight(b,0,x+6.5,y-1.5,x+6.5,y+.5),true,
-  "A window must transmit the view while remaining a movement blocker.");
-});
-test("line of sight does not leak diagonally through a pair of opaque corner edges",()=>{
- const b=createThreeStoreyVilla();
- assert.equal(hasBuildingLineOfSight(b,0,b.x+2.5,b.y+2.5,b.x+4.5,b.y+4.5),false,
-  "A ray touching a blocked grid corner must not reveal the diagonal cell.");
-});
-test("building line-of-sight visibility marks only reachable cells and nearby boundaries",()=>{
- const b=createThreeStoreyVilla(),player={x:b.x+6.5,y:b.y-1.5,floorLevel:0};
- const result=updateBuildingLineOfSight(b,player);
- assert.ok(result.visibleCells.has((b.x+6)+","+(b.y)));
- assert.equal(getFloorTile(b,0,b.x+5,b.y).visibleByLOS,false,
-  "The tile behind the solid wall next to the window must remain hidden.");
- const window=b.windows[0];
- assert.equal(window.visibleByLOS,true,"The window itself must be visible from outside.");
- assert.equal(b.furniture.find(piece=>piece.floorLevel===0&&piece.gx===b.x+5&&piece.gy===b.y+1).visibleByLOS,false,
-  "Furniture behind the opaque wall must remain hidden.");
-});
 
 test("villa contains three exact grid floors, directional pieces and stairwell cutouts",()=>{
  const b=createThreeStoreyVilla({x:4,y:6});
@@ -585,47 +553,3 @@ test("second-floor exterior facade cuts away even when the cached inside flag is
 });
 
 
-test("world visibility follows the survivor facing direction and keeps a wide mobile-friendly rear blind spot",()=>{
- const b=createThreeStoreyVilla({x:8,y:8});
- const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
- const p={x:11.5,y:17.5,floorLevel:0,facingIndex:1};
- const result=updateWorldLineOfSight(b,p,island,[],{maxDistance:18,fieldOfView:Math.PI*1.5});
- assert.ok(result.visibleCells.has("11,16"),"A tile in front of the survivor should be visible.");
- assert.ok(!result.visibleCells.has("11,19"),"A tile directly behind the survivor remains outside the viewing cone.");
- assert.ok(result.visibleCells.has("8,17"),"A wide diagonal view should remain visible for comfortable mobile play.");
-});
-
-test("world LOS sees through an open entrance but not a closed entrance",()=>{
- const b=createThreeStoreyVilla({x:8,y:8});
- const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
- const door=b.doors.find(item=>item.label==="entrance");
- const p={x:door.gx+.5,y:door.gy+1.5,floorLevel:0,facingIndex:1};
- const closed=updateWorldLineOfSight(b,p,island,[],{maxDistance:8,fieldOfView:Math.PI});
- assert.ok(!closed.visibleCells.has(door.gx+","+door.gy),"A closed door must block the room behind it.");
- toggleBuildingDoor(b,door.id,true);
- const opened=updateWorldLineOfSight(b,p,island,[],{maxDistance:8,fieldOfView:Math.PI});
- assert.ok(opened.visibleCells.has(door.gx+","+door.gy),"An open doorway must reveal the adjacent room.");
- assert.equal(opened.peekingIntoBuilding,true,"Looking through an exterior opening must activate the exterior peek cutaway.");
- assert.ok(b.floors.filter(tile=>tile.floorLevel>0).every(tile=>tile.visibleByLOS===false),
-   "Upper floor surfaces must not cover the room seen through the entrance.");
-});
-
-test("world LOS passes through a window without allowing movement through it",()=>{
- const b=createThreeStoreyVilla({x:8,y:8});
- const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
- const window=b.windows[0];
- const p={x:window.gx+.5,y:window.gy-1.5,floorLevel:0,facingIndex:5};
- const result=updateWorldLineOfSight(b,p,island,[],{maxDistance:8,fieldOfView:Math.PI});
- assert.ok(result.visibleCells.has(window.gx+","+window.gy),"A clear window must transmit the view into the room.");
- assert.equal(window.blocksMovement,true,"The same window remains a solid movement boundary.");
-});
-
-test("world LOS stops behind a tall outdoor tree occluder",()=>{
- const b=createThreeStoreyVilla({x:8,y:8});
- const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
- const p={x:4.5,y:10.5,floorLevel:0,facingIndex:2};
- const tree={type:"tree",pivotWorldX:6.5,pivotWorldY:10.5,floorLevel:0,solid:true};
- const result=updateWorldLineOfSight(b,p,island,[tree],{maxDistance:8,fieldOfView:Math.PI});
- assert.ok(result.visibleCells.has("6,10"),"The tree's own tile remains visible.");
- assert.ok(!result.visibleCells.has("7,10"),"Terrain behind a tall tree must be occluded.");
-});
