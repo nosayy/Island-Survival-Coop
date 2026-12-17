@@ -277,6 +277,14 @@ function constrainPlayerToStair(player,stair) {
   player.y=geometry.y+dy*safeAlong-dx*safeLateral;
   return clamp01(1-safeAlong/Math.max(1,geometry.length));
 }
+function constrainPlayerToLanding(player,stair,landingProgress) {
+  const {geometry,dx,dy,along,lateral}=stairCoordinates(stair,player.x,player.y);
+  const safeAlong=landingProgress>=0.5?Math.min(0,along):Math.max(geometry.length,along);
+  const maxLateral=Math.max(0,geometry.width/2-(player.collisionRadius??0.22));
+  const safeLateral=Math.max(-maxLateral,Math.min(maxLateral,lateral));
+  player.x=geometry.x+dx*safeAlong+dy*safeLateral;
+  player.y=geometry.y+dy*safeAlong-dx*safeLateral;
+}
 export function updatePlayerVerticalTraversal(player,building) {
   // Keep the player attached to the same ramp after entry, even if input
   // attempts to move sideways or beyond its physical ends.
@@ -299,9 +307,12 @@ export function updatePlayerVerticalTraversal(player,building) {
           ? rawProgress<landingProgress-1e-5
           : rawProgress>landingProgress+1e-5;
         if(!movingIntoRamp) {
+          constrainPlayerToLanding(player,stair,landingProgress);
+          const safeCoordinates=stairCoordinates(stair,player.x,player.y);
+          const safeProgress=1-safeCoordinates.along/Math.max(1,geometry.length);
           const leftLandingZone=landingProgress>=0.5
-            ? rawProgress>landingProgress+0.18/geometry.length
-            : rawProgress<landingProgress-0.18/geometry.length;
+            ? safeProgress>landingProgress+0.18/geometry.length
+            : safeProgress<landingProgress-0.18/geometry.length;
           if(leftLandingZone&&getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) {
             player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
           }
