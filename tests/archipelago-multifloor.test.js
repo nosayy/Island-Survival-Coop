@@ -119,6 +119,33 @@ test("outside behind-building cutaway hides only upper pieces in the player's is
  assert.ok(b.pieces.every(piece=>piece.targetAlpha===1),"all pieces should restore outside the occlusion zone");
 });
 
+test("outside the villa footprint never inherits a nearby room or triggers indoor X-ray",()=>{
+ const b=createThreeStoreyVilla(),p={x:-.25,y:2.5,floorLevel:0,wz:0};
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(b.playerInside,false,"A player just outside the west wall must remain outside.");
+ assert.equal(b.activeRoomId,null,"Exterior proximity must not assign an interior room.");
+ updateBuildingXRay(b,p,.2,false);
+ assert.ok(b.roofs.every(piece=>piece.targetAlpha===1),"Exterior player must not hide the roof through indoor X-ray.");
+ assert.ok(b.pieces.filter(piece=>piece.type==="wall").every(piece=>piece.cutaway===false),"Exterior player must not cut away interior walls.");
+});
+
+test("X-ray and camera-facing wall cutaway resolve independently on all three floors",()=>{
+ const b=createThreeStoreyVilla();
+ for(let floorLevel=0;floorLevel<=2;floorLevel++){
+  const tile=b.floors.find(item=>item.floorLevel===floorLevel&&item.roomId!==null);
+  assert.ok(tile,"Floor "+floorLevel+" must have at least one room tile.");
+  const p={x:tile.gx+.5,y:tile.gy+.5,floorLevel,wz:floorLevel*FLOOR_HEIGHT_PX};
+  updatePlayerVerticalTraversal(p,b);
+  assert.notEqual(b.activeRoomId,null,"Floor "+floorLevel+" must resolve an active room.");
+  updateBuildingXRay(b,p,.5,true);
+  assert.ok(b.roofs.every(piece=>piece.targetAlpha===0),"Roof must be hidden while inside on floor "+floorLevel+".");
+  assert.ok(b.pieces.filter(piece=>piece.floorLevel>floorLevel).every(piece=>piece.targetAlpha===0),"Floors above "+floorLevel+" must be hidden.");
+  const cutaways=b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.cutaway);
+  assert.ok(cutaways.length>0,"Floor "+floorLevel+" must cut away camera-facing walls of the active room.");
+  assert.ok(cutaways.every(piece=>piece.adjacentRoomIds?.includes(b.activeRoomId)&&(piece.orientation==="S"||piece.orientation==="E")),"Floor "+floorLevel+" cutaways must belong to the active room camera-facing boundaries.");
+  assert.ok(b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.type==="wall"&&!piece.adjacentRoomIds?.includes(b.activeRoomId)).every(piece=>!piece.cutaway),"Unrelated room walls must remain intact on floor "+floorLevel+".");
+ }
+});
 test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
  const p={x:stair.gx+.5+stair.length*.55,y:stair.gy+.5,floorLevel:0,wz:0};
