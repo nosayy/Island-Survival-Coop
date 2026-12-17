@@ -5,6 +5,11 @@ import { Player } from "../entities/player.js";
 import { createThreeStoreyVilla } from "../world/building/MultiFloorBuilding.js";
 import { BuildingFloorCache } from "../render/BuildingFloorCache.js";
 
+// Interior views keep wall junctions flush; corner posts are an exterior-only detail.
+export function getVisibleBuildingWallCornerPosts(cornerPosts,isInsideBuilding) {
+  return isInsideBuilding ? null : cornerPosts;
+}
+
 // Assign one timber post to each true perpendicular wall junction.
 export function getBuildingWallCornerPosts(model) {
   const vertices=new Map();
