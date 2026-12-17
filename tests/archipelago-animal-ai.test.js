@@ -158,6 +158,19 @@ test("wolf can follow a downwind deer trail toward its newer prints",()=>{
   assert.equal(target.species,"deer");
 });
 
+test("animal tracks use an 18-second default lifetime and begin fading before expiry",()=>{
+  const trails=new AnimalTrailSystem();
+  const deer={id:"deer-default-fade",species:"deer",animalProfile:"shy",x:1,y:1,floorLevel:0};
+  trails.update(1,[deer]);deer.x=2;trails.update(1,[deer]);
+  const mark=trails.tracks[0];
+  assert.equal(trails.lifetimeSeconds,18);
+  assert.equal(trails.fadeStartRatio,.45);
+  trails.update(8,[]);
+  assert.ok(trails.getAlpha(mark)<1,"footprints should visibly fade before their 18-second expiry");
+  trails.update(10,[]);
+  assert.equal(trails.tracks.length,0,"all footprints should be removed after 18 seconds");
+});
+
 test("animal tracks fade and are removed after the configurable lifetime",()=>{
   const trails=new AnimalTrailSystem({stepDistance:.4,lifetimeSeconds:10,fadeStartRatio:.5});
   const deer={id:"deer-fade",species:"deer",animalProfile:"shy",x:1,y:1,floorLevel:0};
