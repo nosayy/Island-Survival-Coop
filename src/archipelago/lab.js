@@ -522,7 +522,7 @@ function stopMove(){inputX=0;inputY=0;moveKnob.style.transform="translate(0px,0p
 let stickPointerId=null;
 function updateStick(event){
   const rect=moveStick.getBoundingClientRect();
-  const radius=rect.width*.34;
+  const radius=Math.max(1,rect.width*.34);
   let dx=event.clientX-(rect.left+rect.width/2);
   let dy=event.clientY-(rect.top+rect.height/2);
   const distance=Math.hypot(dx,dy);
@@ -533,19 +533,22 @@ function updateStick(event){
 }
 moveStick.addEventListener("pointerdown",event=>{
   event.preventDefault();
+  event.stopPropagation();
   stickPointerId=event.pointerId;
-  moveStick.setPointerCapture(event.pointerId);
   updateStick(event);
 });
-moveStick.addEventListener("pointermove",event=>{if(event.pointerId===stickPointerId)updateStick(event)});
+window.addEventListener("pointermove",event=>{
+  if(event.pointerId!==stickPointerId)return;
+  event.preventDefault();
+  updateStick(event);
+},{passive:false});
 function releaseStick(event){
   if(event.pointerId!==stickPointerId)return;
   stickPointerId=null;
   stopMove();
 }
-moveStick.addEventListener("pointerup",releaseStick);
-moveStick.addEventListener("pointercancel",releaseStick);
-moveStick.addEventListener("lostpointercapture",releaseStick);
+window.addEventListener("pointerup",releaseStick);
+window.addEventListener("pointercancel",releaseStick);
 for(const button of document.querySelectorAll("[data-move]")){
   const values=button.dataset.move.split(",");const x=Number(values[0]),y=Number(values[1]);
   button.addEventListener("pointerdown",e=>{e.preventDefault();inputX=x;inputY=y;button.setPointerCapture(e.pointerId);requestDraw()});
