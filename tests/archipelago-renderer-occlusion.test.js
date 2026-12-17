@@ -12,6 +12,28 @@ test("corner posts are visible outside but hidden from interior views",()=>{
     "Interior views must hide exterior-only corner posts.");
 });
 
+test("vertical wall panel joints render outside but not from the interior",()=>{
+  const drawStyles=(showWallJoints)=>{
+    const strokes=[];
+    const context=new Proxy({globalAlpha:1,strokeStyle:""},{ 
+      get(target,key){
+        if(key in target)return target[key];
+        if(key==="stroke")return ()=>strokes.push(target.strokeStyle);
+        return ()=>{};
+      },
+      set(target,key,value){target[key]=value;return true;}
+    });
+    const renderer=new Canvas2DRenderer({getContext:()=>context});
+    renderer.drawRoomWall(100,100,"south",1,false,false,null,showWallJoints);
+    return strokes;
+  };
+  const exterior=drawStyles(true),interior=drawStyles(false);
+  assert.ok(exterior.includes("rgba(229,199,157,.12)"),
+    "Exterior wall faces retain their vertical panel joints.");
+  assert.ok(!interior.includes("rgba(229,199,157,.12)"),
+    "Interior wall faces must not show exterior panel joints.");
+});
+
 test("villa corner posts are assigned once per perpendicular wall junction",()=>{
   const building=createThreeStoreyVilla({x:10,y:10});
   const assignments=getBuildingWallCornerPosts(building);
