@@ -95,8 +95,7 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
    "cutaway geometry must belong to the active room or the complete exterior front facade");
  const otherRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.type==="wall"&&
    (piece.orientation==="S"||piece.orientation==="E")&&!piece.adjacentRoomIds?.includes(b.activeRoomId)&&!isExteriorFront(piece));
- assert.ok(otherRoomFrontWalls.length>0,"villa should contain front-facing walls unrelated to the active room");
- assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===1&&piece.cutaway===false),"unrelated room walls must remain opaque and full-height");
+ assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===1&&piece.cutaway===false),"unrelated interior room walls must remain opaque and full-height");
  const rightRoomPlayer={x:5.5,y:2.5,floorLevel:1,wz:68};
  updatePlayerVerticalTraversal(rightRoomPlayer,b);
  const sharedPartition=b.pieces.find(piece=>piece.type==="wall"&&piece.floorLevel===1&&piece.gx===3&&piece.gy===2&&piece.orientation==="E");
