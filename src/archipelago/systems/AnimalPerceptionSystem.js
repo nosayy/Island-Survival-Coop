@@ -9,7 +9,7 @@ export function getAnimalFacingVector(observer){
     const length=Math.hypot(observer.facingX,observer.facingY);
     if(length>1e-9)return{x:observer.facingX/length,y:observer.facingY/length};
   }
-  const index=((Math.trunc(observer?.facingIndex??4)%8)+8)%8;
+  const index=Number.isInteger(observer?.facingIndex)&&observer.facingIndex>=0&&observer.facingIndex<8?observer.facingIndex:4;
   const [sx,sy]=SCREEN_DIRECTIONS[index];
   const x=sx+2*sy,y=2*sy-sx,length=Math.hypot(x,y)||1;
   return{x:x/length,y:y/length};
@@ -45,14 +45,24 @@ export function hasAnimalLineOfSight(observer,target,options={}){
   }
   return true;
 }
-export function canAnimalSee(observer,target,options={}){
-  if(!validPoint(observer)||!validPoint(target))return false;
+export function getAnimalSightAssessment(observer,target,options={}){
+  if(!validPoint(observer)||!validPoint(target))return{visible:false,sameFloor:false,inRange:false,inCone:false,lineOfSight:false,reason:"invalid-target",distance:Infinity};
+  const floor=observer.floorLevel??0,targetFloor=target.floorLevel??floor;
+  const sameFloor=targetFloor===floor;
   const range=Number.isFinite(options.range)?Math.max(0,options.range):(observer.senses?.visionRange??9);
   const halfAngle=Number.isFinite(options.halfAngle)?options.halfAngle:(observer.senses?.visionHalfAngle??Math.PI*.31);
   const dx=target.x-observer.x,dy=target.y-observer.y,distance=Math.hypot(dx,dy);
-  if(distance>range||(target.floorLevel??observer.floorLevel??0)!==(observer.floorLevel??0))return false;
-  if(distance>1e-9){const facing=getAnimalFacingVector(observer);if((dx*facing.x+dy*facing.y)/distance+1e-12<Math.cos(halfAngle))return false;}
-  return hasAnimalLineOfSight(observer,target,options);
+  const inRange=distance<=range;
+  let facingDot=1,angleRadians=0;
+  if(distance>1e-9){const facing=getAnimalFacingVector(observer);facingDot=Math.max(-1,Math.min(1,(dx*facing.x+dy*facing.y)/distance));angleRadians=Math.acos(facingDot);}
+  const inCone=distance<=1e-9||facingDot+1e-12>=Math.cos(halfAngle);
+  const lineOfSight=sameFloor&&inRange&&inCone?hasAnimalLineOfSight(observer,target,options):false;
+  const visible=sameFloor&&inRange&&inCone&&lineOfSight;
+  const reason=!sameFloor?"different-floor":!inRange?"out-of-range":!inCone?"outside-cone":!lineOfSight?"blocked":"visible";
+  return{visible,sameFloor,inRange,inCone,lineOfSight,reason,distance,range,halfAngle,facingDot,angleRadians};
+}
+export function canAnimalSee(observer,target,options={}){
+  return getAnimalSightAssessment(observer,target,options).visible;
 }
 export function canAnimalHear(listener,noise,options={}){
   if(!validPoint(listener)||!validPoint(noise)||(noise.floorLevel??listener.floorLevel??0)!==(listener.floorLevel??0))return false;
@@ -91,8 +101,9 @@ export function getAnimalPerception(observer,player,options={}){
   if(!player||!validPoint(player))return{sight:false,hearing:false,smell:false,detected:false,noise:null,wind};
   const speed=Math.hypot(player.velocityX??0,player.velocityY??0);
   const noise=speed>.08?{x:player.x,y:player.y,floorLevel:player.floorLevel??0,intensity:clamp01(speed/4.2)}:null;
-  const sight=canAnimalSee(observer,player,{building:options.building});
+  const sightAssessment=getAnimalSightAssessment(observer,player,{building:options.building});
+  const sight=sightAssessment.visible;
   const hearing=noise?canAnimalHear(observer,noise,{building:options.building}):false;
   const smell=canAnimalSmell(observer,player,wind);
-  return{sight,hearing,smell,detected:sight||hearing||smell,noise,wind,distance:Math.hypot(player.x-observer.x,player.y-observer.y)};
+  return{sight,hearing,smell,detected:sight||hearing||smell,noise,wind,distance:Math.hypot(player.x-observer.x,player.y-observer.y),sightAssessment};
 }
