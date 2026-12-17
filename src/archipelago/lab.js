@@ -158,35 +158,37 @@ function drawAnimalSensesOverlay(agent) {
     ctx.lineTo(end.x-Math.cos(angle+.45)*7, end.y-Math.sin(angle+.45)*7);
     ctx.stroke();
   }
+  const target=agent.animalSightTarget, assessment=agent.animalSightAssessment;
+  if(target&&(target.floorLevel??0)===floor){
+    const targetPoint=camera.worldToScreen(target.x,target.y,{elevation:getElevationAtWorld(target.x,target.y),floorLevel:floor});
+    ctx.setLineDash(assessment?.visible?[]:[5,4]);
+    ctx.strokeStyle=assessment?.visible?"rgba(90,245,145,.95)":assessment?.inCone&&assessment?.lineOfSight===false?"rgba(255,155,75,.95)":"rgba(235,235,235,.65)";
+    ctx.lineWidth=Math.max(1.5,camera.zoom*1.5);
+    ctx.beginPath();ctx.moveTo(center.x,center.y);ctx.lineTo(targetPoint.x,targetPoint.y);ctx.stroke();ctx.setLineDash([]);
+  }
   ctx.restore();
 }
 
 function updateAnimalInspector(timestamp) {
-  if (timestamp - lastAnimalInspectorUpdate < 250) return;
-  lastAnimalInspectorUpdate = timestamp;
-  const panel = document.querySelector("#animal-inspector");
-  if (!panel) return;
-  const animals = scene.aiAgents.map(item => item.agent).filter(agent => agent.animalProfile);
-  if (!animals.length) {
-    panel.textContent = "Zatiaľ bez zvierat. Spawnni vlka a jeleňa.";
-    return;
-  }
-  panel.textContent = animals.map(agent => {
-    const isWolf = agent.species === "wolf";
-    const name = isWolf ? "🐺 Vlk" : "🦌 Jeleň";
-    const p = agent.animalPerception;
-    const channels = p
-      ? [p.sight ? "ZRAK" : null, p.hearing ? "SLUCH" : null, p.smell ? "ČUCH" : null].filter(Boolean).join(" + ") || "nič"
-      : "žiadny živočíšny podnet";
-    const target = p ? (p.targetSpecies === "deer" ? "jeleň" : "vlk") : "—";
-    const player = agent.perception
-      ? [agent.perception.sight ? "hráč: zrak" : null, agent.perception.hearing ? "hráč: sluch" : null, agent.perception.smell ? "hráč: čuch" : null].filter(Boolean).join(", ")
-      : "";
-    const reaction = agent.reactionTimer > 0 ? `reakcia za ${agent.reactionTimer.toFixed(2)} s` : "bez čakania";
-    return `${name} · ${agent.state.toUpperCase()}\nZachytil: ${target} / ${channels}\nHráč: ${player || "nezachytený"}\nDosah Z/S/Č: ${agent.senses.visionRange}/${agent.senses.hearingRange}/${agent.senses.smellRange} · ${reaction}`;
+  if(timestamp-lastAnimalInspectorUpdate<250)return;
+  lastAnimalInspectorUpdate=timestamp;
+  const panel=document.querySelector("#animal-inspector");
+  if(!panel)return;
+  const animals=scene.aiAgents.map(item=>item.agent).filter(agent=>agent.animalProfile);
+  if(!animals.length){panel.textContent="Zatiaľ bez zvierat. Spawnni vlka a jeleňa.";return;}
+  panel.textContent=animals.map(agent=>{
+    const isWolf=agent.species==="wolf",name=isWolf?"🐺 Vlk":"🦌 Jeleň",p=agent.animalPerception;
+    const channels=p?[p.sight?"ZRAK":null,p.hearing?"SLUCH":null,p.smell?"ČUCH":null].filter(Boolean).join(" + ")||"nič":"žiadny zachytený podnet";
+    const target=p?(p.targetSpecies==="deer"?"jeleň":"vlk"):"—";
+    const player=agent.perception?[agent.perception.sight?"hráč: zrak":null,agent.perception.hearing?"hráč: sluch":null,agent.perception.smell?"hráč: čuch":null].filter(Boolean).join(", "):"";
+    const reaction=agent.reactionTimer>0?`reakcia za ${agent.reactionTimer.toFixed(2)} s`:"bez čakania";
+    const sight=agent.animalSightAssessment;
+    const sightLine=sight?`Kontrola zraku: ${sight.distance.toFixed(1)}/${sight.range} · ${sight.inCone?"v kuželi":"mimo kužeľa"} · ${sight.lineOfSight?"LOS voľný":sight.inCone?"LOS blokovaný":sight.reason} · ${sight.visible?"VIDÍ":"NEVIDÍ"}`:"Kontrola zraku: bez zvieracieho cieľa";
+    const track=agent.animalTrackDebug;
+    const trackLine=isWolf?(track?.found?`Stopa: NÁJDENÁ · ${track.distance.toFixed(1)} m · vek ${track.age.toFixed(1)} s · ďalšie odtlačky: ${track.remainingMarks}`:"Stopa: nič v dosahu / vietor ju neprináša"):"";
+    return [`${name} · ${agent.state.toUpperCase()}`,`Zachytil: ${target} / ${channels}`,sightLine,trackLine,`Hráč: ${player||"nezachytený"}`,`Dosah Z/S/Č: ${agent.senses.visionRange}/${agent.senses.hearingRange}/${agent.senses.smellRange} · ${reaction}`].filter(Boolean).join("\n");
   }).join("\n\n");
 }
-
 function buildDiagnosticReport(){
   const center=camera.screenToWorldInto(centerWorld,window.innerWidth/2,window.innerHeight/2);
   let pointerTile="not available";
