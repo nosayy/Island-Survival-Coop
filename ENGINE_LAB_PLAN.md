@@ -64,7 +64,7 @@ Automatické výsledky:
 - GitHub Pages: nasadenie predchádzajúceho opraveného buildu úspešné; nasadenie aktuálneho commitu ešte beží.
 
 1. **X-ray na 2. podlaží — opravené podmienky, čaká na overenie:** aktívna miestnosť sa pri každom X-ray update znovu určuje z aktuálnej pozície hráča; parameter `isInside` je autoritatívny aj pri oneskorenom stave budovy. Cutaway sa aplikuje na predné hranice aktuálneho poschodia, nie iba na prízemie.
-2. **Zákryt zvonka — cielený foreground test:** polygonová kolízia sa vyhodnocuje iba pre diely, ktoré sú v izometrickej hĺbke bližšie ku kamere než hráč. Zákryt spôsobuje priehľadnosť stien a strešných dielov; pri podlahových dlaždiciach sa rešpektuje skupinová alpha cache.
+2. **Zákryt zvonka — cielený foreground test:** polygonová kolízia sa vyhodnocuje iba pre diely, ktoré sú v izometrickej hĺbke bližšie ku kamere než hráč. Zákryt spôsobuje priehľadnosť stien a strešných dielov; pri podlahových dlaždiciach sa rešpektuje skupinová alpha cache podľa poschodia a miestnosti.
 3. **Strecha — odstránený chybný výrez:** strešné diely na rovnakom poschodí ako hráč sa už neskrývajú. Umelá vizuálna dlaždica cez schodiskový otvor bola odstránená; zostáva plná plocha 8×8 s jediným skutočným otvorom na schodisko. Render projekcia používa priamo floorLevel kamery, takže zábradlie a ostatné diely majú rovnaký výškový základ.
 3. **Miestnosti a dvere:** zatiaľ nezačaté.
 4. **Schody a kolízie:** zatiaľ nezačaté.
