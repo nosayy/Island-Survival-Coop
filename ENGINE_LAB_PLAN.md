@@ -527,3 +527,14 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - The same lifetime governs visible prints and scent-track availability, so wolves cannot follow stale trails across the whole map.
 - Added regression coverage for the default lifetime, visible fading, and complete cleanup after expiry.
 - Automated CI and Android verification pending.
+
+
+## 31. Engine Lab — čuchové testy a kontextová akcia (2026-12-17)
+
+- [x] Karta Zvieratá dostala dva reprodukovateľné scenáre: **po vetre** a **proti vetru**.
+- [x] Scenár automaticky pripraví vlka a jeleňa na opačných stranách vily; stena blokuje zrak, sluch je vypnutý a testovaný je samostatný pachový kanál.
+- [x] Engine Lab môže odovzdať kontrolovaný smer vetra do existujúcej AI percepcie; bez testovacieho override zostáva pôvodný deterministický vietor.
+- [x] Reset zvierat vymaže aj stopy, zdrojové zoznamy a históriu krokov, aby sa testy navzájom neovplyvňovali.
+- [x] Otváranie/zatváranie dverí sa presunulo z testovacieho menu na kontextové tlačidlo ACTION, ktoré sa zobrazí iba v dosahu dverí a rešpektuje blokovanie priechodu.
+- [ ] Android manuálne overenie: po vetre má vlk zachytiť jeleňa čuchom napriek stene; proti vetru ho nemá zachytiť. Pri dverách sa zobrazí správna akcia a otvorenie/zatvorenie funguje dotykom.
+- [ ] Skontrolovať čitateľnosť rozloženia na mobile na výšku aj na šírku. Automatické screenshoty sa nespúšťajú.
