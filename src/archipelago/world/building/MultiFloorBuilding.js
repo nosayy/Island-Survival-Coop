@@ -338,7 +338,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       const pieceV=piece.gx+piece.gy+1;
       const overlapsPlayerProjection=Math.abs(pieceU-playerU)<=1.25&&pieceV>playerV&&pieceV<=playerV+4;
       if(occludedIds.has(piece.id)) {
-        target=(piece.type==="floor"||piece.type==="roof")?.12:.2;
+        target=(piece.type==="floor"||piece.type==="roof") ? 0.12 : 0.2;
         behindCulledPieces++;
       } else if((piece.type==="floor"&&occludedFloorLevels.has(piece.floorLevel))||
         (overlapsPlayerProjection&&(piece.type==="roof"||piece.floorLevel>floorLevel))) {
