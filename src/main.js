@@ -1,6 +1,6 @@
 import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
-import { getCampfireWarmth } from "./systems/campfire.js";
+import { findNearbyCampfire, getCampfireWarmth, addCampfireFuel, lightCampfire, extinguishCampfire, startCampfireCooking, collectCampfireCooking, updateCampfires, CAMPFIRE_MAX_FUEL_SECONDS } from "./systems/campfire.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius, isGameplayInputBlocked } from "./ui/hud.js";
@@ -13,7 +13,7 @@ import { craft, RECIPES } from "./systems/crafting.js";
 import { saveGame, loadGame, clearGameSave } from "./systems/save.js";
 import { grantDebugResources, toggleDebugTime, healDebugPlayer, teleportDebugPlayerToSpawn } from "./systems/debug.js";
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialStatus, getTutorialMetrics } from "./systems/tutorial.js";
-import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, useHotbarItem } from "./systems/hotbar.js";
+import { createHotbar, assignHotbarItem, consumeCoconut, consumeCrabMeat, consumeCookedCrabMeat, useHotbarItem } from "./systems/hotbar.js";
 import { placeInventoryObject } from "./systems/placement.js";
 import { BUILD_CATALOG, BUILD_CATEGORY_LABELS, getBuildMaterials, getBuildSelectionPlan, getBuildPlanPreview, placeBuildPlan, getBuildingUpgradePreview, upgradeBuildingPiece, demolishBuildingPiece, demolishPlacedObject, findNearbyDoor, toggleBuildingDoor, findNearbyStorage, transferToStorage, transferFromStorage, transferAllToStorage, transferAllFromStorage, resolveBuildingMovement } from "./systems/building.js";
 import { TILE_W, TILE_H, fromScreen } from "./engine/iso.js";
@@ -123,7 +123,7 @@ let buildPinchZoom = 1;
 
 const ITEM_ICONS = {
   wood: "🪵", stone: "🪨", coconut: "🥥", fiber: "🌿", driftwood: "🪵", liana: "🌱",
-  stone_axe: "🪓", spear: "🔱", campfire: "🔥", raft: "🛶", crab_trap: "🦀", crab_meat: "🍖"
+  stone_axe: "🪓", spear: "🔱", campfire: "🔥", raft: "🛶", crab_trap: "🦀", crab_meat: "🦀", cooked_crab_meat: "🍖"
 };
 const CRAFT_RECIPE_CATEGORIES = {
   stone_axe: "tools", spear: "weapons", campfire: "survival", raft: "vessel", crab_trap: "survival"
@@ -135,6 +135,126 @@ let activeCraftCategory = "all";
 
 
 let activeStorage = null;
+let activeCampfire = null;
+let campfireUiElapsed = 0;
+const campfireScreen = document.createElement("section");
+campfireScreen.id = "campfire-screen";
+campfireScreen.className = "campfire-screen";
+campfireScreen.hidden = true;
+campfireScreen.setAttribute("role", "dialog");
+campfireScreen.setAttribute("aria-modal", "true");
+campfireScreen.setAttribute("aria-labelledby", "campfire-title");
+campfireScreen.innerHTML = `
+  <div class="campfire-window">
+    <header class="campfire-header">
+      <div><b id="campfire-title">OHNISKO</b><small>Palivo, teplo a príprava jedla</small></div>
+      <button type="button" data-fire-action="close" aria-label="Zavrieť ohnisko">✕</button>
+    </header>
+    <div class="campfire-content">
+      <p id="campfire-status" class="campfire-status">Ohnisko je studené.</p>
+      <progress id="campfire-fuel-progress" max="600" value="0"></progress>
+      <small id="campfire-fuel-label">Palivo: 0:00</small>
+      <div class="campfire-actions">
+        <button type="button" data-fire-action="add-wood">+ Drevo · 3:00</button>
+        <button type="button" data-fire-action="add-driftwood">+ Naplavené drevo · 2:00</button>
+        <button type="button" data-fire-action="light">ZAPÁLIŤ</button>
+        <button type="button" data-fire-action="extinguish">ZAHASIŤ</button>
+      </div>
+      <div class="campfire-cooking">
+        <b>VARENIE</b>
+        <p id="campfire-cooking-status">Mäso môžeš pripraviť na rozohriatom ohni.</p>
+        <div class="campfire-actions">
+          <button type="button" data-fire-action="cook">UPIECŤ KRABIE MÄSO · 24 s</button>
+          <button type="button" data-fire-action="collect">VYZDVIHNÚŤ</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+document.querySelector("#game").append(campfireScreen);
+
+function updateCampfireUI() {
+  if (!activeCampfire) return;
+  const fire = activeCampfire;
+  const fuel = Number.isFinite(fire.fuelSeconds) ? Math.max(0, Math.min(CAMPFIRE_MAX_FUEL_SECONDS, fire.fuelSeconds)) : 0;
+  const lit = fire.lit === true && fuel > 0;
+  const minutes = Math.floor(fuel / 60);
+  const seconds = Math.ceil(fuel % 60);
+  campfireScreen.querySelector("#campfire-status").textContent = lit
+    ? "Oheň horí · poskytuje teplo a môžeš na ňom piecť."
+    : fuel > 0 ? "Oheň je uhasený · palivo zostalo zachované."
+    : "Ohnisko je studené · najprv pridaj palivo.";
+  campfireScreen.querySelector("#campfire-fuel-progress").value = fuel;
+  campfireScreen.querySelector("#campfire-fuel-label").textContent =
+    "Palivo: " + minutes + ":" + String(seconds).padStart(2, "0") + " · maximum 10:00";
+  const setDisabled = (action, disabled) => {
+    const button = campfireScreen.querySelector('[data-fire-action="' + action + '"]');
+    if (button) button.disabled = Boolean(disabled);
+  };
+  const full = fuel >= CAMPFIRE_MAX_FUEL_SECONDS;
+  setDisabled("add-wood", state.inventory.wood < 1 || full);
+  setDisabled("add-driftwood", state.inventory.driftwood < 1 || full);
+  setDisabled("light", lit || fuel <= 0);
+  setDisabled("extinguish", !lit);
+  const cooking = fire.cookingState === "cooking";
+  const ready = fire.cookingState === "ready";
+  setDisabled("cook", !lit || cooking || ready || state.inventory.crab_meat < 1);
+  setDisabled("collect", !ready);
+  campfireScreen.querySelector("#campfire-cooking-status").textContent = cooking
+    ? "Mäso sa pečie · zostáva približne " + Math.ceil(fire.cookingRemainingSeconds || 0) + " s."
+    : ready ? "Krabie mäso je hotové. Vyzdvihni ho, kým zostane v ohnisku."
+    : "Surové krabie mäso: " + state.inventory.crab_meat + " ks.";
+}
+
+function openCampfire(fire) {
+  activeCampfire = fire;
+  campfireScreen.hidden = false;
+  campfireUiElapsed = 0;
+  updateCampfireUI();
+}
+
+function closeCampfire() {
+  campfireScreen.hidden = true;
+  activeCampfire = null;
+  campfireUiElapsed = 0;
+  lastContextTargetKey = null;
+}
+
+campfireScreen.addEventListener("click", (event) => {
+  const action = event.target.closest("[data-fire-action]")?.dataset.fireAction;
+  if (!action) return;
+  if (action === "close") { closeCampfire(); return; }
+  if (!activeCampfire) return;
+  const fire = activeCampfire;
+  const actions = {
+    "add-wood": () => addCampfireFuel(state, fire, "wood"),
+    "add-driftwood": () => addCampfireFuel(state, fire, "driftwood"),
+    light: () => lightCampfire(state, fire),
+    extinguish: () => extinguishCampfire(state, fire),
+    cook: () => startCampfireCooking(state, fire),
+    collect: () => collectCampfireCooking(state, fire)
+  };
+  const result = actions[action]?.();
+  const messages = {
+    fuel_full: "Ohnisko má maximálnu zásobu paliva.",
+    missing_fuel: "Nemáš potrebné palivo v batohu.",
+    no_fuel: "Najprv pridaj drevo alebo naplavené drevo.",
+    fire_not_lit: "Najprv zapáľ ohnisko.",
+    missing_food: "Nemáš surové krabie mäso.",
+    already_cooking: "V ohnisku sa už pripravuje jedlo.",
+    inventory_full: "V batohu nie je miesto. Hotové mäso zostáva v ohnisku."
+  };
+  toast(result?.ok
+    ? action === "cook" ? "Krabie mäso sa začalo piecť."
+      : action === "collect" ? "Vyzdvihol si pečené krabie mäso."
+      : action === "light" ? "Ohnisko horí."
+      : action === "extinguish" ? "Oheň uhasený. Zvyšné palivo zostalo."
+      : "Palivo pridané do ohniska."
+    : messages[result?.reason] || "S ohniskom sa nepodarilo pracovať.");
+  if (result?.ok) saveSafely();
+  updateCampfireUI();
+  updateInventoryUI();
+});
+
 
 function updateStorageUI() {
   if (!activeStorage) return;
@@ -202,14 +322,16 @@ function updateContextActionUI() {
   const activeRaft = getActiveRaft(state);
   const nearbyRaft = activeRaft ? null : findNearbyRaft(state);
   updateRaftAnchorUI(activeRaft || nearbyRaft);
-  const trap = activeRaft || nearbyRaft ? null : findNearbyCrabTrap(state);
-  const door = activeRaft || nearbyRaft || trap ? null : findNearbyDoor(state);
-  const chest = activeRaft || nearbyRaft || trap || door ? null : findNearbyStorage(state);
-  const landmark = activeRaft || nearbyRaft || trap || door || chest ? null : findNearbyLandmark(state);
-  const target = activeRaft || nearbyRaft || trap || door || chest || landmark ? null : findNearbyItem(state);
+  const campfire = activeRaft || nearbyRaft ? null : findNearbyCampfire(state);
+  const trap = activeRaft || nearbyRaft || campfire ? null : findNearbyCrabTrap(state);
+  const door = activeRaft || nearbyRaft || campfire || trap ? null : findNearbyDoor(state);
+  const chest = activeRaft || nearbyRaft || campfire || trap || door ? null : findNearbyStorage(state);
+  const landmark = activeRaft || nearbyRaft || campfire || trap || door || chest ? null : findNearbyLandmark(state);
+  const target = activeRaft || nearbyRaft || campfire || trap || door || chest || landmark ? null : findNearbyItem(state);
   const landmarkLooted = landmark && state.lootedLandmarks.has(landmark.id);
   const key = activeRaft ? "raft:aboard:" + activeRaft.id
     : nearbyRaft ? "raft:near:" + nearbyRaft.id
+    : campfire ? "campfire:" + campfire.id
     : trap ? "trap:" + trap.id + ":" + (Number.isFinite(trap.readyAt) ? "baited" : "empty")
     : door ? "door:" + door.id + ":" + (door.open === true ? "open" : "closed")
     : chest ? "chest:" + chest.id
@@ -221,6 +343,7 @@ function updateContextActionUI() {
   const button = document.querySelector("#action");
   setContextActionLabel(button, activeRaft ? "VYSTÚPIŤ"
     : nearbyRaft ? "NASTÚPIŤ NA PLŤ"
+    : campfire ? "OBSLÚŽIŤ OHNISKO"
     : trap ? (Number.isFinite(trap.readyAt) ? "VYZDVIHNÚŤ" : "NASTRAŽIŤ")
     : door ? (door.open === true ? "ZATVORIŤ DVERE" : "OTVORIŤ DVERE")
     : chest ? "OTVORIŤ TRUHLICU"
@@ -228,9 +351,10 @@ function updateContextActionUI() {
     : target ? (target.requiresTool === "stone_axe"
       ? (state.inventory.stone_axe > 0 ? "VYRÚBAŤ STROM" : "CHÝBA SEKERA")
       : "ZOBRAŤ") : "HĽADAŤ");
-  button.classList.toggle("has-target", Boolean(activeRaft || nearbyRaft || target || trap || door || chest || (landmark && !landmarkLooted)));
+  button.classList.toggle("has-target", Boolean(activeRaft || nearbyRaft || campfire || target || trap || door || chest || (landmark && !landmarkLooted)));
   button.setAttribute("aria-label", activeRaft ? "Vystúpiť z plte na blízky breh"
     : nearbyRaft ? "Nastúpiť na plť"
+    : campfire ? "Otvoriť správu ohniska"
     : trap ? (Number.isFinite(trap.readyAt) ? "Skontrolovať krabiu pascu" : "Nastrážiť krabiu pascu")
     : door ? (door.open === true ? "Zatvoriť dvere" : "Otvoriť dvere")
     : chest ? "Otvoriť truhlicu"
@@ -257,6 +381,11 @@ function interact() {
     if (result.ok) saveSafely();
     lastContextTargetKey = null;
     updateContextActionUI();
+    return;
+  }
+  const campfire = findNearbyCampfire(state);
+  if (campfire) {
+    openCampfire(campfire);
     return;
   }
   const trap = findNearbyCrabTrap(state);
@@ -361,8 +490,8 @@ function updateHotbarUI() {
   });
   const itemId = state.hotbar[activeHotbarSlot];
   const useButton = document.querySelector("#hotbar-use");
-  useButton.disabled = !["coconut", "crab_meat"].includes(itemId) || state.inventory[itemId] < 1;
-  useButton.textContent = itemId === "coconut" ? "ZJESŤ 🥥" : itemId === "crab_meat" ? "ZJESŤ 🍖" : "POUŽIŤ";
+  useButton.disabled = !["coconut", "crab_meat", "cooked_crab_meat"].includes(itemId) || state.inventory[itemId] < 1;
+  useButton.textContent = itemId === "coconut" ? "ZJESŤ 🥥" : itemId === "crab_meat" ? "ZJESŤ 🦀" : itemId === "cooked_crab_meat" ? "ZJESŤ 🍖" : "POUŽIŤ";
 }
 
 function updateInventoryUI() {
@@ -394,8 +523,8 @@ function updateInventoryUI() {
   const actions = document.querySelector("#item-actions");
   actions.hidden = !selectedInventoryItem;
   if (selectedInventoryItem) {
-    document.querySelector("#item-action-use").hidden = !["coconut", "crab_meat"].includes(selectedInventoryItem);
-    document.querySelector("#item-action-use").textContent = selectedInventoryItem === "crab_meat" ? "Zjesť krabie mäso" : "Zjesť kokos";
+    document.querySelector("#item-action-use").hidden = !["coconut", "crab_meat", "cooked_crab_meat"].includes(selectedInventoryItem);
+    document.querySelector("#item-action-use").textContent = selectedInventoryItem === "coconut" ? "Zjesť kokos" : selectedInventoryItem === "cooked_crab_meat" ? "Zjesť pečené krabie mäso" : "Zjesť surové krabie mäso";
     for (const button of document.querySelectorAll("[data-hotbar-slot]")) {
       button.textContent = "Slot " + (Number(button.dataset.hotbarSlot) + 1);
     }
@@ -617,6 +746,7 @@ document.querySelector("#map-zoom-reset").addEventListener("click", () => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (!campfireScreen.hidden) { closeCampfire(); return; }
   if (!craftScreen.hidden) {
     craftScreen.hidden = true;
     document.querySelector("#craft-toggle").focus();
@@ -785,8 +915,10 @@ document.querySelector("#item-actions").addEventListener("click", (event) => {
   const action = event.target.closest("[data-item-action]")?.dataset.itemAction;
   if (!action || !selectedInventoryItem) return;
   if (action === "use") {
-    const result = consumeCoconut(state);
-    toast(result.ok ? "Kokos ti doplnil hlad a smäd." : "Nemáš kokos na zjedenie.");
+    const result = selectedInventoryItem === "coconut" ? consumeCoconut(state)
+      : selectedInventoryItem === "cooked_crab_meat" ? consumeCookedCrabMeat(state)
+      : consumeCrabMeat(state);
+    toast(result.ok ? "Zjedol si: " + ITEM_DATA[result.item].name + "." : "Tento predmet už nemáš.");
     if (result.ok) {
       selectedInventoryItem = state.inventory[selectedInventoryItem] > 0 ? selectedInventoryItem : null;
       updateNeedsUI();
@@ -960,7 +1092,7 @@ document.querySelectorAll(".slot").forEach((element) => {
       updateHotbarUI();
       return;
     }
-    toast(result.item === "coconut" ? "Zjedol si kokos." : "Zjedol si krabie mäso.");
+    toast("Zjedol si: " + ITEM_DATA[result.item].name + ".");
     updateHotbarUI();
     updateInventoryUI();
     saveSafely();
@@ -1331,7 +1463,8 @@ function frame(now) {
   const mapOpen = !mapPanel.hidden;
   const radialOpen = !radialMenu.hidden;
   const uiOpen = isGameplayInputBlocked({
-    inventoryOpen, craftingOpen, mapOpen, storageOpen, debugOpen, radialOpen, buildMode
+    inventoryOpen, craftingOpen, mapOpen, storageOpen, debugOpen, radialOpen, buildMode,
+    campfireOpen: !campfireScreen.hidden
   });
   const intent = getMovementIntent(input, keys, uiOpen);
   const cameraIntent = buildMode ? getMovementIntent(input, keys, false) : null;
@@ -1434,6 +1567,15 @@ function frame(now) {
     }
   }
 
+  const campfireUpdate = updateCampfires(state, dt);
+  if (campfireUpdate.extinguished > 0) {
+    saveSafely();
+    if (activeCampfire) updateCampfireUI();
+  }
+  if (!campfireScreen.hidden) {
+    campfireUiElapsed += dt;
+    if (campfireUiElapsed >= 0.5) { updateCampfireUI(); campfireUiElapsed = 0; }
+  }
   const healthBeforeNeeds = state.player.health;
   updateNeeds(state.player, dt, getCampfireWarmth(state.player, state.placedObjects));
   if (state.player.health < healthBeforeNeeds) {
