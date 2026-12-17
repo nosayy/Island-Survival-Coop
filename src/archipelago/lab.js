@@ -58,12 +58,7 @@ let worldTimeHours = TIME_PRESETS[0].hours;
 let lastLightingInfo = { phase: "day", activeLights: 0, ambientAlpha: 0 };
 
 let dirty = true;
-assetPipeline.loadImage("wolf",new URL("./assets/wolf.svg?v=wolf-2p5d-volume-1",import.meta.url).href,{
-  width:180,height:128,anchorX:.5,anchorY:.84,scale:1
-}).then(asset=>{
-  if(asset) requestDraw();
-  else console.warn("Wolf SVG failed to load; keeping the procedural fallback.");
-});
+// Wolf is rendered as an articulated Canvas2D vector rig; no flat image asset is loaded.
 let debugEnabled = false;
 let showAnimalSenses = true;
 let lastAnimalInspectorUpdate = 0;
