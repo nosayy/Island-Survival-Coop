@@ -1136,3 +1136,13 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Vlčia labka zostáva nezmenená.
 - [x] Pridané regresné testy tvaru, dvoch polovíc, sploštenia a orientácie jelenieho kopyta.
 - [ ] Vizuálne potvrdenie na Android tablete čaká na používateľa.
+
+
+## Engine Lab — procedurálny DeerRig (2026-12-18)
+- [x] Pridaný samostatný `src/archipelago/render/DeerRig.js` podľa dodaného používateľského rig-u.
+- [x] DeerRig používa vrstvené telo, krk, hlavu, uši, chvost, parohy, štyri artikulované nohy a mäkký kontaktný tieň.
+- [x] Vykresľovanie jeleňa v Canvas2DRenderer nahradené rigom; pohyb, smer, čas animácie a AI stav sa mapujú z existujúceho AI agenta.
+- [x] Podporované varianty srsti `stag`, `doe`, `white`; doe nemá parohy.
+- [x] Zachované AI, kolízie, čuch, stopy a nové jelenie kopytá.
+- [x] Pridané testy integrácie, tieňa, gradientov, chôdze/úteku a variantov parožia/srsti.
+- [ ] Vizuálne potvrdenie na Android tablete čaká na používateľa.
