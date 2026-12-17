@@ -12,7 +12,15 @@ test("screen-space occlusion detects a player hidden behind the north-east villa
   const occlusion=getPlayerBuildingOcclusion(building,player);
   assert.equal(occlusion.occluded,true,"The player sprite intersects a camera-facing wall polygon.");
   assert.ok(occlusion.occludedPieceIds.size>0);updateBuildingXRay(building,player,.2,false,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
-  assert.ok([...occlusion.occludedPieceIds].every(id=>building.pieces.find(piece=>piece.id===id)?.targetAlpha===0));
+  assert.ok([...occlusion.occludedPieceIds].every(id=>building.pieces.find(piece=>piece.id===id)?.targetAlpha<1));
+  assert.ok([...occlusion.occludedPieceIds].some(id=>building.pieces.find(piece=>piece.id===id)?.targetAlpha===.2),
+    "Foreground walls must become translucent rather than vanish abruptly.");
+});
+test("screen-space occlusion ignores building geometry that is behind the player",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const player={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
+  const result=getPlayerBuildingOcclusion(building,player);
+  assert.equal(result.occluded,false,"A wall behind the player must not activate exterior X-ray.");
 });
 test("screen-space occlusion does not trigger for a player standing in front of the villa",()=>{
   const building=createThreeStoreyVilla({x:10,y:10}),player={x:14.5,y:19.5,floorLevel:0,wz:0,elevation:0};
