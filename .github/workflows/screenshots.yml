@@ -34,6 +34,9 @@ jobs:
       - name: Capture mobile-sized screenshots
         run: node scripts/capture-screenshots.mjs
 
+      - name: Verify Engine Lab room X-ray
+        run: node scripts/capture-engine-lab-xray.mjs
+
       - name: Upload screenshots and browser report
         if: always()
         uses: actions/upload-artifact@v4
