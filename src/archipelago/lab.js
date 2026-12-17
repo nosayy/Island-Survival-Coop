@@ -4,6 +4,9 @@ import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngine
 import { SpriteCache } from "./engine/spriteCache.js";
 import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
+import { WebGL2DepthMapRenderer } from "./render/WebGL2DepthMapRenderer.js";
+import { buildTerrainChunkGeometry } from "./render/TerrainChunkGeometry.js";
+import { getChunkCompositeRect } from "./render/WebGL2ChunkProjection.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import {
@@ -32,6 +35,108 @@ const camera = new Camera2D({
   tileWidth: renderer.tileWidth, tileHeight: renderer.tileHeight,
   elevationStep: renderer.elevationStep
 });
+
+// Opt-in integration: WebGL2 renders the real static terrain chunks; the existing
+// Canvas2D renderer remains responsible for shoreline, buildings, sprites and UI.
+const webgl2TerrainRequested = new URLSearchParams(location.search).get("renderer") === "webgl2-terrain";
+const webgl2TerrainCanvas = webgl2TerrainRequested ? document.createElement("canvas") : null;
+let webgl2TerrainRenderer = null;
+let webgl2TerrainEnabled = false;
+let webgl2TerrainError = null;
+let webgl2TerrainStats = { drawCalls: 0, chunks: 0, dynamicDrawCalls: 0, transparentDrawCalls: 0 };
+const terrainChunkSize = scene.island.chunks.chunkSize;
+const terrainChunkMarginX = terrainChunkSize * renderer.tileWidth / 2 + 8;
+const terrainChunkMarginY = 64;
+const terrainChunkTextureWidth = terrainChunkSize * renderer.tileWidth + 16;
+const terrainChunkTextureHeight = terrainChunkSize * renderer.tileHeight + 128;
+if (webgl2TerrainRequested) {
+  try {
+    webgl2TerrainRenderer = new WebGL2DepthMapRenderer(webgl2TerrainCanvas, { maxCacheBytes: 64 * 1024 * 1024 });
+    webgl2TerrainEnabled = webgl2TerrainRenderer.supported;
+    if (!webgl2TerrainEnabled) webgl2TerrainError = "WebGL2 is unavailable; using Canvas2D terrain fallback.";
+  } catch (error) {
+    webgl2TerrainError = error.message;
+  }
+}
+canvas.dataset.renderer = webgl2TerrainEnabled ? "webgl2-terrain" : "canvas2d";
+window.__engineLabRendererState = () => ({
+  requested: webgl2TerrainRequested,
+  active: webgl2TerrainEnabled && Boolean(webgl2TerrainRenderer?.supported),
+  mode: canvas.dataset.renderer,
+  supported: Boolean(webgl2TerrainRenderer?.supported),
+  chunkCount: webgl2TerrainRenderer?.chunkCount ?? 0,
+  cacheBytes: webgl2TerrainRenderer?.cacheUsageBytes ?? 0,
+  stats: { ...webgl2TerrainStats },
+  error: webgl2TerrainError
+});
+
+function resizeWebGL2TerrainCanvas() {
+  if (!webgl2TerrainCanvas) return;
+  if (webgl2TerrainCanvas.width !== renderer.canvas.width) webgl2TerrainCanvas.width = renderer.canvas.width;
+  if (webgl2TerrainCanvas.height !== renderer.canvas.height) webgl2TerrainCanvas.height = renderer.canvas.height;
+}
+
+function drawTerrainChunks(width, height, bounds, chunks) {
+  if (webgl2TerrainEnabled && webgl2TerrainRenderer?.supported) {
+    try {
+      resizeWebGL2TerrainCanvas();
+      const chunkDraws = [];
+      for (const chunk of chunks) {
+        const key = chunk.x + "," + chunk.y;
+        if (!webgl2TerrainRenderer.chunks.has(key)) {
+          const tiles = scene.renderChunks.get(key);
+          if (!tiles?.length) continue;
+          const vertices = buildTerrainChunkGeometry({
+            tiles,
+            chunkX: chunk.x,
+            chunkY: chunk.y,
+            chunkSize: terrainChunkSize,
+            tileWidth: renderer.tileWidth,
+            tileHeight: renderer.tileHeight,
+            elevationStep: renderer.elevationStep,
+            marginX: terrainChunkMarginX,
+            marginY: terrainChunkMarginY,
+            textureWidth: terrainChunkTextureWidth,
+            textureHeight: terrainChunkTextureHeight,
+            depthRange: scene.island.width + scene.island.height
+          });
+          webgl2TerrainRenderer.buildChunk(key, {
+            vertices,
+            version: 1,
+            width: terrainChunkTextureWidth,
+            height: terrainChunkTextureHeight
+          });
+        }
+        chunkDraws.push({
+          key,
+          rect: getChunkCompositeRect({
+            camera,
+            chunkX: chunk.x,
+            chunkY: chunk.y,
+            chunkSize: terrainChunkSize,
+            textureWidth: terrainChunkTextureWidth,
+            textureHeight: terrainChunkTextureHeight,
+            marginX: terrainChunkMarginX,
+            marginY: terrainChunkMarginY,
+            viewportWidth: width,
+            viewportHeight: height
+          })
+        });
+      }
+      webgl2TerrainStats = webgl2TerrainRenderer.render({ chunks: chunkDraws });
+      renderer.context.drawImage(webgl2TerrainCanvas, 0, 0, width, height);
+      canvas.dataset.renderer = "webgl2-terrain";
+      return true;
+    } catch (error) {
+      webgl2TerrainError = error.message;
+      webgl2TerrainEnabled = false;
+      webgl2TerrainRenderer.dispose();
+    }
+  }
+  canvas.dataset.renderer = "canvas2d";
+  for (const chunk of chunks) terrainCache.draw(renderer.context, camera, chunk);
+  return false;
+}
 
 let frameHandle = 0;
 let dirty = true;
@@ -83,7 +188,7 @@ function buildDiagnosticReport(){
     capturedAt:new Date().toISOString(),
     build:{page:location.href,commit:"see current GitHub main commit",userAgent:navigator.userAgent,platform:navigator.platform??"unknown",language:navigator.language},
     device:{viewportCSS:{width:window.innerWidth,height:window.innerHeight},screen:{width:screen.width,height:screen.height,orientation:screen.orientation?.type??"unknown"},devicePixelRatio:window.devicePixelRatio??1,renderScale,canvasBacking:{width:canvas.width,height:canvas.height},touchPoints:navigator.maxTouchPoints??0,hardwareConcurrency:navigator.hardwareConcurrency??"unknown",deviceMemoryGB:navigator.deviceMemory??"not exposed",online:navigator.onLine,memory},
-    performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
+    performance:{fps:fps?Number(fps.toFixed(1)):null,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),totalMeasuredMs:Number((lastUpdateMs+lastDrawMs).toFixed(3)),drawCalls:renderer.lastDrawCount,rendererMode:canvas.dataset.renderer,webgl2DrawCalls:webgl2TerrainStats.drawCalls,webgl2Chunks:webgl2TerrainStats.chunks,webgl2CacheBytes:webgl2TerrainRenderer?.cacheUsageBytes??0,webgl2Error:webgl2TerrainError,visibleEntities:visibleEntityCount,totalEntities:scene.renderables.length,spatialGridEntities:scene.spatialGrid.count,visibleTiles:visibleTileCount,visibleChunks:visibleChunkCount},
     camera:{zoom:Number(camera.zoom.toFixed(4)),worldCenter:[Number(center.x.toFixed(3)),Number(center.y.toFixed(3))],followEnabled,activePointers:pointers.size,lastPointer:lastPointer?{x:Number(lastPointer.x.toFixed(1)),y:Number(lastPointer.y.toFixed(1))}:null,pointerTile,debugOverlay:debugEnabled},
     player:{x:Number(scene.player.x.toFixed(3)),y:Number(scene.player.y.toFixed(3)),velocity:[Number(scene.player.velocityX.toFixed(3)),Number(scene.player.velocityY.toFixed(3))],terrain:scene.player.terrain,tileMaterial:playerTile?.material??"outside map",elevation:Number((scene.player.elevation??0).toFixed(3)),playerFloorLevel:scene.player.floorLevel,playerWZ:Number(scene.player.wz.toFixed(2)),onStairs:scene.player.onStairs,stairProgress:Number(scene.player.stairProgress.toFixed(3))},
     building:{testScenario:buildingTestScenario,behindBuilding:isPlayerBehindBuilding(scene.player,scene.building),visible:scene.buildingVisible,buildingPiecesCount:scene.building.pieces.length,activeRoomId:scene.building.activeRoomId??null,isInside:scene.building.playerInside,visibleFloors:scene.building.visibleFloors,hiddenUpperFloors:scene.building.hiddenUpperFloors,fadedWallsCount:scene.building.fadedWallsCount,roofCulledCount:scene.building.roofCulledCount,behindCulledPieces:scene.building.behindCulledPieces??0,roomCount:[0,1,2].reduce((sum,floor)=>sum+(scene.building.roomsByFloor.get(floor)?.length??0),0),floorCutouts:scene.building.stairs.length,floorCacheSurfaces:scene.buildingFloorCache.surfaces,doorsOpen:scene.building.doors.filter(door=>door.isOpen).length,terrainChunkCacheCount:terrainCache.count,updateMs:Number(lastUpdateMs.toFixed(3)),renderMs:Number(lastDrawMs.toFixed(3)),drawCalls:renderer.lastDrawCount},
@@ -234,6 +339,7 @@ function resize() {
   const height = window.innerHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.resize(width, height, renderScale);
+  resizeWebGL2TerrainCanvas();
   camera.resize(width, height);
   requestDraw();
 }
@@ -411,7 +517,7 @@ function draw(timestamp) {
   const chunks=scene.island.chunks.getVisibleInto(visibleChunks,bounds,0);
   chunks.sort((a,b)=>a.x+a.y-b.x-b.y);
   visibleChunkCount=chunks.length;
-  for(const chunk of chunks)terrainCache.draw(renderer.context,camera,chunk);
+  drawTerrainChunks(width,height,bounds,chunks);
   for(const item of scene.renderTiles){
     if(item.tile.material!=="shallow"&&item.tile.material!=="wetSand")continue;
     if(item.tileX<bounds.minX-1||item.tileX>bounds.maxX+1||item.tileY<bounds.minY-1||item.tileY>bounds.maxY+1)continue;
@@ -492,7 +598,7 @@ function draw(timestamp) {
   lastDrawMs = performance.now() - drawStarted;
   stats.textContent = [
     "FPS: " + (fps ? fps.toFixed(0) : "—") + " · Update: " + lastUpdateMs.toFixed(2) + " ms · Render: " + lastDrawMs.toFixed(2) + " ms",
-    "Draw ops: " + renderer.lastDrawCount + " (Canvas draw calls) · Entity: " + visibleEntityCount + "/" + scene.renderables.length + " · Grid: " + scene.spatialGrid.count + " · Scale: " + renderScale.toFixed(1) + "×",
+    "Renderer: " + canvas.dataset.renderer + " · Draw ops: " + renderer.lastDrawCount + " (Canvas) · WebGL: " + webgl2TerrainStats.drawCalls + " calls / " + webgl2TerrainStats.chunks + " chunks · Entity: " + visibleEntityCount + "/" + scene.renderables.length + " · Grid: " + scene.spatialGrid.count + " · Scale: " + renderScale.toFixed(1) + "×",
     "Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + " · Stress: " + scene.stressEntityCount,
     "Floor: " + scene.player.floorLevel + " · WZ: " + scene.player.wz.toFixed(1) + " px · Room: " + (scene.building.activeRoomId ?? "outside") + " · Visible floors: " + scene.building.visibleFloors,
     "Faded walls: " + scene.building.fadedWallsCount + " · Zoom: " + camera.zoom.toFixed(2) + "× · Camera: [" + center.x.toFixed(1) + ", " + center.y.toFixed(1) + "] · Tile: " + pointerTile
