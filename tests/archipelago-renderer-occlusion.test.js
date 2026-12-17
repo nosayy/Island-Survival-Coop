@@ -74,3 +74,20 @@ test("second-floor cutaway wall geometry is rendered as a low opaque rail",()=>{
   assert.ok(Math.abs((baseA-topA)-4)<=.01,
     "The cutaway wall body must be reduced to the 4px low rail, not the full 68px storey.");
 });
+
+
+test("villa furniture uses distinct isometric silhouettes and material faces",()=>{
+  const calls=[];
+  const context=new Proxy({globalAlpha:1},{
+    get(target,key){if(key in target)return target[key];return (...args)=>calls.push(String(key));},
+    set(target,key,value){target[key]=value;return true;}
+  });
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  for(const type of ["chest","table","sofa","bed","wardrobe","generator"]){
+    calls.length=0;renderer.drawRoomFurniture(100,100,type);
+    assert.ok(calls.includes("ellipse"),type+" should cast a grounded contact shadow.");
+    assert.ok(calls.filter(call=>call==="fill").length>=3,type+" should have separate 3D material faces.");
+    assert.ok(calls.includes("stroke"),type+" should expose restrained edge detail.");
+  }
+  assert.equal(renderer.lastDrawCount,1);
+});
