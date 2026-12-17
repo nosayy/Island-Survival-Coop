@@ -149,6 +149,26 @@ test("X-ray and camera-facing wall cutaway resolve independently on all three fl
   assert.ok(b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.type==="wall"&&!piece.adjacentRoomIds?.includes(b.activeRoomId)).every(piece=>!piece.cutaway),"Unrelated room walls must remain intact on floor "+floorLevel+".");
  }
 });
+test("second-floor cutaway resolves from the live player position even if cached inside state lags",()=>{
+ const b=createThreeStoreyVilla();
+ const tile=b.floors.find(item=>item.floorLevel===1&&item.roomId!==null&&
+   b.pieces.some(piece=>piece.floorLevel===1&&piece.type==="wall"&&
+     (piece.orientation==="S"||piece.orientation==="E")&&
+     (piece.adjacentRoomIds?.includes(item.roomId)||piece.roomId===item.roomId)));
+ assert.ok(tile);
+ const p={x:tile.gx+.5,y:tile.gy+.5,floorLevel:1,wz:FLOOR_HEIGHT_PX};
+ updatePlayerVerticalTraversal(p,b);
+ const roomId=b.activeRoomId;
+ assert.notEqual(roomId,null);
+ b.playerInside=false;
+ updateBuildingXRay(b,p,.5,true);
+ const front=b.pieces.filter(piece=>piece.floorLevel===1&&piece.type==="wall"&&
+   (piece.orientation==="S"||piece.orientation==="E")&&
+   (piece.adjacentRoomIds?.includes(roomId)||piece.roomId===roomId));
+ assert.ok(front.length>0);
+ assert.ok(front.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+   "Second-floor front walls must cut away from the active floor, not only on ground level.");
+});
 test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
  const p={x:stair.gx+.5+stair.length*.55,y:stair.gy+.5,floorLevel:0,wz:0};
@@ -184,8 +204,9 @@ test("roof terrace keeps its full perimeter railing and visually covers the stai
  const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.toFloor===2);
  assert.ok(stair,"Upper staircase must exist.");
  assert.equal(getFloorTile(b,2,stair.gx,stair.gy),null,"The stairwell collision opening must remain empty.");
- const visualCap=b.floors.find(tile=>tile.visualOnly&&tile.floorLevel===2&&tile.gx===stair.gx&&tile.gy===stair.gy);
- assert.ok(visualCap,"A visual-only roof tile must cover the exposed triangular stairwell gap.");
+ const stairwellTile=b.floors.find(tile=>tile.floorLevel===2&&tile.gx===stair.gx&&tile.gy===stair.gy);
+ assert.equal(stairwellTile,undefined,"The roof must retain one real stairwell opening instead of drawing a false cap.");
+ assert.equal(b.floors.filter(tile=>tile.floorLevel===2).length,63,"The roof must be a complete 8x8 surface except for the stairwell opening.");
  const p={x:stair.gx+.5,y:stair.gy+.5-stair.length,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
  updatePlayerVerticalTraversal(p,b);
  updateBuildingXRay(b,p,.5,true);
@@ -195,7 +216,7 @@ test("roof terrace keeps its full perimeter railing and visually covers the stai
    "The complete white terrace railing must stay full-height on the roof.");
 });
 
-test("roof-level player also cuts away the second-storey front facade below the terrace",()=>{
+test("roof-level player keeps the complete roof surface and does not cut a triangular notch into the lower facade",()=>{
  const b=createThreeStoreyVilla();
  const tile=b.floors.find(item=>item.floorLevel===2&&
    !b.stairs.some(stair=>stair.toFloor===2&&stair.gx===item.gx&&stair.gy===item.gy)&&
@@ -214,6 +235,9 @@ test("roof-level player also cuts away the second-storey front facade below the 
    (piece.orientation==="S"||piece.orientation==="E")&&
    (piece.adjacentRoomIds?.includes(roomId)||piece.roomId===roomId));
  assert.ok(lowerFront.length>0);
- assert.ok(lowerFront.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
-   "Front walls directly below the roof-level player must lower just like ground-floor walls.");
+ assert.ok(lowerFront.every(piece=>!piece.cutaway&&piece.targetAlpha===1),
+   "Standing on the roof must not cut a diagonal notch into the second-storey facade below it.");
+ const roofPanels=b.roofs.filter(piece=>piece.floorLevel===2);
+ assert.ok(roofPanels.every(piece=>piece.targetAlpha===1),
+   "Roof-level roof panels must remain visible when the player is on the roof.");
 });
