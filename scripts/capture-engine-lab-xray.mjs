@@ -64,7 +64,7 @@ try {
     await page.mouse.down();
     stickPressed=true;
     await page.waitForFunction(
-      () => /Floor: 1 · WZ: 68\.0 px/.test(document.querySelector("#stats")?.textContent ?? ""),
+      () => /Floor\s*1\b/.test(document.querySelector("#stats")?.textContent ?? ""),
       null,
       { timeout: 10000 }
     );
