@@ -210,8 +210,8 @@ test("wolf and deer are scaled below the default tree sprite size",()=>{
     facingIndex:4,animationTime:0,velocityX:0,velocityY:0
   });
   const deerScale=calls.find(call=>call.name==="scale").args[0];
-  assert.equal(wolfScale,.72,"wolf uses 72% of the former rig size");
-  assert.equal(deerScale,.78,"deer uses 78% of the former rig size");
+  assert.equal(wolfScale,.66,"wolf uses 66% of the former rig size");
+  assert.equal(deerScale,.72,"deer uses 72% of the former rig size");
   assert.ok(wolfScale<1&&deerScale<1,"both animals are smaller than before");
   assert.ok(deerScale>wolfScale,"deer remains slightly larger than the wolf");
 });
