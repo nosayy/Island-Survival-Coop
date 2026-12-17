@@ -1,10 +1,10 @@
 /**
  * Lightweight animal footprint and scent-trail simulation for Engine Lab.
  * Each mark is one individual footfall; gait alternates left/right across the travel line.
- * Lifetime is intentionally a tuning value; it is not a final gameplay balance.
+ * Footprints remain briefly readable for players and usable by scent tracking.
  */
 export class AnimalTrailSystem {
-  constructor({ lifetimeSeconds = 180, fadeStartRatio = 0.55, stepDistance = 0.62, maxTracks = 2200 } = {}) {
+  constructor({ lifetimeSeconds = 18, fadeStartRatio = 0.45, stepDistance = 0.62, maxTracks = 2200 } = {}) {
     this.lifetimeSeconds = Math.max(10, lifetimeSeconds);
     this.fadeStartRatio = Math.max(0, Math.min(0.95, fadeStartRatio));
     this.stepDistance = Math.max(0.2, stepDistance);
