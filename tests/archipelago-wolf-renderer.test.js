@@ -18,25 +18,24 @@ function createRendererWithTrace() {
   return { renderer, calls };
 }
 
-test("wolf renders as a detailed quadruped rather than an AI marker", () => {
+test("wolf renders a long, anatomically layered quadruped silhouette", () => {
   const { renderer, calls } = createRendererWithTrace();
   renderer.drawAiAgent(120, 80, {
-    type: "wolf",
-    species: "wolf",
-    animalProfile: "threat",
-    state: "patrol",
-    facingIndex: 2
+    type: "wolf", species: "wolf", animalProfile: "threat",
+    state: "patrol", facingIndex: 2
   });
 
   assert.equal(renderer.lastDrawCount, 1);
-  assert.ok(calls.filter(call => call.name === "ellipse").length >= 6,
-    "wolf body, legs, head and ground shadow should be drawn");
-  assert.ok(calls.some(call => call.name === "quadraticCurveTo"),
-    "wolf silhouette should use curved anatomical shapes");
-  assert.ok(calls.some(call => call.name === "bezierCurveTo"),
-    "wolf tail should have a curved brush silhouette");
-  assert.ok(calls.some(call => call.name === "arc"),
-    "wolf eyes and nose should be visible details");
+  assert.ok(calls.filter(call => call.name === "beginPath").length >= 15,
+    "body, coat, limbs, tail and head should be separate visual layers");
+  assert.ok(calls.filter(call => call.name === "bezierCurveTo").length >= 3,
+    "the tail and body transitions should have organic contours");
+  assert.ok(calls.filter(call => call.name === "quadraticCurveTo").length >= 12,
+    "jointed legs, muzzle, ears and coat should use controlled anatomy curves");
+  assert.ok(calls.some(call => call.name === "rotate"),
+    "the wolf should face the selected direction");
+  assert.ok(calls.some(call => call.name === "ellipse"),
+    "the grounded shadow and eye should remain readable");
 });
 
 test("wolf body orientation follows all eight screen-facing directions", () => {
