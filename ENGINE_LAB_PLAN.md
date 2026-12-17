@@ -59,12 +59,12 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 **Stav: body 1 a 2 majú ďalšie cielené opravy v kóde; čakáme na nové CI a Android vizuálny test.**
 
 Automatické výsledky:
-- M1: **267/267 testov úspešných**.
-- Playwright: mobilné screenshoty aj X-ray scenár vrátane kontroly zákrytu za budovou a prekrytia ovládania úspešné.
-- GitHub Pages: verzia s opravami vykresľovania nasadená.
+- M1: **270/270 testov úspešných** na commite `4d186f2` (Node.js 24).
+- Playwright: automatický screenshot/X-ray scenár pre aktuálne opravy ešte beží; výsledok zatiaľ nepotvrdený.
+- GitHub Pages: nasadenie predchádzajúceho opraveného buildu úspešné; nasadenie aktuálneho commitu ešte beží.
 
-1. **X-ray na troch podlažiach — rozpracované, nové opravy v kóde:** detekcia zákrytu teraz kontroluje aj severné a západné steny na úrovni hráča, nie iba južné/východné steny; pribudol regresný test za severnou stenou. Pôvodný screen-space polygon test a selektívne skrytie konkrétnych dielov zostávajú.
-2. **Strecha a steny — rozpracované, nové opravy v kóde:** na strešnej úrovni zostáva celé obvodové zábradlie v plnej výške; nad schodiskovým otvorom sa vykreslí vizuálna dlaždica bez obnovenia floor lookup alebo kolíznej plochy. Nové testy kontrolujú súvislý vizuálny povrch, zachovaný otvor a plnú výšku 32 segmentov zábradlia.
+1. **X-ray na troch podlažiach — rozpracované, nové opravy v kóde:** detekcia zákrytu teraz kontroluje aj severné a západné steny na úrovni hráča, nie iba južné/východné steny; pribudol regresný test za severnou stenou. Pri hráčovi na strešnej úrovni sa navyše znižujú predné steny druhého podlažia v miestnosti pod ním. Pôvodný screen-space polygon test a selektívne skrytie konkrétnych dielov zostávajú.
+2. **Strecha a steny — rozpracované, nové opravy v kóde:** na strešnej úrovni zostáva celé obvodové zábradlie v plnej výške; nad schodiskovým otvorom sa vykreslí vizuálna dlaždica bez obnovenia floor lookup alebo kolíznej plochy. Kolízny a schodiskový otvor zostáva zachovaný. Nové testy kontrolujú súvislý vizuálny povrch, zachovaný otvor a plnú výšku 32 segmentov zábradlia.
 3. **Miestnosti a dvere:** zatiaľ nezačaté.
 4. **Schody a kolízie:** zatiaľ nezačaté.
 5. **Android potvrdenie:** čaká sa na opakované vizuálne potvrdenie používateľa pre všetkých päť opráv.
