@@ -260,7 +260,7 @@ test("deer bound gait visibly suspends the body and tightens its ground shadow",
   assert.ok(airborneBody<groundedBody,"gallop periodically lifts the deer above the ground");
   const groundShadow=grounded.find(call=>call.name==="ellipse").args;
   const airShadow=airborne.find(call=>call.name==="ellipse").args;
-  assert.ok(airShadow[1]<groundShadow[1],"the contact shadow narrows during suspension");
+  assert.ok(airShadow[3]<groundShadow[3],"the contact shadow narrows during suspension");
 });
 
 test("deer jump state animates takeoff, airborne tuck and landing",()=>{
