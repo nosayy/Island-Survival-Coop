@@ -19,6 +19,8 @@ const copyStatus=document.querySelector("#copy-status");
 const panel=document.querySelector("#panel");
 const panelHideButton=document.querySelector("#panel-hide");
 const panelToggleButton=document.querySelector("#panel-toggle");
+const moveStick=document.querySelector("#move-stick");
+const moveKnob=document.querySelector("#move-knob");
 const renderer = new Canvas2DRenderer(canvas);
 renderer.setSpriteCache(new SpriteCache());
 const scene = createEngineLabScene();
@@ -516,7 +518,34 @@ function pointerUp(event) {
   requestDraw();
 }
 
-function stopMove(){inputX=0;inputY=0;requestDraw()}
+function stopMove(){inputX=0;inputY=0;moveKnob.style.transform="translate(0px,0px)";requestDraw()}
+let stickPointerId=null;
+function updateStick(event){
+  const rect=moveStick.getBoundingClientRect();
+  const radius=rect.width*.34;
+  let dx=event.clientX-(rect.left+rect.width/2);
+  let dy=event.clientY-(rect.top+rect.height/2);
+  const distance=Math.hypot(dx,dy);
+  if(distance>radius){dx=dx/distance*radius;dy=dy/distance*radius}
+  inputX=dx/radius;inputY=dy/radius;
+  moveKnob.style.transform="translate("+dx+"px,"+dy+"px)";
+  requestDraw();
+}
+moveStick.addEventListener("pointerdown",event=>{
+  event.preventDefault();
+  stickPointerId=event.pointerId;
+  moveStick.setPointerCapture(event.pointerId);
+  updateStick(event);
+});
+moveStick.addEventListener("pointermove",event=>{if(event.pointerId===stickPointerId)updateStick(event)});
+function releaseStick(event){
+  if(event.pointerId!==stickPointerId)return;
+  stickPointerId=null;
+  stopMove();
+}
+moveStick.addEventListener("pointerup",releaseStick);
+moveStick.addEventListener("pointercancel",releaseStick);
+moveStick.addEventListener("lostpointercapture",releaseStick);
 for(const button of document.querySelectorAll("[data-move]")){
   const values=button.dataset.move.split(",");const x=Number(values[0]),y=Number(values[1]);
   button.addEventListener("pointerdown",e=>{e.preventDefault();inputX=x;inputY=y;button.setPointerCapture(e.pointerId);requestDraw()});
