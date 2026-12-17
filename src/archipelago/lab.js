@@ -124,7 +124,18 @@ function updateSimulation(stepSeconds) {
     floorLevel: scene.player.floorLevel, wz: scene.player.wz
   };
   // Update even on release so velocity/moving state cannot remain stale.
-  scene.player.update(inputX, inputY, stepSeconds, scene.island, scene.spatialGrid, collisionCandidates);
+  if(scene.player.onStairs) {
+    const stair=scene.building.stairs.find(item=>item.stairId===scene.player.stairId);
+    if(stair) {
+      const directions={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+      const [dx,dy]=directions[stair.stairGeometry.direction];
+      scene.player.updateOnStairs(inputX,inputY,stepSeconds,-dx,-dy);
+    } else {
+      scene.player.update(inputX,inputY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
+    }
+  } else {
+    scene.player.update(inputX,inputY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
+  }
   updatePlayerVerticalTraversal(scene.player, scene.building);
   const onSafeStairLanding=Boolean(scene.player.stairLandingId&&
     scene.player.stairLandingFloor===scene.player.floorLevel);
