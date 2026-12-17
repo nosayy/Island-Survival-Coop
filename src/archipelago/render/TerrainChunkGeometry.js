@@ -50,7 +50,7 @@ export function buildTerrainChunkGeometry({
   marginY = 64,
   textureWidth = chunkSize * tileWidth + 16,
   textureHeight = chunkSize * tileHeight + 128,
-  depthRange = chunkSize * 2
+  depthRange
 } = {}) {
   if (!Array.isArray(tiles) ||
       ![chunkX, chunkY, chunkSize, tileWidth, tileHeight, elevationStep,
@@ -68,7 +68,8 @@ export function buildTerrainChunkGeometry({
   const halfWidth = tileWidth / 2;
   const halfHeight = tileHeight / 2;
   for (const item of tiles) {
-    if (!item || !Number.isFinite(item.tileX) || !Number.isFinite(item.tileY) ||
+    if (!item || !Number.isInteger(item.tileX) || !Number.isInteger(item.tileY) ||
+        Math.floor(item.tileX / chunkSize) !== chunkX || Math.floor(item.tileY / chunkSize) !== chunkY ||
         !item.tile || !Number.isFinite(item.tile.elevation) ||
         !Array.isArray(item.corners) || item.corners.length !== 4 ||
         !item.corners.every(Number.isFinite)) {

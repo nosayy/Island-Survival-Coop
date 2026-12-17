@@ -35,7 +35,7 @@ test("terrain chunk geometry adds east and south cliff faces", () => {
   });
   assert.equal(vertices.length, 18 * 7);
   const sideColor = Array.from(vertices.slice(3, 6));
-  assert.deepEqual(sideColor, [76 / 255, 81 / 255, 77 / 255]);
+  assert.ok(sideColor.every((value, index) => Math.abs(value - [76 / 255, 81 / 255, 77 / 255][index]) < 1e-6));
 });
 
 test("terrain depth is globally consistent across adjacent chunk boundaries", () => {
@@ -49,9 +49,11 @@ test("terrain depth is globally consistent across adjacent chunk boundaries", ()
     chunkX: 1,
     tiles: [tile({ tileX: 16, tileY: 4 })]
   });
-  assert.equal(left[2], 1 - 19 / 160);
-  assert.equal(right[2], 1 - 20 / 160);
+  assert.ok(Math.abs(left[2] - (1 - 19 / 160)) < 1e-6);
+  assert.ok(Math.abs(right[2] - (1 - 20 / 160)) < 1e-6);
   assert.ok(right[2] < left[2]);
+  assert.throws(() => buildTerrainChunkGeometry({ ...options, depthRange: undefined, tiles: [tile()] }), /Invalid terrain chunk geometry input/);
+  assert.throws(() => buildTerrainChunkGeometry({ ...options, tiles: [tile({ tileX: 16 })] }), /four corner heights|chunk/);
 });
 
 test("terrain geometry rejects incomplete tile corner metadata", () => {
