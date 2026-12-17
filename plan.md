@@ -1036,3 +1036,5 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Odstránené dekorácie z pôdorysu vily a vstupného koridoru; táborové objekty sa namiesto mazania presúvajú na najbližší bezpečný terén.
 - [x] Pridaný regresný test, že žiadny objekt nezasahuje do budovy ani do prístupovej trasy a všetky základné táborové objekty zostanú v scéne.
 - [x] Kolízny test stien rozšírený na prístup z oboch strán pre všetky štyri orientácie N/E/S/W; ide o rozšírenie automatického pokrytia, nie zmenu fyziky.
+
+- [x] Engine Lab: zjednotené kolízne rozmery stavebných hrán na celú dĺžku 1 dlaždice. Predchádzajúca dĺžka 0,82 nechávala 0,18 medzery medzi susednými segmentmi; dvere po otvorení naďalej odstránia celý segment. Pridaná kontrola rozmerov všetkých stien, okien a dverí. Čaká na CI.

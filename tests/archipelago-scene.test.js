@@ -342,3 +342,20 @@ test("building exterior corners cannot be entered diagonally through wall juncti
     assert.equal(entered,false,corner.name+" corner must not allow diagonal entry; stopped at "+player.x+","+player.y);
   }
 });
+
+
+test("adjacent structural wall segments meet without collision gaps while the doorway stays wide enough",()=>{
+  const scene=createEngineLabScene({seed:1847,width:64,height:64});
+  const boundaries=scene.buildingEntities.filter(entity=>["wall","window","door"].includes(entity.modelPiece.type));
+  for(const entity of boundaries) {
+    const vertical=entity.orientation==="E"||entity.orientation==="W";
+    assert.equal(vertical?entity.collisionHeight:entity.collisionWidth,1,
+      entity.modelPiece.type+" must span its complete one-tile wall edge");
+    assert.equal(vertical?entity.collisionWidth:entity.collisionHeight,.16,
+      "wall edge thickness must remain narrow");
+  }
+  const entrance=scene.building.doors.find(door=>door.label==="entrance");
+  const doorEntity=scene.buildingEntities.find(entity=>entity.modelPiece.id===entrance.id);
+  assert.equal(doorEntity.collisionWidth,1);
+  assert.equal(doorEntity.collisionHeight,.16);
+});
