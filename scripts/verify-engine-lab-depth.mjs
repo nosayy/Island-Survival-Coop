@@ -13,7 +13,8 @@ try {
   if (pageErrors.length) throw new Error("Browser errors: " + pageErrors.join("; "));
   if (!result.supported) throw new Error("WebGL2 is unavailable in the CI browser: " + result.reason);
   if (!result.firstBuild || !result.cacheReuse || !result.versionRebuild || !result.invalidated ||
-      result.chunkCountAfterInvalidate !== 0 || !result.perPixelDepthOcclusion) {
+      result.chunkCountAfterInvalidate !== 0 || !result.perPixelDepthOcclusion ||
+      !result.contextRestoreExtension || !result.contextRestored || !result.restoredPixelVisible) {
     throw new Error("WebGL2 depth-map acceptance failed: " + JSON.stringify(result));
   }
   console.log("WebGL2 depth-map prototype passed:", JSON.stringify(result));

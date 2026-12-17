@@ -85,29 +85,20 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 - **Zostáva:** render interpolácia nie je implementovaná; fyzické Android meranie nie je vykonané.
 
 ### LAB-003 — WebGL2 depth map a chunk render cache
-**Stav: prototyp hotový v izolovanom laboratóriu, automaticky overený v CI; integrácia do hry zatiaľ neschválená.**
+**Stav: izolovaný prototyp automaticky overený v CI; zatiaľ nie je integrovaný do hry.**
 
-Implementácia v `src/archipelago/render/WebGL2DepthMapRenderer.js`:
-- Statický chunk sa vykreslí do RGBA8 color a DEPTH_COMPONENT24 depth textúr.
-- Pri kompozícii sa depth prenesie cez `gl_FragDepth`; dynamická geometria sa následne depth-testuje po pixeloch.
+- Statický chunk sa vykreslí do RGBA8 color a DEPTH_COMPONENT24 depth textúr; pri kompozícii sa depth prenesie cez `gl_FragDepth`.
 - Cache podporuje reuse podľa `version`, rebuild pri zmene verzie a explicitnú invalidáciu.
 - Transparentná geometria má samostatný alpha pass s depth testom a vypnutým depth write.
 - Canvas2D zostáva nedotknutý ako fallback.
-- Pixelový Playwright test preukázal, že stena zakryje iba ľavú časť postavy a pravá časť zostane viditeľná.
+- Pixelový Playwright test overuje čiastočné prekrytie postavy stenou.
+- CI benchmark (SwiftShader, 640×480, 20 warmup + 120 frame): 500 objektov — Canvas2D median/P95 CPU submit 0.70/1.10 ms, WebGL2 0.00/0.10 ms, chunk build 62.3 ms; 2 000 objektov — Canvas2D 1.40/3.80 ms, WebGL2 0.00/0.10 ms, chunk build 141 ms. Canvas2D vykonal 500/2 000 draw calls, WebGL2 jeden kompozitný draw call. Odhad color+depth cache je 2 457 600 B na 640×480 chunk.
+- **Interpretácia:** iba CPU submission time v headless SwiftShader teste; nie GPU čas, FPS ani Android meranie. Scéna je statická a zjednodušená.
+- **Obmedzenia:** chunk geometria používa clip-space; renderer nie je napojený na `TerrainChunkCache` ani herný loop. Cache zatiaľ nemá rozpočet/evikciu; benchmark nepokrýva realistický viac-chunkový workload.
 
-**CI benchmark (17. 12. 2026, Playwright + SwiftShader, 640×480, 20 warmup + 120 meraných frame):**
+**LAB-003B — Obnova WebGL kontextu:** renderer teraz počúva `webglcontextlost/restored`, pri strate pozastaví kreslenie a po obnove znovu vytvorí programy/buffery a obnoví GPU chunk cache z uchovaných CPU vertex dát. Pri neúspešnej obnove zaznamená `lastError` a ostane nepodporovaný. `dispose()` odpojí listenery a bezpečne pracuje aj po strate kontextu.
 
-| Objekty | Canvas2D median / P95 CPU submit | WebGL2 median / P95 CPU submit | WebGL2 build chunku |
-|---:|---:|---:|---:|
-| 500 | 0.70 / 1.10 ms | 0.00 / 0.10 ms | 62.3 ms |
-| 2 000 | 1.40 / 3.80 ms | 0.00 / 0.10 ms | 141 ms |
-
-Canvas2D vykonal 500/2 000 draw calls; WebGL2 jeden kompozitný draw call. Jedna 640×480 color+depth cache textúra má odhad 2 457 600 bajtov. Meranie je **iba CPU submission time** a nezahŕňa asynchrónne GPU vykonanie; ide o jednoduchú statickú scénu, nie celý herný workload. Výsledky preto nie sú dôkazom FPS ani Android výkonu.
-
-**Ďalšie obmedzenia:** chunk geometria používa lokálne clip-space súradnice; renderer nie je napojený na `TerrainChunkCache` ani hlavný herný loop. Chýba kontext restore, rozpočet/evikcia GPU cache, world/chunk transformácia a benchmark dynamických entít, viacerých chunkov, kamery a transparentných objektov.
-
-**Ďalší krok:** spevniť správu GPU zdrojov a obnovu render state pri chybách; potom rozšíriť benchmark na realistickejší viac-chunkový workload. Android kompatibilitu overiť až na fyzickom zariadení.
-
+**Akceptačné kritériá:** po simulovanej strate a obnove musí chunk cache znovu obsahovať pôvodný chunk a pixelový test musí potvrdiť správne depth occlusion; po invalidácii nesmie zostať žiadny chunk. CI test používa `WEBGL_lose_context`. Fyzický Android test je stále potrebný.
 ### LAB-004 — Budovy: oddeliť roof collapse a room cutaway
 
 **Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`, renderer, testy budov.
@@ -199,7 +190,7 @@ Kroky:
 
 ## 6. Ďalší presný krok (Next Action)
 
-**LAB-003 hardening:** dokončiť bezpečné uvoľňovanie WebGL zdrojov pri zlyhaní alokácie/linkovania a obnovu render state pri chybe transparentného passu. Potom pridať testy životného cyklu GPU zdrojov. Renderer zatiaľ neprepájať do hlavnej hry; benchmark v CI je iba orientačný CPU submission test, nie Android výkon.
+**LAB-003C:** doplniť limit GPU cache s LRU evikciou a testy pamäťového rozpočtu. Potom rozšíriť benchmark na viac chunkov, pohyb kamery a dynamické/transparentné entity. Renderer zatiaľ neprepájať do hry; predtým treba fyzicky overiť Android kompatibilitu.
 
 ## 7. Dôležité súbory / cesty
 

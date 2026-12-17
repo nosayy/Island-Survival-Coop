@@ -91,23 +91,71 @@ export class WebGL2DepthMapRenderer {
     this.chunks = new Map();
     this.supported = Boolean(this.gl);
     this.lastStats = { drawCalls: 0, chunks: 0, dynamicDrawCalls: 0, transparentDrawCalls: 0 };
+    this.disposed = false;
+    this.contextLost = false;
+    this.lastError = null;
+    this.handleContextLost = event => {
+      event.preventDefault();
+      this.contextLost = true;
+      this.supported = false;
+      this.lastStats = { drawCalls: 0, chunks: 0, dynamicDrawCalls: 0, transparentDrawCalls: 0 };
+    };
+    this.handleContextRestored = () => {
+      if (this.disposed) return;
+      const cachedChunks = [...this.chunks.entries()];
+      this.chunks.clear();
+      try {
+        this.initialize();
+        this.supported = true;
+        this.contextLost = false;
+        this.lastError = null;
+        for (const [key, entry] of cachedChunks) {
+          this.buildChunk(key, {
+            vertices: entry.vertices,
+            version: entry.version,
+            width: entry.width,
+            height: entry.height
+          });
+        }
+      } catch (error) {
+        this.supported = false;
+        this.lastError = error;
+        this.chunks.clear();
+      }
+    };
+    canvas.addEventListener("webglcontextlost", this.handleContextLost);
+    canvas.addEventListener("webglcontextrestored", this.handleContextRestored);
     if (this.supported) this.initialize();
   }
 
   initialize() {
     const gl = this.gl;
-    this.geometryProgram = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
-    this.compositeProgram = createProgram(gl, COMPOSITE_VERTEX_SHADER, COMPOSITE_FRAGMENT_SHADER);
-    this.geometryBuffer = gl.createBuffer();
-    this.compositeBuffer = gl.createBuffer();
-    if (!this.geometryBuffer || !this.compositeBuffer) throw new Error("Unable to allocate WebGL buffers");
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.compositeBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-      -1, -1, 0, 0, 1, -1, 1, 0, -1, 1, 0, 1, 1, 1, 1, 1
-    ]), gl.STATIC_DRAW);
-    this.compositeRectLocation = gl.getUniformLocation(this.compositeProgram, "uRect");
-    this.compositeColorLocation = gl.getUniformLocation(this.compositeProgram, "uColor");
-    this.compositeDepthLocation = gl.getUniformLocation(this.compositeProgram, "uDepth");
+    let geometryProgram = null, compositeProgram = null;
+    let geometryBuffer = null, compositeBuffer = null;
+    try {
+      geometryProgram = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
+      compositeProgram = createProgram(gl, COMPOSITE_VERTEX_SHADER, COMPOSITE_FRAGMENT_SHADER);
+      geometryBuffer = gl.createBuffer();
+      compositeBuffer = gl.createBuffer();
+      if (!geometryBuffer || !compositeBuffer) throw new Error("Unable to allocate WebGL buffers");
+      gl.bindBuffer(gl.ARRAY_BUFFER, compositeBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -1, -1, 0, 0, 1, -1, 1, 0, -1, 1, 0, 1, 1, 1, 1, 1
+      ]), gl.STATIC_DRAW);
+      this.geometryProgram = geometryProgram;
+      this.compositeProgram = compositeProgram;
+      this.geometryBuffer = geometryBuffer;
+      this.compositeBuffer = compositeBuffer;
+      this.compositeRectLocation = gl.getUniformLocation(compositeProgram, "uRect");
+      this.compositeColorLocation = gl.getUniformLocation(compositeProgram, "uColor");
+      this.compositeDepthLocation = gl.getUniformLocation(compositeProgram, "uDepth");
+    } catch (error) {
+      if (geometryBuffer) gl.deleteBuffer(geometryBuffer);
+      if (compositeBuffer) gl.deleteBuffer(compositeBuffer);
+      if (geometryProgram) gl.deleteProgram(geometryProgram);
+      if (compositeProgram) gl.deleteProgram(compositeProgram);
+      throw error;
+    }
   }
 
   buildChunk(key, { vertices, version = 0, width = this.chunkWidth, height = this.chunkHeight } = {}) {
@@ -152,7 +200,7 @@ export class WebGL2DepthMapRenderer {
       throw error;
     }
     if (current) this.deleteChunkResources(current);
-    this.chunks.set(key, { framebuffer, colorTexture, depthTexture, width, height, version });
+    this.chunks.set(key, { framebuffer, colorTexture, depthTexture, width, height, version, vertices: data.slice() });
     return true;
   }
 
@@ -173,7 +221,7 @@ export class WebGL2DepthMapRenderer {
   }
 
   render({ chunks = [], dynamicVertices = [], transparentVertices = [], clearColor = [0, 0, 0, 0] } = {}) {
-    if (!this.supported || this.gl.isContextLost?.()) return this.lastStats;
+    if (!this.supported || this.contextLost || this.gl.isContextLost?.()) return this.lastStats;
     const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -249,13 +297,20 @@ export class WebGL2DepthMapRenderer {
   }
 
   dispose() {
-    if (!this.supported) return;
-    this.clearCache();
-    const gl = this.gl;
-    gl.deleteBuffer(this.geometryBuffer);
-    gl.deleteBuffer(this.compositeBuffer);
-    gl.deleteProgram(this.geometryProgram);
-    gl.deleteProgram(this.compositeProgram);
+    if (this.disposed) return;
+    this.disposed = true;
+    this.canvas.removeEventListener("webglcontextlost", this.handleContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.handleContextRestored);
+    if (this.supported && !this.contextLost && !this.gl.isContextLost?.()) {
+      this.clearCache();
+      const gl = this.gl;
+      if (this.geometryBuffer) gl.deleteBuffer(this.geometryBuffer);
+      if (this.compositeBuffer) gl.deleteBuffer(this.compositeBuffer);
+      if (this.geometryProgram) gl.deleteProgram(this.geometryProgram);
+      if (this.compositeProgram) gl.deleteProgram(this.compositeProgram);
+    } else {
+      this.chunks.clear();
+    }
     this.supported = false;
   }
 

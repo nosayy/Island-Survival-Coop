@@ -41,6 +41,27 @@
       gl.readPixels(220, 120, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, right);
       const leftWallVisible = left[2] > left[0];
       const rightPlayerVisible = right[0] > right[2];
+      const extension = gl.getExtension("WEBGL_lose_context");
+      let contextRestored = false;
+      let restoredPixelVisible = false;
+      if (extension) {
+        const restored = new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error("WebGL context restore timed out")), 5000);
+          canvas.addEventListener("webglcontextrestored", () => {
+            clearTimeout(timeout);
+            resolve();
+          }, { once: true });
+        });
+        extension.loseContext();
+        await restored;
+        contextRestored = renderer.supported && renderer.chunkCount === 1;
+        if (contextRestored) {
+          renderer.render({ chunks: [{ key: "depth-wall" }], dynamicVertices: player });
+          const restoredRight = new Uint8Array(4);
+          renderer.gl.readPixels(220, 120, 1, 1, renderer.gl.RGBA, renderer.gl.UNSIGNED_BYTE, restoredRight);
+          restoredPixelVisible = restoredRight[0] > restoredRight[2];
+        }
+      }
       const invalidated = renderer.invalidateChunk("depth-wall");
       const result = {
         supported: true, firstBuild, cacheReuse, versionRebuild, invalidated,
@@ -48,8 +69,10 @@
         leftPixel: Array.from(left), rightPixel: Array.from(right),
         leftWallVisible, rightPlayerVisible,
         perPixelDepthOcclusion: leftWallVisible && rightPlayerVisible,
+        contextRestoreExtension: Boolean(extension), contextRestored, restoredPixelVisible,
         renderer: gl.getParameter(gl.RENDERER)
       };
+      renderer.dispose();
       window.__depthTestResult = result;
       output.textContent = JSON.stringify(result, null, 2);
     }
