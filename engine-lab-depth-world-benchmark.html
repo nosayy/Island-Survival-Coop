@@ -25,7 +25,9 @@
   const WARMUP=20, SAMPLES=120, CHUNK_COUNT=4;
   const canvas=document.querySelector("#benchmark");
   const output=document.querySelector("#result");
-  const ctx=canvas.getContext("2d",{alpha:false});
+  const canvas2d=document.createElement("canvas");
+  canvas2d.width=WIDTH;canvas2d.height=HEIGHT;
+  const ctx=canvas2d.getContext("2d",{alpha:false});
   const renderer=new WebGL2DepthMapRenderer(canvas,{
     chunkWidth:CHUNK_WIDTH,chunkHeight:CHUNK_HEIGHT,
     maxCacheBytes:CHUNK_COUNT*CHUNK_WIDTH*CHUNK_HEIGHT*8
