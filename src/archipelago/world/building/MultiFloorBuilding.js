@@ -232,13 +232,6 @@ export function createThreeStoreyVilla({x=0,y=0,size=8,terrainElevation=0}={}) {
     const piece=addPiece(building,"furniture",gx,gy,2,"N",{furniture:"generator",collision:true}); building.furniture.push(piece);
   }
   rebuildRooms(building);
-  // Restore only the visible terrace surface above the upper stairwell.
-  // Keep the gameplay floor lookup empty so the stair opening/collision remains intact.
-  const roofStair=building.stairs.find(stair=>stair.toFloor===2);
-  if(roofStair) building.floors.push({
-    id:"roof-stairwell-visual-cap",gx:roofStair.gx,gy:roofStair.gy,floorLevel:2,
-    roomId:null,currentAlpha:1,darkenAlpha:0,visualOnly:true
-  });
   building.floorCount=3;
   building.buildingPiecesCount=building.pieces.length;
   building.bounds={minX:x,minY:y,maxX:x+size,maxY:y+size};
@@ -322,32 +315,41 @@ export function canPlaceFloorTile(building,gx,gy,floorLevel) {
 export function updateBuildingXRay(building,player,dt,isInside=building.playerInside,{behindBuilding=false,occludedPieceIds=[]}={}) {
   if(!Number.isFinite(dt)||dt<0) throw new RangeError("dt must be finite and non-negative");
   const floorLevel=validateLevel(player.floorLevel??0);
-  const activeRoomId=building.playerInside?building.activeRoomId:null;
-  // When the player reaches the roof (floor 2), the second-storey facade
-  // directly below the terrace must also cut away around the same XY room.
-  const lowerStoreyRoomId=floorLevel===2
-    ? resolvePlayerRoom(building,{...player,floorLevel:1})
+  // Resolve the room from the current player position on every update.
+  // The explicit isInside argument is authoritative; building.playerInside
+  // can be one simulation step behind after floor/stair transitions.
+  const activeRoomId=isInside
+    ? (resolvePlayerRoom(building,player) ?? building.activeRoomId)
     : null;
   const speed=1-Math.exp(-10*dt);
   const occludedIds=occludedPieceIds instanceof Set?occludedPieceIds:new Set(occludedPieceIds??[]);
+  const occludedFloorLevels=new Set();
+  for(const piece of building.pieces) if(occludedIds.has(piece.id)&&piece.type==="floor") occludedFloorLevels.add(piece.floorLevel);
   let visibleFloors=0,fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
   const playerU=player.x-player.y,playerV=player.x+player.y;
   for(const piece of building.pieces) {
     let target=1,darken=0,cutaway=false;
     if(!building.buildingVisible) target=0;
     else if(!isInside && behindBuilding) {
-      // Cull only upper/roof pieces whose isometric footprint overlaps the
-      // player's projection. Distant wings of the building remain visible.
+      // Fade only geometry proven to be in front of the exterior player.
+      // Floor cache surfaces are grouped by level, so fade the whole affected
+      // level when one of its floor tiles is an actual screen-space occluder.
       const pieceU=piece.gx-piece.gy;
       const pieceV=piece.gx+piece.gy+1;
       const overlapsPlayerProjection=Math.abs(pieceU-playerU)<=1.25&&pieceV>playerV&&pieceV<=playerV+4;
-      if(occludedIds.has(piece.id)||(overlapsPlayerProjection&&(piece.type==="roof"||piece.floorLevel>floorLevel))) {
-        target=0;
+      if(occludedIds.has(piece.id)) {
+        target=(piece.type==="floor"||piece.type==="roof")?.12:.2;
+        behindCulledPieces++;
+      } else if((piece.type==="floor"&&occludedFloorLevels.has(piece.floorLevel))||
+        (overlapsPlayerProjection&&(piece.type==="roof"||piece.floorLevel>floorLevel))) {
+        target=.16;
         behindCulledPieces++;
       }
     }
     else if(isInside) {
-      if(piece.type==="roof"||piece.floorLevel>floorLevel) target=0;
+      // Hide only floors above the player. Roof pieces on the roof's own
+      // level are part of the walkable terrace silhouette and must remain.
+      if(piece.floorLevel>floorLevel) target=0;
       else if(piece.floorLevel<floorLevel) darken=0.18;
       else if(piece.type==="floor"&&activeRoomId!==null&&piece.roomId!==activeRoomId) {
         target=0.38;darken=0.2;
@@ -360,16 +362,13 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       // Project-Zomboid-style cutaway: only camera-facing boundaries of the
       // player's current room become low stubs. Other rooms stay enclosed.
       const belongsToActiveRoom=activeRoomId!==null&&(piece.adjacentRoomIds?.includes(activeRoomId)||piece.roomId===activeRoomId);
-      const belongsToLowerStoreyRoom=lowerStoreyRoomId!==null&&
-        (piece.adjacentRoomIds?.includes(lowerStoreyRoomId)||piece.roomId===lowerStoreyRoomId);
       const isCameraFacingBoundary=piece.orientation==="S"||piece.orientation==="E";
       const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
       // The top terrace is an exposed roof deck: keep its perimeter railing
       // full-height instead of collapsing the white safety outline.
       const roofPerimeterRailing=floorLevel===2&&piece.floorLevel===2&&piece.type==="railing";
       const activeFloorBoundary=piece.floorLevel===floorLevel&&belongsToActiveRoom;
-      const secondStoreyBelowRoof= floorLevel===2&&piece.floorLevel===1&&belongsToLowerStoreyRoom;
-      if(!roofPerimeterRailing&&(activeFloorBoundary||secondStoreyBelowRoof)&&isBoundary&&isCameraFacingBoundary) {
+      if(!roofPerimeterRailing&&activeFloorBoundary&&isBoundary&&isCameraFacingBoundary) {
         target=Math.min(target,0.22);cutaway=true;
       }
     }
