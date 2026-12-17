@@ -30,6 +30,7 @@ test("wolf SVG asset renders through AssetPipeline in all eight isometric direct
   const angles = [];
   for (let facingIndex = 0; facingIndex < 8; facingIndex++) {
     calls.length = 0;
+    renderer.lastDrawCount = 0;
     renderer.drawAiAgent(120, 80, {
       type: "wolf", species: "wolf", animalProfile: "threat",
       state: "patrol", facingIndex
