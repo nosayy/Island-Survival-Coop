@@ -49,25 +49,15 @@ Pracovať po malých krokoch. Každý krok má mať konkrétnu zmenu v kóde, ak
 ## 4. Rozpracované / Chýba — presné technické úlohy
 
 ### LAB-001 — Opraviť dôveryhodnosť X-ray browser testu
-<badge>Automaticky overené</badge>
-**Súbor:** `scripts/capture-engine-lab-xray.mjs`
 
-Aktuálny zdroj obsahuje regex:
-```js
-/WZ: 68\\.0 px/
-```
-V regex literáli to hľadá doslovnú spätnú lomku a následný znak, nie obyčajnú bodku v čísle. Navyše `.catch(() => {})` ignoruje timeout, takže test môže pokračovať bez potvrdenia koncového stavu.
+**Stav: automaticky overené.** Commit `cb315272ddcb36052261d920976d3101dc57bd69`; screenshot workflow `50012189667` prešiel vrátane kroku `Verify Engine Lab room X-ray`.
 
-Kroky:
-1. Opraviť vzor na `/WZ: 68\.0 px/`.
-2. Odstrániť ignorovanie timeoutu; nedosiahnutie Floor 1 / WZ 68.0 px musí ukončiť test chybou.
-3. Počas čakania nechať joystick držaný a uvoľniť ho až po potvrdení stavu; pri timeout-e uvoľniť vstup v `finally` alebo ekvivalentnom bezpečnom bloku.
-4. Spustiť `node scripts/capture-engine-lab-xray.mjs` cez screenshot workflow.
-5. Overiť pozitívny priechod aj to, že test zlyhá pri simulovanom nedosiahnutí koncového stavu.
+Zmeny v `scripts/capture-engine-lab-xray.mjs`:
+- Regex správne rozpoznáva HUD text `WZ: 68.0 px`.
+- Timeout sa už nepotláča; nedosiahnutie cieľového stavu ukončí test chybou.
+- Joystick sa uvoľní aj pri chybe v bezpečnom bloku `finally`.
 
-**Stav:** hotové v kóde aj automaticky overené. Commit `cb315272ddcb36052261d920976d3101dc57bd69`; workflow `50012189667` prešiel vrátane kroku `Verify Engine Lab room X-ray`.
-
-**Výsledok:** regex zodpovedá HUD, timeout ukončuje test chybou a joystick sa uvoľní aj pri zlyhaní.
+Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla.
 
 ### LAB-002 — Zapojenie pevného simulačného kroku
 **Stav: rozpracované — čaká na automatické testy.**
