@@ -111,9 +111,47 @@ export class AnimalTrailSystem {
     return Math.max(0, 1 - (age - fadeStart) / Math.max(0.001, this.lifetimeSeconds - fadeStart));
   }
 
-  findNextTrack(observer, species = "deer", range = 13, wind = null) {
+  findNextTrack(observer, species = "deer", range = 13, wind = null, progress = null) {
     if (!observer || !Number.isFinite(observer.x) || !Number.isFinite(observer.y)) return null;
     const windLength = wind ? Math.hypot(wind.x, wind.y) : 0;
+    const validMark = mark => mark && mark.species === species &&
+      mark.floorLevel === (observer.floorLevel ?? 0) && this.getAlpha(mark) > 0.08;
+    const scoreMark = mark => {
+      const dx = observer.x - mark.x, dy = observer.y - mark.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance > range) return null;
+      let downwindDot = 0;
+      if (wind && windLength > 1e-6 && distance > 1e-6) {
+        downwindDot = (dx * wind.x + dy * wind.y) / (distance * windLength);
+        if (downwindDot < -0.15 && distance > Math.min(3.5, range * 0.4)) return null;
+      }
+      return { distance, downwindDot };
+    };
+
+    // Once a wolf has reached a print, follow the same deer's next newer
+    // footfall. Do not reselect the closest old print and loop in place.
+    if (progress?.sourceId && progress?.afterMarkId != null) {
+      const list = this.sources.get(progress.sourceId);
+      const index = list?.findIndex(mark => mark.id === progress.afterMarkId) ?? -1;
+      if (index >= 0) {
+        for (let i = index + 1; i < list.length; i += 1) {
+          const mark = list[i];
+          if (!validMark(mark)) continue;
+          const scored = scoreMark(mark);
+          if (!scored) continue;
+          const age = Math.max(0, this.elapsed - mark.createdAt);
+          return {
+            x: mark.x, y: mark.y, floorLevel: mark.floorLevel,
+            sourceId: mark.sourceId, species, markId: mark.id,
+            anchorMarkId: list[i - 1]?.id ?? null, anchorIndex: i - 1,
+            distance: scored.distance, age, downwindDot: scored.downwindDot,
+            remainingMarks: list.length - i - 1
+          };
+        }
+        return null;
+      }
+    }
+
     let best = null, bestScore = Infinity;
     for (const list of this.sources.values()) {
       if (!list.length || list[0].species !== species) continue;
