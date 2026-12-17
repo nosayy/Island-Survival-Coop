@@ -659,7 +659,7 @@ window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(movementKeys.
 function setBuildingTestScenario(scenario) {
   const bounds=scene.building.bounds;
   const positions={
-    inside:{x:bounds.minX+1.5,y:bounds.minY+5.5,label:"Vnútri miestnosti",side:"inside"},
+    inside:{x:bounds.minX+3.5,y:bounds.minY+5.5,label:"Vnútri miestnosti",side:"inside"},
     outside:{x:bounds.minX+4.5,y:bounds.maxY+1.5,label:"Pred budovou",side:"south"},
     behind:{x:bounds.minX+5.5,y:bounds.minY-1.5,label:"Za budovou",side:"north"}
   };
