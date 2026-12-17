@@ -62,7 +62,7 @@ test("build HUD button keeps its icon and reflects open and closed states", () =
 
 test("gameplay input is blocked by every full-screen or modal HUD panel", () => {
   assert.equal(isGameplayInputBlocked(), false);
-  for (const key of ["inventoryOpen", "craftingOpen", "mapOpen", "storageOpen", "debugOpen", "radialOpen", "buildMode"]) {
+  for (const key of ["inventoryOpen", "craftingOpen", "mapOpen", "storageOpen", "debugOpen", "radialOpen", "buildMode", "campfireOpen"]) {
     assert.equal(isGameplayInputBlocked({ [key]: true }), true, key + " must block gameplay input");
   }
   assert.equal(isGameplayInputBlocked({ craftingOpen: false, mapOpen: false, inventoryOpen: false }), false);
