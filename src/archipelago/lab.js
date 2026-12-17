@@ -8,7 +8,7 @@ import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { LightingLayer, getDaylightState, collectSceneLights, normalizeTimeOfDay } from "./render/LightingSystem.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
-import { getAnimalFacingVector } from "./systems/AnimalPerceptionSystem.js";
+import { getAnimalFacingVector, getAnimalSightAssessment } from "./systems/AnimalPerceptionSystem.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import { EventBus } from "./core/EventBus.js";
 import { GameLoop } from "./core/GameLoop.js";
@@ -63,7 +63,6 @@ let showAnimalSenses = true;
 let lastAnimalInspectorUpdate = 0;
 let animalTestWind = null;
 let animalTestMode = null;
-let contextActionDoor = null;
 const actionButton = document.querySelector("#action-button");
 const hint = document.querySelector("#hint");
 let followEnabled = false;
@@ -308,12 +307,10 @@ function updateContextAction() {
   if (!actionButton) return;
   const nearest = getNearestDoor();
   if (!nearest || nearest.distance > 2.7) {
-    contextActionDoor = null;
     actionButton.hidden = true;
     if (hint) hint.hidden = false;
     return;
   }
-  contextActionDoor = nearest.door;
   const blocked = nearest.door.isOpen && !canCloseBuildingDoor(nearest.door, scene.player);
   actionButton.disabled = blocked;
   actionButton.textContent = blocked ? "UVOĽNI PRIECHOD" :
@@ -401,7 +398,7 @@ function updateSimulation(stepSeconds) {
   updateBuildingVisibilityState(stepSeconds);
   scene.aiSystem?.update(stepSeconds, {
     island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid,
-    player: scene.player, trailSystem: scene.trailSystem, wind: animalTestWind
+    player: animalTestWind ? null : scene.player, trailSystem: scene.trailSystem, wind: animalTestWind
   });
   updateContextAction();
   scene.trailSystem?.update(stepSeconds, scene.aiAgents.map(item => item.agent));
@@ -1173,6 +1170,16 @@ function startAnimalSmellTest(mode) {
   deer.senses.hearingRange = 0;
   deer.senses.smellRange = 0;
   deer.speed = 0;
+  const sightAssessment = getAnimalSightAssessment(wolf, deer, { building });
+  if (distance > wolf.senses.smellRange || sightAssessment.reason !== "blocked") {
+    scene.clearAiAgents();
+    scene.trailSystem?.clear();
+    animalTestWind = null;
+    animalTestMode = null;
+    status.textContent = "Test sa nedá spustiť: zvieratá nie sú v čuchovom dosahu alebo vila neblokuje zrak. Skús test znova.";
+    requestDraw();
+    return;
+  }
 
   scene.player.velocityX = 0;
   scene.player.velocityY = 0;
