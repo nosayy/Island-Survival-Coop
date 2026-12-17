@@ -93,6 +93,10 @@ test("indoor floor slicing is strict and room contrast uses dark overlays instea
  const otherRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.type==="wall"&&
    (piece.orientation==="S"||piece.orientation==="E")&&!piece.adjacentRoomIds?.includes(b.activeRoomId)&&!isExteriorFront(piece));
  assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===.88&&piece.cutaway===false),"unrelated interior room walls remain full-height and subtly subdued");
+ const otherGroundRoom=b.floors.find(tile=>tile.floorLevel===0&&tile.roomId!==b.activeRoomId);
+ assert.ok(otherGroundRoom,"The ground floor must contain a second room.");
+ assert.equal(otherGroundRoom.targetAlpha,1,"Other rooms must not become transparent holes.");
+ assert.equal(otherGroundRoom.targetDarkenAlpha,.86,"Other rooms use a dark surface overlay.");
  const rightRoomPlayer={x:5.5,y:2.5,floorLevel:1,wz:68};
  updatePlayerVerticalTraversal(rightRoomPlayer,b);
  const sharedPartition=b.pieces.find(piece=>piece.type==="wall"&&piece.floorLevel===1&&piece.gx===3&&piece.gy===2&&piece.orientation==="E");
@@ -101,18 +105,13 @@ test("indoor floor slicing is strict and room contrast uses dark overlays instea
  updateBuildingXRay(b,rightRoomPlayer,.1,true);
  assert.equal(sharedPartition.cutaway,true,"the same shared wall must cut away when the player enters the room on its opposite side");
  assert.ok(b.pieces.filter(piece=>piece.floorLevel>1).every(piece=>piece.currentAlpha===0));
-  const otherRoomFloor=b.floors.find(tile=>tile.floorLevel===1&&tile.roomId!==b.activeRoomId);
-  assert.ok(otherRoomFloor);
-  assert.equal(otherRoomFloor.targetAlpha,1);
-  assert.equal(otherRoomFloor.targetDarkenAlpha,.86);
-});
+ });
 
 test("outside behind-building occlusion fades the complete villa as one coherent layer",()=>{
  const b=createThreeStoreyVilla(),p={x:4.5,y:-.5,floorLevel:0};
  updateBuildingXRay(b,p,.1,false,{behindBuilding:true});
  assert.ok(b.pieces.every(piece=>piece.targetAlpha===.35),"Every building component shares the same exterior occlusion alpha.");
- assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.type!=="roof").every(piece=>piece.targetAlpha===1),
-   "ground-floor walls and contents must remain fully opaque");
+ assert.ok(b.pieces.every(piece=>piece.targetAlpha===.35),"Every visible building component must share the unified exterior fade.");
  assert.equal(b.behindCulledPieces,b.pieces.length,"diagnostics count the unified building fade.");
  updateBuildingXRay(b,p,.1,false,{behindBuilding:false});
  assert.ok(b.pieces.every(piece=>piece.targetAlpha===1),"all pieces should restore outside the occlusion zone");

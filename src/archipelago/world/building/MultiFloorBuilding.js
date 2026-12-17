@@ -337,7 +337,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       }
       if(piece.floorLevel<floorLevel) {
         if(piece.type==="floor") targetDarken=.38;
-        else targetAlpha=.84;
+        else if(!["wall","door","window","window-frame","railing"].includes(piece.type)) targetAlpha=.84;
       } else {
         const isBoundary=["wall","door","window","window-frame","railing"].includes(piece.type);
         const belongsToActiveRoom=activeRoomId!==null&&
@@ -350,7 +350,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
         const isExteriorFront=piece.floorLevel<2&&(
           (piece.orientation==="S"&&piece.gy===bounds?.maxY-1)||
           (piece.orientation==="E"&&piece.gx===bounds?.maxX-1));
-        const roofPerimeterRailing=floorLevel===2&&piece.floorLevel===2&&piece.type==="railing";
+        const roofPerimeterRailing=piece.floorLevel===2&&piece.type==="railing";
         const cutawayBelongs=floorLevel===2
           ? activeRoomId!==null&&piece.roomId===activeRoomId
           : belongsToActiveRoom||isExteriorFront;
