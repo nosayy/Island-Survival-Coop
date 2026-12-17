@@ -1048,3 +1048,10 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Regresný test kontroluje samostatné plochy, orezanie detailov do pôvodného diamantového pôdorysu a jeden render item na strešný diel. Test: `c00a5fc`.
 - [ ] Vizuálne potvrdenie na Androide čaká na používateľa; automatické screenshoty sa nespúšťajú.
 - Ďalší vizuálny blok: kontrola napojenia stien, rohových stĺpikov a odkrytých vrstiev bez zmeny stavebnej alebo kolíznej logiky.
+
+## VIZUÁL TESTOVACEJ VILY — NAPOJENIE STIEN (2026-12-17)
+
+- [x] Steny majú samostatnú nízku základovú lištu/plintus s tmavším materiálom a jemnou hornou hranou; nadväzuje na existujúcu geometriu steny a nemení pôdorys, kolízie ani výšku.
+- [x] Plintus sa vykresľuje v rámci existujúceho wall render itemu a rešpektuje jeho X-ray alpha; regresný test overuje obe vlastnosti.
+- [ ] Vizuálne potvrdenie na Androide čaká na používateľa.
+- Ďalší blok po nasadení: kontrola rohových stĺpikov a napojenia stien v miestach okien/dverí; bez zmeny stavebného systému alebo kolíznej logiky.
