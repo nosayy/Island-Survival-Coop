@@ -430,7 +430,7 @@ function draw(timestamp) {
     else if(entity.type==="room-wall") renderer.drawRoomWall(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?piece.currentAlpha*(1-piece.darkenAlpha):1,entity.windowed,piece?.cutaway??false);
     else if(entity.type==="room-furniture") renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
     else if(entity.type==="room-door") renderer.drawRoomDoor(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?.isOpen??false,piece?.cutaway??false);
-    else if(entity.type==="room-stairs") { if(piece?.isLanding) renderer.drawRoomStairOpening(screen.x,screen.y,entity.orientation); else renderer.drawRoomStairs(screen.x,screen.y,entity.orientation,piece?.indicatorDirection??"up",piece?.length??2); }
+    else if(entity.type==="room-stairs") { const stairGeometry=piece?.stairGeometry; if(piece?.isLanding) renderer.drawRoomStairOpening(screen.x,screen.y,stairGeometry?.direction??entity.orientation); else renderer.drawRoomStairs(screen.x,screen.y,stairGeometry?.direction??entity.orientation,piece?.indicatorDirection??"up",stairGeometry?.length??piece?.length??2); }
     else if(entity.type==="room-railing") renderer.drawRoomRailing(screen.x,screen.y,entity.side,piece?.cutaway??false);
     else if(entity.type==="room-light") renderer.drawRoomLight(screen.x,screen.y,piece?.radius??3,piece?.intensity??.5);
     if(piece) renderer.context.restore();
@@ -474,12 +474,6 @@ function draw(timestamp) {
     for(const entity of scene.renderables) {
       if(isFrontWall(entity)) drawFloorEntity(entity,renderFloor);
     }
-  }
-
-  // Keep the villa opaque and render only the occluded player outline on top.
-  if(scene.building.behindBuildingOccluded&&!scene.isInsideBuilding){
-    const playerScreen=camera.worldToScreenWZInto(screenPoint,scene.player.x,scene.player.y,scene.player.elevation,scene.player.wz);
-    renderer.drawPlayerSilhouette(playerScreen.x,playerScreen.y);
   }
 
   if (debugEnabled) { drawDebugOverlay(width,height,bounds); drawSpatialGridOverlay(); }
