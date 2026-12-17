@@ -39,7 +39,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - **Testovací svet:** `src/archipelago/world/createTestIsland.js`, `src/archipelago/world/ChunkGrid.js`; deterministický seed, ostrov, materiály, výšky a chunky.
 - **Scéna:** `src/archipelago/scene/createEngineLabScene.js`; testovacia vila, objekty, hráč, kolízne entity, stresové scenáre.
 - **Viacposchodový model:** `src/archipelago/world/building/MultiFloorBuilding.js`; trojposchodová vila, podlahy, steny, okná, dvere, strešné diely, schody, zábradlia, nábytok, svetlá.
-- **Miestnosti:** flood-fill samostatne pre každé existujúce poschodie; steny a zatvorené dvere oddeľujú miestnosti; otvorenie dverí aktualizuje hranice a prepočet miestností; hraničné diely evidujú susedné miestnosti.
+- **Miestnosti:** základný flood-fill samostatne pre každé existujúce poschodie; steny a zatvorené dvere oddeľujú miestnosti a otvorenie dverí ich prepája. Ide iba o topológiu miestností, nie o LOS ani skutočnú viditeľnosť; aktuálne nedostatky a ďalší postup sú v sekcii 6.
 - **Vertikálny pohyb:** schodiská menia `floorLevel` a spojitú výšku `wz`; výška jedného podlažia je `FLOOR_HEIGHT_PX = 68`.
 - **Kolízny základ:** `src/archipelago/engine/physics.js` a `src/archipelago/engine/spatialGrid.js`; kruhové/boxové kolízie, oddelenie podľa poschodia, sub-kroky pohybu, diagonálny sweep a posúvanie pri blokovaní.
 - **Kolízie budovy:** steny/okná/dvere sú umiestnené na hranách; stavebné segmenty majú súvislú dĺžku jednej dlaždice; nábytok má pôdorysný hitbox; vstupný koridor je chránený pred dekoráciami.
@@ -112,9 +112,38 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ## 6. Ďalší presný krok
 
-**Aktuálny krok:** po automatickom overení 360° pohybu používateľ fyzicky skontroluje ovládanie a orientáciu hráča na Androide. Miestnosti/dvere a ďalšie systémy nezačínať bez jeho potvrdenia.
+**Aktuálny smer schválený používateľom (2026-12-17): prepracovať systém miestností a viditeľnosti budovy podľa princípu Project Zomboid.** Toto je teraz priorita po audite existujúcej vily; nejde o pridanie ďalšieho grafického efektu.
 
-**Pravidlo proti nekonečnému vývoju:** po splnení akceptačných kritérií v LAB-003 označiť Engine Lab za uzavretý prototypový základ. Nepridávať nové LAB úlohy ani nerozširovať engine len preto, že existujú ďalšie možné technológie.
+### Zistenia z aktuálneho kódu
+
+- **Miestnosti už majú základnú topológiu:** `roomFloodFill` v `MultiFloorBuilding.js` rozdeľuje dlaždice na samostatné miestnosti podľa `wallEdges` a zatvorených dverí. Otvorenie/zatvorenie dverí spustí `rebuildRooms`. Toto je označenie miestností, nie výpočet toho, čo postava vidí.
+- **Viditeľnosť zatiaľ nie je skutočný LOS:** `updateBuildingXRay` považuje za interiér aj samotný pôdorys budovy a podľa `activeRoomId` mení alpha/darken/cutaway. Nezisťuje, či medzi hráčom a objektom stojí stena.
+- **Renderer používa globálny stav interiéru:** `lab.js` vypína horné poschodia a exteriérové spoje podľa `scene.isInsideBuilding`. Rohové stĺpiky a zvislé spoje sa teda nevyberajú podľa toho, či sú v aktuálnom výhľade.
+- **Okná majú iba stavebnú/kolíznu reprezentáciu:** v `wallEdges` sa správajú ako stena a v scéne sú solid. Chýba samostatné pravidlo, že okno blokuje pohyb, ale môže prepustiť výhľad.
+- **Dvere prepájajú miestnosti topologicky:** otvorené dvere odstránia hranu a zlúčia miestnosti; zatvorené dvere ich oddelia. Samostatná kontrola výhľadu cez otvor dverí zatiaľ neexistuje.
+- **Nábytok a ostatné prekážky:** nie je zavedené konzistentné rozhodovanie o tom, ktoré objekty blokujú zorný lúč podľa svojej výšky.
+- **Dôležitá hranica:** súčasný flood-fill je užitočný základ a nemá sa bez dôkazu zahodiť. Treba oddeliť topológiu miestností, priechodnosť, priehľadnosť a vizuálne odkrývanie.
+
+### Navrhnuté poradie implementácie
+
+1. **Zjednotiť vlastnosti hraníc:** každá hrana steny/dverí/okna musí mať samostatne definované blokovanie pohybu a blokovanie výhľadu. Okno ostáva nepriechodné, ale prepúšťa výhľad; otvorené dvere prepúšťajú pohyb aj výhľad; zatvorené dvere blokujú oboje.
+2. **Overiť miestnosti na každom podlaží:** susedné bunky patria do jednej miestnosti iba vtedy, keď medzi nimi nie je nepriechodná hranica. Dvere menia prepojenie; okno miestnosti neprepája.
+3. **Pridať LOS výpočet od hráča:** viditeľnosť sa určuje podľa skutočnej polohy postavy a prekážok, nie podľa `isInsideBuilding` alebo samotného pôdorysu. Výpočet musí fungovať v interiéri aj exteriéri, cez otvorené dvere a cez okná.
+4. **Napájať renderovanie na výsledok LOS:** skrytie/odkrytie stien, miestností a objektov musí vychádzať z reálneho výhľadu. Nízke predné steny sú iba spôsob zobrazenia prekážky, nie náhrada LOS.
+5. **Zachovať oddelenie poschodí a schodov:** LOS sa vyhodnocuje na aktuálnom podlaží a nesmie meniť kolízie, polohu hráča ani schodiskový prechod.
+
+### Akceptačné scenáre
+
+- Plná stena nikdy neodhalí priestor za ňou.
+- Z otvorených dverí je viditeľná iba časť susednej miestnosti v skutočnom zornom poli; zatvorené dvere výhľad zablokujú.
+- Cez okno je vidieť von/dovnútra, ale postava cezň neprejde.
+- Rohy a zalomené chodby zakrývajú priestor za rohom.
+- Nábytok blokuje výhľad iba vtedy, ak jeho výška a poloha pretínajú zorný lúč.
+- Rovnaké pravidlá platia pri pohybe medzi miestnosťami a na všetkých troch existujúcich podlažiach.
+- Otvorenie/zatvorenie dverí aktualizuje miestnosti aj LOS bez reštartu scény.
+- Automatické testy pokrývajú geometriu a pravidlá; fyzické vizuálne potvrdenie robí používateľ na Androide.
+
+**Pravidlo práce:** najprv dokončiť a otestovať dátový model hraníc a miestností, potom samostatne LOS, až potom napojiť renderer. Žiadne ďalšie dekorácie ani zmeny materiálov počas tejto etapy. Screenshoty sa automaticky nespúšťajú.
 
 ## 7. Dôležité súbory / cesty
 
