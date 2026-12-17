@@ -197,7 +197,10 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
   assert.equal(saveGame(state), true);
   const loaded = loadGame();
   assert.equal(loaded.version, 12);
-  assert.deepEqual(loaded.placedObjects, [\n    { id: "placed-1", type: "campfire", x: 18, y: 18, fuelSeconds: 0, lit: false },\n    state.placedObjects[1]\n  ]);
+  assert.deepEqual(loaded.placedObjects, [
+    { id: "placed-1", type: "campfire", x: 18, y: 18, fuelSeconds: 0, lit: false },
+    state.placedObjects[1]
+  ]);
 
   installStorage(JSON.stringify({
     version: 4, savedAt: 1, player: createPlayer(), inventory: createInventory(),
@@ -227,7 +230,7 @@ test("save/load preserves building pieces and filters malformed structure record
     state.buildings[2],
     { id: "building-4", type: "chest", x: 19, y: 18, rotation: 0, storage: {
       wood: 3, stone: 2, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0,
-      spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
+      spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0, cooked_crab_meat: 0
     } }
   ]);
 });
@@ -259,7 +262,7 @@ test("save/load preserves chest contents and clamps storage capacity", () => {
   assert.equal(loaded.version, 12);
   assert.deepEqual(loaded.buildings[0].storage, {
     wood: 30, stone: 0, coconut: 0, fiber: 0, driftwood: 0, liana: 0, stone_axe: 0,
-    spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0
+    spear: 0, campfire: 0, raft: 0, crab_trap: 0, crab_meat: 0, cooked_crab_meat: 0
   });
 });
 
@@ -386,7 +389,7 @@ test("legacy saves receive the new 16 kg starting backpack capacity", () => {
   assert.equal(loaded.inventory.capacity, 16);
 });
 
-\ntest("save/load preserves campfire fuel, lit state and cooking progress", () => {
+test("save/load preserves campfire fuel, lit state and cooking progress", () => {
   installStorage();
   const fire = {
     id: "placed-9", type: "campfire", x: 4, y: 5,
