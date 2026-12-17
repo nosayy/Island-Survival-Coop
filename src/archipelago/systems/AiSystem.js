@@ -206,7 +206,8 @@ export class AiSystem {
     const windOptions = {
       building: context.building,
       worldTime: this.elapsedTime,
-      windSeed: context.island.seed ?? 1847
+      windSeed: context.island.seed ?? 1847,
+      wind: context.wind ?? undefined
     };
     const playerPerception = getAnimalPerception(agent, context.player, windOptions);
     agent.perception = playerPerception;
@@ -469,7 +470,7 @@ export class AiSystem {
       }
     }
   }
-  update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null } = {}) {
+  update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null, wind = null } = {}) {
     if (!island || !Number.isFinite(dt) || dt <= 0) return;
     this.elapsedTime += dt;
     const agents = [...this.agents.values()];
@@ -481,7 +482,7 @@ export class AiSystem {
       agent.rippleTime += dt;
 
       if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, {
-        island, building, spatialGrid, player, trailSystem,
+        island, building, spatialGrid, player, trailSystem, wind,
         agents
       });
 
