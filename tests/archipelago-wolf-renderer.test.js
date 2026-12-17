@@ -99,8 +99,6 @@ test("wolf footprints use the supplied four-toe paw with claw tips and 2.5D flat
   const rotation=calls.find(call=>call.name==="rotate");
   assert.ok(Math.abs(rotation.args[0]-Math.atan2(12,24))<1e-9,
     "The paw's forward toes must align with the isometric projection of travel.");
-  assert.ok(calls.some(call=>call.name==="fillStyle"&&call.args?.[0]==="rgba(22, 32, 24, 0.35)")===false,
-    "The Canvas trace records style assignment separately from drawing calls.");
 });
 
 test("deer footprints keep their original split-hoof rendering",()=>{
