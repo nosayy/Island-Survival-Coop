@@ -192,3 +192,16 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 Engine Lab považovať za pripravený na prechod do hlavnej hry, keď jedna testovacia postava plynulo chodí s funkčnou základnou animáciou, bezpečne prechádza všetkými podlažiami a nie je nesprávne zakrývaná stenami; jedna testovacia príšera ju dokáže nájsť a navigovať cez otvorené priechody, ale zostane zablokovaná zatvorenými dverami; dvere a jednoduché zdvihnutie predmetu fungujú; automatické regresie prejdú a používateľ potvrdí fyzické správanie na Androide.
 
 Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hre ako znovupoužiteľné systémy — Engine Lab sa nebude ďalej rozširovať o príbehové, ekonomické ani obsahové systémy.
+
+
+## 10. Schodiská — vizuálny cutout a riadený prechod (2026-12-17)
+
+**Stav: implementácia pripravená na automatické CI; fyzické Android potvrdenie čaká.**
+
+- `floorCutout` je iba vizuálny otvor: bunka zostáva v podlahovej mape, room flood-fill a bezpečnostnej kontrole; `BuildingFloorCache` ju nevykreslí.
+- Vstup na rampu je smerový a povoľuje sa iba na koncových bodoch: dolný koniec pri pohybe nahor nastaví `stairProgress=0`, horný koniec pri pohybe nadol nastaví `stairProgress=1`. Státie, pohyb bokom ani pohyb opačným smerom rampu neaktivujú.
+- Počas `onStairs` sa `wz` počíta výhradne z `stairProgress`; vlastníctvo poschodia používa hysteréziu na hraniciach 0.05/0.95 a stav miestnosti/interiéru zostáva zmrazený až do bezpečného pristátia.
+- Po zmene poschodia sa uplatní `stairTransitionCooldown=0.3 s`; dokončené pristátie sa navyše chráni landing lockom.
+- Pohyb po rampe používa `moveWithSliding` a rovnaký `SpatialGrid` ako bežný pohyb, ale joystick sa premieta iba na os rampy.
+- Regresie pokrývajú obe schodiská v oboch smeroch, vizuálny cutout bez prepadu, vstupné smery, plynulú výšku, stabilitu X-ray/room state, cooldown, kolízie a plnú trasu prízemie → poschodie → strecha a späť.
+- Automatické screenshoty sa nespúšťajú pri bežnom commite; vizuálne potvrdenie zostáva na fyzickom Androide používateľa.

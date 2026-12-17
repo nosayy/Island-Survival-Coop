@@ -161,10 +161,10 @@ function addStair(building,{gx,gy,floorLevel,toFloor,direction="E",length=2,id})
   });
   const upper=building.floorLookup.get(floorCutout.floorLevel+":"+key(floorCutout.gx,floorCutout.gy));
   if(upper) {
+    // The opening is visual only. Keep the floor cell in collision, room and
+    // navigation data so stepping onto the shaft cannot drop the player.
     upper.isStairwellCutout=true;
-    building.floorLookup.delete(floorCutout.floorLevel+":"+key(floorCutout.gx,floorCutout.gy));
-    building.floors.splice(building.floors.indexOf(upper),1);
-    building.pieces.splice(building.pieces.indexOf(upper),1);
+    upper.stairId=id;
   }
   return stair;
 }
@@ -277,6 +277,14 @@ function constrainPlayerToStair(player,stair) {
   player.y=geometry.y+dy*safeAlong-dx*safeLateral;
   return clamp01(1-safeAlong/Math.max(1,geometry.length));
 }
+function placePlayerAtStairProgress(player,stair,progress) {
+  const {geometry,dx,dy,lateral}=stairCoordinates(stair,player.x,player.y);
+  const maxLateral=Math.max(0,geometry.width/2-(player.collisionRadius??0.22));
+  const safeLateral=Math.max(-maxLateral,Math.min(maxLateral,lateral));
+  const along=(1-clamp01(progress))*geometry.length;
+  player.x=geometry.x+dx*along+dy*safeLateral;
+  player.y=geometry.y+dy*along-dx*safeLateral;
+}
 function constrainPlayerToLanding(player,stair,landingProgress) {
   const {geometry,dx,dy,along,lateral}=stairCoordinates(stair,player.x,player.y);
   const safeAlong=landingProgress>=0.5?Math.min(0,along):Math.max(geometry.length,along);
@@ -285,79 +293,93 @@ function constrainPlayerToLanding(player,stair,landingProgress) {
   player.x=geometry.x+dx*safeAlong+dy*safeLateral;
   player.y=geometry.y+dy*safeAlong-dx*safeLateral;
 }
-export function updatePlayerVerticalTraversal(player,building) {
-  // Keep the player attached to the same ramp after entry, even if input
-  // attempts to move sideways or beyond its physical ends.
-  let onStair=player.onStairs
-    ? building.stairs.find(stair=>stair.stairId===player.stairId)??null
-    : null;
-  let progress=0,continuing=Boolean(onStair);
-  if(!onStair) {
-    for(const stair of building.stairs) {
-      if(player.floorLevel!==stair.floorLevel && player.floorLevel!==stair.toFloor) continue;
-      const {geometry,along}=stairCoordinates(stair,player.x,player.y);
-      const rawProgress=1-along/Math.max(1,geometry.length);
-      // A landing is a safe floor-level position even though its floor tile
-      // is intentionally removed for the stairwell. Do not reattach while
-      // standing still or walking away from the ramp; allow entry only when
-      // the player moves inward from that landing.
-      if(player.stairLandingId===stair.stairId) {
-        const landingProgress=player.stairLandingProgress??0;
-        const movingIntoRamp=landingProgress>=0.5
-          ? rawProgress<landingProgress-1e-5
-          : rawProgress>landingProgress+1e-5;
-        if(!movingIntoRamp) {
-          constrainPlayerToLanding(player,stair,landingProgress);
-          const safeCoordinates=stairCoordinates(stair,player.x,player.y);
-          const safeProgress=1-safeCoordinates.along/Math.max(1,geometry.length);
-          const leftLandingZone=landingProgress>=0.5
-            ? safeProgress>landingProgress+0.18/geometry.length
-            : safeProgress<landingProgress-0.18/geometry.length;
-          if(leftLandingZone&&getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) {
-            player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
-          }
+function clearStairLanding(player) {
+  player.stairLandingId=null;
+  player.stairLandingFloor=null;
+  player.stairLandingProgress=null;
+}
+export function updatePlayerVerticalTraversal(player,building,dt=0) {
+  if(!Number.isFinite(dt)||dt<0) throw new RangeError("Stair traversal dt must be finite and non-negative");
+  player.stairTransitionCooldown=Math.max(0,(player.stairTransitionCooldown??0)-dt);
+  let stair=player.onStairs?building.stairs.find(item=>item.stairId===player.stairId)??null:null;
+  let entered=false;
+
+  if(!stair) {
+    player.onStairs=false;player.stairId=null;
+    for(const candidate of building.stairs) {
+      if(player.floorLevel!==candidate.floorLevel&&player.floorLevel!==candidate.toFloor) continue;
+      const {geometry,dx,dy,along,lateral}=stairCoordinates(candidate,player.x,player.y);
+      const rawProgress=1-along/Math.max(1,geometry.length),margin=0.18/Math.max(1,geometry.length);
+      if(Math.abs(lateral)>geometry.width/2) continue;
+
+      if(player.stairLandingId===candidate.stairId) {
+        const landingProgress=player.stairLandingProgress??(player.floorLevel===candidate.toFloor?1:0);
+        const movingIntoRamp=landingProgress>=0.5?rawProgress<landingProgress-1e-5:rawProgress>landingProgress+1e-5;
+        if(movingIntoRamp) {
+          if((player.stairTransitionCooldown??0)>0){constrainPlayerToLanding(player,candidate,landingProgress);continue;}
+          clearStairLanding(player);
+        } else {
+          constrainPlayerToLanding(player,candidate,landingProgress);
+          const safe=stairCoordinates(candidate,player.x,player.y);
+          const safeProgress=1-safe.along/Math.max(1,geometry.length);
+          const leftLandingZone=landingProgress>=0.5?safeProgress>landingProgress+margin:safeProgress<landingProgress-margin;
+          if(leftLandingZone&&getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) clearStairLanding(player);
           continue;
         }
-        player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
       }
-      const value=getStairProgress(stair,player.x,player.y);
-      if(value!==null) {onStair=stair;progress=value;break;}
+
+      if((player.stairTransitionCooldown??0)>0) continue;
+      const ascentX=-dx,ascentY=-dy;
+      const movementDot=(player.moveVectorX??0)*ascentX+(player.moveVectorY??0)*ascentY;
+      const lowerEntry=player.floorLevel===candidate.floorLevel&&rawProgress>=-margin&&rawProgress<=margin&&movementDot>0.05;
+      const upperEntry=player.floorLevel===candidate.toFloor&&rawProgress>=1-margin&&rawProgress<=1+margin&&movementDot< -0.05;
+      if(!lowerEntry&&!upperEntry) continue;
+
+      stair=candidate;entered=true;player.onStairs=true;player.stairId=stair.stairId;
+      player.stairStartFloor=player.floorLevel;player.stairFromFloor=stair.floorLevel;player.stairToFloor=stair.toFloor;
+      player.stairTargetFloor=player.floorLevel===stair.floorLevel?stair.toFloor:stair.floorLevel;
+      player.stairProgress=upperEntry?1:0;
+      player.stairRoomState={activeRoomId:building.activeRoomId,playerInside:Boolean(building.playerInside),insideBuilding:Boolean(player.insideBuilding)};
+      placePlayerAtStairProgress(player,stair,player.stairProgress);
+      break;
     }
   }
-  if(onStair) {
-    const previousProgress=player.stairProgress??progress;
-    const startFloor=continuing?(player.stairStartFloor??player.floorLevel):player.floorLevel;
-    progress=constrainPlayerToStair(player,onStair);
-    player.onStairs=true;player.stairId=onStair.stairId;player.stairStartFloor=startFloor;
-    player.stairProgress=progress;
-    player.stairFromFloor=onStair.floorLevel;player.stairToFloor=onStair.toFloor;
-    player.wz=(onStair.floorLevel+progress)*FLOOR_HEIGHT_PX;
-    player.floorLevel=startFloor===onStair.floorLevel
-      ? (progress>=1?onStair.toFloor:onStair.floorLevel)
-      : (progress<=0?onStair.floorLevel:onStair.toFloor);
-    // Standing on a landing does not detach the player; actual movement to
-    // either endpoint completes the traversal and records a safe landing.
-    const reachedLanding=continuing&&Math.abs(progress-previousProgress)>1e-5&&
-      (progress<=1e-5||progress>=1-1e-5);
-    if(reachedLanding) {
-      player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairProgress=0;
-      player.stairLandingId=onStair.stairId;
-      player.stairLandingProgress=progress;
-      player.stairLandingFloor=player.floorLevel;
-      player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
-    }
-  } else {
+
+  if(stair) {
+    const continuing=!entered;
+    const progress=entered?player.stairProgress:constrainPlayerToStair(player,stair);
+    player.onStairs=true;player.stairId=stair.stairId;player.stairProgress=progress;
+    player.stairFromFloor=stair.floorLevel;player.stairToFloor=stair.toFloor;
+    player.wz=(stair.floorLevel+progress)*FLOOR_HEIGHT_PX;
+
+    // Hysteresis: retreating from 0.96 to 0.94 cannot toggle the floor back.
+    // The reverse transition happens only after reaching the opposite end <0.05.
+    if(player.floorLevel===stair.floorLevel&&progress>0.95){player.floorLevel=stair.toFloor;player.stairTransitionCooldown=0.3;}
+    else if(player.floorLevel===stair.toFloor&&progress<0.05){player.floorLevel=stair.floorLevel;player.stairTransitionCooldown=0.3;}
+
+    const roomState=player.stairRoomState??{activeRoomId:building.activeRoomId,playerInside:Boolean(building.playerInside),insideBuilding:Boolean(player.insideBuilding)};
+    building.activeRoomId=roomState.activeRoomId;building.playerInside=roomState.playerInside;player.insideBuilding=roomState.insideBuilding;
+
+    const outwardAtLower=progress<=1e-5&&(player.stairMoveIntent??0)<-0.001;
+    const outwardAtUpper=progress>=1-1e-5&&(player.stairMoveIntent??0)>0.001;
+    if(continuing&&(outwardAtLower||outwardAtUpper)&&
+       ((outwardAtLower&&player.floorLevel===stair.floorLevel)||(outwardAtUpper&&player.floorLevel===stair.toFloor))) {
+      player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairTargetFloor=player.floorLevel;
+      player.stairProgress=0;player.stairLandingId=stair.stairId;player.stairLandingProgress=progress;
+      player.stairLandingFloor=player.floorLevel;player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
+      player.stairRoomState=null;player.stairMoveIntent=0;stair=null;
+    } else return stair;
+  }
+
+  if(!stair) {
     player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairProgress=0;
     player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
-    if(player.stairLandingId&&player.stairLandingFloor!==player.floorLevel) {
-      player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
-    }
+    if(player.stairLandingId&&player.stairLandingFloor!==player.floorLevel) clearStairLanding(player);
   }
   building.activeRoomId=resolvePlayerRoom(building,player);
-  building.playerInside=building.activeRoomId!==null;
-  player.insideBuilding=building.playerInside;
+  building.playerInside=building.activeRoomId!==null;player.insideBuilding=building.playerInside;
   if(player.insideBuilding) player.elevation=building.terrainElevation;
-  return onStair;
+  return stair;
 }
 export function toggleBuildingDoor(building,doorId,isOpen) {
   const door=building.doors.find(item=>item.id===doorId || item.label===doorId);

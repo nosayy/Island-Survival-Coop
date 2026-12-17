@@ -129,14 +129,14 @@ function updateSimulation(stepSeconds) {
     if(stair) {
       const directions={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
       const [dx,dy]=directions[stair.stairGeometry.direction];
-      scene.player.updateOnStairs(inputX,inputY,stepSeconds,-dx,-dy);
+      scene.player.updateOnStairs(inputX,inputY,stepSeconds,-dx,-dy,scene.island,scene.spatialGrid,collisionCandidates);
     } else {
       scene.player.update(inputX,inputY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
     }
   } else {
     scene.player.update(inputX,inputY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
   }
-  updatePlayerVerticalTraversal(scene.player, scene.building);
+  updatePlayerVerticalTraversal(scene.player, scene.building, stepSeconds);
   const onSafeStairLanding=Boolean(scene.player.stairLandingId&&
     scene.player.stairLandingFloor===scene.player.floorLevel);
   if (scene.player.floorLevel > 0 && !scene.player.onStairs && !onSafeStairLanding &&
@@ -147,7 +147,7 @@ function updateSimulation(stepSeconds) {
     scene.player.wz = previousPlayer.wz;
     scene.player.velocityX = 0;
     scene.player.velocityY = 0;
-    updatePlayerVerticalTraversal(scene.player, scene.building);
+    updatePlayerVerticalTraversal(scene.player, scene.building, 0);
   }
 
   updateBuildingVisibilityState(stepSeconds);

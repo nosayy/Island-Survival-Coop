@@ -41,6 +41,8 @@ export class BuildingFloorCache {
       const canvas=this.canvasFactory(this.width,this.height),shade=this.canvasFactory(this.width,this.height);
       const ctx=canvas.getContext("2d"),shadeCtx=shade.getContext("2d");
       for(const tile of group.tiles) {
+        // Keep the cell in room/alpha metadata, but leave its surface transparent.
+        if(tile.isStairwellCutout) continue;
         const lx=tile.gx-this.building.x+.5,ly=tile.gy-this.building.y+.5;
         const px=(lx-ly)*halfW+this.marginX,py=(lx+ly)*halfH+this.marginY;
         for(const target of [ctx,shadeCtx]) {

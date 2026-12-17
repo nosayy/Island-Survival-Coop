@@ -1,4 +1,4 @@
-import { stepEntity } from "../engine/physics.js";
+import { moveWithSliding, stepEntity } from "../engine/physics.js";
 import { getFacingIndexFromWorldVector, getFacingSprite } from "./playerMovement.js";
 
 export class Player {
@@ -6,6 +6,7 @@ export class Player {
     this.type="player";this.x=x;this.y=y;this.elevation=elevation;
     this.floorLevel=floorLevel;this.wz=floorLevel*68;
     this.onStairs=false;this.stairProgress=0;this.stairFromFloor=floorLevel;this.stairToFloor=floorLevel;
+    this.stairTargetFloor=floorLevel;this.stairRoomState=null;this.stairTransitionCooldown=0;this.stairMoveIntent=0;
     this.velocityX=0;this.velocityY=0;this.collisionShape="circle";this.collisionRadius=.22;
     this.solid=false;this.speed=4.2;this.moving=false;this.terrain="grass";this.rippleTime=0;
     this.moveVectorX=0;this.moveVectorY=0;
@@ -22,18 +23,21 @@ export class Player {
     this.facingFrame=sprite.frame;
     this.facingMirror=sprite.flipX;
   }
-  updateOnStairs(ix,iy,dt,ascentX,ascentY) {
+  updateOnStairs(ix,iy,dt,ascentX,ascentY,island=null,grid=null,out=[]) {
     const inputLength=Math.hypot(ix,iy);
     if(inputLength>1){ix/=inputLength;iy/=inputLength;}
-    this.updateFacing(ix,iy);
     const alongInput=ix*ascentX+iy*ascentY;
+    const moveX=ascentX*alongInput*this.speed*dt;
+    const moveY=ascentY*alongInput*this.speed*dt;
     const oldX=this.x,oldY=this.y;
-    this.x+=ascentX*alongInput*this.speed*dt;
-    this.y+=ascentY*alongInput*this.speed*dt;
+    this.stairMoveIntent=alongInput;
+    this.updateFacing(moveX,moveY);
+    if(island&&grid) moveWithSliding(this,moveX,moveY,island,grid,out,this.collisionRadius);
+    else {this.x+=moveX;this.y+=moveY;}
     if(dt>0){this.velocityX=(this.x-oldX)/dt;this.velocityY=(this.y-oldY)/dt;}
     else{this.velocityX=0;this.velocityY=0;}
-    this.moveVectorX=ascentX*alongInput;
-    this.moveVectorY=ascentY*alongInput;
+    this.moveVectorX=dt>0?(this.x-oldX)/dt:0;
+    this.moveVectorY=dt>0?(this.y-oldY)/dt:0;
     this.moving=Math.abs(this.velocityX)+Math.abs(this.velocityY)>.0001;
     this.pivotWorldX=this.x;this.pivotWorldY=this.y;this.sortDepth=this.x+this.y;
   }
@@ -57,6 +61,7 @@ export class Player {
       this.moveVectorX=0;
       this.moveVectorY=0;
     }
+    this.stairMoveIntent=0;
     stepEntity(this,ix,iy,dt,island,grid,out,this.speed);
     if(dt>0){this.velocityX=(this.x-oldX)/dt;this.velocityY=(this.y-oldY)/dt;}
     this.pivotWorldX=this.x;this.pivotWorldY=this.y;this.sortDepth=this.x+this.y;

@@ -28,6 +28,11 @@ test("villa contains three exact grid floors, directional pieces and stairwell c
  assert.equal(canPlaceFloorTile(b,lower.gx,lower.gy,1),false);
  assert.equal(canPlaceFloorTile(b,upper.gx,upper.gy,2),false);
  assert.ok(b.floors.some(t=>t.floorLevel===0));
+ for(const stair of b.stairs){
+  const cutout=getFloorTile(b,stair.floorCutout.floorLevel,stair.floorCutout.gx,stair.floorCutout.gy);
+  assert.ok(cutout,"The stairwell cell remains a supporting floor cell.");
+  assert.equal(cutout.isStairwellCutout,true,"The stairwell cell is hidden only by the floor renderer.");
+ }
 });
 
 test("teleport landing tiles exist safely on the second floor and roof terrace",()=>{
@@ -58,104 +63,63 @@ test("stair geometry is shared by the ramp, floor cutout and landing trigger",()
  assert.equal(stair.floorCutout.floorLevel,stair.toFloor);
 });
 
-test("stair trigger rejects the cutout edge until the player enters the ramp footprint",()=>{
- const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
- const outside={x:g.x-.2,y:g.y,floorLevel:stair.toFloor,wz:FLOOR_HEIGHT_PX};
- assert.equal(getStairProgress(stair,outside.x,outside.y),null);
- assert.equal(updatePlayerVerticalTraversal(outside,b),null);
- assert.equal(outside.onStairs,false);
- assert.equal(getFloorTile(b,stair.floorCutout.floorLevel,stair.floorCutout.gx,stair.floorCutout.gy),null);
- const inside={x:g.x+.25,y:g.y,floorLevel:stair.toFloor,wz:FLOOR_HEIGHT_PX};
- assert.notEqual(getStairProgress(stair,inside.x,inside.y),null);
- assert.ok(updatePlayerVerticalTraversal(inside,b));
- assert.equal(inside.onStairs,true);
+test("floorCutout is visual only and never changes floor ownership by itself",()=>{
+ const b=createThreeStoreyVilla();
+ for(const stair of b.stairs){
+  const cutout=getFloorTile(b,stair.toFloor,stair.gx,stair.gy);
+  assert.ok(cutout);assert.equal(cutout.isStairwellCutout,true);
+  const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:stair.toFloor,wz:stair.toFloor*FLOOR_HEIGHT_PX,moveVectorX:0,moveVectorY:0};
+  updatePlayerVerticalTraversal(p,b);
+  assert.equal(p.floorLevel,stair.toFloor);assert.equal(p.wz,stair.toFloor*FLOOR_HEIGHT_PX);
+  assert.equal(p.onStairs,false);assert.notEqual(b.activeRoomId,null);
+ }
 });
 
-test("entering a stair locks the player to its ramp and permits climbing to the next floor",()=>{
- const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
- const p={x:g.x+g.length+.1,y:g.y,floorLevel:0,wz:0,collisionRadius:.22,onStairs:false,stairProgress:0};
- assert.equal(getStairProgress(stair,p.x,p.y),0,"The lower landing entry margin must catch a normal movement step.");
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,true);
- assert.ok(Math.abs(p.x-(g.x+g.length))<1e-8,"The player is attached to the lower ramp endpoint.");
- p.x=g.x+g.length*.5;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.stairProgress,.5);
- assert.equal(p.floorLevel,0,"Floor ownership stays on the lower floor during ascent.");
- assert.equal(p.wz,FLOOR_HEIGHT_PX*.5);
- p.y+=.8;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,true,"Sideways input cannot detach the player from the stair.");
- assert.ok(Math.abs(p.y-(g.y+(g.width/2-p.collisionRadius)))<1e-8,"The player is clamped inside the stair's safe width.");
- p.x=g.x;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,1,"The player reaches the upper floor at the top endpoint.");
- assert.equal(p.wz,FLOOR_HEIGHT_PX);
- assert.equal(p.onStairs,false,"The ramp lock releases only after reaching the landing.");
- assert.equal(p.stairLandingId,stair.stairId,"The missing floor tile is registered as a safe stair landing.");
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,false,"Standing still on the landing must not reattach the player to the ramp.");
- p.y+=.8;
- updatePlayerVerticalTraversal(p,b);
- assert.ok(Math.abs(p.y-g.y)<=g.width/2-p.collisionRadius+1e-8,
-   "The safe landing must prevent sideways movement across the open shaft.");
- p.y=g.y;
- p.x=g.x+.1;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,true,"Moving inward from the landing must allow the player to descend again.");
- assert.equal(p.floorLevel,1);
- p.x=g.x-.6;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,false,"Reaching the landing releases the ramp lock.");
- p.x=g.x-.6;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.stairLandingId,null,"The landing exemption clears once the player reaches a real floor tile.");
+test("both staircases require directional entry at the correct lower and upper endpoints",()=>{
+ const b=createThreeStoreyVilla(),deltas={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+ for(const stair of b.stairs){
+  const g=stair.stairGeometry,[dx,dy]=deltas[g.direction],ax=-dx,ay=-dy;
+  const lower={x:g.x+dx*g.length,y:g.y+dy*g.length,floorLevel:stair.floorLevel,wz:stair.floorLevel*FLOOR_HEIGHT_PX,moveVectorX:ax,moveVectorY:ay,collisionRadius:.22};
+  updatePlayerVerticalTraversal(lower,b);assert.equal(lower.onStairs,true);assert.equal(lower.stairProgress,0);
+  const upper={x:g.x,y:g.y,floorLevel:stair.toFloor,wz:stair.toFloor*FLOOR_HEIGHT_PX,moveVectorX:-ax,moveVectorY:-ay,collisionRadius:.22};
+  updatePlayerVerticalTraversal(upper,b);assert.equal(upper.onStairs,true);assert.equal(upper.stairProgress,1);
+  const stationary={x:g.x,y:g.y,floorLevel:stair.toFloor,wz:stair.toFloor*FLOOR_HEIGHT_PX,moveVectorX:0,moveVectorY:0};
+  updatePlayerVerticalTraversal(stationary,b);assert.equal(stationary.onStairs,false);
+ }
 });
 
-test("the lower landing stays stable and does not immediately retrigger the staircase",()=>{
+test("wrong-way and lateral movement cannot activate a stair endpoint",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
- const p={x:g.x+g.length+.1,y:g.y,floorLevel:0,wz:0,collisionRadius:.22,onStairs:false,stairProgress:0};
- updatePlayerVerticalTraversal(p,b);
- p.x=g.x+g.length*.5;
- updatePlayerVerticalTraversal(p,b);
- p.x=g.x;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,1);
- p.x=g.x+.1;
- updatePlayerVerticalTraversal(p,b);
- p.x=g.x+g.length;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,0);
- assert.equal(p.onStairs,false);
- assert.equal(p.stairLandingProgress,0);
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,false,"Standing on the lower landing must not reattach the player.");
- assert.equal(p.stairLandingId,stair.stairId);
- p.x=g.x+g.length+.3;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.stairLandingId,null,"The landing lock clears after leaving its entry zone.");
- assert.equal(p.onStairs,false);
+ const wrongWay={x:g.x+g.length,y:g.y,floorLevel:stair.floorLevel,moveVectorX:1,moveVectorY:0,wz:0};
+ updatePlayerVerticalTraversal(wrongWay,b);assert.equal(wrongWay.onStairs,false);
+ const lateral={x:g.x,y:g.y,floorLevel:stair.toFloor,moveVectorX:0,moveVectorY:1,wz:FLOOR_HEIGHT_PX};
+ updatePlayerVerticalTraversal(lateral,b);assert.equal(lateral.onStairs,false);
 });
 
-test("the upper staircase can also be climbed and holds the player inside its ramp",()=>{
- const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.floorLevel===1),g=stair.stairGeometry;
- const p={x:g.x,y:g.y-g.length-.1,floorLevel:1,wz:FLOOR_HEIGHT_PX,collisionRadius:.22,onStairs:false,stairProgress:0};
- assert.equal(getStairProgress(stair,p.x,p.y),0);
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,true);
- p.y=g.y-g.length*.5;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.stairProgress,.5);
- assert.equal(p.floorLevel,1);
- assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
- p.y=g.y;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,2);
- assert.equal(p.wz,FLOOR_HEIGHT_PX*2);
- assert.equal(p.onStairs,false);
- assert.equal(p.stairLandingFloor,2,"The roof stairwell opening is a valid safe landing.");
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,false,"The roof landing must not pull the player back into the ramp while stationary.");
+test("ramp traversal locks height and room visibility and uses floor hysteresis",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
+ const roomId=getRoomId(b,0,Math.floor(g.x+g.length*.5),Math.floor(g.y));
+ b.activeRoomId=roomId;b.playerInside=true;
+ const p={x:g.x+g.length*.75,y:g.y,floorLevel:0,wz:0,collisionRadius:.22,onStairs:true,stairId:stair.stairId,
+  stairStartFloor:0,stairProgress:.25,stairMoveIntent:1,stairRoomState:{activeRoomId:roomId,playerInside:true,insideBuilding:true},insideBuilding:true};
+ updatePlayerVerticalTraversal(p,b);assert.equal(p.stairProgress,.25);assert.equal(p.wz,FLOOR_HEIGHT_PX*.25);assert.equal(p.floorLevel,0);
+ p.x=g.x+g.length*.04;updatePlayerVerticalTraversal(p,b);assert.ok(Math.abs(p.stairProgress-.96)<1e-8);
+ assert.equal(p.floorLevel,1);assert.equal(p.wz,FLOOR_HEIGHT_PX*.96);
+ p.x=g.x+g.length*.06;updatePlayerVerticalTraversal(p,b);assert.ok(Math.abs(p.stairProgress-.94)<1e-8);
+ assert.equal(p.floorLevel,1);assert.equal(b.playerInside,true);assert.equal(b.activeRoomId,roomId);assert.equal(p.insideBuilding,true);
+ p.x=g.x+g.length*.5;updatePlayerVerticalTraversal(p,b);assert.equal(p.floorLevel,1);
+ p.x=g.x+g.length*.96;updatePlayerVerticalTraversal(p,b);assert.ok(Math.abs(p.stairProgress-.04)<1e-8);assert.equal(p.floorLevel,0);
+ p.x=g.x+g.length;p.stairMoveIntent=-1;updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,0);assert.equal(p.onStairs,false);assert.equal(p.wz,0);
+});
+
+test("landing cooldown prevents immediate re-entry but permits descent after expiry",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
+ const p={x:g.x+.1,y:g.y,floorLevel:1,wz:FLOOR_HEIGHT_PX,collisionRadius:.22,moveVectorX:1,moveVectorY:0,
+  stairLandingId:stair.stairId,stairLandingProgress:1,stairLandingFloor:1,stairTransitionCooldown:.3};
+ updatePlayerVerticalTraversal(p,b,1/60);assert.equal(p.onStairs,false);assert.ok(Math.abs(p.x-g.x)<1e-8);
+ p.stairTransitionCooldown=0;p.x=g.x+.1;updatePlayerVerticalTraversal(p,b,0);
+ assert.equal(p.onStairs,true);assert.equal(p.stairProgress,1);
 });
 
 test("stair movement projects joystick input onto the ramp and supports immediate reversal",()=>{
@@ -183,12 +147,12 @@ test("physical movement can climb and descend both staircases without furniture 
  };
  const moveUntilFloor=(worldX,worldY,targetFloor)=>{
   const input=joystickForWorldDirection(worldX,worldY);
-  for(let i=0;i<240&&p.floorLevel!==targetFloor;i++){
+  for(let i=0;i<240&&(p.floorLevel!==targetFloor||p.onStairs);i++){
    if(p.onStairs) {
     const stair=b.stairs.find(item=>item.stairId===p.stairId);
     const directions={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
     const [dx,dy]=directions[stair.stairGeometry.direction];
-    p.updateOnStairs(input.x,input.y,1/60,-dx,-dy);
+    p.updateOnStairs(input.x,input.y,1/60,-dx,-dy,scene.island,scene.spatialGrid,obstacles);
    } else p.update(input.x,input.y,1/60,scene.island,scene.spatialGrid,obstacles);
    updatePlayerVerticalTraversal(p,b);
   }
@@ -199,6 +163,7 @@ test("physical movement can climb and descend both staircases without furniture 
   p.x=x;p.y=y;p.floorLevel=floor;p.wz=floor*FLOOR_HEIGHT_PX;
   p.velocityX=0;p.velocityY=0;p.onStairs=false;p.stairId=null;
   p.stairStartFloor=null;p.stairProgress=0;p.stairLandingId=null;
+   p.stairTransitionCooldown=0;p.stairRoomState=null;p.stairMoveIntent=0;p.moveVectorX=0;p.moveVectorY=0;
   p.stairLandingFloor=null;p.stairLandingProgress=null;
   updatePlayerVerticalTraversal(p,b);
  };
@@ -213,40 +178,34 @@ test("physical movement can climb and descend both staircases without furniture 
  moveUntilFloor(0,-1,1);
 });
 
-test("stairs keep the player's floor ownership until the far endpoint",()=>{
+test("upper-floor cutout is a safe room tile and does not trigger a fall",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
- const p={x:stair.gx+.5+stair.length*.75,y:stair.gy+.5,floorLevel:0,wz:0};
- assert.equal(getStairProgress(stair,p.x,p.y),.25);
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.wz,FLOOR_HEIGHT_PX*.25);
- assert.equal(p.floorLevel,0);
- p.x=stair.gx+.5+stair.length*.5;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.wz,FLOOR_HEIGHT_PX*.5);
- assert.equal(p.floorLevel,0);
- p.x=stair.gx+.5;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.wz,FLOOR_HEIGHT_PX);
- assert.equal(p.floorLevel,1);
- assert.notEqual(b.activeRoomId,null);
+ const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:stair.toFloor,wz:stair.toFloor*FLOOR_HEIGHT_PX,moveVectorX:0,moveVectorY:0};
+ updatePlayerVerticalTraversal(p,b);assert.equal(p.floorLevel,stair.toFloor);assert.equal(p.wz,stair.toFloor*FLOOR_HEIGHT_PX);
+ assert.equal(p.onStairs,false);assert.notEqual(b.activeRoomId,null);
 });
 
-test("reversing direction at the top stair landing keeps floor ownership until the opposite endpoint",()=>{
- const b=createThreeStoreyVilla(),stair=b.stairs[0];
- const p={x:stair.gx+.5+stair.length*.5,y:stair.gy+.5,floorLevel:0,wz:0};
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,0);
- p.x=stair.gx+.5;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,1);
- p.x=stair.gx+.5+stair.length*.5;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,1,"Turning back onto the ramp must retain the upper floor.");
- assert.equal(p.wz,FLOOR_HEIGHT_PX*.5,"The player must descend smoothly through the same ramp height.");
- p.x=stair.gx+.5+stair.length;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,0,"The floor changes back only at the lower endpoint.");
- assert.equal(p.wz,0,"The lower landing must return to the ground-floor height.");
+test("the upper staircase carries the player through a continuous ramp height",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.floorLevel===1),g=stair.stairGeometry;
+ const [dx,dy]=({N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]})[g.direction];
+ const p={x:g.x+dx*g.length,y:g.y+dy*g.length,floorLevel:1,wz:FLOOR_HEIGHT_PX,collisionRadius:.22,
+  moveVectorX:-dx,moveVectorY:-dy,stairMoveIntent:1};
+ updatePlayerVerticalTraversal(p,b);assert.equal(p.onStairs,true);assert.equal(p.stairProgress,0);
+ p.x=g.x+dx*g.length*.5;p.y=g.y+dy*g.length*.5;updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.stairProgress,.5);assert.equal(p.floorLevel,1);assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
+ p.x=g.x;p.y=g.y;p.stairMoveIntent=1;updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,2);assert.equal(p.wz,FLOOR_HEIGHT_PX*2);assert.equal(p.onStairs,false);assert.equal(p.stairLandingFloor,2);
+});
+
+test("ramp movement keeps collision checks while ignoring lateral joystick input",()=>{
+ const scene=createEngineLabScene(),p=scene.player,stair=scene.building.stairs[0],g=stair.stairGeometry;
+ p.x=g.x+g.length*.5;p.y=g.y;p.floorLevel=0;p.insideBuilding=true;p.onStairs=true;p.stairId=stair.stairId;
+ const obstacle={x:p.x-.55,y:p.y,floorLevel:0,collisionShape:"circle",collisionRadius:.25,solid:true};
+ scene.spatialGrid.insert(obstacle);const beforeX=p.x;
+ p.updateOnStairs(-1,1,.1,-1,0,scene.island,scene.spatialGrid,[]);
+ assert.ok(p.x<beforeX);assert.ok(p.x>obstacle.x+.25+p.collisionRadius-.08);
+ const beforeY=p.y;p.updateOnStairs(0,1,.1,-1,0,scene.island,scene.spatialGrid,[]);
+ assert.ok(Math.abs(p.y-beforeY)<1e-8);
 });
 
 test("closed doors block movement and opening a door merges flood-filled rooms",()=>{
@@ -465,11 +424,10 @@ test("roof terrace does not cut away the technical-room wall from the outside",(
    "Front terrace railings must retain their full height.");
 });
 
-test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
+test("upper-floor room identity resolves on the visual stairwell opening without changing floors",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
- const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:0,wz:0};
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,1);
+ const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:1,wz:FLOOR_HEIGHT_PX,moveVectorX:0,moveVectorY:0};
+ updatePlayerVerticalTraversal(p,b);assert.equal(p.floorLevel,1);assert.equal(p.onStairs,false);
  assert.notEqual(b.activeRoomId,null);
 });
 
@@ -479,30 +437,23 @@ test("wall and door collision edges are isolated by floorLevel",()=>{
  assert.equal(canOccupyBuildingCell(b,x+4,y+2,1,x+3,y+2),false);
 });
 
-test("second staircase carries the player from floor 1 to floor 2 with continuous WZ",()=>{
- const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.floorLevel===1);
- const p={x:stair.gx+.5,y:stair.gy+.5-stair.length*.75,floorLevel:1,wz:FLOOR_HEIGHT_PX};
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,1);
- assert.equal(p.wz,FLOOR_HEIGHT_PX*1.25);
- p.y=stair.gy+.5-stair.length*.5;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,1,"Floor ownership remains on the starting floor halfway up.");
- assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
- assert.notEqual(b.activeRoomId,null);
- p.y=stair.gy+.5;
- updatePlayerVerticalTraversal(p,b);
- assert.equal(p.floorLevel,2);
- assert.equal(p.wz,FLOOR_HEIGHT_PX*2);
+test("second staircase starts at progress zero and reaches the roof only through the full ramp",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.floorLevel===1),g=stair.stairGeometry;
+ const p={x:g.x,y:g.y-g.length,floorLevel:1,wz:FLOOR_HEIGHT_PX,moveVectorX:0,moveVectorY:1,stairMoveIntent:1,collisionRadius:.22};
+ updatePlayerVerticalTraversal(p,b);assert.equal(p.onStairs,true);assert.equal(p.stairProgress,0);
+ p.y=g.y-g.length*.5;updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,1);assert.equal(p.stairProgress,.5);assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
+ p.y=g.y;p.stairMoveIntent=1;updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,2);assert.equal(p.wz,FLOOR_HEIGHT_PX*2);assert.equal(p.onStairs,false);
 });
 
 test("roof terrace keeps its full perimeter railing and a real stairwell opening",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.toFloor===2);
  assert.ok(stair,"Upper staircase must exist.");
- assert.equal(getFloorTile(b,2,stair.gx,stair.gy),null,"The stairwell collision opening must remain empty.");
- const stairwellTile=b.floors.find(tile=>tile.floorLevel===2&&tile.gx===stair.gx&&tile.gy===stair.gy);
- assert.equal(stairwellTile,undefined,"The roof must retain one real stairwell opening and no visual cap.");
- assert.equal(b.floors.filter(tile=>tile.floorLevel===2).length,63,"The roof must be a complete 8x8 surface except for the stairwell opening.");
+ const stairwellTile=getFloorTile(b,2,stair.gx,stair.gy);
+ assert.ok(stairwellTile,"The opening retains a safe floor/collision cell.");
+ assert.equal(stairwellTile.isStairwellCutout,true,"Only the cached floor paint is omitted.");
+ assert.equal(b.floors.filter(tile=>tile.floorLevel===2).length,64,"The full 8x8 roof remains physically supported.");
  const p={x:stair.gx+.5,y:stair.gy+.5,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
  updatePlayerVerticalTraversal(p,b);
  updateBuildingXRay(b,p,.5,true);
