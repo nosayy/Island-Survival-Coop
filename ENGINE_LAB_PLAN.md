@@ -59,9 +59,9 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 **Stav: cielená oprava troch nahlásených vizuálnych chýb; čaká na CI a Android vizuálny test.**
 
 Automatické výsledky:
-- M1: **270/270 testov úspešných** na commite `4d186f2` (Node.js 24).
+- M1: **272/272 testov úspešných** na commite `09b36ff` (Node.js 24); zahŕňa regresie X-ray a strechy.
 - Playwright: automatický screenshot/X-ray scenár pre aktuálne opravy ešte beží; výsledok zatiaľ nepotvrdený.
-- GitHub Pages: nasadenie predchádzajúceho opraveného buildu úspešné; nasadenie aktuálneho commitu ešte beží.
+- GitHub Pages: nasadenie commitu `09b36ff` ešte beží; fyzické Android overenie čaká na používateľa.
 
 1. **X-ray na 2. podlaží — opravené podmienky, čaká na overenie:** aktívna miestnosť sa pri každom X-ray update znovu určuje z aktuálnej pozície hráča; parameter `isInside` je autoritatívny aj pri oneskorenom stave budovy. Cutaway sa aplikuje na predné hranice aktuálneho poschodia, nie iba na prízemie.
 2. **Zákryt zvonka — cielený foreground test:** polygonová kolízia sa vyhodnocuje iba pre diely, ktoré sú v izometrickej hĺbke bližšie ku kamere než hráč. Zákryt spôsobuje priehľadnosť stien a strešných dielov; pri podlahových dlaždiciach sa rešpektuje skupinová alpha cache podľa poschodia a miestnosti.
