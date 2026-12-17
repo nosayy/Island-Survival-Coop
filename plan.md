@@ -1,5 +1,14 @@
 # Archipelago Survival — pracovný plán
 
+## Vizuál zvierat — anatomický vlk v Engine Labe (2026-12-17)
+
+- [x] Odstránené vykreslenie vlka ako jedného SVG profilu otáčaného cez `CanvasRenderingContext2D.rotate`; Engine Lab už tento bitmapový asset nenačítava.
+- [x] Pridaný `src/archipelago/render/WolfRig.js`: vrstvený Canvas2D vektorový model s oddeleným chvostom, trupom, krkom, hlavou a štyrmi samostatne pózovanými končatinami; osem smerových profilov upravuje pomer dĺžky a šírky a projekciu anatomických častí.
+- [x] `AiSystem` udržiava `animationTime`; pohybová fáza sa odvodzuje od rýchlosti agenta, takže renderer nemení svetovú pozíciu ani AI.
+- [x] Testy prepisujú staré očakávania rotovaného SVG: overujú vektorové vrstvy, osem odlišných smerových projekcií, zmenu pózy pri chôdzi a zachovanie jeleňového placeholdera.
+- [ ] CI a produkčné Pages nasadenie pre nový rig potvrdiť podľa workflow; fyzické vizuálne potvrdenie používateľom na Androide/tablete čaká.
+- [ ] Po vizuálnom schválení dopracovať realistickejšiu kĺbovú mechaniku labiek, idle/chôdza/beh a potom útok; zatiaľ nejde o hotovú animačnú sadu.
+
 Posledná kontrola: 2026-12-17  
 Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md` uchováva úplnú víziu a pravidlá dizajnu. Git história je záznam zmien, nie náhrada plánu.
 
