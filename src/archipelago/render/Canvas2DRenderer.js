@@ -316,7 +316,7 @@ export class Canvas2DRenderer {
       c.beginPath();c.moveTo(...b);c.lineTo(...d);
       c.strokeStyle="rgba(245,220,177,.9)";c.lineWidth=Math.max(1.4*n,1);c.stroke();
     }
-    const arrowX=x,arrowY=y-FLOOR_HEIGHT_PX*n-7*n;
+    const arrowX=x+totalX*n,arrowY=y+totalY*n-7*n;
     c.font="bold "+(15*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
     c.lineWidth=Math.max(2*n,1.4);c.strokeStyle="#332419";c.fillStyle="#fff0c8";
     c.strokeText(indicator==="up"?"↑":"↓",arrowX,arrowY);c.fillText(indicator==="up"?"↑":"↓",arrowX,arrowY);
