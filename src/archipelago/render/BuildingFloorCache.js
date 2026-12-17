@@ -85,8 +85,9 @@ export class BuildingFloorCache {
       const x=this.origin.x-this.marginX*camera.zoom;
       const y=this.origin.y-this.marginY*camera.zoom-entry.floorLevel*FLOOR_HEIGHT_PX*camera.zoom;
       const drawLayer=(surface,getAlpha)=>{
-        const firstAlpha=getAlpha(tiles[0]);
-        if(tiles.every(tile=>Math.abs(getAlpha(tile)-firstAlpha)<1e-4)) {
+        const visibleAlpha=tile=>tile.visibleByLOS===false?0:getAlpha(tile);
+        const firstAlpha=visibleAlpha(tiles[0]);
+        if(tiles.every(tile=>Math.abs(visibleAlpha(tile)-firstAlpha)<1e-4)) {
           if(firstAlpha>.005) {
             ctx.save();ctx.globalAlpha=firstAlpha;
             ctx.drawImage(surface,x,y,this.width*camera.zoom,this.height*camera.zoom);
@@ -99,7 +100,7 @@ export class BuildingFloorCache {
         // unrelated part of the roof or upper-floor surface.
         const halfW=this.tileWidth*camera.zoom*.5,halfH=this.tileHeight*camera.zoom*.5;
         for(const tile of tiles) {
-          const alpha=getAlpha(tile);
+          const alpha=visibleAlpha(tile);
           if(alpha<=.005) continue;
           camera.worldToScreenInto(this.tileScreen,tile.gx+.5,tile.gy+.5,this.building.terrainElevation);
           const cx=this.tileScreen.x,cy=this.tileScreen.y-entry.floorLevel*FLOOR_HEIGHT_PX*camera.zoom;
