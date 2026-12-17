@@ -315,10 +315,13 @@ export function canPlaceFloorTile(building,gx,gy,floorLevel) {
 export function updateBuildingXRay(building,player,dt,isInside=building.playerInside,{behindBuilding=false,occludedPieceIds=[]}={}) {
   if(!Number.isFinite(dt)||dt<0) throw new RangeError("dt must be finite and non-negative");
   const floorLevel=validateLevel(player.floorLevel??0);
-  // Resolve the room from the current player position on every update.
-  // The explicit isInside argument is authoritative; building.playerInside
-  // can be one simulation step behind after floor/stair transitions.
-  const activeRoomId=isInside
+  const bounds=building.bounds;
+  // A player can be inside the footprint while the room flag briefly lags
+  // during a stair transition or while standing on the stairwell cutout.
+  const insideFootprint=Boolean(bounds&&player.x>=bounds.minX&&player.x<bounds.maxX&&
+    player.y>=bounds.minY&&player.y<bounds.maxY);
+  const insideBuilding=Boolean(isInside||insideFootprint);
+  const activeRoomId=insideBuilding
     ? (resolvePlayerRoom(building,player) ?? building.activeRoomId)
     : null;
   const speed=1-Math.exp(-10*dt);
@@ -332,7 +335,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   for(const piece of building.pieces) {
     let target=1,darken=0,cutaway=false;
     if(!building.buildingVisible) target=0;
-    else if(!isInside && behindBuilding) {
+    else if(!insideBuilding && behindBuilding) {
       // Fade only geometry proven to be in front of the exterior player.
       // Floor cache surfaces are grouped by level and room, so fade only the
       // affected room surface when one of its tiles is an actual occluder.
@@ -348,7 +351,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
         behindCulledPieces++;
       }
     }
-    else if(isInside) {
+    else if(insideBuilding) {
       // Hide only floors above the player. Roof pieces on the roof's own
       // level are part of the walkable terrace silhouette and must remain.
       if(piece.floorLevel>floorLevel) target=0;
@@ -368,7 +371,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
       // Cut the complete exterior front facade on the active occupied floor,
       // not only the segment whose grid cell happens to own the active room.
-      const isExteriorFrontBoundary=floorLevel<2&&(
+      const isExteriorFrontBoundary=piece.floorLevel<2&&(
         (piece.orientation==="S"&&piece.gy===building.bounds?.maxY-1)||
         (piece.orientation==="E"&&piece.gx===building.bounds?.maxX-1));
       // The roof is an open terrace around a separate technical room. A wall
@@ -396,7 +399,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   for(const tile of building.floors) if(tile.currentAlpha>0.05) flags[tile.floorLevel]=true;
   visibleFloors=(flags[0]?1:0)+(flags[1]?1:0)+(flags[2]?1:0);
   building.visibleFloors=visibleFloors;
-  building.hiddenUpperFloors=building.buildingVisible&&(isInside||behindBuilding)?Math.max(0,2-floorLevel):0;
+  building.hiddenUpperFloors=building.buildingVisible&&(insideBuilding||behindBuilding)?Math.max(0,2-floorLevel):0;
   building.fadedWallsCount=fadedWallsCount;
   building.roofCulledCount=roofCulledCount;
   building.behindCulledPieces=behindCulledPieces;
