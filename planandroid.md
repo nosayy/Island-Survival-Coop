@@ -1465,3 +1465,12 @@ Diagnostika musí obsahovať `playerFloorLevel`, `playerWZ`, `activeRoomId`, `is
 - [ ] Porovnaj jeleňa so stromom: jeleň má byť o trochu väčší než vlk, no nižší než strom aj s parožím.
 - [ ] Skontroluj mierku pri bežnom zoome aj pri oddialení; tiene a labky musia zostať na zemi.
 - [ ] Potvrď, že chôdza, klus, cval, útek, kolízie a stopy zostali nezmenené.
+
+
+## Engine Lab — Android kontrola jelenieho cvalu a skoku (2026-12-18)
+- [ ] Pri SPAWN DEER over pokojovú animáciu, pomalú chôdzu a diagonálny klus.
+- [ ] Vyvolaj útek jeleňa; musí prejsť do rýchleho rotačného cvalu s viditeľnými fázami odrazu a letu.
+- [ ] Sleduj predné a zadné nohy: počas letu sa pritiahnu, pri dopade sa vystierajú a nesmú sa oddeľovať od tela.
+- [ ] Skontroluj zmenšovanie kontaktného tieňa počas odrazu a návrat kopýt na zem po dopade.
+- [ ] Over, že smer, mierka, AI, kolízie, hitboxy a stopy zostali nezmenené.
+- [ ] Poznámka: samostatný stav JUMP je vizuálne podporený; fyzické preskakovanie prekážok ani zmena trajektórie AI nie sú súčasťou tejto úpravy.
