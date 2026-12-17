@@ -144,5 +144,4 @@ export class AnimalTrailSystem {
     }
     return best;
   }
-  }
 }
