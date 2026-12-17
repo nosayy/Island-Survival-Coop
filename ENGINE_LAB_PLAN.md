@@ -379,3 +379,19 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Ak sa voľné miesto nenájde, spawn vráti null a UI zobrazí zrozumiteľnú chybu namiesto falošného potvrdenia.
 - [x] Regresný test vyžaduje, aby spawn z interiéru skončil mimo pôdorysu vily a mal platné renderovacie súradnice.
 - [ ] Fyzicky overiť viditeľnosť na Androide.
+
+
+## 18. Animal AI — prvý Engine Lab prototyp
+
+**Stav: implementovaný prototyp; čaká na automatické CI a fyzické overenie na Androide.**
+
+- [x] Profily `threat` (predátor/vlk) a `shy` (plaché zviera/jeleň) nad spoločným agent lifecycle.
+- [x] Zrak: zorný kužeľ a line-of-sight; steny a zatvorené dvere blokujú, okná a otvorené dvere prepúšťajú pohľad.
+- [x] Sluch reaguje na pohyb hráča a zoslabuje sa za nepriehľadnými stenami.
+- [x] Čuch používa deterministický meniaci sa vietor a smer šírenia pachu.
+- [x] Threat AI prepína patrol/investigate/chase; Shy AI pri detekcii hľadá únikovú trasu.
+- [x] Engine Lab obsahuje samostatnú kartu Zvieratá a spawn ovládače pre vlka a jeleňa.
+- [ ] Overiť automatické testy zmyslov a stavových prechodov.
+- [ ] Fyzicky overiť na Android tablete viditeľnosť a reakcie; screenshoty sa nerobia automaticky.
+- [ ] Prototyp nemení hlavnú hru ani neodblokúva M3.2–M3.4.
+

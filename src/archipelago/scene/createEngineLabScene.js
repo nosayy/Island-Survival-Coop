@@ -475,7 +475,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     return null;
   }
 
-  function spawnAiAgent({ type = "scout", x = player.x + 2, y = player.y + 2, floorLevel = player.floorLevel, state = "patrol" } = {}) {
+  function spawnAiAgent({ type = "scout", x = player.x + 2, y = player.y + 2, floorLevel = player.floorLevel, state = "patrol", animalProfile = null, species = null } = {}) {
     const spawn = findVisibleAiSpawnPosition(x, y, floorLevel);
     if (!spawn) return null;
     x = spawn.x;
@@ -489,13 +489,15 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       y,
       floorLevel,
       elevation,
-      speed: type === "guard" ? 1.8 : 2.4,
+      speed: animalProfile === "threat" ? 2.35 : animalProfile === "shy" ? 2.8 : type === "guard" ? 1.8 : 2.4,
       state,
+      animalProfile,
+      species,
       patrolPoints: [
         { x: x + 3, y: y, floorLevel },
         { x: x - 3, y: y + 2, floorLevel }
       ],
-      aggroRadius: 7,
+      aggroRadius: animalProfile ? 0 : 7,
       leashRadius: 14
     });
     // The AI agent itself is the renderable and the SpatialGrid entity.

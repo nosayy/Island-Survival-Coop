@@ -2,6 +2,7 @@ import { moveWithSliding } from "../engine/physics.js";
 import { getFacingIndexFromWorldVector } from "../entities/playerMovement.js";
 import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 import { findPath } from "./PathfindingSystem.js";
+import { getAnimalPerception } from "./AnimalPerceptionSystem.js";
 
 /**
  * Reusable AI Controller and Agent State Machine for Archipelago Engine.
@@ -12,6 +13,7 @@ export class AiSystem {
     this.eventBus = eventBus;
     this.agents = new Map();
     this.collisionScratch = [];
+    this.elapsedTime = 0;
   }
 
   createAgent({
@@ -26,7 +28,10 @@ export class AiSystem {
     state = "patrol",
     patrolPoints = [],
     aggroRadius = 0,
-    leashRadius = 14
+    leashRadius = 14,
+    animalProfile = null,
+    species = null,
+    senses = null
   }) {
     if (!id) throw new TypeError("AI agent requires an id");
     const agent = {
@@ -52,6 +57,15 @@ export class AiSystem {
       patrolIndex: 0,
       aggroRadius,
       leashRadius,
+      animalProfile,
+      species,
+      senses: animalProfile ? { visionRange: 9, visionHalfAngle: Math.PI * 0.31, hearingRange: 10, smellRange: 13, ...(senses ?? {}) } : null,
+      perception: null,
+      alertTimer: 0,
+      investigateTimer: 0,
+      lastSeenTimer: 0,
+      lastKnownTarget: null,
+      fleeTarget: null,
       path: [],
       pathIndex: 0,
       repathTimer: 0,
@@ -102,15 +116,72 @@ export class AiSystem {
     this.eventBus?.emit("ai:stateChanged", { agentId: agent.id, from: prev, to: nextState });
   }
 
+  _setFleePath(agent, player, context) {
+    const baseAngle = Math.atan2(agent.y - player.y || 0.001, agent.x - player.x || 0.001);
+    for (const offset of [0, 0.55, -0.55, 1.1, -1.1, Math.PI]) {
+      const angle = baseAngle + offset;
+      const target = { x: agent.x + Math.cos(angle) * 5.5, y: agent.y + Math.sin(angle) * 5.5, floorLevel: agent.floorLevel };
+      const tile = context.island.getTile(Math.floor(target.x), Math.floor(target.y));
+      if (!tile || tile.material === "water") continue;
+      if (this.setTargetPath(agent, target, context)) { agent.fleeTarget = target; return true; }
+    }
+    agent.fleeTarget = null;
+    return false;
+  }
+
+  _updateAnimalBehavior(agent, dt, context) {
+    const player = context.player;
+    if (!player) return;
+    const perception = getAnimalPerception(agent, player, {
+      building: context.building, worldTime: this.elapsedTime, windSeed: context.island.seed ?? 1847
+    });
+    agent.perception = perception;
+    if (agent.animalProfile === "shy") {
+      if (perception.detected) {
+        agent.alertTimer = 2.5;
+        if (agent.state !== "flee") { this._setState(agent, "flee"); agent.path = []; agent.repathTimer = 0; }
+        if (agent.repathTimer <= 0 || agent.pathIndex >= agent.path.length) {
+          this._setFleePath(agent, player, context);
+          agent.repathTimer = 0.8;
+        }
+      } else if (agent.state === "flee") {
+        agent.alertTimer = Math.max(0, agent.alertTimer - dt);
+        if (agent.alertTimer <= 0 && agent.pathIndex >= agent.path.length) {
+          this._setState(agent, "patrol"); agent.path = []; agent.fleeTarget = null;
+        }
+      }
+      return;
+    }
+    if (agent.animalProfile === "threat") {
+      if (perception.sight) {
+        agent.lastKnownTarget = { x: player.x, y: player.y, floorLevel: player.floorLevel ?? 0 };
+        agent.lastSeenTimer = 3.5;
+        if (agent.state !== "chase") { this._setState(agent, "chase"); agent.path = []; agent.repathTimer = 0; }
+      } else if (agent.state === "chase") {
+        agent.lastSeenTimer = Math.max(0, agent.lastSeenTimer - dt);
+        if (agent.lastSeenTimer <= 0) { this._setState(agent, "investigate"); agent.investigateTimer = 4; agent.path = []; agent.repathTimer = 0; }
+      } else if (perception.hearing || perception.smell) {
+        agent.lastKnownTarget = { x: player.x, y: player.y, floorLevel: player.floorLevel ?? 0 };
+        agent.investigateTimer = 4;
+        if (agent.state !== "investigate") { this._setState(agent, "investigate"); agent.path = []; agent.repathTimer = 0; }
+      } else if (agent.state === "investigate") {
+        agent.investigateTimer = Math.max(0, agent.investigateTimer - dt);
+        if (agent.investigateTimer <= 0 && agent.pathIndex >= agent.path.length) { this._setState(agent, "patrol"); agent.path = []; }
+      }
+    }
+  }
+
   update(dt, { island, building = null, spatialGrid = null, player = null } = {}) {
     if (!island || !Number.isFinite(dt) || dt <= 0) return;
-
+    this.elapsedTime += dt;
     for (const agent of this.agents.values()) {
       agent.repathTimer = Math.max(0, agent.repathTimer - dt);
       agent.waitTimer = Math.max(0, agent.waitTimer - dt);
       agent.rippleTime += dt;
 
-      if (agent.aggroRadius > 0 && player && (player.floorLevel ?? 0) === agent.floorLevel) {
+      if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player });
+
+      if (!agent.animalProfile && agent.aggroRadius > 0 && player && (player.floorLevel ?? 0) === agent.floorLevel) {
         const distPlayer = Math.hypot(player.x - agent.x, player.y - agent.y);
         const distHome = Math.hypot(agent.x - agent.homeX, agent.y - agent.homeY);
         if (distPlayer <= agent.aggroRadius && distHome <= agent.leashRadius) {
@@ -131,6 +202,11 @@ export class AiSystem {
         if (agent.repathTimer <= 0 || agent.pathIndex >= agent.path.length) {
           this.setTargetPath(agent, player, { island, building, spatialGrid, maxNodes: 650 });
           agent.repathTimer = 0.45;
+        }
+      } else if (agent.state === "investigate" && agent.lastKnownTarget) {
+        if (agent.repathTimer <= 0 || agent.pathIndex >= agent.path.length) {
+          this.setTargetPath(agent, agent.lastKnownTarget, { island, building, spatialGrid, maxNodes: 650 });
+          agent.repathTimer = 0.75;
         }
       } else if (agent.state === "return") {
         const distHome = Math.hypot(agent.x - agent.homeX, agent.y - agent.homeY);

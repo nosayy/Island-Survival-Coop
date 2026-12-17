@@ -20,7 +20,7 @@
     #console-toggle{flex:0 0 auto;min-height:34px;padding:7px 9px;background:#482d31;border-color:#a66b70;font-size:11px;white-space:nowrap}
     #stats{display:flex;flex-wrap:wrap;gap:3px 11px;padding:6px 8px;border:1px solid #34515a;border-radius:8px;background:#071a20;color:#bfe0db;font:10px/1.45 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:normal;overflow:hidden}
     #stats .stat{white-space:nowrap}
-    #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+    #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
     .tab-button{min-height:35px;padding:7px 5px;background:#142e37;border-color:#38535b;color:#bcd0d0;font-size:11px}
     .tab-button[aria-selected="true"]{background:#315b57;border-color:#82c5a5;color:#fff}
     #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:auto;overscroll-behavior:contain;min-height:0;padding:1px 2px 2px}
@@ -80,6 +80,7 @@
       <button class="tab-button" id="tab-tests" type="button" role="tab" aria-selected="true" aria-controls="actions" data-tab="tests">Testy</button>
       <button class="tab-button" id="tab-camera" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="camera">Kamera</button>
       <button class="tab-button" id="tab-debug" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="debug">Výkon / Debug</button>
+      <button class="tab-button" id="tab-animals" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="animals">Zvieratá</button>
     </nav>
     <div id="actions" role="tabpanel" aria-labelledby="tab-tests" data-active-tab="tests">
       <button id="scenario-inside" type="button" aria-pressed="true">Test: Vnútri</button>
@@ -92,6 +93,8 @@
       <button id="spawn-villa" type="button">SPAWN 3-POSCHODOVÁ BUDOVA</button>
       <button id="spawn-ai-scout" type="button">SPAWN AI: VYZVEDAČ</button>
       <button id="spawn-ai-guard" type="button">SPAWN AI: STRÁŽNIK</button>
+      <button id="spawn-animal-threat" type="button" hidden>SPAWN ZVIERA: PREDÁTOR · VLK</button>
+      <button id="spawn-animal-shy" type="button" hidden>SPAWN ZVIERA: PLACHÉ · JELEŇ</button>
       <button id="clear-ai" type="button">ZMAZAŤ VŠETKY AI</button>
       <button id="zoom-in" type="button" hidden>Zoom +</button>
       <button id="zoom-out" type="button" hidden>Zoom −</button>
@@ -133,7 +136,8 @@
     const groups={
       tests:["scenario-inside","scenario-outside","scenario-behind","teleport-floor-1","teleport-floor-2","door-toggle","building-toggle","spawn-villa","spawn-ai-scout","spawn-ai-guard","clear-ai"],
       camera:["zoom-in","zoom-out","reset","follow-toggle"],
-      debug:["scale-1","scale-15","scale-2","debug-toggle","stress-500","stress-2000","copy-report"]
+      debug:["scale-1","scale-15","scale-2","debug-toggle","stress-500","stress-2000","copy-report"],
+      animals:["spawn-animal-threat","spawn-animal-shy","clear-ai"]
     };
     function activateTab(name){
       for(const tab of tabs) tab.setAttribute("aria-selected",String(tab.dataset.tab===name));
