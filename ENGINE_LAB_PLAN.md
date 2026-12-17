@@ -61,26 +61,26 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 **Nové potvrdené príčiny a zvolená oprava:**
 - Predchádzajúca logika miešala postupnú alpha interpoláciu horných poschodí s per-tile cache kreslením. Výsledkom boli čiastočne viditeľné horné diely a rozbité plochy.
 - Predné steny používali cutaway výšku 20 % podlažia (približne 14 px) a bez tmavej hornej línie. Nový rez je nízky, nepriehľadný a má tmavú linku.
-- Vonkajší zákryt plynulo nastaví alpha 0.25 iba tým stenám a povrchom, ktoré geometricky zakrývajú hráča z pohľadu kamery; hráč sa kreslí normálne, bez siluety.
+- Vonkajší zákryt plynulo nastaví alpha 0.25 iba tým stenám a povrchom, ktoré geometricky zakrývajú hráča z pohľadu kamery; oblasť zásahu okolo hráča bola mierne zväčšená (screen rect 7.5/19/5.5 px), hráč sa kreslí normálne, bez siluety.
 - Podlahy iných miestností už nestrácajú alpha. Zostávajú nepriehľadné a dostávajú tmavý overlay; obsah a steny ostatných miestností sa len jemne utlmia.
 - Render pass aj floor cache majú samostatnú poistku: pri pobyte v budove sa úrovne nad hráčom vôbec nevykreslia.
 - **Cache podlahy:** pôvodná výška 256 px pri 8×8 pôdoryse končila pred južným hrotom izometrického diamantu (y≈320 px). Oprava používa 432×328 px; nejde o `ctx.clip()` ani chýbajúcu dlaždicu.
 - **Schodiskové otvory:** diagnostika teraz uvádza dva samostatné jedno-dlaždicové izometrické cutouty s presným podlažím a súradnicami. Pri štandardnej vile od (0,0) sú na (1,5) v 2. podlaží a (6,6) na streche.
-- **Schody:** dolný let je jeden súvislý šikmý blok so stupňami a bočnicami, ktorý stúpa od spodného pristátia priamo do otvoru. Na cieľovom podlaží sa kreslí iba zapustený otvor s hornými schodmi smerom nadol.
+- **Schody:** dolný let je jeden súvislý šikmý blok so stupňami a bočnicami, ktorý stúpa od spodného pristátia priamo do otvoru. Na cieľovom podlaží sa kreslí iba zapustený otvor s hornými schodmi smerom nadol. Po vstupe sa hráč projekčne uzamkne do šírky rampy, výška WZ sa interpoluje a zámok sa uvoľní až po pohybe na jedno z pristátí.
 
 **Automatické výsledky aktuálneho buildu:**
-- M1: **284/284 testov úspešných** na commite `4fe7698` (Node.js 24).
-- GitHub Pages: deploy pre commit `4fe7698` bol spustený; fyzické načítanie na Androide ešte čaká na používateľa.
+- M1: **286/286 testov úspešných** na commite `7891dfd` (Node.js 24); pridané testy výstupu po oboch schodiskách a uzamknutia hráča na rampe.
+- GitHub Pages: deploy pre commit `7891dfd` bol spustený; fyzické načítanie na Androide ešte čaká na používateľa.
 - Playwright screenshoty sú iba doplnková diagnostika, nie podmienka dokončenia; vizuálne správanie potvrdzuje používateľ na Androide.
 - Android: používateľ potvrdil meranie pri 2 817 entitách / 1 779 viditeľných: 41,2 FPS, update 14,4 ms, Canvas2D render 4,6 ms a pamäť 14,5 MB. Výsledok ukazuje na update slučku, nie na renderer; optimalizácia je zatiaľ odložená podľa zadania.
-- Nový X-ray a schodiskový trigger ešte čakajú na fyzické Android potvrdenie.
+- Mierne zväčšená oblasť vonkajšieho X-ray a uzamknutie schodiska sú automaticky overené; fyzické Android potvrdenie výstupu a bočného držania na rampe ešte čaká.
 
 1. **Floor slicing:** pri hráčovi na 0/1 sa všetky vyššie podlažia a strešné diely skryjú okamžite a kompletne; pri hráčovi na 2. úrovni zostane strešná terasa dostupná.
 2. **Cutaway lišta:** predné S/E steny aktívnej miestnosti sa kreslia ako nepriehľadný nízky okraj s tmavou hornou líniou.
 3. **Vonkajší zákryt:** iba preukázané predné prekážky budovy sa plynulo znížia na alpha 0.25; hráč sa kreslí normálnou textúrou/farbou.
 4. **Kontrast miestností:** aktívna miestnosť zostáva jasná; ostatné miestnosti majú nepriehľadnú podlahu s tmavým overlay a jemne utlmený obsah.
 4. **Miestnosti a dvere:** zatiaľ nezačaté.
-5. **Schody a kolízie:** jedna geometria `x/y/width/length/direction` riadi vizuálny let, floorCutout aj trigger; WZ sa interpoluje po rampe, floorLevel sa prepne iba na koncovom bode a pri otočení hráča sa smer prechodu korektne resetuje. Automatické testy a Android priechod čakajú na overenie.
+5. **Schody a kolízie:** jedna geometria `x/y/width/length/direction` riadi vizuálny let, floorCutout aj trigger; po vstupe sa hráč drží v bezpečnej šírke rampy, WZ sa interpoluje a floorLevel sa prepne až pri dosiahnutí pristátia. Automatické testy prešli; Android priechod čaká na overenie.
 6. **Android potvrdenie:** čaká sa na fyzický retest po úspešnom nasadení Pages.
 
 **Akceptačné kritériá uzavretia:** všetky automatické testy prejdú; žiadny X-ray efekt nemení kolízie ani topológiu miestnosti; všetky tri existujúce podlažia a schody fungujú; používateľ potvrdí základné správanie na Androide.
