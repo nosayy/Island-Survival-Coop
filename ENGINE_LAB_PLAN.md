@@ -56,15 +56,18 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: rozpracované — body 1 a 2 sú skontrolované v kóde, oprava hranice interiér/exteriér a rozšírené regresné testy sú commitnuté; CI po poslednej zmene ešte beží. Android potvrdenie zostáva otvorené.**
+**Stav: body 1 a 2 opravené v kóde a automaticky overené; čakáme už iba na opakovaný Android vizuálny test.**
 
-Postupujeme v tomto poradí a nič ďalšie neotvárame, kým to nie je hotové:
+Automatické výsledky:
+- M1: **267/267 testov úspešných**.
+- Playwright: mobilné screenshoty aj X-ray scenár vrátane kontroly zákrytu za budovou a prekrytia ovládania úspešné.
+- GitHub Pages: verzia s opravami vykresľovania nasadená.
 
-1. **X-ray na troch podlažiach — kontrola v kóde hotová, CI čaká:** testy teraz pokrývajú aktívnu miestnosť a cutaway na úrovniach 0, 1 aj 2. Opravené je aj nesprávne priradenie interiérovej miestnosti hráčovi, ktorý stojí tesne mimo pôdorysu vily.
-2. **Strecha a steny — kontrola v kóde hotová, CI čaká:** overujeme skrytie strechy/horných podlaží, cutaway iba na S/E hraniciach aktívnej miestnosti a zachovanie nepriehľadnosti nesúvisiacich miestností. Fyzický pohľad na vile ešte musí potvrdiť používateľ.
-3. **Miestnosti a dvere:** zatiaľ nezačaté v tejto pracovnej sérii.
-4. **Schody a kolízie:** zatiaľ nezačaté v tejto pracovnej sérii.
-5. **Android potvrdenie:** až po dokončení automatických kontrol bodov 1 a 2; používateľ potom skontroluje presné vizuálne prípady.
+1. **X-ray na troch podlažiach — automaticky overené:** pribudla detekcia skutočného prekrytia hráča projektovanými polygónmi stien/podláh/strechy s rešpektovaním painter order. Pri zákryte sa skryjú iba konkrétne diely, ktoré pretínajú priestor postavy. Test pokrýva aj hráča za severovýchodnou stenou a overuje, že predná strana vily X-ray nespúšťa.
+2. **Strecha a steny — automaticky overené:** aktívne podlažie znižuje aj predné zábradlia; renderovacia kotva používa stred dlaždice, zatiaľ čo kolízne súradnice ostávajú na hrane. Steny a zábradlia používajú spoločnú presnú geometriu hrán, čím sa opravuje rohová medzera a rozbité obrysy. Tlačidlo ovládania je oddelené od spodnej nápovedy na portréte aj v landscape.
+3. **Miestnosti a dvere:** zatiaľ nezačaté.
+4. **Schody a kolízie:** zatiaľ nezačaté.
+5. **Android potvrdenie:** čaká sa na opakované vizuálne potvrdenie používateľa pre všetkých päť opráv.
 
 **Akceptačné kritériá uzavretia:** všetky automatické testy prejdú; žiadny X-ray efekt nemení kolízie ani topológiu miestnosti; všetky tri existujúce podlažia a schody fungujú; používateľ potvrdí základné správanie na Androide.
 
@@ -73,7 +76,7 @@ Postupujeme v tomto poradí a nič ďalšie neotvárame, kým to nie je hotové:
 ## 5. Aktuálne obmedzenia — nie sú blokermi uzavretia
 
 - Canvas2D používa painter sorting a vrstvenie; nejde o všeobecný per-pixel depth renderer. Pre aktuálnu testovaciu vilu to samo osebe neblokuje dokončenie.
-- Behind-building X-ray je zatiaľ heuristika pre testovaciu scénu, nie všeobecný visibility systém.
+- Behind-building X-ray používa screen-space polygon overlap a painter order pre testovaciu vilu; nejde o všeobecný visibility systém.
 - Model budovy podporuje úrovne 0–2; pivnice a ľubovoľný počet podlaží sú odložené.
 - Dvere sa prepínajú okamžite; animácia krídla je odložená.
 - Osvetlenie je vizuálny radiálny efekt bez geometrického blokovania; pokročilé tiene sú odložené.
@@ -83,7 +86,7 @@ Postupujeme v tomto poradí a nič ďalšie neotvárame, kým to nie je hotové:
 
 ## 6. Ďalší presný krok
 
-**Aktuálne pracujeme iba na bodoch 1 a 2:** potvrdiť CI po oprave room-boundary a nových testoch pre všetky tri podlažia. Potom pripraviť Android vizuálny test podľa kontrolného zoznamu. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2.
+**Aktuálny krok:** používateľ opätovne otestuje päť opravených prípadov na mobile zo všetkých relevantných uhlov. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2.
 
 **Pravidlo proti nekonečnému vývoju:** po splnení akceptačných kritérií v LAB-003 označiť Engine Lab za uzavretý prototypový základ. Nepridávať nové LAB úlohy ani nerozširovať engine len preto, že existujú ďalšie možné technológie.
 
