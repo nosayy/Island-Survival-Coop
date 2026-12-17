@@ -233,5 +233,7 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Každý skutočný kolmý spoj stien dostane práve jedného vlastníka stĺpika; rovné pokračovanie steny nevytvára opakované stĺpiky.
 - [x] Výber stĺpikov je odvodený z hraníc modelu budovy a nemení geometriu, kolízie, podlahy, dvere ani schody.
 - [x] Regresný test kontroluje jedinečné priradenie stĺpikov na kolmých spojoch.
-- [ ] CI a Pages deploy pre túto zmenu; fyzická vizuálna kontrola vily na Androide zostáva používateľovi.
+- [x] Predchádzajúci commit `0139f4f` má úspešné M1 core checks aj Pages deploy; vizuálna kontrola na Androide zostáva používateľovi.
 - **Ďalší krok:** po vizuálnom potvrdení skontrolovať napojenie rámov dverí a okien; nepridávať ďalšie dekoratívne vrstvy, kým sa neoverí čistota existujúcich spojov.
+
+- [x] Rohové stĺpiky/spoje sú teraz viditeľné iba v exteriérovom pohľade; pri pohľade zvnútra sa ich vykreslenie vypne. Zmena je iba render-state, bez zásahu do geometrie a kolízií. Regresný test pokrýva oba režimy.
