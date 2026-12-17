@@ -88,6 +88,8 @@ export class AiSystem {
       trackLostTimer: 0,
       trackSourceId: null,
       trackMarkId: null,
+      trackProgressMarkId: null,
+      trackPathFound: null,
       lastKnownTarget: null,
       fleeTarget: null,
       path: [],
@@ -238,8 +240,11 @@ export class AiSystem {
     let animalTrack = null;
     if (agent.species === "wolf") {
       if (agent.trackScanTimer <= 0) {
+        const progress = agent.trackSourceId && agent.trackProgressMarkId != null
+          ? { sourceId: agent.trackSourceId, afterMarkId: agent.trackProgressMarkId }
+          : null;
         agent.cachedAnimalTrack = context.trailSystem?.findNextTrack(
-          agent, "deer", agent.senses?.smellRange ?? 13, playerPerception.wind
+          agent, "deer", agent.senses?.smellRange ?? 13, playerPerception.wind, progress
         ) ?? null;
         agent.trackScanTimer = 0.2;
       }
@@ -248,8 +253,27 @@ export class AiSystem {
     agent.animalTrackDebug = agent.species === "wolf" ? {
       found:Boolean(animalTrack),distance:animalTrack?.distance??null,age:animalTrack?.age??null,
       downwindDot:animalTrack?.downwindDot??null,sourceId:animalTrack?.sourceId??null,
-      markId:animalTrack?.markId??null,remainingMarks:animalTrack?.remainingMarks??0
+      markId:animalTrack?.markId??null,remainingMarks:animalTrack?.remainingMarks??0,
+      pathFound:agent.trackPathFound,pathNodes:agent.path.length,pathIndex:agent.pathIndex,
+      progressMarkId:agent.trackProgressMarkId,
+      targetDistance:agent.lastKnownTarget?Math.hypot(agent.x-agent.lastKnownTarget.x,agent.y-agent.lastKnownTarget.y):null,
+      stuckTimer:agent.stuckTimer
     } : null;
+
+    // If a wolf has reached the latest known print, wait for the next print from
+    // that same deer instead of switching to generic investigation at the same spot.
+    if (agent.animalProfile === "threat" && agent.state === "track" &&
+        animalTarget && !animalPerception.sight && !animalTrack &&
+        agent.trackSourceId === animalTarget.id) {
+      agent.trackLostTimer = Math.max(0, agent.trackLostTimer - dt);
+      if (agent.trackLostTimer <= 0) {
+        this._setState(agent, "patrol");
+        agent.path = []; agent.pathIndex = 0;
+        agent.lastKnownTarget = null;
+        agent.trackSourceId = null; agent.trackMarkId = null; agent.trackProgressMarkId = null;
+      }
+      return;
+    }
 
     // Deer prioritize a detected wolf; wolves prioritize a detected deer over the player.
     if (animalTarget) {
@@ -307,6 +331,7 @@ export class AiSystem {
           }
         } else if (animalTrack) {
           agent.targetEntity = null;
+          if (agent.trackSourceId && agent.trackSourceId !== animalTrack.sourceId) agent.trackProgressMarkId = null;
           if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId || agent.trackMarkId !== animalTrack.markId) {
             this._setState(agent, "track");
             agent.path = [];
@@ -382,6 +407,7 @@ export class AiSystem {
         }
       } else if (animalTrack) {
         agent.targetEntity = null;
+        if (agent.trackSourceId && agent.trackSourceId !== animalTrack.sourceId) agent.trackProgressMarkId = null;
         if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId || agent.trackMarkId !== animalTrack.markId) {
           this._setState(agent, "track");
           agent.path = [];
@@ -404,6 +430,8 @@ export class AiSystem {
           agent.lastKnownTarget = null;
           agent.trackSourceId = null;
           agent.trackMarkId = null;
+          agent.trackProgressMarkId = null;
+          agent.trackPathFound = null;
         }
       } else if (agent.state === "chase") {
         agent.lastSeenTimer = Math.max(0, agent.lastSeenTimer - dt);
@@ -480,16 +508,24 @@ export class AiSystem {
           this.setTargetPath(agent, chaseTarget, { island, building, spatialGrid, maxNodes: 650, approach: true });
           agent.repathTimer = 0.55;
         }
-      } else if ((agent.state === "investigate" || agent.state === "track") && agent.lastKnownTarget) {
+      } else if (agent.state === "track" && agent.lastKnownTarget) {
+        // A print can share its tile with the living deer. Route to a reachable
+        // neighboring cell and advance the scent cursor only after that waypoint.
+        if (needsPathRefresh(agent)) {
+          agent.trackPathFound = this.setTargetPath(agent, agent.lastKnownTarget, {
+            island, building, spatialGrid, maxNodes: 650, approach: true
+          });
+          agent.repathTimer = 0.85;
+        }
+      } else if (agent.state === "investigate" && agent.lastKnownTarget) {
         const targetDistance = Math.hypot(agent.x - agent.lastKnownTarget.x, agent.y - agent.lastKnownTarget.y);
-        const arrivalRadius = agent.state === "track" ? 0.32 : 1.45;
-        if (targetDistance < arrivalRadius) {
+        if (targetDistance < 1.45) {
           agent.path = [];
           agent.pathIndex = 0;
           agent.velocityX = 0;
           agent.velocityY = 0;
         } else if (needsPathRefresh(agent)) {
-          this.setTargetPath(agent, agent.lastKnownTarget, { island, building, spatialGrid, maxNodes: 650, approach: agent.state === "investigate" });
+          this.setTargetPath(agent, agent.lastKnownTarget, { island, building, spatialGrid, maxNodes: 650, approach: true });
           agent.repathTimer = 0.85;
         }
       } else if (agent.state === "return") {
@@ -527,6 +563,13 @@ export class AiSystem {
         const dist = Math.hypot(dx, dy);
         if (dist < 0.22) {
           agent.pathIndex += 1;
+          if (agent.pathIndex >= agent.path.length && agent.state === "track" && agent.trackMarkId != null) {
+            agent.trackProgressMarkId = agent.trackMarkId;
+            agent.lastKnownTarget = null;
+            agent.cachedAnimalTrack = null;
+            agent.trackScanTimer = 0;
+            agent.trackPathFound = null;
+          }
           if (agent.pathIndex >= agent.path.length && agent.state === "patrol" && agent.patrolPoints.length > 0) {
             agent.patrolIndex = (agent.patrolIndex + 1) % agent.patrolPoints.length;
             agent.waitTimer = 0.85;
