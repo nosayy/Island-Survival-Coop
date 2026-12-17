@@ -217,7 +217,7 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 
 ### Automatické overenie
 - [x] M1 core checks pre finálny commit tejto etapy `8b98fb2` prešli.
-- [ ] GitHub Pages deploy pre `8b98fb2` treba overiť ako dokončený pred ďalším grafickým blokom.
+- [x] GitHub Pages deploy pre `8b98fb2` úspešne dokončený (run `50107311317`).
 - [ ] Vizuálne potvrdenie na fyzickom Androide čaká na používateľa; automatické screenshoty sa pri bežných commitoch nespúšťajú.
 
 ### Ďalší presný krok
