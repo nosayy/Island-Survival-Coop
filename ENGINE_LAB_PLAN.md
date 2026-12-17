@@ -88,6 +88,17 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 **Mimo rozsahu tejto etapy:** animované dvere s fyzikálnym krídlom, geometrické tiene/svetlo, pivnice a ľubovoľný počet poschodí, všeobecný per-pixel occlusion systém, výmena renderera a veľké optimalizačné projekty. Tieto veci nie sú podmienkou dokončenia Engine Labu.
 
+
+### Pohyb hráča — 360° vstup / 8-smerová orientácia
+
+**Stav: implementované v kóde, čaká na automatické CI a fyzické Android overenie.**
+- Virtuálny joystick sa prevádza z obrazovkového priestoru do izometrického world vektora bez uhlového kvantovania; vektor si zachováva ľubovoľný uhol a normalizuje sa iba jeho dĺžka.
+- Radiálna deadzone 0.12 odfiltruje dotykový šum a zvyšok rozsahu sa plynulo mapuje na rýchlosť.
+- Orientácia hráča sa určuje samostatne do ôsmich sektorov; päť unikátnych snímok (hore, hore-vpravo, vpravo, dole-vpravo, dole) pokrýva zvyšné tri smery horizontálnym zrkadlením.
+- Uvoľnenie joysticku posiela nulový vstup aj do update hráča, aby sa okamžite vymazal starý velocity/moving stav; posledný facing zostáva zachovaný.
+- Renderer zatiaľ používa jednoduchý smerový visor ako vizuálny indikátor. Plnohodnotné 5-smerové sprite snímky sú samostatná grafická úloha a nie sú súčasťou tejto opravy.
+- Automatické regresie pokrývajú 8 smerov, plynulý medzismer, rovnakú rýchlosť, zrkadlenie a zastavenie po pustení joysticku.
+
 ## 5. Aktuálne obmedzenia — nie sú blokermi uzavretia
 
 - Canvas2D používa painter sorting a vrstvenie; nejde o všeobecný per-pixel depth renderer. Pre aktuálnu testovaciu vilu to samo osebe neblokuje dokončenie.
@@ -101,7 +112,7 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ## 6. Ďalší presný krok
 
-**Aktuálny krok:** overiť CI po oprave cache a schodísk; potom používateľ fyzicky skontroluje všetky tri podlažia na Androide. Miestnosti/dvere a ďalšie systémy nezačínať bez jeho potvrdenia.
+**Aktuálny krok:** po automatickom overení 360° pohybu používateľ fyzicky skontroluje ovládanie a orientáciu hráča na Androide. Miestnosti/dvere a ďalšie systémy nezačínať bez jeho potvrdenia.
 
 **Pravidlo proti nekonečnému vývoju:** po splnení akceptačných kritérií v LAB-003 označiť Engine Lab za uzavretý prototypový základ. Nepridávať nové LAB úlohy ani nerozširovať engine len preto, že existujú ďalšie možné technológie.
 

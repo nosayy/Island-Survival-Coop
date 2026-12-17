@@ -370,9 +370,15 @@ export class Canvas2DRenderer {
     c.beginPath();c.moveTo(lx,lt);c.lineTo(rx,rt);c.strokeStyle="#c29a65";c.stroke();this.lastDrawCount++
   }
 
-  drawPlayer(x, y, terrain = "grass", rippleTime = 0) {
+  drawPlayer(x, y, terrain = "grass", rippleTime = 0, facingIndex = 4) {
     const ctx = this.context;
     const size = this.zoom;
+    const facingVectors = [
+      [0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],
+      [Math.SQRT1_2,Math.SQRT1_2],[0,1],
+      [-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]
+    ];
+    const [faceX,faceY] = facingVectors[((facingIndex%8)+8)%8];
     ctx.fillStyle = "rgba(0,0,0,.25)";
     ctx.beginPath();
     ctx.ellipse(x, y + 2 * size, 6 * size, 3 * size, 0, 0, Math.PI * 2);
@@ -381,6 +387,13 @@ export class Canvas2DRenderer {
     ctx.fillStyle = "#d8e1e4";
     ctx.beginPath();
     ctx.arc(x, y - 11 * size, 5 * size, 0, Math.PI * 2);
+    ctx.fill();
+    // Directional visor gives the current eight-way facing a visible cue;
+    // the same facing index maps to five unique sprite frames plus mirroring.
+    ctx.fillStyle = "#426b78";
+    ctx.beginPath();
+    ctx.ellipse(x + faceX * 3 * size, y - 11 * size + faceY * 3 * size,
+      2.1 * size, 1.45 * size, Math.atan2(faceY, faceX), 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#d17a43";
     ctx.fillRect(x - 4 * size, y - 7 * size, 8 * size, 11 * size);

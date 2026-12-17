@@ -29,3 +29,61 @@ test("circle collision allows sliding along a wall",()=>{
  const p={x:15,y:15,velocityX:0,velocityY:0,collisionRadius:.2},wall={x:16,y:15,collisionShape:"box",collisionWidth:.5,collisionHeight:3,solid:true};
  grid.insert(wall);moveWithSliding(p,.8,.5,island,grid,out);assert.ok(p.x<15.8);assert.ok(p.y>15)
 });
+
+import { Player } from "../src/archipelago/entities/player.js";
+import {
+  screenToWorldMovement, getFacingIndexFromWorldVector, getFacingSprite
+} from "../src/archipelago/entities/playerMovement.js";
+
+const flatIsland = { getTile: () => ({ material: "grass", elevation: 0 }) };
+function emptyGrid() { return { queryNeighborhood(_x,_y,out) { out.length=0; return out; } }; }
+
+test("joystick converts all eight screen directions to normalized world movement",()=>{
+ const directions=[[0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]];
+ for(const [sx,sy] of directions){
+  const v=screenToWorldMovement(sx,sy);
+  assert.ok(Math.abs(Math.hypot(v.x,v.y)-1)<1e-10);
+  assert.ok(Math.abs(getFacingIndexFromWorldVector(v.x,v.y)-directions.indexOf(directions.find(d=>d[0]===sx&&d[1]===sy)))===0);
+ }
+});
+
+test("joystick keeps continuous angles instead of snapping movement to eight directions",()=>{
+ const v=screenToWorldMovement(.37,-.61);
+ const expectedX=.37+2*(-.61),expectedY=2*(-.61)-.37;
+ const expectedLength=Math.hypot(expectedX,expectedY);
+ assert.ok(Math.abs(v.x-expectedX/expectedLength*Math.hypot(.37,-.61))<1e-10);
+ assert.ok(Math.abs(v.y-expectedY/expectedLength*Math.hypot(.37,-.61))<1e-10);
+});
+
+test("all eight facing directions select five frames and mirror the remaining three",()=>{
+ const expected=[0,1,2,3,4,3,2,1];
+ for(let i=0;i<8;i++){
+  const frame=getFacingSprite(i);
+  assert.equal(frame.frame,expected[i]);
+  assert.equal(frame.flipX,i>=5);
+ }
+});
+
+test("player moves at the same world speed in all eight directions",()=>{
+ const directions=[[0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]];
+ const distances=[];
+ for(const [sx,sy] of directions){
+  const input=screenToWorldMovement(sx,sy),player=new Player(16,16);
+  player.update(input.x,input.y,1,flatIsland,emptyGrid(),[]);
+  distances.push(Math.hypot(player.x-16,player.y-16));
+  assert.ok(Math.abs(player.velocityX**2+player.velocityY**2- player.speed**2)<1e-8);
+ }
+ for(const distance of distances)assert.ok(Math.abs(distance-distances[0])<1e-8);
+});
+
+test("player preserves facing on release and clears movement velocity",()=>{
+ const player=new Player(16,16),grid=emptyGrid();
+ const input=screenToWorldMovement(1,0);
+ player.update(input.x,input.y,1,flatIsland,grid,[]);
+ assert.equal(player.facingDirection,"right");
+ player.update(0,0,1,flatIsland,grid,[]);
+ assert.equal(player.moving,false);
+ assert.equal(player.velocityX,0);
+ assert.equal(player.velocityY,0);
+ assert.equal(player.facingDirection,"right");
+});
