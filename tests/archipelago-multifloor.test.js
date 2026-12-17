@@ -56,6 +56,19 @@ test("stair geometry is shared by the ramp, floor cutout and landing trigger",()
  assert.equal(stair.floorCutout.floorLevel,stair.toFloor);
 });
 
+test("stair trigger rejects the cutout edge until the player enters the ramp footprint",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
+ const outside={x:g.x-.2,y:g.y,floorLevel:stair.toFloor,wz:FLOOR_HEIGHT_PX};
+ assert.equal(getStairProgress(stair,outside.x,outside.y),null);
+ assert.equal(updatePlayerVerticalTraversal(outside,b),null);
+ assert.equal(outside.onStairs,false);
+ assert.equal(getFloorTile(b,stair.floorCutout.floorLevel,stair.floorCutout.gx,stair.floorCutout.gy),null);
+ const inside={x:g.x+.25,y:g.y,floorLevel:stair.toFloor,wz:FLOOR_HEIGHT_PX};
+ assert.notEqual(getStairProgress(stair,inside.x,inside.y),null);
+ assert.ok(updatePlayerVerticalTraversal(inside,b));
+ assert.equal(inside.onStairs,true);
+});
+
 test("stairs keep the player's floor ownership until the far endpoint",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
  const p={x:stair.gx+.5+stair.length*.75,y:stair.gy+.5,floorLevel:0,wz:0};
