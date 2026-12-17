@@ -1,3 +1,10 @@
+## Integrácia používateľovho WolfRig do herného renderera (2026-12-17)
+- [x] `src/archipelago/render/WolfRig.js` nahradený používateľom dodaným objektom `WolfRig` vrátane jeho anatómie, troch farebných paliet, chôdze/behu, idle dýchania, uší, chvosta a útočného postoja.
+- [x] `Canvas2DRenderer.drawWolf` odovzdáva screen-space uhol odvodený z AI smeru/rýchlosti, animationTime, zoom, stav AI a farebnú paletu; renderer zachováva existujúci svetový anchor.
+- [x] Ostatné druhy, AI, pathfinding, kolízie a stopy nemeníme.
+- [x] Regresné testy kontrolujú reálne volanie dodaného objektu, osem smerových indexov, gait, chase postoj a nezmeneného jeleňa.
+- [ ] CI a Pages deploy pre tento commit; následne používateľské vizuálne potvrdenie na Androide. Toto je integrácia používateľovho modelu, nie potvrdenie jeho finálneho vizuálu v hernej scéne.
+
 ## Vizuál zvierat — Masterpiece Wolf (2026-12-17)
 - [x] Nahradený predchádzajúci jednoduchý procedurálny vzhľad novým vrstveným anatomickým modelom: pretiahnutý hrudník, zúžený pás, svalnaté stehná, oddelené horné/dolné segmenty končatín, kĺby, labky s prstami, objemný nízko nesený chvost a samostatné masy lebky/papuľy.
 - [x] Osem smerov má vlastné proporčné korekcie a foreshortening; hlava, trup a končatiny sa projekčne prispôsobujú smeru bez rotovania jednej plochej siluety.
