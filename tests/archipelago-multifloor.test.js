@@ -67,7 +67,9 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  assert.ok(b.roofs.every(piece=>piece.targetAlpha===0));
  assert.ok(b.pieces.some(piece=>piece.type==="floor"&&piece.floorLevel===1&&piece.targetAlpha===0));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="S"&&piece.targetAlpha===.22));
+ assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="E"&&piece.targetAlpha===.22));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="N"&&piece.targetAlpha===1));
+ assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="W"&&piece.targetAlpha===1));
  assert.ok(b.pieces.every(piece=>piece.currentAlpha>0&&piece.currentAlpha<=1));
 });
 
