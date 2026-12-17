@@ -314,7 +314,11 @@ export function updatePlayerVerticalTraversal(player,building,dt=0) {
 
       if(player.stairLandingId===candidate.stairId) {
         const landingProgress=player.stairLandingProgress??(player.floorLevel===candidate.toFloor?1:0);
-        const movingIntoRamp=landingProgress>=0.5?rawProgress<landingProgress-1e-5:rawProgress>landingProgress+1e-5;
+        const ascentX=-dx,ascentY=-dy;
+        const movementDot=(player.moveVectorX??0)*ascentX+(player.moveVectorY??0)*ascentY;
+        // Use input intent, not displacement: a closed/nearby collider may
+        // stop the normal floor sweep exactly on the threshold tile.
+        const movingIntoRamp=landingProgress>=0.5?movementDot< -0.05:movementDot>0.05;
         if(movingIntoRamp) {
           if((player.stairTransitionCooldown??0)>0){constrainPlayerToLanding(player,candidate,landingProgress);continue;}
           clearStairLanding(player);

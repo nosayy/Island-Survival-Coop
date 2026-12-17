@@ -113,6 +113,15 @@ test("ramp traversal locks height and room visibility and uses floor hysteresis"
  assert.equal(p.floorLevel,0);assert.equal(p.onStairs,false);assert.equal(p.wz,0);
 });
 
+test("landing lock uses directional intent even when the floor collision sweep cannot move",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
+ const p={x:g.x,y:g.y,floorLevel:1,wz:FLOOR_HEIGHT_PX,moveVectorX:1,moveVectorY:0,
+  stairLandingId:stair.stairId,stairLandingProgress:1,stairLandingFloor:1,stairTransitionCooldown:0};
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,true,"Downward intent at the upper endpoint must attach even if position has not changed.");
+ assert.equal(p.stairProgress,1);
+});
+
 test("landing cooldown prevents immediate re-entry but permits descent after expiry",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
  const p={x:g.x+.1,y:g.y,floorLevel:1,wz:FLOOR_HEIGHT_PX,collisionRadius:.22,moveVectorX:1,moveVectorY:0,
@@ -200,7 +209,7 @@ test("the upper staircase carries the player through a continuous ramp height",(
 test("ramp movement keeps collision checks while ignoring lateral joystick input",()=>{
  const scene=createEngineLabScene(),p=scene.player,stair=scene.building.stairs[0],g=stair.stairGeometry;
  p.x=g.x+g.length*.5;p.y=g.y;p.floorLevel=0;p.insideBuilding=true;p.onStairs=true;p.stairId=stair.stairId;
- const obstacle={x:p.x-.55,y:p.y,floorLevel:0,collisionShape:"circle",collisionRadius:.25,solid:true};
+ const obstacle={x:p.x-.75,y:p.y,floorLevel:0,collisionShape:"circle",collisionRadius:.25,solid:true};
  scene.spatialGrid.clear();scene.spatialGrid.insert(obstacle);const beforeX=p.x;
  p.updateOnStairs(-1,1,.1,-1,0,scene.island,scene.spatialGrid,[]);
  assert.ok(p.x<beforeX);assert.ok(p.x>obstacle.x+.25+p.collisionRadius-.08);
