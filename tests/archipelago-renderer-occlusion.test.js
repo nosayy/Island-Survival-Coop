@@ -16,7 +16,9 @@ test("building floor cache renders the complete floor surface",()=>{
   const context={save(){},restore(){},drawImage(){drawCalls++;},beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){}};
   const camera={zoom:1,worldToScreenInto(out,x,y){out.x=x*48;out.y=y*24;return out;}};
   cache.draw(context,camera,0);
-  assert.equal(drawCalls,1,"The complete cached floor surface must render without player-visibility filtering.");
+  const cachedTiles=[...cache.entries.values()].flatMap(entry=>entry.tiles);
+  assert.equal(cachedTiles.length,tiles.length,"Every floor tile must remain in the cache.");
+  assert.ok(drawCalls>0,"The complete cached floor surface must be drawn.");
 });
 
 test("corner posts are visible outside but hidden from interior views",()=>{

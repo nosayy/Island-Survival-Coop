@@ -334,7 +334,7 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Android vizuálne potvrdenie používateľom.
 
 
-## 13. Úplné odstránenie hráčskeho LOS z Engine Labu (2026-12-17)
+## 14. Úplné odstránenie hráčskeho LOS z Engine Labu (2026-12-17)
 
 - [x] Z `MultiFloorBuilding.js` odstránené DDA raycasty, radiálny/smerový LOS a stavové príznaky viditeľnosti.
 - [x] Hrany budovy poskytujú iba `blocksMovement`; flood-fill miestností naďalej oddeľuje bunky podľa fyzických stien a zatvorených dverí.
