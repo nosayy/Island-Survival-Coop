@@ -342,68 +342,90 @@ export class Canvas2DRenderer {
     const directions=[[0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]];
     const facing=directions[((agent.facingIndex??4)%8+8)%8];
     const angle=Math.atan2(facing[1],facing[0]);
+    const path=(commands,fill,stroke="#292b28",lineWidth=1)=>{
+      c.beginPath();
+      for(const command of commands){
+        const [op,...v]=command;
+        if(op==="M")c.moveTo(v[0]*n,v[1]*n);
+        else if(op==="L")c.lineTo(v[0]*n,v[1]*n);
+        else if(op==="Q")c.quadraticCurveTo(v[0]*n,v[1]*n,v[2]*n,v[3]*n);
+        else if(op==="C")c.bezierCurveTo(...v.map(value=>value*n));
+        else if(op==="Z")c.closePath();
+      }
+      if(fill){c.fillStyle=fill;c.fill();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=lineWidth*n;c.lineJoin="round";c.lineCap="round";c.stroke();}
+    };
     c.save();
-    c.fillStyle="rgba(8,12,12,.3)";
-    c.beginPath();c.ellipse(x+2*n,y+2*n,18*n,6*n,-.08,0,Math.PI*2);c.fill();
+    c.fillStyle="rgba(7,10,10,.34)";
+    c.beginPath();c.ellipse(x+1.5*n,y+2*n,26*n,7*n,-.04,0,Math.PI*2);c.fill();
     c.translate(x,y);
     c.rotate(angle);
 
-    // Far legs sit behind the torso; the paws meet the same ground anchor.
-    c.strokeStyle="#353936";c.lineWidth=3.6*n;c.lineCap="round";c.lineJoin="round";
-    for(const legX of [-9,8]){
-      c.beginPath();c.moveTo(legX*n,-9*n);c.quadraticCurveTo((legX-1)*n,-5*n,(legX-1.5)*n,-1*n);c.stroke();
-      c.beginPath();c.ellipse((legX-1.5)*n,-.5*n,2.4*n,1.35*n,0,0,Math.PI*2);c.fillStyle="#343936";c.fill();
-    }
-    for(const legX of [-8,8]){
-      c.beginPath();c.moveTo(legX*n,-8*n);c.quadraticCurveTo((legX+1)*n,-4*n,(legX+.7)*n,-.2*n);c.stroke();
-      c.beginPath();c.ellipse((legX+.7)*n,.1*n,2.5*n,1.45*n,0,0,Math.PI*2);c.fillStyle="#424541";c.fill();
-    }
+    // Far-side limbs: long, jointed legs are visible behind the body.
+    path([["M",-18,-19],["Q",-24,-15,-22,-10],["L",-19,-7],["L",-20,-2],["Q",-20,0,-17,0],
+      ["M",7,-20],["Q",4,-14,8,-10],["L",10,-5],["L",11,-1],["Q",12,1,15,0]],null,"#343a38",3.1);
+    path([["M",-18,-19],["Q",-24,-15,-22,-10],["L",-19,-7],["L",-20,-2],["Q",-20,0,-17,0],
+      ["M",7,-20],["Q",4,-14,8,-10],["L",10,-5],["L",11,-1],["Q",12,1,15,0]],null,"#59605a",1.15);
 
-    // Thick brush tail, held low and slightly curved.
-    c.fillStyle="#454944";c.strokeStyle="#292e2c";c.lineWidth=.85*n;
-    c.beginPath();c.moveTo(-12*n,-10*n);
-    c.bezierCurveTo(-17*n,-13*n,-20*n,-17*n,-24*n,-13*n);
-    c.bezierCurveTo(-23*n,-8*n,-20*n,-5*n,-15*n,-6*n);
-    c.quadraticCurveTo(-12*n,-6*n,-10*n,-7*n);c.closePath();c.fill();c.stroke();
-    c.strokeStyle="rgba(190,185,166,.48)";c.lineWidth=.9*n;
-    c.beginPath();c.moveTo(-20*n,-12*n);c.quadraticCurveTo(-17*n,-9*n,-14*n,-8*n);c.stroke();
+    // Low, straight brush tail with a dark tip; it reaches down near the hocks.
+    path([["M",-25,-22],["C",-32,-22,-39,-18,-43,-11],["Q",-44,-7,-40,-6],
+      ["C",-34,-10,-29,-12,-23,-13],["Q",-20,-16,-20,-19],["Z"]],"#555a53","#303530",.9);
+    path([["M",-41,-10],["Q",-43,-8,-40,-6],["Q",-37,-8,-35,-11],["Q",-39,-10,-41,-10],["Z"]],"#282e2b",null);
+    path([["M",-38,-14],["Q",-32,-17,-27,-18]],null,"rgba(205,199,177,.55)",.9);
 
-    // Muscular torso with separate shoulder and haunch masses.
-    c.fillStyle="#4c514d";c.strokeStyle="#292e2c";c.lineWidth=1*n;
-    c.beginPath();c.ellipse(-1*n,-9*n,14.2*n,7.2*n,-.04,0,Math.PI*2);c.fill();c.stroke();
-    c.fillStyle="#5c6059";
-    c.beginPath();c.ellipse(-8*n,-9*n,7*n,7*n,-.12,0,Math.PI*2);c.fill();
-    c.fillStyle="#555b55";
-    c.beginPath();c.ellipse(7*n,-9.5*n,7.2*n,6.3*n,.08,0,Math.PI*2);c.fill();
-    c.fillStyle="rgba(184,181,160,.45)";
-    c.beginPath();c.ellipse(-1*n,-14*n,9*n,1.8*n,-.02,0,Math.PI*2);c.fill();
+    // Main body: long back, deep ribcage, narrower chest and a distinct hindquarter.
+    path([["M",-30,-22],["Q",-25,-28,-14,-27],["Q",-5,-27,4,-25],
+      ["Q",12,-24,17,-20],["L",13,-12],["Q",5,-9,-5,-10],
+      ["Q",-17,-9,-26,-14],["Q",-33,-17,-30,-22],["Z"]],"#62665e","#303530",1.1);
+    path([["M",-27,-23],["Q",-17,-29,-7,-27],["Q",3,-27,10,-23],
+      ["Q",1,-21,-8,-21],["Q",-19,-20,-27,-23],["Z"]],"#343b37",null);
+    path([["M",-24,-14],["Q",-14,-11,-4,-12],["Q",5,-11,12,-16],
+      ["Q",8,-10,-2,-9],["Q",-16,-9,-24,-14],["Z"]],"#b0a58e",null);
 
-    // Neck rises into a broad wolf head; muzzle narrows to a dark nose.
-    c.fillStyle="#555b55";c.strokeStyle="#292e2c";c.lineWidth=.9*n;
-    c.beginPath();c.moveTo(6*n,-14*n);c.quadraticCurveTo(10*n,-17*n,15*n,-15*n);
-    c.lineTo(19*n,-10*n);c.lineTo(14*n,-5.5*n);c.lineTo(8*n,-7*n);c.closePath();c.fill();c.stroke();
-    c.fillStyle="#646960";
-    c.beginPath();c.ellipse(16*n,-13*n,5.5*n,4.7*n,-.18,0,Math.PI*2);c.fill();c.stroke();
-    c.fillStyle="#77796d";
-    c.beginPath();c.moveTo(17*n,-12*n);c.quadraticCurveTo(22*n,-12*n,25*n,-9*n);
-    c.quadraticCurveTo(22*n,-6*n,17*n,-8*n);c.closePath();c.fill();c.stroke();
+    // Shoulder cape and thick neck mane form the characteristic wolf outline.
+    path([["M",3,-25],["Q",9,-30,16,-28],["Q",21,-25,22,-19],
+      ["L",16,-12],["Q",10,-10,5,-15],["Q",1,-19,3,-25],["Z"]],"#77786d","#3b403b",.85);
+    path([["M",6,-25],["Q",12,-28,17,-25],["Q",14,-22,11,-18],
+      ["Q",8,-17,5,-20],["Z"]],"#a39b85",null);
+    path([["M",8,-15],["L",5,-11],["L",8,-13],["L",10,-9],["L",12,-13],["L",15,-10],
+      ["L",16,-15]],"#5a6058",null);
 
-    // Upright ears and the eyes are deliberately readable at gameplay zoom.
-    c.fillStyle="#424843";c.strokeStyle="#292e2c";c.lineWidth=.75*n;
-    c.beginPath();c.moveTo(11*n,-16*n);c.lineTo(10*n,-22*n);c.lineTo(15*n,-18*n);c.closePath();c.fill();c.stroke();
-    c.beginPath();c.moveTo(16*n,-16*n);c.lineTo(19*n,-21*n);c.lineTo(20*n,-14*n);c.closePath();c.fill();c.stroke();
-    c.fillStyle="#b18b52";
-    c.beginPath();c.arc(18*n,-13*n,1.05*n,0,Math.PI*2);c.fill();
-    c.fillStyle="#171b19";
-    c.beginPath();c.arc(25*n,-9*n,1.35*n,0,Math.PI*2);c.fill();
+    // Near-side hind leg: large thigh, angled hock, narrow lower leg and compact paw.
+    path([["M",-20,-19],["Q",-28,-20,-30,-14],["Q",-31,-10,-25,-7],
+      ["L",-21,-9],["L",-23,-3],["Q",-24,0,-20,0],["L",-16,-1],
+      ["Q",-17,-4,-17,-7],["Q",-13,-13,-15,-18],["Z"]],"#77796e","#343a36",.9);
+    path([["M",-27,-13],["Q",-24,-16,-20,-15]],null,"rgba(207,198,174,.65)",.9);
 
-    // Short fur strokes add volume without noisy per-frame texture work.
-    c.strokeStyle="rgba(211,207,187,.36)";c.lineWidth=.7*n;
-    for(const [sx,sy] of [[-9,-12],[-5,-14],[-1,-14],[3,-13],[5,-10],[-5,-7],[1,-6]]){
-      c.beginPath();c.moveTo(sx*n,sy*n);c.lineTo((sx+2.2)*n,(sy+.8)*n);c.stroke();
-    }
-    c.strokeStyle="rgba(25,29,27,.42)";c.lineWidth=.8*n;
-    c.beginPath();c.moveTo(8*n,-6*n);c.quadraticCurveTo(11*n,-4*n,14*n,-6*n);c.stroke();
+    // Near-side foreleg: shoulder, elbow, wrist and paw are separate readable masses.
+    path([["M",7,-21],["Q",13,-20,13,-15],["L",11,-10],["L",13,-4],
+      ["Q",14,-1,18,0],["Q",15,2,10,1],["Q",7,0,8,-4],
+      ["L",7,-10],["Q",3,-15,4,-19],["Z"]],"#858477","#343a36",.9);
+    path([["M",8,-15],["Q",10,-10,9,-7]],null,"rgba(222,213,190,.55)",.8);
+
+    // Head is carried forward at back height; long tapered muzzle, small rounded ears.
+    path([["M",12,-26],["Q",17,-31,23,-29],["Q",27,-28,28,-24],
+      ["L",24,-20],["Q",18,-18,14,-20],["Z"]],"#77796e","#343a36",.9);
+    path([["M",21,-25],["Q",27,-26,34,-22],["Q",36,-20,32,-19],
+      ["Q",26,-19,22,-21],["Z"]],"#aaa18c","#454941",.75);
+    path([["M",31,-22],["Q",35,-22,36,-20],["Q",35,-18,32,-19],["Z"]],"#202522",null);
+    path([["M",14,-28],["Q",12,-32,15,-35],["Q",19,-34,19,-29],["Z"]],"#555b54","#303530",.75);
+    path([["M",20,-29],["Q",20,-33,24,-34],["Q",27,-31,25,-27],["Z"]],"#4b514c","#303530",.75);
+    path([["M",15,-32],["L",16,-29],["Z"]],"#b18c79",null);
+    path([["M",22,-31],["L",23,-28],["Z"]],"#b18c79",null);
+
+    // Eye socket, small amber eye, brow and restrained muzzle markings.
+    path([["M",23,-26],["Q",26,-27,28,-25]],null,"#34312b",1.8);
+    c.fillStyle="#c08a42";c.beginPath();c.ellipse(25.3*n,-25*n,1.05*n,.72*n,-.2,0,Math.PI*2);c.fill();
+    c.fillStyle="#171a18";c.beginPath();c.arc(25.6*n,-25*n,.42*n,0,Math.PI*2);c.fill();
+    path([["M",25,-20],["Q",29,-18,33,-19]],null,"#4a4036",.65);
+    path([["M",23,-21],["Q",27,-20,30,-21]],null,"rgba(238,226,204,.85)",1.15);
+
+    // Layered coat accents follow the direction of fur rather than random scribbles.
+    path([["M",-24,-25],["Q",-15,-29,-6,-27]],null,"rgba(218,211,190,.52)",.9);
+    path([["M",-17,-17],["Q",-10,-19,-3,-17]],null,"rgba(221,213,191,.5)",.8);
+    path([["M",-8,-13],["Q",-2,-15,4,-13]],null,"rgba(225,216,193,.46)",.8);
+    path([["M",5,-24],["Q",10,-26,14,-24]],null,"rgba(228,218,194,.58)",.8);
+    path([["M",-28,-18],["Q",-24,-15,-20,-15]],null,"rgba(35,40,36,.48)",.8);
     c.restore();
     this.lastDrawCount++;
   }
