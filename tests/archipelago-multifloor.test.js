@@ -4,10 +4,42 @@ import { FLOOR_HEIGHT_PX } from "../src/archipelago/math/isometric.js";
 import { screenToWorldMovement } from "../src/archipelago/entities/playerMovement.js";
 import { createEngineLabScene } from "../src/archipelago/scene/createEngineLabScene.js";
 import {
-  createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,
+  createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,getBuildingEdgeProperties,
   updatePlayerVerticalTraversal,toggleBuildingDoor,canOccupyBuildingCell,
   isSafeFloorEdge,updateBuildingXRay,canPlaceFloorTile
 } from "../src/archipelago/world/building/MultiFloorBuilding.js";
+
+
+test("building boundaries separate movement blocking from vision blocking",()=>{
+ const b=createThreeStoreyVilla();
+ const window=b.windows[0];
+ const windowEdge=getBuildingEdgeProperties(b,window.gx,window.gy,window.floorLevel,window.orientation);
+ assert.equal(windowEdge.type,"window");
+ assert.equal(windowEdge.blocksMovement,true,"A window must remain physically solid.");
+ assert.equal(windowEdge.blocksVision,false,"A clear window must transmit vision.");
+ const delta={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
+ const [wx,wy]=delta[window.orientation];
+ assert.equal(canOccupyBuildingCell(b,window.gx+wx,window.gy+wy,window.floorLevel,window.gx,window.gy),false,
+  "The player must not pass through a window.");
+ const wall=b.walls[0],wallEdge=getBuildingEdgeProperties(b,wall.gx,wall.gy,wall.floorLevel,wall.orientation);
+ assert.equal(wallEdge.blocksMovement,true);
+ assert.equal(wallEdge.blocksVision,true);
+ const door=b.doors.find(item=>item.label==="living-to-store");
+ const doorEdge=()=>getBuildingEdgeProperties(b,door.gx,door.gy,door.floorLevel,door.orientation);
+ assert.equal(doorEdge().blocksMovement,true);
+ assert.equal(doorEdge().blocksVision,true);
+ const [dx,dy]=delta[door.orientation];
+ assert.notEqual(getRoomId(b,door.floorLevel,door.gx,door.gy),
+  getRoomId(b,door.floorLevel,door.gx+dx,door.gy+dy),"A closed door must separate the adjacent rooms.");
+ assert.equal(toggleBuildingDoor(b,door.id,true),true);
+ assert.equal(doorEdge().blocksMovement,false);
+ assert.equal(doorEdge().blocksVision,false);
+ assert.equal(getRoomId(b,door.floorLevel,door.gx,door.gy),
+  getRoomId(b,door.floorLevel,door.gx+dx,door.gy+dy),"Opening the internal door must reconnect the rooms.");
+ assert.equal(toggleBuildingDoor(b,door.id,false),true);
+ assert.equal(doorEdge().blocksMovement,true);
+ assert.equal(doorEdge().blocksVision,true);
+});
 
 test("villa contains three exact grid floors, directional pieces and stairwell cutouts",()=>{
  const b=createThreeStoreyVilla({x:4,y:6});
