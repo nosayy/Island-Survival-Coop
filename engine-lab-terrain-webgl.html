@@ -72,6 +72,13 @@ try{
  const playerPixel=new Uint8Array(4),playerSampleX=Math.round(playerPoint.x),playerSampleY=Math.round(playerPoint.y-8);
  gl.readPixels(playerSampleX,height-1-playerSampleY,1,1,gl.RGBA,gl.UNSIGNED_BYTE,playerPixel);
  const dynamicVisible=playerPixel[0]>220&&playerPixel[1]<100&&playerPixel[2]<100;
+ const behindDepth=Math.min(1,playerDepth+.08),behindVertices=playerVertices.slice();
+ for(let i=0;i<behindVertices.length;i+=7)behindVertices[i+2]=behindDepth;
+ glRenderer.render({chunks:chunkDraws,dynamicVertices:behindVertices,clearColor:[24/255,60/255,73/255,1]});
+ gl.finish();
+ const behindPixel=new Uint8Array(4);
+ gl.readPixels(playerSampleX,height-1-playerSampleY,1,1,gl.RGBA,gl.UNSIGNED_BYTE,behindPixel);
+ const behindOccluded=!(behindPixel[0]>220&&behindPixel[1]<100&&behindPixel[2]<100);
  const materialColors={water:"#164b64",shallow:"#37aeb0",wetSand:"#9e946f",sand:"#d0b77f",grass:"#5b8955",forest:"#356b45",rock:"#777d7a"};
  for(const chunk of visible){
    const tiles=scene.renderChunks.get(chunk.x+","+chunk.y)??[];
@@ -89,11 +96,11 @@ try{
      seenMaterials.add(material);
    }
  }
- const allMatch=samples.length>=3&&samples.every(sample=>sample.match)&&dynamicVisible;
- const payload={supported:true,chunkSize,visibleChunks:visible.length,renderedChunks:chunkDraws.length,drawCalls:stats.drawCalls,dynamicDrawCalls:stats.dynamicDrawCalls,playerPixel:[...playerPixel],dynamicVisible,cacheBytes:glRenderer.cacheUsageBytes,samples,allMatch};
+ const allMatch=samples.length>=3&&samples.every(sample=>sample.match)&&dynamicVisible&&behindOccluded;
+ const payload={supported:true,chunkSize,visibleChunks:visible.length,renderedChunks:chunkDraws.length,drawCalls:stats.drawCalls,dynamicDrawCalls:stats.dynamicDrawCalls,playerPixel:[...playerPixel],dynamicVisible,behindPixel:[...behindPixel],behindOccluded,cacheBytes:glRenderer.cacheUsageBytes,samples,allMatch};
  window.__terrainBridgeResult=payload;
  result.className=allMatch?"pass":"fail";
- result.innerHTML="<strong>"+(allMatch?"Pixelová zhoda terénu potvrdená":"Pixelová zhoda terénu neprešla")+"</strong><small>"+samples.length+" materiálových vzoriek · dynamický hráč "+(dynamicVisible?"viditeľný":"neviditeľný")+" · "+chunkDraws.length+" WebGL2 chunkov · "+stats.drawCalls+" draw calls · "+glRenderer.cacheUsageBytes+" B GPU cache</small>";
+ result.innerHTML="<strong>"+(allMatch?"Pixelová zhoda terénu potvrdená":"Pixelová zhoda terénu neprešla")+"</strong><small>"+samples.length+" materiálových vzoriek · dynamický hráč "+(dynamicVisible?"hráč vpredu OK":"hráč vpredu FAIL")+" · "+(behindOccluded?"prekrytie zozadu OK":"prekrytie zozadu FAIL")+" · "+chunkDraws.length+" WebGL2 chunkov · "+stats.drawCalls+" draw calls · "+glRenderer.cacheUsageBytes+" B GPU cache</small>";
  glRenderer.dispose();
 }catch(error){
  glRenderer?.dispose();
