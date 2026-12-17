@@ -8,7 +8,7 @@ function createCanvas(width,height) {
   const noop=()=>{};
   const context={
     beginPath:noop,moveTo:noop,lineTo:noop,closePath:noop,fill:noop,stroke:noop,
-    drawImage:noop,save:noop,restore:noop
+    drawImage:noop,save:noop,restore:noop,clip:noop
   };
   return {width,height,getContext:()=>context};
 }
@@ -51,6 +51,29 @@ export class BuildingFloorCache {
         }
         ctx.fillStyle=group.floorLevel===0?"#887052":group.floorLevel===1?"#9c8668":"#b3a17e";
         ctx.fill();
+        // Warm, restrained timber grain is baked into the static floor cache.
+        // Clip every mark to its diamond so visual detail never changes tile geometry.
+        ctx.save();
+        ctx.beginPath();ctx.moveTo(px,py-halfH);ctx.lineTo(px+halfW,py);
+        ctx.lineTo(px,py+halfH);ctx.lineTo(px-halfW,py);ctx.closePath();ctx.clip();
+        const grainSeed=(tile.gx*17+tile.gy*31+group.floorLevel*13)>>>0;
+        ctx.strokeStyle="rgba(48,31,20,.20)";ctx.lineWidth=.75;
+        for(let plank=0;plank<3;plank++){
+          const offset=(plank-1)*halfH*.48;
+          ctx.beginPath();
+          ctx.moveTo(px-halfW,py-halfH*.48+offset);
+          ctx.lineTo(px+halfW,py+halfH*.48+offset);
+          ctx.stroke();
+        }
+        ctx.strokeStyle="rgba(231,202,157,.15)";ctx.lineWidth=.65;
+        for(let grain=0;grain<3;grain++){
+          const offset=((grainSeed>>>(grain*3))%9-4)*.7;
+          const startX=px-halfW*.62+grain*halfW*.38;
+          const startY=py-halfH*.25+offset;
+          ctx.beginPath();ctx.moveTo(startX,startY);
+          ctx.lineTo(startX+halfW*.25,startY+halfH*.12);ctx.stroke();
+        }
+        ctx.restore();
         // Seamless floor surface: no bright tile outlines or internal grid strokes.
         shadeCtx.fillStyle="rgba(5,10,16,.34)";
         shadeCtx.fill();

@@ -10,6 +10,17 @@ Cieľom je profesionálne pôsobiaca, ucelená 2.5D izometrická survival hra. S
 
 Schválené používateľské referencie majú prednosť pred svojvoľnými návrhmi AI. Referencie treba skutočne otvoriť a prezrieť; nikdy netvrdiť, že boli skontrolované, ak dostupné neboli. Zachovať ich rozpoznateľnú siluetu, proporcie, farebnú identitu a charakter. Nové návrhy sú iba návrhy, kým ich používateľ neschváli.
 
+## 1A. Schválený umelecký smer — Project Zomboid × moderný realizmus
+
+Používateľ schválil kombináciu atmosféry a čitateľnosti Project Zomboid s modernejším realistickým 2.5D spracovaním. Tento smer je cieľom pre nové vizuálne vrstvy, nie povolením kopírovať konkrétne herné assety.
+
+- Architektúra má pôsobiť obývane a fyzicky: omietka, drevo, tehla, betón, kov, sklo, opotrebovanie a vrstvené materiály.
+- Preferovať vierohodnú geometriu, prirodzenú mierku, mäkké kontaktné tiene a kontrolovaný kontrast pred kreslenými obrysmi a plochými farebnými plochami.
+- Zachovať čitateľnosť interiérov a postavy pri bežnom zoome na Android zariadení.
+- Jednotlivé materiály musia mať konzistentný smer textúry, svetla a opotrebovania.
+- Prvá referencia/ukážka sa tvorí na testovacej viacposchodovej vile; až po používateľskom vizuálnom potvrdení sa štýl prenesie na ďalšie stavby.
+- Tento súhlas povoľuje iba vizuálne spracovanie. Nemení schvaľovacie pravidlá hernej logiky, kolízií, stavebného systému ani ovládania.
+
 ## 2. Izometrická geometria
 - Používať konzistentnú 2:1 izometrickú projekciu; osi približne ±26,565°.
 - Dodržiavať rovnakú perspektívu, mierku, proporcie, pôdorys a kotviace body.

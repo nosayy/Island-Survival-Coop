@@ -207,6 +207,23 @@ export class Canvas2DRenderer {
     c.fillStyle=wallColor;
     c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(topB[0],topB[1]);c.lineTo(topA[0],topA[1]);c.closePath();c.fill();
     c.fillStyle="rgba(20,14,10,"+(1-shade)+")";c.fill();
+    // Subtle weathered plaster/timber courses add scale without drawing a tile grid.
+    c.save();
+    c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);
+    c.lineTo(topB[0],topB[1]);c.lineTo(topA[0],topA[1]);c.closePath();c.clip();
+    c.strokeStyle="rgba(35,24,17,.19)";c.lineWidth=Math.max(.8*n,.6);
+    for(let course=1;course<=5;course++){
+      const t=course/6;
+      const ax=a[0]+(topA[0]-a[0])*t,ay=a[1]+(topA[1]-a[1])*t;
+      const bx=b[0]+(topB[0]-b[0])*t,by=b[1]+(topB[1]-b[1])*t;
+      c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
+    }
+    c.strokeStyle="rgba(229,199,157,.12)";c.lineWidth=Math.max(.65*n,.5);
+    for(let seam=1;seam<=2;seam++){
+      const t=seam/3,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;
+      c.beginPath();c.moveTo(px,py);c.lineTo(px,py-wallHeight);c.stroke();
+    }
+    c.restore();
     // Dark timber baseboard and a narrow, light top cap follow the exact wall edge.
     c.strokeStyle="#493526";c.lineWidth=Math.max(2*n,1.5);c.beginPath();c.moveTo(a[0],a[1]-1*n);c.lineTo(b[0],b[1]-1*n);c.stroke();
     if(cutaway){c.strokeStyle="#211710";c.lineWidth=Math.max(2.5*n,1.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
@@ -315,6 +332,23 @@ export class Canvas2DRenderer {
       c.strokeStyle="#e0c397";c.lineWidth=Math.max(1*n,1);c.stroke();
       c.beginPath();c.moveTo(...b);c.lineTo(...d);
       c.strokeStyle="rgba(245,220,177,.9)";c.lineWidth=Math.max(1.4*n,1);c.stroke();
+    }
+    // Timber handrails follow the stair incline; posts are part of the visual pass only.
+    for(const side of [-1,1]){
+      const railPoints=[];
+      for(let post=0;post<=4;post++){
+        const t=post/4,rampZ=FLOOR_HEIGHT_PX*(1-t);
+        const base=point(t,side,rampZ),top=point(t,side,rampZ+10);
+        railPoints.push(top);
+        c.strokeStyle="#39291e";c.lineWidth=Math.max(2.6*n,1.8);
+        c.beginPath();c.moveTo(...base);c.lineTo(...top);c.stroke();
+        c.strokeStyle="#b58a5b";c.lineWidth=Math.max(1.1*n,.8);
+        c.beginPath();c.moveTo(top[0]-.5*n,top[1]);c.lineTo(top[0]+.5*n,top[1]);c.stroke();
+      }
+      c.strokeStyle="#39291e";c.lineWidth=Math.max(3.2*n,2.2);
+      c.beginPath();c.moveTo(...railPoints[0]);for(let i=1;i<railPoints.length;i++)c.lineTo(...railPoints[i]);c.stroke();
+      c.strokeStyle="#c49a68";c.lineWidth=Math.max(1.25*n,.9);
+      c.beginPath();c.moveTo(...railPoints[0]);for(let i=1;i<railPoints.length;i++)c.lineTo(...railPoints[i]);c.stroke();
     }
     const arrowX=x+totalX*n,arrowY=y+totalY*n-7*n;
     c.font="bold "+(15*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
