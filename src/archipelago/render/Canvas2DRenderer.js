@@ -132,10 +132,72 @@ export class Canvas2DRenderer {
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
 
   drawShoreline(x,y,material,time=0){const c=this.context,n=this.zoom,p=(time*.8+x*.013+y*.017)%1;c.save();c.strokeStyle=material==="shallow"?"rgba(226,255,247,"+(.2+(1-p)*.35)+")":"rgba(244,231,190,.25)";c.lineWidth=Math.max(.6,n*.8);c.beginPath();c.ellipse(x,y+3*n,(8+p*8)*n,(2+p*2)*n,0,0,Math.PI*2);c.stroke();c.restore();this.lastDrawCount++}
-  drawRoomFloor(x,y){this.drawDiamond(x,y,"#8b7456","rgba(43,32,22,.55)")}
-  drawRoomRoof(x,y){this.drawDiamond(x,y,"#9a7951","rgba(48,34,24,.75)")}
-  drawRoomWall(x,y,side,alpha=1,windowed=false){const c=this.context,n=this.zoom;let ax,ay,bx,by;if(side==="south"){ax=x-12*n;ay=y+6*n;bx=x+12*n;by=y+18*n}else if(side==="north"){ax=x-12*n;ay=y-6*n;bx=x+12*n;by=y+6*n}else if(side==="west"){ax=x-12*n;ay=y+6*n;bx=x;by=y-6*n}else{ax=x+12*n;ay=y+6*n;bx=x+24*n;by=y-6*n}c.save();c.globalAlpha=alpha;c.fillStyle="#765139";c.strokeStyle="#392d24";c.lineWidth=Math.max(.8,n);c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(bx,by-17*n);c.lineTo(ax,ay-17*n);c.closePath();c.fill();c.stroke();if(windowed){const wx=(ax+bx)/2,wy=(ay+by)/2-9*n;c.fillStyle="#78b8c0";c.fillRect(wx-3*n,wy-3*n,6*n,6*n);c.fillStyle="rgba(255,225,164,.13)";c.beginPath();c.moveTo(wx-2*n,wy+2*n);c.lineTo(wx-18*n,wy+30*n);c.lineTo(wx+18*n,wy+30*n);c.lineTo(wx+2*n,wy+2*n);c.closePath();c.fill()}c.restore();this.lastDrawCount++}
-  drawRoomDoor(x,y,side,isOpen=false){const c=this.context,n=this.zoom;c.save();c.fillStyle="#a77a4b";c.strokeStyle="#493322";c.lineWidth=Math.max(.8,n);if(side==="east"||side==="west"){c.translate(x,y);if(isOpen)c.rotate(-.65);c.fillRect(-3*n,-12*n,6*n,17*n)}else{c.translate(x,y);if(isOpen)c.rotate(.65);c.fillRect(-10*n,-7*n,20*n,5*n)}c.restore();this.lastDrawCount++}
+  drawRoomFloor(x,y){
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
+    this.drawDiamond(x,y,"#8b7456",null);
+    // Subtle contact shadow along the two rear edges; no tile outline/grid.
+    c.save();c.globalAlpha*=.15;c.fillStyle="#17130f";
+    c.beginPath();c.moveTo(x,y-hh);c.lineTo(x+hw,y);c.lineTo(x+hw,y+2*n);c.lineTo(x,y-hh+2*n);c.closePath();c.fill();
+    c.beginPath();c.moveTo(x,y-hh);c.lineTo(x-hw,y);c.lineTo(x-hw,y+2*n);c.lineTo(x,y-hh+2*n);c.closePath();c.fill();
+    c.restore();
+  }
+  drawRoomRoof(x,y){this.drawDiamond(x,y,"#9a7951",null)}
+  drawRoomWall(x,y,side,alpha=1,windowed=false){
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
+    const floorHeight=68*n;
+    const edges={
+      north:[[x,y-hh],[x+hw,y]],
+      east:[[x+hw,y],[x,y+hh]],
+      south:[[x,y+hh],[x-hw,y]],
+      west:[[x-hw,y],[x,y-hh]]
+    };
+    const edge=edges[side]??edges.south;
+    const [a,b]=edge;
+    const inheritedAlpha=c.globalAlpha;
+    const isFront=side==="south"||side==="east";
+    const cutaway=isFront&&inheritedAlpha<.55;
+    const wallHeight=floorHeight*(cutaway?.2:1);
+    const topA=[a[0],a[1]-wallHeight],topB=[b[0],b[1]-wallHeight];
+    const shade=side==="north"?.82:side==="west"?.88:side==="east"?.98:1;
+    const wallColor=side==="north"?"#76543d":side==="west"?"#806047":"#96704d";
+    c.save();
+    // Wall pieces own their cutaway opacity; the front cutaway remains solid and low.
+    c.globalAlpha=cutaway?1:alpha;
+    c.fillStyle=wallColor;
+    c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(topB[0],topB[1]);c.lineTo(topA[0],topA[1]);c.closePath();c.fill();
+    c.fillStyle="rgba(20,14,10,"+(1-shade)+")";c.fill();
+    // Dark timber baseboard and a narrow, light top cap follow the exact wall edge.
+    c.strokeStyle="#493526";c.lineWidth=Math.max(2*n,1.5);c.beginPath();c.moveTo(a[0],a[1]-1*n);c.lineTo(b[0],b[1]-1*n);c.stroke();
+    if(!cutaway){c.strokeStyle="rgba(225,194,151,.72)";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
+    // Thick corner posts tie adjoining wall planes together.
+    const postW=Math.max(4*n,3);
+    for(const p of [a,b]){
+      c.fillStyle="#493526";
+      c.beginPath();c.moveTo(p[0]-postW*.5,p[1]);c.lineTo(p[0]+postW*.5,p[1]);c.lineTo(p[0]+postW*.5,p[1]-wallHeight);c.lineTo(p[0]-postW*.5,p[1]-wallHeight);c.closePath();c.fill();
+      c.fillStyle="#a27a53";c.fillRect(p[0]-postW*.18,p[1]-wallHeight,Math.max(1,n),wallHeight);
+    }
+    if(windowed&&!cutaway){
+      const t=.5,wx=a[0]+(b[0]-a[0])*t,wy=a[1]+(b[1]-a[1])*t;
+      const alongX=(b[0]-a[0])*.19,alongY=(b[1]-a[1])*.19;
+      const lowY=wy-wallHeight*.42,highY=wy-wallHeight*.78;
+      const pts=[[wx-alongX,lowY],[wx+alongX,lowY+alongY],[wx+alongX,highY+alongY],[wx-alongX,highY]];
+      c.fillStyle="#34291f";c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.fill();
+      c.fillStyle="#8fd0e4";c.beginPath();c.moveTo(pts[0][0]+1.5*n,pts[0][1]-1.5*n);c.lineTo(pts[1][0]-1.5*n,pts[1][1]-1.5*n);c.lineTo(pts[2][0]-1.5*n,pts[2][1]+1.5*n);c.lineTo(pts[3][0]+1.5*n,pts[3][1]+1.5*n);c.closePath();c.fill();
+      c.strokeStyle="#d0b38b";c.lineWidth=Math.max(1.5*n,1);c.beginPath();c.moveTo(wx,lowY);c.lineTo(wx,highY);c.moveTo(pts[0][0],(lowY+highY)*.5);c.lineTo(pts[1][0],(lowY+highY)*.5+alongY);c.stroke();
+    }
+    c.restore();this.lastDrawCount++;
+  }
+  drawRoomDoor(x,y,side,isOpen=false){
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5,h=68*n;
+    const edges={north:[[x,y-hh],[x+hw,y]],east:[[x+hw,y],[x,y+hh]],south:[[x,y+hh],[x-hw,y]],west:[[x-hw,y],[x,y-hh]]};
+    const [a,b]=edges[side]??edges.south;
+    const mid=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dx=(b[0]-a[0])*.22,dy=(b[1]-a[1])*.22;
+    const p0=[mid[0]-dx,mid[1]-dy],p1=[mid[0]+dx,mid[1]+dy],p2=[p1[0],p1[1]-h*.82],p3=[p0[0],p0[1]-h*.82];
+    c.save();c.fillStyle="#30251d";c.beginPath();c.moveTo(p0[0]-2*n,p0[1]);c.lineTo(p1[0]+2*n,p1[1]);c.lineTo(p2[0]+2*n,p2[1]);c.lineTo(p3[0]-2*n,p3[1]);c.closePath();c.fill();
+    c.fillStyle=isOpen?"#59432f":"#8c5c37";c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.closePath();c.fill();
+    c.strokeStyle="#c19462";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(p3[0]+2*n,p3[1]+2*n);c.lineTo(p2[0]-2*n,p2[1]+2*n);c.stroke();
+    c.restore();this.lastDrawCount++;
+  }
   drawRoomFurniture(x,y,type){const c=this.context,n=this.zoom;c.fillStyle=type==="bed"?"#a8b7b0":type==="table"?"#8e623c":type==="generator"?"#68777b":"#65452e";c.fillRect(x-8*n,y-7*n,16*n,8*n);c.fillStyle="rgba(0,0,0,.2)";c.fillRect(x-7*n,y+1*n,3*n,5*n);c.fillRect(x+4*n,y+1*n,3*n,5*n);this.lastDrawCount++}
   drawRoomStairs(x,y,direction="E",indicator="up"){
     const c=this.context,n=this.zoom;
