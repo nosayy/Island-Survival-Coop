@@ -165,7 +165,14 @@ function rebuildRooms(building) {
   building.roomRevision++;
 }
 function resolvePlayerRoom(building,player) {
-  const floor=player.floorLevel,gx=Math.floor(player.x),gy=Math.floor(player.y);
+  const floor=player.floorLevel;
+  const bounds=building.bounds;
+  // Stairwell cutouts have no floor tile, so resolve nearby room cells only
+  // while the player is still inside the building footprint. Without this
+  // guard, standing just outside a wall could inherit a room within 1–2 tiles
+  // and incorrectly trigger indoor X-ray/cutaway.
+  if(bounds&&(player.x<bounds.minX||player.x>=bounds.maxX||player.y<bounds.minY||player.y>=bounds.maxY)) return null;
+  const gx=Math.floor(player.x),gy=Math.floor(player.y);
   let room=getRoomId(building,floor,gx,gy);
   if(room!==null) return room;
   const lookup=building.roomLookupByFloor.get(floor);
