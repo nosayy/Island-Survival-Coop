@@ -232,6 +232,13 @@ export function createThreeStoreyVilla({x=0,y=0,size=8,terrainElevation=0}={}) {
     const piece=addPiece(building,"furniture",gx,gy,2,"N",{furniture:"generator",collision:true}); building.furniture.push(piece);
   }
   rebuildRooms(building);
+  // Restore only the visible terrace surface above the upper stairwell.
+  // Keep the gameplay floor lookup empty so the stair opening/collision remains intact.
+  const roofStair=building.stairs.find(stair=>stair.toFloor===2);
+  if(roofStair) building.floors.push({
+    id:"roof-stairwell-visual-cap",gx:roofStair.gx,gy:roofStair.gy,floorLevel:2,
+    roomId:null,currentAlpha:1,darkenAlpha:0,visualOnly:true
+  });
   building.floorCount=3;
   building.buildingPiecesCount=building.pieces.length;
   building.bounds={minX:x,minY:y,maxX:x+size,maxY:y+size};
@@ -348,9 +355,13 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       // Project-Zomboid-style cutaway: only camera-facing boundaries of the
       // player's current room become low stubs. Other rooms stay enclosed.
       const belongsToActiveRoom=activeRoomId!==null&&(piece.adjacentRoomIds?.includes(activeRoomId)||piece.roomId===activeRoomId);
-      if(piece.floorLevel===floorLevel&&belongsToActiveRoom&&
+      const isCameraFacingBoundary=piece.orientation==="S"||piece.orientation==="E";
+      // The top terrace is an exposed roof deck: keep its perimeter railing
+      // full-height instead of collapsing the white safety outline.
+      const roofPerimeterRailing=floorLevel===2&&piece.floorLevel===2&&piece.type==="railing";
+      if(!roofPerimeterRailing&&piece.floorLevel===floorLevel&&belongsToActiveRoom&&
         (piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing")&&
-        (piece.orientation==="S"||piece.orientation==="E")) {target=Math.min(target,0.22);cutaway=true;}
+        isCameraFacingBoundary) {target=Math.min(target,0.22);cutaway=true;}
     }
     piece.cutaway=cutaway;
     piece.targetAlpha=target;piece.targetDarkenAlpha=darken;
