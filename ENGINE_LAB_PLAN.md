@@ -395,3 +395,19 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Fyzicky overiť na Android tablete viditeľnosť a reakcie; screenshoty sa nerobia automaticky.
 - [ ] Prototyp nemení hlavnú hru ani neodblokúva M3.2–M3.4.
 
+
+
+## 19. Animal AI — priechodné trasy a ukončenie prenasledovania (2026-12-17)
+
+**Stav: implementované v kóde; čaká na CI a fyzické overenie na Androide.**
+
+- [x] Pathfinding teraz používa existujúcu kontrolu obsadených buniek zo SpatialGrid a nábytku; trasa sa nesmie viesť cez pevné prekážky.
+- [x] Prenasledovanie a vyšetrovanie smerujú na voľnú dlaždicu vedľa cieľa, nie do obsadenej bunky hráča.
+- [x] Únik je vyhodnotený z viacerých smerov a vyberá bezpečnú priechodnú trasu namiesto prvého dostupného smeru.
+- [x] Zaseknutý agent sleduje skutočný posun; po 0,45 s bez významného pohybu zahodí chybnú trasu a okamžite plánuje novú.
+- [x] Threat AI po strate zraku prejde na časovo obmedzené vyšetrovanie. Pokračujúci pach alebo zvuk aktualizuje poslednú známu pozíciu, ale neobnovuje časovač donekonečna.
+- [x] Regresné testy: obídenie pevnej prekážky, priblíženie k obsadenému cieľu a ukončenie vyšetrovania pri pretrvávajúcom pachu.
+- [ ] CI a GitHub Pages deploy pre tento commit.
+- [ ] Android retest: jeleň pri prekážke zmení trasu; vlk po strate stopy prestane nekonečne naháňať hráča.
+
+**Hranice:** hráčsky LOS/FOV zostáva vypnutý. Zvieracie zmysly zostávajú samostatné. Tento krok zatiaľ nepridáva útoky, zranenia ani plnohodnotný lov zvieraťa na zviera.

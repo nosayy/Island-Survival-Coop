@@ -4,6 +4,7 @@ import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, has
 import { AiSystem } from "../src/archipelago/systems/AiSystem.js";
 import { getFacingIndexFromWorldVector } from "../src/archipelago/entities/playerMovement.js";
 import { SpatialGrid } from "../src/archipelago/engine/spatialGrid.js";
+import { findPath } from "../src/archipelago/systems/PathfindingSystem.js";
 
 test("animal facing follows isometric screen directions",()=>{
   const facing=getAnimalFacingVector({facingIndex:2});
@@ -54,4 +55,49 @@ test("Threat pursues and Shy flees when both see the player",()=>{
   ai.update(1/60,{island,player,spatialGrid:grid});
   assert.equal(threat.state,"chase");assert.equal(shy.state,"flee");
   assert.ok(threat.perception.sight&&shy.perception.sight);
+});
+
+
+test("animal pathfinding routes around solid obstacles instead of crossing them",()=>{
+  const island={width:12,height:12,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const grid=new SpatialGrid();
+  const obstacle={id:"tree-blocker",x:4.5,y:4.5,floorLevel:0,solid:true,collisionShape:"circle",collisionRadius:.42};
+  grid.insert(obstacle);
+  const result=findPath({
+    island,spatialGrid:grid,
+    start:{x:2.5,y:4.5,floorLevel:0},
+    goal:{x:6.5,y:4.5,floorLevel:0}
+  });
+  assert.equal(result.found,true);
+  assert.ok(result.path.every(point=>!(Math.floor(point.x)===4&&Math.floor(point.y)===4)));
+});
+
+test("animal pursuit chooses a reachable tile beside the player",()=>{
+  const island={width:20,height:20,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const player={x:8.5,y:8.5,floorLevel:0,solid:true,collisionShape:"circle",collisionRadius:.25};
+  const wolf=ai.createAgent({id:"wolf-approach-test",type:"wolf",animalProfile:"threat",x:3.5,y:8.5,floorLevel:0});
+  grid.insert(player);grid.insert(wolf);
+  const found=ai.setTargetPath(wolf,player,{island,spatialGrid:grid,approach:true});
+  assert.equal(found,true);
+  const last=wolf.path.at(-1);
+  assert.ok(Math.hypot(last.x-player.x,last.y-player.y)>=0.9);
+  assert.ok(wolf.path.every(point=>!(Math.floor(point.x)===8&&Math.floor(point.y)===8)));
+});
+
+test("Threat investigation expires even while the player remains detectable by scent",()=>{
+  const island={width:20,height:20,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const wolf=ai.createAgent({
+    id:"wolf-investigate-timeout",type:"wolf",animalProfile:"threat",
+    x:4.5,y:4.5,floorLevel:0,state:"investigate",
+    senses:{visionRange:0,hearingRange:0,smellRange:30}
+  });
+  wolf.investigateTimer=.12;
+  wolf.lastKnownTarget={x:5.5,y:4.5,floorLevel:0};
+  const player={x:5.5,y:4.5,floorLevel:0,velocityX:0,velocityY:0};
+  grid.insert(wolf);
+  ai.update(.2,{island,player,spatialGrid:grid});
+  assert.equal(wolf.state,"patrol");
+  assert.equal(wolf.investigateTimer,0);
 });

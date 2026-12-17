@@ -100,6 +100,9 @@ function isWalkableCell(gx, gy, floorLevel, island, building, spatialGrid, ignor
   } else {
     if (!building || !building.floorLookup.get(floorLevel + ":" + gx + "," + gy)) return false;
   }
+  if (!allowStartOrGoal && isCellOccupiedBySolid(gx, gy, floorLevel, spatialGrid, building, ignoreEntity, scratch)) {
+    return false;
+  }
   return true;
 }
 
@@ -208,8 +211,7 @@ export function findPath({
       const nf = current.floorLevel;
       const nKey = nodeKey(nx, ny, nf);
       if (closed.has(nKey)) continue;
-      const isGoalCell = nKey === goalKey;
-      if (!isWalkableCell(nx, ny, nf, island, building, spatialGrid, ignoreEntity, scratch, isGoalCell)) continue;
+      if (!isWalkableCell(nx, ny, nf, island, building, spatialGrid, ignoreEntity, scratch, false)) continue;
       if (!canCrossEdge(current.gx, current.gy, nf, step.dir, building, allowClosedDoors)) continue;
 
       const speedMult = nf === 0 ? Math.max(0.35, terrainSpeedMultiplier(island, nx, ny)) : 1;
