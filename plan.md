@@ -1069,3 +1069,9 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Regresné testy kontrolujú oddelené anatomické vrstvy a všetkých osem smerov.
 - [ ] Android vizuálne potvrdenie používateľom; proporcie a čitateľnosť sa nesmú označiť za schválené pred fyzickým testom.
 - [ ] Po potvrdení statickej siluety samostatne navrhnúť a otestovať chôdzu; zatiaľ bez animácií.
+
+
+## Engine Lab — rolovanie diagnostiky zvieracích zmyslov (2026-12-17)
+- [x] Opravený pravý spodný panel `#animal-inspector`: odstránené `pointer-events:none`, ktoré blokovalo dotykové gestá a znemožňovalo rolovanie.
+- [x] Pridané natívne vertikálne touch scroll správanie, obmedzenie overscrollu a tenký scrollbar; horizontálne rolovanie je vypnuté.
+- [ ] Manuálne overiť rolovanie diagnostiky zmyslov na Android tablete pri dlhom výpise vlka/jeleňa.
