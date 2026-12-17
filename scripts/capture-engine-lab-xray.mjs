@@ -34,7 +34,7 @@ try {
   assert(ground.player.playerWZ===0,"Ground-floor WZ should be zero.");
   assert(ground.building.buildingPiecesCount>=150,"Three-storey villa has too few building pieces.");
   assert(ground.building.isInside===true&&ground.building.activeRoomId!==null,"Ground-floor room Flood-Fill was not assigned.");
-  assert(ground.building.floorCutouts===2,"Both stairwell cutouts should be present.");
+  assert(Array.isArray(ground.building.floorCutouts)&&ground.building.floorCutouts.length===2,"Both stairwell cutouts should be present.");
   assert(ground.building.hiddenUpperFloors===2,"Ground-floor X-ray should hide both upper floors.");
   assert(ground.building.visibleFloors===1,"Only the ground floor should remain visible.");
   assert(ground.building.roofCulledCount>0,"X-ray did not fade out the roof.");
@@ -54,16 +54,16 @@ try {
   const stick=await page.locator("#move-stick").boundingBox();
   if(!stick) throw new Error("Movement stick is missing from Engine Lab.");
   const stickRadius=stick.width*.34;
-  // Screen vector (2:1) maps to world +X only, matching the lower E-facing stair.
-  await page.mouse.move(stick.x+stick.width/2+stickRadius*.894427,
-    stick.y+stick.height/2+stickRadius*.447214);
+  // Move back toward the opening from the lower landing to climb the E-facing stair.
+  await page.mouse.move(stick.x+stick.width/2-stickRadius*.894427,
+    stick.y+stick.height/2-stickRadius*.447214);
   await page.mouse.down();
   // Wait for the simulation to reach the stair endpoint instead of assuming
   // a fixed input duration; CI frame scheduling can vary between runners.
   let stickPressed=false;
   try {
-    await page.mouse.move(stick.x+stick.width/2+stickRadius*.894427,
-      stick.y+stick.height/2+stickRadius*.447214);
+    await page.mouse.move(stick.x+stick.width/2-stickRadius*.894427,
+      stick.y+stick.height/2-stickRadius*.447214);
     await page.mouse.down();
     stickPressed=true;
     await page.waitForFunction(
@@ -113,6 +113,8 @@ try {
   const behind=await diagnostics();
   assert(behind.building.behindBuilding===true,"Behind-villa scenario must detect actual screen-space occlusion.");
   assert(behind.building.behindOccludedPieceCount>0,"Behind-villa scenario must identify the occluding pieces.");
+  assert(behind.building.behindBuildingOccluded===true,"Behind-villa scenario must activate the player outline overlay.");
+  assert(behind.building.behindCulledPieces===behind.building.behindOccludedPieceCount,"Only actual occluding pieces should be counted.");
   await page.locator("#scenario-outside").click();await waitForFade();
   const outside=await diagnostics();
   assert(outside.building.behindBuilding===false,"Front-side exterior scenario must not activate behind-building X-ray.");

@@ -283,44 +283,64 @@ export class Canvas2DRenderer {
     const c=this.context,n=this.zoom,hw=this.tileWidth*.5,hh=this.tileHeight*.5;
     const vectors={N:[hw,-hh],E:[hw,hh],S:[-hw,hh],W:[-hw,-hh]};
     const [vx,vy]=vectors[direction]??vectors.E;
-    const magnitude=Math.hypot(vx,vy)||1,sideX=(-vy/magnitude)*9,sideY=(vx/magnitude)*9;
-    const steps=Math.max(5,Math.round(Math.max(1,length)*3));
-    const totalX=vx*Math.max(1,length),totalY=vy*Math.max(1,length),stepHeight=FLOOR_HEIGHT_PX/steps;
-    const point=(px,py,z=0)=>[x+px*n,y+(py-z)*n];
-    c.save();c.lineJoin="round";c.lineWidth=Math.max(.8*n,1);
-    // Dark footprint makes the complete stair run legible against the floor.
-    c.fillStyle="rgba(34,24,17,.78)";
-    c.beginPath();c.moveTo(...point(-sideX,-sideY));
-    c.lineTo(...point(totalX-sideX,totalY-sideY));
-    c.lineTo(...point(totalX+sideX,totalY+sideY));
-    c.lineTo(...point(sideX,sideY));c.closePath();c.fill();
-    for(let i=0;i<steps;i++){
-      const t0=i/steps,t1=(i+1)/steps;
-      const ax=totalX*t0,ay=totalY*t0,bx=totalX*t1,by=totalY*t1;
-      const descending=indicator==="down";
-      const treadZ=descending?FLOOR_HEIGHT_PX-(i+1)*stepHeight:(i+1)*stepHeight;
-      const lower=descending?FLOOR_HEIGHT_PX-i*stepHeight:i*stepHeight;
-      const leftA=point(ax-sideX,ay-sideY,treadZ),rightA=point(ax+sideX,ay+sideY,treadZ);
-      const leftB=point(bx-sideX,by-sideY,treadZ),rightB=point(bx+sideX,by+sideY,treadZ);
-      // Vertical riser at the leading edge.
-      c.beginPath();c.moveTo(...point(bx-sideX,by-sideY,lower));
-      c.lineTo(...point(bx+sideX,by+sideY,lower));
-      c.lineTo(...rightB);c.lineTo(...leftB);c.closePath();
-      c.fillStyle=i%2===0?"#65452f":"#765239";c.fill();
-      c.strokeStyle="#39291e";c.stroke();
-      // Individual tread top, with a bright front nosing.
-      c.beginPath();c.moveTo(...leftA);c.lineTo(...leftB);c.lineTo(...rightB);c.lineTo(...rightA);c.closePath();
-      c.fillStyle=i%2===0?"#b18a5c":"#c29a68";c.fill();
-      c.strokeStyle="#e0c397";c.stroke();
-      c.beginPath();c.moveTo(...leftB);c.lineTo(...rightB);
-      c.strokeStyle="rgba(245,220,177,.9)";c.lineWidth=Math.max(1.3*n,1);c.stroke();
-      c.lineWidth=Math.max(.8*n,1);
+    const magnitude=Math.hypot(vx,vy)||1,sideX=(-vy/magnitude)*8,sideY=(vx/magnitude)*8;
+    // The opening is the upper endpoint; the connected flight descends from it
+    // along the direction vector into the lower room and ends on the floor.
+    const totalX=vx*Math.max(1,length),totalY=vy*Math.max(1,length);
+    const steps=Math.max(6,Math.round(Math.max(1,length)*4)),stepHeight=FLOOR_HEIGHT_PX/steps;
+    const point=(t,side,z)=>[x+(totalX*t+sideX*side)*n,y+(totalY*t+sideY*side-z)*n];
+    c.save();c.lineJoin="round";c.lineCap="round";
+    // Continuous side cheeks turn the individual treads into one solid ramp.
+    for(const side of [-1,1]){
+      c.beginPath();c.moveTo(...point(0,side,FLOOR_HEIGHT_PX));
+      for(let i=0;i<steps;i++)c.lineTo(...point((i+1)/steps,side,FLOOR_HEIGHT_PX-(i+1)*stepHeight));
+      c.lineTo(...point(1,side,0));c.lineTo(...point(0,side,0));c.closePath();
+      c.fillStyle=side<0?"#493426":"#5a402d";c.fill();
+      c.strokeStyle="#2e2119";c.lineWidth=Math.max(1.2*n,1);c.stroke();
     }
-    const tip=point(totalX,totalY,indicator==="up"?FLOOR_HEIGHT_PX:0);
-    c.fillStyle="#fff0c8";c.strokeStyle="#3a281b";c.lineWidth=Math.max(2*n,1.4);
+    // Closed underside: no floating, disconnected stair blocks.
+    c.beginPath();c.moveTo(...point(0,-1,0));c.lineTo(...point(1,-1,0));
+    c.lineTo(...point(1,1,0));c.lineTo(...point(0,1,0));c.closePath();
+    c.fillStyle="#39291e";c.fill();
+    for(let i=0;i<steps;i++){
+      const t0=i/steps,t1=(i+1)/steps,z=FLOOR_HEIGHT_PX-(i+1)*stepHeight;
+      const a=point(t0,-1,z),b=point(t1,-1,z),d=point(t1,1,z),e=point(t0,1,z);
+      const lower=z+stepHeight;
+      c.beginPath();c.moveTo(...point(t1,-1,lower));c.lineTo(...point(t1,1,lower));
+      c.lineTo(...d);c.lineTo(...b);c.closePath();
+      c.fillStyle=i%2===0?"#65452f":"#765239";c.fill();
+      c.strokeStyle="#39291e";c.lineWidth=Math.max(.9*n,1);c.stroke();
+      c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.lineTo(...e);c.closePath();
+      c.fillStyle=i%2===0?"#b18a5c":"#c29a68";c.fill();
+      c.strokeStyle="#e0c397";c.lineWidth=Math.max(1*n,1);c.stroke();
+      c.beginPath();c.moveTo(...b);c.lineTo(...d);
+      c.strokeStyle="rgba(245,220,177,.9)";c.lineWidth=Math.max(1.4*n,1);c.stroke();
+    }
+    const arrowX=x,arrowY=y-FLOOR_HEIGHT_PX*n-7*n;
     c.font="bold "+(15*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
-    c.strokeText(indicator==="up"?"↑":"↓",tip[0],tip[1]-5*n);
-    c.fillText(indicator==="up"?"↑":"↓",tip[0],tip[1]-5*n);
+    c.lineWidth=Math.max(2*n,1.4);c.strokeStyle="#332419";c.fillStyle="#fff0c8";
+    c.strokeText(indicator==="up"?"↑":"↓",arrowX,arrowY);c.fillText(indicator==="up"?"↑":"↓",arrowX,arrowY);
+    c.restore();this.lastDrawCount++;
+  }
+  drawRoomStairOpening(x,y,direction="E"){
+    const c=this.context,n=this.zoom,hw=this.tileWidth*n*.43,hh=this.tileHeight*n*.43;
+    const vectors={N:[1,-.5],E:[1,.5],S:[-1,.5],W:[-1,-.5]};
+    const [dx,dy]=vectors[direction]??vectors.E,mag=Math.hypot(dx,dy)||1;
+    const ux=dx/mag,uy=dy/mag,px=-uy,py=ux;
+    c.save();c.lineJoin="round";
+    // Recess stays entirely inside the floorCutout; no geometry rises above roof level.
+    c.beginPath();c.moveTo(x,y-hh);c.lineTo(x+hw,y);c.lineTo(x,y+hh);c.lineTo(x-hw,y);c.closePath();
+    c.fillStyle="#211a14";c.fill();c.strokeStyle="#8d704f";c.lineWidth=Math.max(2*n,1.2);c.stroke();
+    c.beginPath();c.moveTo(x-hw*.62,y);c.lineTo(x,y-hh*.62);c.lineTo(x+hw*.62,y);c.lineTo(x,y+hh*.62);c.closePath();
+    c.fillStyle="#493526";c.fill();c.strokeStyle="#17110d";c.lineWidth=Math.max(1*n,1);c.stroke();
+    for(let i=0;i<3;i++){
+      const offset=(i-1)*5*n,cx=x+ux*offset+px*2*n,cy=y+uy*offset+py*2*n+i*1.6*n;
+      c.beginPath();c.moveTo(cx-px*6*n,cy-py*6*n);c.lineTo(cx+px*6*n,cy+py*6*n);
+      c.strokeStyle="#c29a68";c.lineWidth=Math.max(2*n,1.2);c.stroke();
+    }
+    c.font="bold "+(12*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
+    c.fillStyle="#fff0c8";c.strokeStyle="#302117";c.lineWidth=Math.max(2*n,1);
+    c.strokeText("↓",x,y+1*n);c.fillText("↓",x,y+1*n);
     c.restore();this.lastDrawCount++;
   }
   drawRoomRailing(x,y,side="north",cutaway=false){
@@ -365,5 +385,19 @@ export class Canvas2DRenderer {
     ctx.fillStyle = "#d17a43";
     ctx.fillRect(x - 4 * size, y - 7 * size, 8 * size, 11 * size);
     this.lastDrawCount += 1;
+  }
+  drawPlayerSilhouette(x,y){
+    const c=this.context,n=this.zoom;
+    c.save();c.lineJoin="round";c.lineCap="round";
+    // Cool outline keeps the survivor readable without changing building opacity.
+    c.strokeStyle="rgba(151,224,246,.96)";c.lineWidth=Math.max(3*n,2);
+    c.shadowColor="rgba(104,205,238,.72)";c.shadowBlur=5*n;
+    c.beginPath();c.arc(x,y-11*n,6.2*n,0,Math.PI*2);c.stroke();
+    c.beginPath();c.roundRect(x-5.3*n,y-7.5*n,10.6*n,13*n,2*n);c.stroke();
+    c.shadowBlur=0;c.fillStyle="rgba(197,218,224,.92)";
+    c.beginPath();c.arc(x,y-11*n,4.7*n,0,Math.PI*2);c.fill();
+    c.fillStyle="rgba(118,169,185,.92)";
+    c.beginPath();c.roundRect(x-3.8*n,y-7*n,7.6*n,10.5*n,1.5*n);c.fill();
+    c.restore();this.lastDrawCount++;
   }
 }

@@ -45,7 +45,7 @@ test("teleport landing tiles exist safely on the second floor and roof terrace",
 
 test("stairs interpolate continuous wz and switch floor ownership at progress 0.5",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
- const p={x:stair.gx+.5+stair.length*.25,y:stair.gy+.5,floorLevel:0,wz:0};
+ const p={x:stair.gx+.5+stair.length*.75,y:stair.gy+.5,floorLevel:0,wz:0};
  assert.equal(getStairProgress(stair,p.x,p.y),.25);
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.wz,FLOOR_HEIGHT_PX*.25);
@@ -129,14 +129,17 @@ test("indoor floor slicing is strict and room contrast uses dark overlays instea
  assert.ok(b.pieces.filter(piece=>piece.floorLevel>1).every(piece=>piece.currentAlpha===0));
  });
 
-test("outside behind-building occlusion fades the complete villa as one coherent layer",()=>{
+test("outside behind-building occlusion keeps the villa opaque and flags the player overlay",()=>{
  const b=createThreeStoreyVilla(),p={x:4.5,y:-.5,floorLevel:0};
- updateBuildingXRay(b,p,.1,false,{behindBuilding:true});
- assert.ok(b.pieces.every(piece=>piece.targetAlpha===.35),"Every building component shares the same exterior occlusion alpha.");
- assert.ok(b.pieces.every(piece=>piece.targetAlpha===.35),"Every visible building component must share the unified exterior fade.");
- assert.equal(b.behindCulledPieces,b.pieces.length,"diagnostics count the unified building fade.");
+ const blocked=new Set(b.pieces.filter(piece=>piece.type==="wall").slice(0,3).map(piece=>piece.id));
+ updateBuildingXRay(b,p,.1,false,{behindBuilding:true,occludedPieceIds:blocked});
+ assert.ok(b.pieces.every(piece=>piece.targetAlpha===1),"Every building component must remain fully opaque.");
+ assert.equal(b.behindBuildingOccluded,true,"The renderer must receive the player silhouette overlay state.");
+ assert.equal(b.behindOccludedPieceCount,blocked.size,"Diagnostics retain the exact occluded-piece count.");
+ assert.equal(b.behindCulledPieces,blocked.size,"Only actual occluders are counted.");
  updateBuildingXRay(b,p,.1,false,{behindBuilding:false});
- assert.ok(b.pieces.every(piece=>piece.targetAlpha===1),"all pieces should restore outside the occlusion zone");
+ assert.equal(b.behindBuildingOccluded,false,"The player overlay must turn off when occlusion ends.");
+ assert.ok(b.pieces.every(piece=>piece.targetAlpha===1),"Building pieces stay opaque after leaving the occlusion zone.");
 });
 
 test("outside the villa footprint never inherits a nearby room or triggers indoor X-ray",()=>{
@@ -275,7 +278,7 @@ test("roof terrace does not cut away the technical-room wall from the outside",(
 
 test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs[0];
- const p={x:stair.gx+.5+stair.length*.55,y:stair.gy+.5,floorLevel:0,wz:0};
+ const p={x:stair.gx+.5+stair.length*.45,y:stair.gy+.5,floorLevel:0,wz:0};
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.floorLevel,1);
  assert.notEqual(b.activeRoomId,null);
@@ -289,7 +292,7 @@ test("wall and door collision edges are isolated by floorLevel",()=>{
 
 test("second staircase carries the player from floor 1 to floor 2 with continuous WZ",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.floorLevel===1);
- const p={x:stair.gx+.5,y:stair.gy+.5-stair.length*.25,floorLevel:1,wz:FLOOR_HEIGHT_PX};
+ const p={x:stair.gx+.5,y:stair.gy+.5-stair.length*.75,floorLevel:1,wz:FLOOR_HEIGHT_PX};
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.floorLevel,1);
  assert.equal(p.wz,FLOOR_HEIGHT_PX*1.25);
