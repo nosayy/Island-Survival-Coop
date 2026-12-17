@@ -1,7 +1,7 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { screenToWorldMovement } from "./entities/playerMovement.js";
 import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion } from "./render/Canvas2DRenderer.js";
-import { createEngineLabScene, getTileCornerHeights } from "./scene/createEngineLabScene.js";
+import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js";
 import { SpriteCache } from "./engine/spriteCache.js";
 import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
@@ -440,7 +440,7 @@ function draw(timestamp) {
     if(piece) renderer.context.globalAlpha=piece.currentAlpha*(1-piece.darkenAlpha);
     if(entity.type==="room-floor") renderer.drawRoomFloor(screen.x,screen.y);
     else if(entity.type==="room-roof") renderer.drawRoomRoof(screen.x,screen.y);
-    else if(entity.type==="room-wall") renderer.drawRoomWall(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?piece.currentAlpha*(1-piece.darkenAlpha):1,entity.windowed,piece?.cutaway??false,piece?.cornerPosts??null);
+    else if(entity.type==="room-wall") renderer.drawRoomWall(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?piece.currentAlpha*(1-piece.darkenAlpha):1,entity.windowed,piece?.cutaway??false,getVisibleBuildingWallCornerPosts(piece?.cornerPosts??null,scene.isInsideBuilding));
     else if(entity.type==="room-furniture") renderer.drawRoomFurniture(screen.x,screen.y,entity.furniture);
     else if(entity.type==="room-door") renderer.drawRoomDoor(screen.x,screen.y,({n:"north",e:"east",s:"south",w:"west"})[entity.side]??entity.side,piece?.isOpen??false,piece?.cutaway??false);
     else if(entity.type==="room-stairs") { const stairGeometry=piece?.stairGeometry; if(piece?.isLanding) renderer.drawRoomStairOpening(screen.x,screen.y,entity.orientation); else renderer.drawRoomStairs(screen.x,screen.y,stairGeometry?.direction??entity.orientation,piece?.indicatorDirection??"up",stairGeometry?.length??piece?.length??2); }
