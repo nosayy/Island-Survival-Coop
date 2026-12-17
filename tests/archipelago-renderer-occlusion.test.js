@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createThreeStoreyVilla, updateBuildingXRay } from "../src/archipelago/world/building/MultiFloorBuilding.js";
-import { getPlayerBuildingOcclusion, getRoomBoundaryEndpoints } from "../src/archipelago/render/Canvas2DRenderer.js";
+import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints } from "../src/archipelago/render/Canvas2DRenderer.js";
 
 test("front south and east wall geometry shares one exact lower corner",()=>{
   const south=getRoomBoundaryEndpoints(120,80,"south",24,12),east=getRoomBoundaryEndpoints(120,80,"east",24,12);
@@ -34,4 +34,20 @@ test("screen-space occlusion also detects the rear north wall",()=>{
   assert.equal(result.occluded,true,"The rear north wall must not leave the player hidden.");
   assert.ok([...result.occludedPieceIds].some(id=>building.pieces.find(piece=>piece.id===id)?.orientation==="N"),
     "At least one north-facing wall must be identified as an occluder.");
+});
+
+test("Canvas2D wall drawing preserves the X-ray alpha supplied by the building model",()=>{
+  const assignedAlpha=[];
+  const context=new Proxy({globalAlpha:1},{
+    get(target,key){return key in target?target[key]:(()=>{});},
+    set(target,key,value){if(key==="globalAlpha")assignedAlpha.push(value);target[key]=value;return true;}
+  });
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  renderer.drawRoomWall(100,100,"south",.2,false,false);
+  assert.ok(assignedAlpha.includes(.2),
+    "A faded foreground wall must remain translucent in the actual Canvas2D draw call.");
+  assignedAlpha.length=0;
+  renderer.drawRoomWall(100,100,"south",.2,false,true);
+  assert.ok(assignedAlpha.includes(1),
+    "A low cutaway wall should remain opaque while its height is reduced.");
 });
