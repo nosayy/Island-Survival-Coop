@@ -67,6 +67,7 @@ test("campfire can be fueled with wood and driftwood up to a safe maximum", () =
   assert.equal(addCampfireFuel(state, fire, "driftwood").addedSeconds, 120);
   assert.equal(fire.fuelSeconds, 300);
   fire.fuelSeconds = 500;
+  state.inventory.driftwood = 1;
   assert.equal(addCampfireFuel(state, fire, "driftwood").reason, "fuel_capacity");
   assert.equal(state.inventory.driftwood, 0);
   fire.fuelSeconds = CAMPFIRE_MAX_FUEL_SECONDS;
