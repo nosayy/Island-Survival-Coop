@@ -274,32 +274,66 @@ export class Canvas2DRenderer {
   drawRoots(x,y,scale=1){this.drawSprite("root",x,y,scale,52,24)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
   drawAnimalTrack(x,y,mark,alpha=1){
-    const c=this.context,n=this.zoom*1.75;
+    const c=this.context;
+    const n=Math.max(.72,this.zoom*1.45);
+    const wolf=mark.species==="wolf";
+    const fallbackAngle=((mark.facingIndex??4)%8)*Math.PI/4;
+    const facingX=Number.isFinite(mark.facingX)?mark.facingX:Math.cos(fallbackAngle);
+    const facingY=Number.isFinite(mark.facingY)?mark.facingY:Math.sin(fallbackAngle);
+    // Convert the world-space travel vector into the renderer's isometric screen axes.
+    const screenX=(facingX-facingY)*this.tileWidth*.5;
+    const screenY=(facingX+facingY)*this.tileHeight*.5;
+    const angle=Math.atan2(screenY,screenX)+Math.PI*.5;
+
     c.save();
     c.globalAlpha*=Math.max(0,Math.min(1,alpha));
     c.translate(x,y);
-    const angle=((mark.facingIndex??4)%8)*Math.PI/4;
     c.rotate(angle);
-    const wolf=mark.species==="wolf";
-    c.fillStyle=wolf?"rgba(42,38,33,.88)":"rgba(91,67,40,.88)";
-    c.strokeStyle=wolf?"rgba(224,211,188,.9)":"rgba(238,207,157,.95)";
-    c.lineWidth=Math.max(.9,n*.55);
-    if(!wolf){
-      // Split cloven hoof: two clearly separated pointed impressions.
-      for(const side of [-1,1]){
-        c.save();c.translate(side*2.1*n,0);c.rotate(-.25);
-        c.beginPath();c.ellipse(0,0,1.15*n,2.8*n,0,0,Math.PI*2);c.fill();c.stroke();
-        c.restore();
-      }
-    }else{
-      // Wolf paw: central pad plus four toe pads.
-      c.beginPath();c.ellipse(0,1.1*n,2.45*n,2.9*n,0,0,Math.PI*2);c.fill();c.stroke();
-      for(let i=0;i<4;i++){
-        const a=-1.05+i*.7;
-        c.beginPath();c.arc(Math.cos(a)*3.05*n,Math.sin(a)*3.05*n-2.15*n,1.05*n,0,Math.PI*2);
+
+    if(wolf){
+      // Soft compressed-earth edge, then the four toes and broad canine heel pad.
+      c.fillStyle="rgba(22,20,17,.19)";
+      c.beginPath();c.ellipse(0,.3*n,4.9*n,6.1*n,0,0,Math.PI*2);c.fill();
+      c.fillStyle="rgba(48,42,35,.88)";
+      c.strokeStyle="rgba(194,178,151,.72)";
+      c.lineWidth=Math.max(.65,n*.28);
+      for(const toe of [-3.25,-1.1,1.1,3.25]){
+        c.beginPath();c.ellipse(toe*n,-3.35*n,1.05*n,1.55*n,toe*.035,0,Math.PI*2);
         c.fill();c.stroke();
       }
+      c.beginPath();
+      c.moveTo(-2.8*n,1.5*n);
+      c.bezierCurveTo(-3.4*n,-.2*n,-2.5*n,-1.25*n,-1.25*n,-1.2*n);
+      c.quadraticCurveTo(0,-.55*n,1.25*n,-1.2*n);
+      c.bezierCurveTo(2.5*n,-1.25*n,3.4*n,-.2*n,2.8*n,1.5*n);
+      c.bezierCurveTo(2.35*n,4.1*n,1.25*n,4.65*n,0,4.1*n);
+      c.bezierCurveTo(-1.25*n,4.65*n,-2.35*n,4.1*n,-2.8*n,1.5*n);
+      c.closePath();c.fill();c.stroke();
+      c.strokeStyle="rgba(232,219,196,.24)";
+      c.lineWidth=Math.max(.5,n*.18);
+      c.beginPath();c.moveTo(-1.6*n,2.2*n);c.quadraticCurveTo(0,3.35*n,1.6*n,2.2*n);c.stroke();
+    }else{
+      // One cloven hoof per footfall: two pointed toes separated by a narrow cleft.
+      c.fillStyle="rgba(28,23,18,.17)";
+      c.beginPath();c.ellipse(0,.2*n,4.2*n,5.7*n,0,0,Math.PI*2);c.fill();
+      c.fillStyle="rgba(105,75,43,.9)";
+      c.strokeStyle="rgba(220,190,145,.78)";
+      c.lineWidth=Math.max(.7,n*.3);
+      for(const side of [-1,1]){
+        const cx=side*1.35*n;
+        c.beginPath();
+        c.moveTo(cx+side*.12*n,3.6*n);
+        c.quadraticCurveTo(cx-side*.82*n,1.2*n,cx-side*.78*n,-2.25*n);
+        c.quadraticCurveTo(cx-side*.55*n,-4.05*n,cx,-4.35*n);
+        c.quadraticCurveTo(cx+side*.55*n,-4.05*n,cx+side*.78*n,-2.25*n);
+        c.quadraticCurveTo(cx+side*.82*n,1.2*n,cx-side*.12*n,3.6*n);
+        c.closePath();c.fill();c.stroke();
+      }
+      c.strokeStyle="rgba(242,218,180,.34)";
+      c.lineWidth=Math.max(.45,n*.16);
+      c.beginPath();c.moveTo(0,-3.15*n);c.lineTo(0,2.35*n);c.stroke();
     }
+
     c.restore();
     this.lastDrawCount++;
   }
