@@ -207,7 +207,29 @@ export class Canvas2DRenderer {
     c.beginPath();c.moveTo(x,y-hh);c.lineTo(x-hw,y);c.lineTo(x-hw,y+2*n);c.lineTo(x,y-hh+2*n);c.closePath();c.fill();
     c.restore();
   }
-  drawRoomRoof(x,y){this.drawDiamond(x,y,"#9a7951",null)}
+  drawRoomRoof(x,y){
+    const c=this.context,n=this.zoom,halfW=this.tileWidth*n*.5,halfH=this.tileHeight*n*.5,thickness=5*n;
+    c.save();
+    // A continuous, shallow slab gives the technical-room roof real edge depth.
+    drawIsoBox(c,x,y,halfW,halfH,thickness,{
+      top:"#777064",left:"#41413c",right:"#59564e",edge:"#302f2a",
+      highlight:"rgba(238,226,199,.34)"
+    },Math.max(.8,n));
+    // Restrained membrane seams are clipped to the roof plane and do not alter its footprint.
+    c.save();
+    c.beginPath();
+    c.moveTo(x,y-halfH-thickness);c.lineTo(x+halfW,y-thickness);
+    c.lineTo(x,y+halfH-thickness);c.lineTo(x-halfW,y-thickness);c.closePath();c.clip();
+    c.strokeStyle="rgba(34,32,28,.38)";c.lineWidth=Math.max(.8*n,.6);
+    for(const offset of [-.34,0,.34]){
+      const seamY=y-thickness+offset*halfH;
+      c.beginPath();c.moveTo(x-halfW*.58,seamY);c.lineTo(x+halfW*.58,seamY);c.stroke();
+    }
+    c.strokeStyle="rgba(226,216,192,.16)";c.lineWidth=Math.max(.7*n,.5);
+    c.beginPath();c.moveTo(x-halfW*.42,y-thickness-halfH*.42);c.lineTo(x+halfW*.42,y-thickness+halfH*.42);c.stroke();
+    c.restore();
+    c.restore();this.lastDrawCount++;
+  }
   drawRoomWall(x,y,side,alpha=1,windowed=false,cutaway=false){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
     const floorHeight=FLOOR_HEIGHT_PX*n;
