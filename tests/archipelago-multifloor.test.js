@@ -77,14 +77,17 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  assert.ok(b.pieces.every(piece=>piece.currentAlpha>0&&piece.currentAlpha<=1));
 });
 
-test("outside behind-building cutaway hides only upper storeys and roof",()=>{
- const b=createThreeStoreyVilla(),p={floorLevel:0};
+test("outside behind-building cutaway hides only upper pieces in the player's isometric projection",()=>{
+ const b=createThreeStoreyVilla(),p={x:4.5,y:-.5,floorLevel:0};
  updateBuildingXRay(b,p,.1,false,{behindBuilding:true});
- assert.ok(b.roofs.every(piece=>piece.targetAlpha===0));
- assert.ok(b.pieces.filter(piece=>piece.floorLevel>0).every(piece=>piece.targetAlpha===0));
+ assert.ok(b.roofs.some(piece=>piece.targetAlpha===0),"roof pieces overlapping the player projection should be culled");
+ assert.ok(b.roofs.some(piece=>piece.targetAlpha===1),"distant roof pieces should remain visible");
+ const upper=b.pieces.filter(piece=>piece.floorLevel>0);
+ assert.ok(upper.some(piece=>piece.targetAlpha===0),"overlapping upper-storey pieces should be culled");
+ assert.ok(upper.some(piece=>piece.targetAlpha===1),"upper-storey pieces outside the projection should remain visible");
  assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.type!=="roof").every(piece=>piece.targetAlpha===1),
    "ground-floor walls and contents must remain fully opaque");
- assert.ok(b.pieces.some(piece=>piece.currentAlpha<1),"hidden pieces should fade out smoothly");
+ assert.ok(b.behindCulledPieces>0,"diagnostics should count selectively culled pieces");
  updateBuildingXRay(b,p,.1,false,{behindBuilding:false});
  assert.ok(b.pieces.every(piece=>piece.targetAlpha===1),"all pieces should restore outside the occlusion zone");
 });
