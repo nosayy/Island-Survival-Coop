@@ -1012,3 +1012,4 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [ ] Potvrdiť stabilných 60 FPS na konkrétnom Androide; CI ani desktopový browser to nenahrádzajú.
 - [x] Engine Lab: strengthen X-ray regression checks so cutaway geometry must exist and belong only to camera-facing boundaries in the active room.
 - [x] Engine Lab screenshot regression: drive the lower staircase with a calibrated isometric joystick vector and stop before overshooting the stair endpoint.
+- [x] Engine Lab X-ray: boundary pieces now store both adjacent room IDs; a shared wall/door/window can cut away from either room side, while unrelated rooms remain opaque. Regression test covers entry from the opposite side of a partition.

@@ -70,19 +70,24 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="E"&&piece.targetAlpha===.22));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="N"&&piece.targetAlpha===1));
  assert.ok(b.pieces.some(piece=>piece.type==="wall"&&piece.orientation==="W"&&piece.targetAlpha===1));
- const activeRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.roomId===b.activeRoomId&&piece.type==="wall"&&(piece.orientation==="S"||piece.orientation==="E"));
+ const activeRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.adjacentRoomIds?.includes(b.activeRoomId)&&piece.type==="wall"&&(piece.orientation==="S"||piece.orientation==="E"));
  assert.ok(activeRoomFrontWalls.length>0,"active room must contain camera-facing wall geometry");
- assert.ok(activeRoomFrontWalls.every(piece=>piece.cutaway===true),"all active-room camera-facing walls carry explicit cutaway geometry");
+ assert.ok(activeRoomFrontWalls.every(piece=>piece.cutaway===true),"all boundaries adjacent to the active room carry explicit cutaway geometry");
  const activeRoomCutaways=b.pieces.filter(piece=>piece.cutaway);
  assert.ok(activeRoomCutaways.length>0,"the active room must produce actual cutaway pieces");
- assert.ok(activeRoomCutaways.every(piece=>piece.floorLevel===0&&piece.roomId===b.activeRoomId&&
+ assert.ok(activeRoomCutaways.every(piece=>piece.floorLevel===0&&piece.adjacentRoomIds?.includes(b.activeRoomId)&&
    ["wall","door","window","window-frame"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E")),
-   "cutaway geometry must belong only to camera-facing boundaries of the active room");
- assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.roomId!==b.activeRoomId&&piece.type==="wall").every(piece=>piece.cutaway===false),"other rooms must not inherit cutaway geometry");
+   "cutaway geometry must belong only to camera-facing boundaries adjacent to the active room");
  const otherRoomFrontWalls=b.pieces.filter(piece=>piece.floorLevel===0&&piece.type==="wall"&&
-   (piece.orientation==="S"||piece.orientation==="E")&&piece.roomId!==b.activeRoomId);
- assert.ok(otherRoomFrontWalls.length>0,"villa should contain front-facing walls in another room");
- assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===1),"front walls of other rooms must remain opaque");
+   (piece.orientation==="S"||piece.orientation==="E")&&!piece.adjacentRoomIds?.includes(b.activeRoomId));
+ assert.ok(otherRoomFrontWalls.length>0,"villa should contain front-facing walls unrelated to the active room");
+ assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===1&&piece.cutaway===false),"unrelated room walls must remain opaque and full-height");
+ const rightRoomPlayer={x:5.5,y:2.5,floorLevel:0,wz:0};
+ updatePlayerVerticalTraversal(rightRoomPlayer,b);
+ const sharedPartition=b.pieces.find(piece=>piece.type==="wall"&&piece.floorLevel===0&&piece.gx===3&&piece.gy===2&&piece.orientation==="E");
+ assert.ok(sharedPartition?.adjacentRoomIds?.includes(rightRoomPlayer.roomId??b.activeRoomId),"shared partition must know both adjacent room identities");
+ updateBuildingXRay(b,rightRoomPlayer,.1,true);
+ assert.equal(sharedPartition.cutaway,true,"the same shared wall must cut away when the player enters the room on its opposite side");
  assert.ok(b.pieces.every(piece=>piece.currentAlpha>0&&piece.currentAlpha<=1));
 });
 

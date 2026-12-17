@@ -116,7 +116,15 @@ function roomFloodFill(building,floorLevel) {
   for(const tile of building.floors) if(tile.floorLevel===floorLevel) tile.roomId=roomIds.get(key(tile.gx,tile.gy))??null;
   for(const piece of building.pieces) {
     if(piece.floorLevel!==floorLevel || piece.type==="floor") continue;
-    piece.roomId=roomIds.get(key(piece.gx,piece.gy))??null;
+    const ownRoomId=roomIds.get(key(piece.gx,piece.gy))??null;
+    piece.roomId=ownRoomId;
+    if(["wall","door","window","window-frame","railing"].includes(piece.type)) {
+      const [dx,dy]=DELTAS[piece.orientation];
+      const neighborRoomId=roomIds.get(key(piece.gx+dx,piece.gy+dy))??null;
+      piece.adjacentRoomIds=[...new Set([ownRoomId,neighborRoomId].filter(id=>id!==null))];
+    } else {
+      piece.adjacentRoomIds=ownRoomId===null?[]:[ownRoomId];
+    }
   }
   building.roomsByFloor.set(floorLevel,rooms);
   building.roomLookupByFloor.set(floorLevel,roomIds);
@@ -331,7 +339,8 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       }
       // Project-Zomboid-style cutaway: only camera-facing boundaries of the
       // player's current room become low stubs. Other rooms stay enclosed.
-      if(piece.floorLevel===floorLevel&&activeRoomId!==null&&piece.roomId===activeRoomId&&
+      if(piece.floorLevel===floorLevel&&activeRoomId!==null&&
+        piece.adjacentRoomIds?.includes(activeRoomId)&&
         (piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame")&&
         (piece.orientation==="S"||piece.orientation==="E")) {target=Math.min(target,0.22);cutaway=true;}
     }
