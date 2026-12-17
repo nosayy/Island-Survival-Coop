@@ -18,20 +18,19 @@ Lab nie je survival gameplay. Testovacie objekty a vila sú laboratórne fixture
 
 Pracovať po malých krokoch. Každý krok má mať konkrétnu zmenu v kóde, akceptačné kritérium a relevantný test. Samotné pridávanie testov bez opravy reálnej príčiny nie je dokončenie úlohy.
 
-## 2. Aktuálny stav / Cieľ
-## 2A. Renderovacia technológia
+## 2. Aktuálny stav a hranica projektu
 
-**Rozhodnutie:** Engine Lab zostáva na pôvodnom Canvas2D rendereri (`src/archipelago/render/Canvas2DRenderer.js`) a existujúcich cache systémoch. Vlastný WebGL2 renderer ani WebGL2 integrácia nie sú súčasťou ďalšej práce. Experimentálne WebGL2 súbory a testy boli odstránené; `lab.js` a screenshot workflow sú obnovené na stav pred týmito experimentmi.
+**STAV: PROTOTYP / VALIDÁCIA**
 
-PixiJS sa nebude pridávať preventívne. Možno ho posúdiť iba vtedy, ak merania na cieľovom Android zariadení preukážu konkrétny problém výkonu, ktorý Canvas2D nedokáže zvládnuť. Žiadna zmena rendereru bez súhlasu používateľa a porovnateľného merania.
+**Kde sme:** Engine Lab je funkčný Canvas2D prototyp izometrického sveta s kamerou, terénom, testovacou trojposchodovou vilou, miestnosťami, dverami, schodmi, kolíziami a základným X-ray. Má automatické Node a Playwright testy. Nie sme na začiatku enginu, ale ešte nemáme hotový a na Androide overený stavebný/X-ray základ.
 
-**Hranica:** aktuálna úloha je správnosť viacposchodového X-ray, miestností, dverí, schodov a kolízií. Neotvárať paralelný vývoj renderovacieho backendu.
+**Čo teraz dokončujeme:** jednu ohraničenú úlohu — spoľahlivé správanie viacposchodovej vily a X-ray. Nie nový renderer, nie kompletný všeobecný engine a nie všetky budúce systémy naraz.
 
-**Stav:** funkčný Canvas2D prototyp laboratória s deterministickou izometrickou scénou, testovacou trojposchodovou vilou, kolíziami, schodiskami, miestnosťami, X-ray a diagnostikou. Automatické Node testy a Playwright screenshot scenár existujú.
+**Čo znamená „Engine Lab hotový“:** testovacia vila musí správne fungovať na všetkých troch existujúcich podlažiach; hráč musí vedieť prechádzať schodmi a dverami; kolízie musia zostať oddelené podľa podlažia; strecha/horné diely a predné steny nesmú zakrývať hráča; otvorenie dverí musí korektne aktualizovať miestnosti; automatické regresné testy musia prejsť; základné správanie musí používateľ potvrdiť na Androide.
 
-**Nie je hotové:** produkčný engine, všeobecný systém ľubovoľných poschodí, depth buffer, plnohodnotná viditeľnosť/occlusion, fyzikálne animované dvere, svetlo blokované geometriou a fyzicky overený Android výkon.
+Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a presunieme sa k vývoju hry. Nebudeme čakať na pivnice, nekonečný počet podlaží, pokročilé tiene ani ďalšie technické experimenty.
 
-**Cieľ:** vybudovať stabilný, merateľný a rozšíriteľný 2.5D engine. Najprv správne priestorové dáta a renderovacie princípy, potom rozšírenie budov, svetla a optimalizácie. Zachovať Android ako cieľovú platformu; netvrdiť 60 FPS bez merania na reálnom zariadení.
+**Renderer:** pôvodný Canvas2D zostáva. PixiJS sa môže posúdiť až pri preukázanom výkonnostnom probléme na reálnom Androide. Žiadny vlastný WebGL renderer.
 
 ## 3. Hotové veci — potvrdené v kóde
 
@@ -53,131 +52,40 @@ PixiJS sa nebude pridávať preventívne. Možno ho posúdiť iba vtedy, ak mera
 
 **Overenie na auditovanom commite:** M1 core checks, automatické screenshoty a deploy boli úspešné. To potvrdzuje CI/headless browser, nie fyzické Android zariadenie.
 
-## 4. Rozpracované / Chýba — presné technické úlohy
+## 4. Jediná zostávajúca etapa
 
-### LAB-001 — Opraviť dôveryhodnosť X-ray browser testu
+### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: automaticky overené.** Commit `cb315272ddcb36052261d920976d3101dc57bd69`; screenshot workflow `50012189667` prešiel vrátane kroku `Verify Engine Lab room X-ray`.
+**Stav: rozpracované — hlavná implementácia existuje, zostáva dôsledná regresná kontrola a fyzické Android potvrdenie.**
 
-Zmeny v `scripts/capture-engine-lab-xray.mjs`:
-- Regex správne rozpoznáva HUD text `WZ: 68.0 px`.
-- Timeout sa už nepotláča; nedosiahnutie cieľového stavu ukončí test chybou.
-- Joystick sa uvoľní aj pri chybe v bezpečnom bloku `finally`.
+Postupujeme v tomto poradí a nič ďalšie neotvárame, kým to nie je hotové:
 
-Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla.
+1. **X-ray a strecha:** overiť pohľad zvonka, za domom, pri vstupe, vo vnútri a v rohoch každej miestnosti na všetkých troch podlažiach. Opraviť iba konkrétne chyby, pri ktorých diel budovy zakrýva hráča alebo zbytočne mizne.
+2. **Miestnosti a dvere:** overiť flood-fill a prepojenie miestností pri otvorení/zatvorení dverí; dvere nesmú vytvoriť falošný priechod ani zablokovať skutočný.
+3. **Schody a kolízie:** overiť prechod medzi podlažiami, plynulé `wz`, blokovanie stien/nábytku a izoláciu kolízií medzi poschodiami.
+4. **Regresia:** spustiť celý `npm test` a Playwright X-ray scenár. Po každej oprave pridať alebo upraviť len test, ktorý pokrýva danú chybu.
+5. **Android potvrdenie:** používateľ otestuje hotovú vilu na svojom zariadení. Opraviť iba blokujúce chyby ovládania, čitateľnosti alebo stability.
 
-### LAB-002 — Zapojenie pevného simulačného kroku
+**Akceptačné kritériá uzavretia:** všetky automatické testy prejdú; žiadny X-ray efekt nemení kolízie ani topológiu miestnosti; všetky tri existujúce podlažia a schody fungujú; používateľ potvrdí základné správanie na Androide.
 
-**Stav: automaticky overené.** Fixed 1/60 s simulation je zapojená; počiatočný odvodený stav miestnosti, poschodia a X-ray sa inicializuje aj pri prvom RAF frame s nulovou deltou. Oprava prešla automatickým screenshot scenárom X-ray. Simulácia sa neurychľuje umelým pohybom hráča.
+**Mimo rozsahu tejto etapy:** animované dvere s fyzikálnym krídlom, geometrické tiene/svetlo, pivnice a ľubovoľný počet poschodí, všeobecný per-pixel occlusion systém, výmena renderera a veľké optimalizačné projekty. Tieto veci nie sú podmienkou dokončenia Engine Labu.
 
-Render interpolácia zatiaľ nie je implementovaná. Nepridávať ju ako samostatný projekt, pokiaľ sa pri testovaní nepreukáže viditeľný problém.
+## 5. Aktuálne obmedzenia — nie sú blokermi uzavretia
 
-### LAB-003 — Dokončenie pôvodnej úlohy: viacposchodový X-ray v Canvas2D
+- Canvas2D používa painter sorting a vrstvenie; nejde o všeobecný per-pixel depth renderer. Pre aktuálnu testovaciu vilu to samo osebe neblokuje dokončenie.
+- Behind-building X-ray je zatiaľ heuristika pre testovaciu scénu, nie všeobecný visibility systém.
+- Model budovy podporuje úrovne 0–2; pivnice a ľubovoľný počet podlaží sú odložené.
+- Dvere sa prepínajú okamžite; animácia krídla je odložená.
+- Osvetlenie je vizuálny radiálny efekt bez geometrického blokovania; pokročilé tiene sú odložené.
+- Render interpolácia nie je implementovaná; nepridávať ju, ak pri bežnom hraní nie je viditeľný problém.
+- Fyzický Android výkon, dotyk a dlhodobá stabilita ešte nie sú potvrdené. Headless CI nie je Android certifikácia.
+- Legacy `RoomSystem.js` a `roomRenderState.js` sa zatiaľ nečistia, pokiaľ neblokujú aktuálnu etapu.
 
-**Stav: základ je implementovaný a automaticky overovaný; zostáva finálna kontrola správania na Android zariadení.**
+## 6. Ďalší presný krok
 
-Pokračujeme výhradne v existujúcom Engine Lab a Canvas2D rendereri. Cieľom je spoľahlivo overiť a podľa konkrétnych chýb opraviť:
-1. Hranice miestností a ich prepojenie pri otváraní/zatváraní dverí.
-2. Izoláciu kolízií medzi poschodiami.
-3. Skrývanie strechy a horných poschodí podľa polohy hráča.
-4. Priehľadnosť alebo cutaway predných stien bez zmeny ich kolízií.
-5. Prechod po schodoch a plynulú zmenu výšky `wz`.
-6. Správny stav po štarte, nečinnosti, návrate z backgroundu a zmene poschodia.
+**Dokončiť jeden prechod testovacou vilou:** overiť X-ray na všetkých troch podlažiach, dvere, schody a kolízie. Najprv uzavrieť aktuálny Playwright screenshot run po návrate na Canvas2D; potom riešiť iba chyby, ktoré test alebo Android skutočne odhalí.
 
-**Akceptačné kritériá:** existujúce Node testy a Playwright X-ray scenár prejdú; žiadna vizuálna zmena nemení kolízie ani room topology; na fyzickom Androide sa overí dotyk, kamera, poschodia a čitateľnosť X-ray. Zistené chyby opravovať po jednej, s regresným testom.
-
-### LAB-004 — Budovy: oddeliť roof collapse a room cutaway
-
-**Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`, renderer, testy budov.
-
-Nekombinovať všetko pod jedno všeobecné X-ray. Project Zomboid oddeľuje:
-- **Roof/upper-floor collapse:** keď je budova medzi kamerou a hráčom alebo hráč vstúpi do budovy, skryť iba tie strešné/horné časti, ktoré bránia viditeľnosti hráča. Nezakrývať entity, ktoré hráč má vidieť.
-- **Room cutaway:** keď je hráč v miestnosti, znížiť na krátke stuby len steny na strane kamery aktuálnej miestnosti; podľa viditeľnosti možno pridať susednú miestnosť pred hráčom. Steny ostávajú kolízne a logicky existujú.
-- **Room fade/lighting:** stmavenie neviditeľných miestností je samostatný systém, nie náhrada za odrezanie steny.
-
-**Súčasný stav:** room flood-fill a susedné room IDs existujú; S/E steny aktívnej miestnosti sa znižujú na stub. Behind-building logika je zatiaľ pevný U/V odhad pre jednu kameru a iba ground floor. Chýba všeobecný výber blokujúcich dielov, susedných viditeľných miestností a ochrana už viditeľných entít.
-
-**Kroky:**
-1. Vytvoriť testovacie prípady: vonku pred/za domom, v každom rohu miestnosti, vo dverách, pri okne, v susednej miestnosti, na schodoch a na každom poschodí.
-2. Oddeliť `buildingVisibilityState` (strecha/horné poschodia) od `roomCutawayState` (steny aktuálnej a viditeľnej susednej miestnosti) a od `roomLightingState`.
-3. Určovať kamerovú stranu z kamery/projekcie, nie natvrdo iba `S/E`, ak sa neskôr zmení orientácia kamery.
-4. Skrývať iba diely, ktoré skutočne blokujú hráča/kameru; zachovať viditeľnosť testovacej entity za stenou, ak je označená ako už spozorovaná.
-5. Cutaway nemení kolízie, zvukové hranice ani room topology.
-6. Testovať prechody cez dvere, okná, rohy, viacposchodové budovy a návrat von.
-
-**Hotové až keď:** roof collapse, room cutaway a room lighting majú samostatné deterministické testy a žiadny vizuálny reveal nemení fyziku alebo topológiu miestnosti.
-### LAB-005 — Animované dvere a kolízia krídla
-**Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/scene/createEngineLabScene.js`, `src/archipelago/engine/physics.js`, `src/archipelago/lab.js`, `src/archipelago/render/Canvas2DRenderer.js`.
-
-Aktuálne dvere prepínajú `isOpen` okamžite; otvorené dvere odstránia hranu kolízie. Renderer kreslí odlišný otvorený/zatvorený vzhľad, ale nemá časový uhol krídla a kolíziu podľa uhla.
-
-Kroky:
-1. Pridať stav animácie a uhol otvorenia do modelu dverí.
-2. Kresliť krídlo podľa uhla a orientácie pántu.
-3. Aktualizovať kolíziu podľa aktuálnej polohy krídla; nenechať priechod voľný skôr, než sa krídlo odsunie.
-4. Otestovať otvorenie, zatvorenie, prerušenie animácie a priechod hráča počas animácie.
-
-### LAB-006 — Svetlo rešpektujúce geometriu
-**Súbory:** `src/archipelago/render/Canvas2DRenderer.js`, `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`.
-
-Aktuálne `drawRoomLight` kreslí radiálne farebné vrstvy. Nevykonáva raycast/shadow test proti stenám a nepočíta šírenie cez otvorené dvere či okná.
-
-Kroky:
-1. Vytvoriť malú deterministickú miestnosť s jedným svetlom a označenými stenami/otvormi.
-2. Vypočítať, ktoré bunky sú osvetlené a aký majú útlm.
-3. Zohľadniť steny, okná, otvorené/zatvorené dvere.
-4. Oddeliť výpočet svetla od Canvas kreslenia a zmerať cenu výpočtu.
-5. Až potom doplniť vizuálne tiene/gradienty.
-
-### LAB-007 — Všeobecný model budov a vertikálnych úrovní
-**Súbor:** `src/archipelago/world/building/MultiFloorBuilding.js` a súvisiace testy.
-
-Aktuálny `validateLevel` povoľuje iba celé úrovne 0, 1, 2. `createThreeStoreyVilla` je pevná testovacia stavba. Záporné podlažia/pivnice ani ľubovoľný počet úrovní nie sú podporované.
-
-Kroky:
-1. Oddeliť generátor testovacej vily od všeobecného stavebného modelu.
-2. Nahradiť natvrdo zakódovaný rozsah úrovní konfigurovateľným rozsahom a explicitnou podporou záporných úrovní.
-3. Zovšeobecniť výšku podlažia, schody a floor lookup.
-4. Pridať testy pivnice, rôzneho počtu podlaží, chýbajúcich podlaží a prepojenia schodísk.
-5. Zachovať kompatibilitu existujúcej vily.
-
-### LAB-008 — Android benchmark a dotykové overenie
-**Súbory:** `src/archipelago/lab.js`, `src/archipelago/render/`, `engine-lab.html`.
-
-CI screenshoty bežia v Playwright headless prehliadači. Neoverujú skutočné Android GPU, dotyk, lifecycle, pamäť ani tepelný throttling.
-
-Kroky:
-1. Rozšíriť JSON diagnostiku o stabilné meracie okno, FPS/frame-time percentily a počet entít/draw calls.
-2. Pripraviť rovnaké scény pre 500 a 2 000 entít.
-3. Na fyzickom Androide zaznamenať model zariadenia, browser, rozlíšenie, DPR, FPS, update/render ms a správanie dotyku.
-4. Výsledok zapísať do tejto sekcie ako meranie s dátumom; Android checklist používateľa zostáva v `planandroid.md`, ale laboratórne benchmarky patria sem.
-
-### LAB-009 — Upratanie paralelného systému miestností
-**Súbory:** `src/archipelago/systems/RoomSystem.js`, `src/archipelago/systems/roomRenderState.js`, `tests/archipelago-scene.test.js`, `tests/archipelago-multifloor.test.js`.
-
-Aktuálna viacposchodová vila používa `world/building/MultiFloorBuilding.js`. Staršie `RoomSystem.js` a `roomRenderState.js` stále majú testovacie referencie v `archipelago-scene.test.js`; preto ich nemožno vymazať ako nepoužívaný balast bez kontroly konzumentov.
-
-Kroky:
-1. Vyhľadať všetky importy oboch modulov v celom repozitári.
-2. Rozhodnúť, či majú byť všeobecným samostatným room modulom alebo sa majú zlúčiť do building modelu.
-3. Zjednotiť vlastníctvo dát a odstrániť duplicitnú logiku až po presunutí testov.
-4. Spustiť celú testovaciu sadu.
-
-## 5. Známe chyby a blokery
-
-1. **LAB-001 — automaticky overené:** screenshot workflow `50012189667` prešiel vrátane `Verify Engine Lab room X-ray`.
-2. **Obmedzenie renderera:** Canvas2D painter sorting podľa `x+y` a ručné vrstvenie nie sú všeobecné per-pixel occlusion.
-3. **Obmedzenie X-ray:** behind-building logika je odhad pre jednu kameru a jednu vilu, nie všeobecný visibility systém.
-4. **Obmedzenie budov:** iba úrovne 0–2; žiadne pivnice.
-5. **Obmedzenie dverí:** stav sa prepína okamžite; chýba animované krídlo a pohyblivá kolízia.
-6. **Obmedzenie svetla:** radiálny vizuálny efekt bez geometrického blokovania.
-7. **Čas simulácie (LAB-002):** fixed 1/60 s je zapojený a nulová delta prvého frame inicializuje room/floor/X-ray stav bez simulovaného pohybu. Automatická X-ray regresia prešla; render interpolácia sa zatiaľ nepoužíva.
-8. **Neoverené na zariadení:** fyzický Android výkon, GPU, dotyk a dlhodobá stabilita. CI nie je Android certifikácia.
-9. **Renderer:** Engine Lab používa Canvas2D. Vlastný WebGL2 prototyp bol stiahnutý z projektu; PixiJS sa zvažuje iba po dôkaze potreby cez merania na Android.
-
-## 6. Ďalší presný krok (Next Action)
-
-**Dokončiť pôvodnú X-ray úlohu:** potvrdiť aktuálny CI screenshot test po obnovení Canvas2D a následne pokračovať v kontrolách viacposchodovej vily, miestností, dverí, schodov a kolízií. Žiadny nový renderer.
+**Pravidlo proti nekonečnému vývoju:** po splnení akceptačných kritérií v LAB-003 označiť Engine Lab za uzavretý prototypový základ. Nepridávať nové LAB úlohy ani nerozširovať engine len preto, že existujú ďalšie možné technológie.
 
 ## 7. Dôležité súbory / cesty
 
