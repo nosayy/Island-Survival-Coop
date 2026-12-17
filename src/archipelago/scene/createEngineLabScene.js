@@ -205,7 +205,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       const isVerticalEdge=piece.orientation==="E"||piece.orientation==="W";
       const entity={
         type,modelPiece:piece,gx:piece.gx,gy:piece.gy,floorLevel:piece.floorLevel,
-        orientation:piece.orientation,side:piece.orientation.toLowerCase(),
+        orientation:piece.orientation,side:piece.orientation.toLowerCase(),stairGeometry:piece.stairGeometry??null,floorCutout:piece.floorCutout??null,
         // Collision centers stay on structural edges; render anchors stay at tile centers.
         x:worldX,y:worldY,pivotWorldX:piece.x,pivotWorldY:piece.y,
         elevation:piece.terrainElevation??model.terrainElevation,sortDepth:piece.x+piece.y+piece.floorLevel*.001,
