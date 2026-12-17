@@ -14,6 +14,11 @@ test("villa contains three exact grid floors, directional pieces and stairwell c
  assert.ok(b.roofs.length<b.floors.filter(tile=>tile.floorLevel===2).length);
  assert.ok(b.pieces.every(p=>Number.isInteger(p.gx)&&Number.isInteger(p.gy)&&Number.isInteger(p.floorLevel)&&["N","E","S","W"].includes(p.orientation)));
  const lower=b.stairs.find(s=>s.floorLevel===0),upper=b.stairs.find(s=>s.floorLevel===1);
+ const lowerLanding=b.pieces.find(p=>p.type==="stairs"&&p.isLanding&&p.stairId==="ground-to-first-landing");
+ const upperLanding=b.pieces.find(p=>p.type==="stairs"&&p.isLanding&&p.stairId==="first-to-roof-landing");
+ assert.ok(lowerLanding&&upperLanding,"Both staircases must be visibly represented on their destination floors.");
+ assert.equal(lowerLanding.floorLevel,1);assert.equal(lowerLanding.indicatorDirection,"down");
+ assert.equal(upperLanding.floorLevel,2);assert.equal(upperLanding.indicatorDirection,"down");
  assert.equal(getFloorTile(b,1,lower.gx,lower.gy),null);
  assert.equal(getFloorTile(b,2,upper.gx,upper.gy),null);
  assert.equal(canPlaceFloorTile(b,lower.gx,lower.gy,1),false);
