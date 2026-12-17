@@ -56,15 +56,16 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: body 1 a 2 majú ďalšie cielené opravy v kóde; čakáme na nové CI a Android vizuálny test.**
+**Stav: cielená oprava troch nahlásených vizuálnych chýb; čaká na CI a Android vizuálny test.**
 
 Automatické výsledky:
 - M1: **270/270 testov úspešných** na commite `4d186f2` (Node.js 24).
 - Playwright: automatický screenshot/X-ray scenár pre aktuálne opravy ešte beží; výsledok zatiaľ nepotvrdený.
 - GitHub Pages: nasadenie predchádzajúceho opraveného buildu úspešné; nasadenie aktuálneho commitu ešte beží.
 
-1. **X-ray na troch podlažiach — rozpracované, nové opravy v kóde:** detekcia zákrytu teraz kontroluje aj severné a západné steny na úrovni hráča, nie iba južné/východné steny; pribudol regresný test za severnou stenou. Pri hráčovi na strešnej úrovni sa navyše znižujú predné steny druhého podlažia v miestnosti pod ním. Pôvodný screen-space polygon test a selektívne skrytie konkrétnych dielov zostávajú.
-2. **Strecha a steny — rozpracované, nové opravy v kóde:** na strešnej úrovni zostáva celé obvodové zábradlie v plnej výške; nad schodiskovým otvorom sa vykreslí vizuálna dlaždica bez obnovenia floor lookup alebo kolíznej plochy. Kolízny a schodiskový otvor zostáva zachovaný. Nové testy kontrolujú súvislý vizuálny povrch, zachovaný otvor a plnú výšku 32 segmentov zábradlia.
+1. **X-ray na 2. podlaží — opravené podmienky, čaká na overenie:** aktívna miestnosť sa pri každom X-ray update znovu určuje z aktuálnej pozície hráča; parameter `isInside` je autoritatívny aj pri oneskorenom stave budovy. Cutaway sa aplikuje na predné hranice aktuálneho poschodia, nie iba na prízemie.
+2. **Zákryt zvonka — cielený foreground test:** polygonová kolízia sa vyhodnocuje iba pre diely, ktoré sú v izometrickej hĺbke bližšie ku kamere než hráč. Zákryt spôsobuje priehľadnosť stien a strešných dielov; pri podlahových dlaždiciach sa rešpektuje skupinová alpha cache.
+3. **Strecha — odstránený chybný výrez:** strešné diely na rovnakom poschodí ako hráč sa už neskrývajú. Umelá vizuálna dlaždica cez schodiskový otvor bola odstránená; zostáva plná plocha 8×8 s jediným skutočným otvorom na schodisko. Render projekcia používa priamo floorLevel kamery, takže zábradlie a ostatné diely majú rovnaký výškový základ.
 3. **Miestnosti a dvere:** zatiaľ nezačaté.
 4. **Schody a kolízie:** zatiaľ nezačaté.
 5. **Android potvrdenie:** čaká sa na opakované vizuálne potvrdenie používateľa pre všetkých päť opráv.
