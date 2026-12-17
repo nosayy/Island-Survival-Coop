@@ -306,7 +306,11 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   for(const piece of building.pieces) {
     let target=1,darken=0;
     if(!building.buildingVisible) target=0;
-    else if(!isInside && behindBuilding) target=0.35;
+    else if(!isInside && behindBuilding) {
+      // Outside the building, keep the current ground-level shell solid.
+      // Only upper storeys and roof pieces obstructing the view are culled.
+      if(piece.type==="roof"||piece.floorLevel>floorLevel) target=0;
+    }
     else if(isInside) {
       if(piece.type==="roof"||piece.floorLevel>floorLevel) target=0;
       else if(piece.floorLevel<floorLevel) darken=0.18;
@@ -328,14 +332,14 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
     piece.currentAlpha=lerp(piece.currentAlpha,target,speed);
     piece.darkenAlpha=lerp(piece.darkenAlpha,darken,speed);
     if(piece.type==="wall"&&piece.currentAlpha<0.98) fadedWallsCount++;
-    if(building.buildingVisible&&isInside&&piece.type==="roof"&&piece.currentAlpha<0.05) roofCulledCount++;
+    if(building.buildingVisible&&(isInside||behindBuilding)&&piece.type==="roof"&&piece.currentAlpha<0.05) roofCulledCount++;
   }
   const flags=building.visibleFloorFlags;
   flags[0]=false;flags[1]=false;flags[2]=false;
   for(const tile of building.floors) if(tile.currentAlpha>0.05) flags[tile.floorLevel]=true;
   visibleFloors=(flags[0]?1:0)+(flags[1]?1:0)+(flags[2]?1:0);
   building.visibleFloors=visibleFloors;
-  building.hiddenUpperFloors=building.buildingVisible&&isInside?Math.max(0,2-floorLevel):0;
+  building.hiddenUpperFloors=building.buildingVisible&&(isInside||behindBuilding)?Math.max(0,2-floorLevel):0;
   building.fadedWallsCount=fadedWallsCount;
   building.roofCulledCount=roofCulledCount;
   building.activeRoomId=activeRoomId;

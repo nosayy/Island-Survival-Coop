@@ -970,6 +970,7 @@ Každý míľnik sa robí po menších etapách. Nový systém sa nezačne skôr
 - [x] Diagnostika rozlišuje počet stavebných dielov, aktívnu miestnosť, stav interiéru a počet skrytých strešných dielov.
 - [x] X-ray render policy je oddelená a pokrytá testami: skryje iba strechu aktívnej miestnosti; strechy susedných miestností zostávajú viditeľné.
 - [x] Predné steny aktívnej miestnosti majú alpha 0.25; zadné steny a steny susedných miestností zostávajú nepriehľadné.
+- [x] Samostatný exteriérový cutaway: pri pohľade spoza budovy sa skryjú iba vyššie poschodia a strecha; prízemný obvod a obsah ostávajú nepriehľadné. Regresný test pokrýva aj plynulé obnovenie.
 - [x] Prepínač budovy teraz skutočne vynechá všetky jej renderovacie diely bez skrytia hráča a prírodných objektov.
 - [x] roofCulledCount sa resetuje pred každým render priechodom a počíta iba strechy skryté X-ray režimom.
 - [x] Pridaný Playwright smoke test Engine Labu: aktívna miestnosť, skryté strechy, ON/OFF budovy a obnovenie X-ray.

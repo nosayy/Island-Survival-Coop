@@ -77,12 +77,16 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
  assert.ok(b.pieces.every(piece=>piece.currentAlpha>0&&piece.currentAlpha<=1));
 });
 
-test("outside behind-building fade and restore are gradual",()=>{
+test("outside behind-building cutaway hides only upper storeys and roof",()=>{
  const b=createThreeStoreyVilla(),p={floorLevel:0};
  updateBuildingXRay(b,p,.1,false,{behindBuilding:true});
- assert.ok(b.pieces.every(piece=>piece.targetAlpha===.35&&piece.currentAlpha<1));
+ assert.ok(b.roofs.every(piece=>piece.targetAlpha===0));
+ assert.ok(b.pieces.filter(piece=>piece.floorLevel>0).every(piece=>piece.targetAlpha===0));
+ assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.type!=="roof").every(piece=>piece.targetAlpha===1),
+   "ground-floor walls and contents must remain fully opaque");
+ assert.ok(b.pieces.some(piece=>piece.currentAlpha<1),"hidden pieces should fade out smoothly");
  updateBuildingXRay(b,p,.1,false,{behindBuilding:false});
- assert.ok(b.pieces.every(piece=>piece.targetAlpha===1));
+ assert.ok(b.pieces.every(piece=>piece.targetAlpha===1),"all pieces should restore outside the occlusion zone");
 });
 
 test("upper-floor room identity is resolved beside the stairwell cutout",()=>{
