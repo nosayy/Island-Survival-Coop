@@ -127,8 +127,6 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 ### Implementačný stav — etapy 1 až 3
 
 **Etapa 1 — vlastnosti hraníc (dokončená):**
-
-**Etapa 1 — vlastnosti hraníc (dokončená):**
 - Stena: blokuje pohyb aj výhľad.
 - Okno: blokuje pohyb, prepúšťa výhľad.
 - Zatvorené dvere: blokujú pohyb aj výhľad.
@@ -149,10 +147,10 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 **Regresné scenáre:** nepriehľadná stena blokuje lúč; zatvorené dvere blokujú a otvorené prepúšťajú; okno prepúšťa výhľad, ale ostáva nepriechodné; diagonálny rohový prienik je blokovaný; neviditeľná podlahová dlaždica sa vynechá z cache draw passu.
 
 **Etapa 3 — smerový LOS celého sveta (implementovaná, čaká na Android potvrdenie):**
-- Viditeľnosť sa počíta od polohy a posledného smeru pohľadu postavy, nie od kamery; predvolené zorné pole je 180°.
-- DDA prechádza celý ostrov v dosahu 14 buniek a rešpektuje steny, zatvorené dvere, otvorené dvere a okná.
+- Viditeľnosť sa počíta od polohy a posledného smeru pohľadu postavy, nie od kamery; zorné pole je 270° pre pohodlnejšie ovládanie na dotykových zariadeniach.
+- DDA prechádza celý ostrov v dosahu 18 buniek a rešpektuje steny, zatvorené dvere, otvorené dvere a okná.
 - Vysoké stromy, palmy a veľké stavebné objekty blokujú lúč; ich vlastná bunka zostáva viditeľná.
-- Výsledná maska stmaví celý svet mimo viditeľných buniek, takže terén a vonkajšie objekty už nie sú vykresľované bez obmedzenia výhľadu.
+- Výsledná maska jemne stmaví celý svet mimo viditeľných buniek (alpha 0,58), aby nestrácal mobilný hráč orientáciu, takže terén a vonkajšie objekty už nie sú vykresľované bez obmedzenia výhľadu.
 - Pri pohľade zvonka cez otvorené dvere alebo okno sa skryjú vyššie podlažia, ktoré by inak zakrývali interiér.
 - Canvas2D maska sa kreslí v jednom render passe; nevyžaduje screenshot workflow ani zmenu kolízií/pohybu.
 
@@ -301,3 +299,6 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Rohové stĺpiky/spoje sú teraz viditeľné iba v exteriérovom pohľade; pri pohľade zvnútra sa ich vykreslenie vypne. Zmena je iba render-state, bez zásahu do geometrie a kolízií. Regresný test pokrýva oba režimy.
 
 - [x] Zvislé spoje/členenie stenových panelov sa kreslia iba z exteriéru; interiérová strana steny ostáva súvislá. Rohové stĺpiky aj panelové spoje sa riadia rovnakým stavom pohľadu. Bez zmeny geometrie, kolízií alebo pohybu; regresný test overuje rozdiel medzi interiérom a exteriérom.
+
+
+**Mobilné doladenie po prvom teste:** zorné pole rozšírené na 270°, dosah na 18 buniek a stmavenie okolia znížené na alpha 0,58. Cieľom je zachovať smerový LOS bez príliš tvrdého obmedzenia orientácie na dotykovej obrazovke.

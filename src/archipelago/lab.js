@@ -116,7 +116,7 @@ function updateBuildingVisibilityState(stepSeconds) {
   scene.isInsideBuilding = scene.building.playerInside;
   const occlusion=getCurrentBuildingOcclusion();
   updateBuildingXRay(scene.building,scene.player,stepSeconds,scene.isInsideBuilding,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
-  const visibility=updateWorldLineOfSight(scene.building,scene.player,scene.island,scene.renderables);
+  const visibility=updateWorldLineOfSight(scene.building,scene.player,scene.island,scene.renderables,{maxDistance:18,fieldOfView:Math.PI*1.5});
   scene.visibleCellsByLOS=visibility.visibleCells;
 }
 

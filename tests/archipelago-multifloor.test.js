@@ -585,13 +585,14 @@ test("second-floor exterior facade cuts away even when the cached inside flag is
 });
 
 
-test("world visibility follows the survivor facing direction and darkens the rear hemisphere",()=>{
+test("world visibility follows the survivor facing direction and keeps a wide mobile-friendly rear blind spot",()=>{
  const b=createThreeStoreyVilla({x:8,y:8});
  const island={width:32,height:32,getTile(x,y){return x>=0&&y>=0&&x<32&&y<32?{elevation:0}:null;}};
  const p={x:11.5,y:17.5,floorLevel:0,facingIndex:1};
- const result=updateWorldLineOfSight(b,p,island,[],{maxDistance:10,fieldOfView:Math.PI});
+ const result=updateWorldLineOfSight(b,p,island,[],{maxDistance:18,fieldOfView:Math.PI*1.5});
  assert.ok(result.visibleCells.has("11,16"),"A tile in front of the survivor should be visible.");
- assert.ok(!result.visibleCells.has("11,19"),"A tile behind the survivor must be outside the viewing cone.");
+ assert.ok(!result.visibleCells.has("11,19"),"A tile directly behind the survivor remains outside the viewing cone.");
+ assert.ok(result.visibleCells.has("8,17"),"A wide diagonal view should remain visible for comfortable mobile play.");
 });
 
 test("world LOS sees through an open entrance but not a closed entrance",()=>{

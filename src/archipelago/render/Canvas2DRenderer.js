@@ -150,7 +150,7 @@ export class Canvas2DRenderer {
     this.lastDrawCount = 0;
   }
 
-  drawWorldVisibilityMask(visibleCells,island,camera,width,height,opacity=.94) {
+  drawWorldVisibilityMask(visibleCells,island,camera,width,height,opacity=.58) {
     const ctx=this.context;
     ctx.save();
     ctx.beginPath();
