@@ -13,7 +13,7 @@
     button{border:1px solid #58737b;border-radius:9px;background:#1d3b45;color:#eaf5f2;padding:9px 11px;min-height:40px;font:600 12px/1.2 system-ui,sans-serif;touch-action:manipulation}
     button:active{background:#315c62}
     button[aria-pressed="true"]{background:#285b4a;border-color:#76c49a;color:#effff5}
-    #panel{position:absolute;z-index:6;top:8px;left:8px;width:min(510px,calc(100vw - 16px));max-height:39dvh;display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid #58717a;border-radius:13px;background:rgba(9,24,31,.94);backdrop-filter:blur(10px);box-shadow:0 8px 28px #0007;overflow:hidden}
+    #panel{position:absolute;z-index:6;top:8px;left:8px;width:min(510px,calc(100vw - 16px));height:min(68dvh,520px);max-height:calc(100dvh - 16px);min-height:180px;display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid #58717a;border-radius:13px;background:rgba(9,24,31,.94);backdrop-filter:blur(10px);box-shadow:0 8px 28px #0007;overflow:hidden}
     #panel.panel-is-hidden{display:none!important}
     #panel-head{display:flex;align-items:center;gap:8px;min-width:0}
     #panel-title{min-width:0;flex:1;font-size:12px;line-height:1.15;letter-spacing:.07em;font-weight:800;color:#d9ece8}
@@ -23,7 +23,7 @@
     #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
     .tab-button{min-height:35px;padding:7px 5px;background:#142e37;border-color:#38535b;color:#bcd0d0;font-size:11px}
     .tab-button[aria-selected="true"]{background:#315b57;border-color:#82c5a5;color:#fff}
-    #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:auto;overscroll-behavior:contain;min-height:0;padding:1px 2px 2px}
+    #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;flex:1 1 0;min-height:0;gap:6px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:1px 2px 8px}
     #actions[hidden]{display:none}
     #actions button{min-width:0;min-height:38px;padding:7px 8px;text-align:center;overflow-wrap:anywhere}
     #panel-footer{display:flex;align-items:center;gap:7px;min-height:30px;padding:5px 7px;border-top:1px solid #34515a;color:#b9d1c9;font:10px/1.35 ui-monospace,monospace}
@@ -55,7 +55,7 @@
     #move-stick:focus-visible{outline:2px solid #9de4c2;outline-offset:3px}
     #hint{position:absolute;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);left:154px;padding:8px 10px;border-radius:10px;background:#10242ccc;color:#d4e5e3;font-size:11px;max-width:calc(100vw - 166px);overflow:hidden;text-overflow:ellipsis}
     @media(max-width:520px){
-      #panel{max-height:39dvh;padding:7px;gap:6px}
+      #panel{height:min(68dvh,520px);max-height:calc(100dvh - 16px);padding:7px;gap:6px}
       #panel-title{font-size:10px}
       #stats{gap:2px 8px;padding:5px 6px;font-size:9px}
       button{font-size:11px}
@@ -68,7 +68,7 @@
       #action-button{right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);min-width:136px;min-height:50px}
     }
     @media(max-height:520px){
-      #panel{max-height:43dvh;max-width:min(560px,calc(100vw - 16px))}
+      #panel{height:min(68dvh,520px);max-height:calc(100dvh - 16px);max-width:min(560px,calc(100vw - 16px))}
       #stats{padding:3px 6px}
       #actions button{min-height:32px;padding:5px}
       #panel-footer{min-height:26px}
