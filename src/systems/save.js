@@ -3,7 +3,7 @@ import { createInventory, ITEM_DATA } from "./inventory.js";
 import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 11;
+const SAVE_VERSION = 12;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -51,7 +51,7 @@ function normalizeGroundItems(value) {
   }));
 }
 
-function normalizePlacedObjects(value) {
+function normalizePlacedObjects(value, sourceVersion = SAVE_VERSION) {
   if (!Array.isArray(value)) return [];
   return value.filter((object) =>
     object && typeof object === "object" &&
@@ -70,6 +70,24 @@ function normalizePlacedObjects(value) {
         ? { x: Math.max(-1, Math.min(1, object.heading.x)), y: Math.max(-1, Math.min(1, object.heading.y)) }
         : { x: 1, y: 0 }
     } : {}),
+    ...(object.type === "campfire" ? (() => {
+      const legacyFire = sourceVersion < 12;
+      const fuelSeconds = legacyFire
+        ? 180
+        : finiteNumber(object.fuelSeconds, 0, 0, 600);
+      const cookingValid = ["cooking", "ready"].includes(object.cookingState) &&
+        object.cookingItem === "crab_meat";
+      return {
+        fuelSeconds,
+        lit: legacyFire || (object.lit === true && fuelSeconds > 0),
+        ...(cookingValid ? {
+          cookingState: object.cookingState,
+          cookingItem: "crab_meat",
+          cookingRemainingSeconds: object.cookingState === "ready"
+            ? 0 : finiteNumber(object.cookingRemainingSeconds, 24, 0, 24)
+        } : {})
+      };
+    })() : {}),
     ...(object.type === "crab_trap" && Number.isFinite(object.readyAt) && object.readyAt >= 0
       ? { baitedAt: finiteNumber(object.baitedAt, 0), readyAt: finiteNumber(object.readyAt, 0) }
       : {})
@@ -140,7 +158,7 @@ export function saveGame(state) {
       seed: finiteNumber(state.island?.seed, 1847, 0, 2147483647),
       collected: Array.from(state.collected || []).filter(Number.isSafeInteger),
       groundItems: normalizeGroundItems(state.groundItems),
-      placedObjects: normalizePlacedObjects(state.placedObjects),
+      placedObjects: normalizePlacedObjects(state.placedObjects, SAVE_VERSION),
       activeRaftId: typeof state.activeRaftId === "string" && /^placed-\d+$/.test(state.activeRaftId) &&
         state.placedObjects?.some((object) => object.type === "raft" && object.id === state.activeRaftId)
         ? state.activeRaftId : null,
@@ -164,7 +182,7 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
@@ -174,7 +192,7 @@ export function loadGame() {
       seed: finiteNumber(data.seed, 1847, 0, 2147483647),
       collected: Array.isArray(data.collected) ? data.collected.filter(Number.isSafeInteger) : [],
       groundItems: normalizeGroundItems(data.groundItems),
-      placedObjects: normalizePlacedObjects(data.placedObjects),
+      placedObjects: normalizePlacedObjects(data.placedObjects, data.version),
       activeRaftId: typeof data.activeRaftId === "string" && /^placed-\d+$/.test(data.activeRaftId) &&
         data.placedObjects?.some((object) => object?.type === "raft" && object.id === data.activeRaftId)
         ? data.activeRaftId : null,
