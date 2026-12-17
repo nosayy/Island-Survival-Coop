@@ -354,7 +354,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       else if(piece.type==="floor"&&activeRoomId!==null&&piece.roomId!==activeRoomId) {
         target=0.38;darken=0.2;
       }
-      else if(piece.floorLevel===floorLevel&&activeRoomId!==null&&piece.roomId!==null&&piece.roomId!==activeRoomId) {
+      else if(piece.type!=="roof"&&piece.floorLevel===floorLevel&&activeRoomId!==null&&piece.roomId!==null&&piece.roomId!==activeRoomId) {
         // Keep room boundaries opaque; only the contents/floor of other rooms are subdued.
         const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
         if(!isBoundary){target=Math.min(target,piece.type==="floor"?0.38:0.28);darken=0.22;}
