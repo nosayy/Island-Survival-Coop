@@ -105,6 +105,31 @@ test("entering a stair locks the player to its ramp and permits climbing to the 
  assert.equal(p.stairLandingId,null,"The landing exemption clears once the player reaches a real floor tile.");
 });
 
+test("the lower landing stays stable and does not immediately retrigger the staircase",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0],g=stair.stairGeometry;
+ const p={x:g.x+g.length+.1,y:g.y,floorLevel:0,wz:0,collisionRadius:.22,onStairs:false,stairProgress:0};
+ updatePlayerVerticalTraversal(p,b);
+ p.x=g.x+g.length*.5;
+ updatePlayerVerticalTraversal(p,b);
+ p.x=g.x;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,1);
+ p.x=g.x+.1;
+ updatePlayerVerticalTraversal(p,b);
+ p.x=g.x+g.length;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,0);
+ assert.equal(p.onStairs,false);
+ assert.equal(p.stairLandingProgress,0);
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,false,"Standing on the lower landing must not reattach the player.");
+ assert.equal(p.stairLandingId,stair.stairId);
+ p.x=g.x+g.length+.3;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.stairLandingId,null,"The landing lock clears after leaving its entry zone.");
+ assert.equal(p.onStairs,false);
+});
+
 test("the upper staircase can also be climbed and holds the player inside its ramp",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.floorLevel===1),g=stair.stairGeometry;
  const p={x:g.x,y:g.y-g.length-.1,floorLevel:1,wz:FLOOR_HEIGHT_PX,collisionRadius:.22,onStairs:false,stairProgress:0};
