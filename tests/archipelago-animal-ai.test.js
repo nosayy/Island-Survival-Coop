@@ -325,7 +325,7 @@ test("wolf walks directly to the selected footprint instead of stopping on an ad
   let approachValue=null;
   ai.setTargetPath=(agent,target,context)=>{approachValue=context.approach;agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
   ai.update(1/60,{island,player:null,spatialGrid:grid});
-  assert.equal(approachValue,false);
+  assert.equal(approachValue,true);
   assert.equal(wolf.path.at(-1).x,8.5);
 });
 
@@ -357,4 +357,46 @@ test("wolf reaction delay does not restart while it continuously follows a deer 
   assert.equal(wolf.state,"track");
   assert.equal(wolf.trackSourceId,deer.id);
   assert.equal(wolf.trackMarkId,12);
+});
+
+
+test("wolf can pathfind to a reachable cell when the deer occupies the footprint tile",()=>{
+  const island={width:24,height:24,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const grid=new SpatialGrid(),ai=new AiSystem();
+  const wolf=ai.createAgent({id:"wolf-around-deer",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0});
+  const deer={id:"deer-on-print",x:8.5,y:5.5,floorLevel:0,solid:true,collisionShape:"circle",collisionRadius:.22};
+  grid.insert(wolf);grid.insert(deer);
+  const found=ai.setTargetPath(wolf,{x:8.5,y:5.5,floorLevel:0},{island,spatialGrid:grid,approach:true});
+  assert.equal(found,true);
+  const endpoint=wolf.path.at(-1);
+  assert.ok(Math.hypot(endpoint.x-deer.x,endpoint.y-deer.y)>=0.9);
+  assert.ok(wolf.path.length>0);
+});
+
+test("wolf advances its scent cursor only after walking to a reachable waypoint",()=>{
+  const island={width:24,height:24,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const wolf=ai.createAgent({
+    id:"wolf-cursor-walk",type:"wolf",species:"wolf",animalProfile:"threat",
+    x:5.5,y:5.5,floorLevel:0,state:"patrol",speed:2,
+    senses:{visionRange:0,hearingRange:0,smellRange:0}
+  });
+  const deer={id:"deer-cursor-source",type:"deer",species:"deer",animalProfile:"shy",
+    x:8.5,y:5.5,floorLevel:0,solid:true,collisionShape:"circle",collisionRadius:.22};
+  grid.insert(wolf);grid.insert(deer);
+  const calls=[];
+  const trailSystem={
+    findNextTrack(observer,species,range,wind,progress){
+      calls.push(progress?.afterMarkId??null);
+      if(!progress) return {x:8.5,y:5.5,floorLevel:0,sourceId:deer.id,markId:10,distance:3,age:.2,remainingMarks:2};
+      if(progress.afterMarkId===10) return {x:11.5,y:5.5,floorLevel:0,sourceId:deer.id,markId:11,distance:3,age:.1,remainingMarks:1};
+      return null;
+    }
+  };
+  for(let i=0;i<100;i++) ai.update(.05,{island,player:null,spatialGrid:grid,trailSystem});
+  assert.ok(wolf.x>7.1,"wolf must physically reach the free waypoint beside the occupied deer tile");
+  assert.equal(wolf.trackProgressMarkId,10);
+  assert.ok(calls.includes(10),"after reaching the first print, query must request the next newer print");
+  assert.equal(wolf.trackMarkId,11);
+  assert.ok(wolf.path.length>0,"wolf should already be walking toward the next print");
 });
