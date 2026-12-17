@@ -415,9 +415,9 @@ function draw(timestamp) {
     if((entity.floorLevel??0)!==renderFloor) return;
     if(entity.pivotWorldX<bounds.minX-1||entity.pivotWorldX>bounds.maxX+1||
       entity.pivotWorldY<bounds.minY-1||entity.pivotWorldY>bounds.maxY+1) return;
-    const screen=camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation);
-    const verticalOffset=entity.type==="player"?scene.player.wz:(entity.floorLevel??0)*FLOOR_HEIGHT_PX;
-    screen.y-=verticalOffset*camera.zoom;
+    const screen=entity.type==="player"
+      ? camera.worldToScreenWZInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation,scene.player.wz)
+      : camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation,entity.floorLevel??0);
     const piece=entity.modelPiece;
     if(piece&&piece.currentAlpha<=.005) return;
     const visualPad=["tree","palm","rock","bush","fern","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)?58*(entity.scale??1)*camera.zoom:20*camera.zoom;
