@@ -56,15 +56,15 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: rozpracované — hlavná implementácia existuje, zostáva dôsledná regresná kontrola a fyzické Android potvrdenie.**
+**Stav: rozpracované — body 1 a 2 sú skontrolované v kóde, oprava hranice interiér/exteriér a rozšírené regresné testy sú commitnuté; CI po poslednej zmene ešte beží. Android potvrdenie zostáva otvorené.**
 
 Postupujeme v tomto poradí a nič ďalšie neotvárame, kým to nie je hotové:
 
-1. **X-ray a strecha:** overiť pohľad zvonka, za domom, pri vstupe, vo vnútri a v rohoch každej miestnosti na všetkých troch podlažiach. Opraviť iba konkrétne chyby, pri ktorých diel budovy zakrýva hráča alebo zbytočne mizne.
-2. **Miestnosti a dvere:** overiť flood-fill a prepojenie miestností pri otvorení/zatvorení dverí; dvere nesmú vytvoriť falošný priechod ani zablokovať skutočný.
-3. **Schody a kolízie:** overiť prechod medzi podlažiami, plynulé `wz`, blokovanie stien/nábytku a izoláciu kolízií medzi poschodiami.
-4. **Regresia:** spustiť celý `npm test` a Playwright X-ray scenár. Po každej oprave pridať alebo upraviť len test, ktorý pokrýva danú chybu.
-5. **Android potvrdenie:** používateľ otestuje hotovú vilu na svojom zariadení. Opraviť iba blokujúce chyby ovládania, čitateľnosti alebo stability.
+1. **X-ray na troch podlažiach — kontrola v kóde hotová, CI čaká:** testy teraz pokrývajú aktívnu miestnosť a cutaway na úrovniach 0, 1 aj 2. Opravené je aj nesprávne priradenie interiérovej miestnosti hráčovi, ktorý stojí tesne mimo pôdorysu vily.
+2. **Strecha a steny — kontrola v kóde hotová, CI čaká:** overujeme skrytie strechy/horných podlaží, cutaway iba na S/E hraniciach aktívnej miestnosti a zachovanie nepriehľadnosti nesúvisiacich miestností. Fyzický pohľad na vile ešte musí potvrdiť používateľ.
+3. **Miestnosti a dvere:** zatiaľ nezačaté v tejto pracovnej sérii.
+4. **Schody a kolízie:** zatiaľ nezačaté v tejto pracovnej sérii.
+5. **Android potvrdenie:** až po dokončení automatických kontrol bodov 1 a 2; používateľ potom skontroluje presné vizuálne prípady.
 
 **Akceptačné kritériá uzavretia:** všetky automatické testy prejdú; žiadny X-ray efekt nemení kolízie ani topológiu miestnosti; všetky tri existujúce podlažia a schody fungujú; používateľ potvrdí základné správanie na Androide.
 
@@ -83,7 +83,7 @@ Postupujeme v tomto poradí a nič ďalšie neotvárame, kým to nie je hotové:
 
 ## 6. Ďalší presný krok
 
-**Dokončiť jeden prechod testovacou vilou:** overiť X-ray na všetkých troch podlažiach, dvere, schody a kolízie. Najprv uzavrieť aktuálny Playwright screenshot run po návrate na Canvas2D; potom riešiť iba chyby, ktoré test alebo Android skutočne odhalí.
+**Aktuálne pracujeme iba na bodoch 1 a 2:** potvrdiť CI po oprave room-boundary a nových testoch pre všetky tri podlažia. Potom pripraviť Android vizuálny test podľa kontrolného zoznamu. Body 3 a 4 sa nesmú otvoriť, kým používateľ nepotvrdí body 1 a 2.
 
 **Pravidlo proti nekonečnému vývoju:** po splnení akceptačných kritérií v LAB-003 označiť Engine Lab za uzavretý prototypový základ. Nepridávať nové LAB úlohy ani nerozširovať engine len preto, že existujú ďalšie možné technológie.
 
