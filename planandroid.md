@@ -1451,3 +1451,10 @@ Diagnostika musí obsahovať `playerFloorLevel`, `playerWZ`, `activeRoomId`, `is
 - [ ] Skontroluj čitateľnosť chrbta, hrudníka, štyroch nôh, hlavy a papule pri bežnom hernom zoome.
 - [ ] Over všetkých osem smerov, uzemnenie labiek a mierku voči hráčovi a okoliu.
 - [ ] Potvrď, že AI, pohyb, kolízie a odtlačky zostali nezmenené.
+
+
+## Engine Lab — Android kontrola lokomócie vlka (2026-12-18)
+- [ ] Pri SPAWN WOLF overiť pokojovú chôdzu a prirodzené štyri došľapy.
+- [ ] Pri prenasledovaní jeleňa overiť prechod do výrazného rotačného cvalu, odraz tela a natiahnutie trupu.
+- [ ] Overiť otočenie vlka počas behu, stabilitu ground pivotu a kontakt labiek s terénom.
+- [ ] Potvrdiť, že jeleň, jeho animácie, AI, kolízie a stopy sa nezmenili.

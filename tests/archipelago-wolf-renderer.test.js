@@ -158,3 +158,40 @@ test("deer footprints use the supplied two-part pointed hoof with 2.5D flattenin
   assert.ok(Math.abs(rotation.args[0]-Math.atan2(12,24))<1e-9,
     "The pointed toes must face along the projected direction of travel.");
 });
+
+
+test("wolf uses a four-beat walk, diagonal trot, and faster rotary gallop",()=>{
+  const render=(state,speed,time)=>{
+    const {calls}=createRendererWithTrace();
+    WolfRig.draw(new Proxy({},{
+      get(target,key){
+        if(key in target)return target[key];
+        if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
+        return ()=>{};
+      },
+      set(target,key,value){target[key]=value;return true;}
+    }),0,0,{state,speed,time,angle:0});
+    return calls;
+  };
+  const walk=render("PATROL",.8,.12);
+  const trot=render("PATROL",2.35,.12);
+  const gallop=render("CHASE",2.35,.12);
+  const legAngles=calls=>calls.filter(call=>call.name==="rotate").slice(1,5).map(call=>call.args[0]);
+  assert.notDeepEqual(legAngles(walk),legAngles(trot),"walk and diagonal trot use different footfall timing");
+  assert.notDeepEqual(legAngles(trot),legAngles(gallop),"pursuit switches to a rotary gallop");
+  assert.ok(Math.max(...legAngles(gallop).map(Math.abs))>Math.max(...legAngles(trot).map(Math.abs)),
+    "gallop has a longer, more forceful stride than trot");
+});
+
+test("wolf animation is deterministic when the caller supplies the same simulation time",()=>{
+  const draw=()=>{
+    const calls=[];
+    const context=new Proxy({},{
+      get(target,key){if(key in target)return target[key];if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});return (...args)=>calls.push({name:key,args});},
+      set(target,key,value){target[key]=value;return true;}
+    });
+    WolfRig.draw(context,10,20,{state:"CHASE",speed:2.35,time:1.25});
+    return calls.filter(call=>call.name==="rotate").map(call=>call.args[0]);
+  };
+  assert.deepEqual(draw(),draw());
+});

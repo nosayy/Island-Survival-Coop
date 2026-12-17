@@ -14,8 +14,8 @@ export const WolfRig = {
    */
   draw(ctx, x, y, opts = {}) {
     const angle = opts.angle ?? 0;
-    const speed = opts.speed ?? 0;
-    const time = opts.time ?? performance.now() / 1000;
+    const speed = Math.max(0, opts.speed ?? 0);
+    const time = opts.time ?? 0;
     const scale = opts.scale ?? 1;
     const state = opts.state ?? "PATROL";
     const palette = this._getPalette(opts.coat ?? "grey");
@@ -23,34 +23,47 @@ export const WolfRig = {
     const normAngle = Math.atan2(Math.sin(angle), Math.cos(angle));
     const facingLeft = Math.abs(normAngle) > Math.PI / 2;
     const verticalBias = Math.sin(normAngle) * 0.25;
-
     const isMoving = speed > 0.08;
-    const moveFactor = Math.min(speed / 1.8, 1.5);
-    const freq = isMoving ? 6.5 + moveFactor * 4.5 : 2.2;
-    const phase = time * freq;
+    const isAggressive = state === "CHASE" || state === "ATTACK";
+    const isStalking = state === "ALERT";
+
+    // Match the gait to intent as well as velocity: the AI currently keeps a
+    // stable movement speed while changing from patrol to pursuit.
+    const gait = !isMoving ? "idle" : isAggressive ? "gallop" :
+      (isStalking || speed < 1.15) ? "walk" : "trot";
+    const gaitProfiles = {
+      idle:   { frequency: 2.2, stride: 0, offsets: [0, 0, 0, 0] },
+      walk:   { frequency: 5.4, stride: 0.76, offsets: [0, Math.PI / 2, Math.PI, Math.PI * 1.5] },
+      trot:   { frequency: 8.6, stride: 0.88, offsets: [0, Math.PI, Math.PI, 0] },
+      gallop: { frequency: 11.2, stride: 1.12, offsets: [0, 2.12, 0.72, 1.42] }
+    };
+    const profile = gaitProfiles[gait];
+    const phase = time * profile.frequency;
+    const swing = profile.offsets.map(offset => Math.sin(phase + offset) * profile.stride);
 
     const breathe = isMoving ? 0 : Math.sin(phase) * 0.028;
-    const bounce = isMoving ? Math.abs(Math.sin(phase)) * (3.2 * Math.min(moveFactor, 1.2)) : 0;
-    const headBob = isMoving ? Math.sin(phase * 2) * 1.4 : Math.sin(phase - 0.5) * 0.8;
+    const bounce = gait === "gallop"
+      ? Math.max(0, Math.sin(phase * 2)) * 4.2
+      : gait === "trot"
+        ? Math.max(0, Math.sin(phase * 2)) * 1.7
+        : gait === "walk" ? Math.abs(Math.sin(phase * 2)) * 0.65 : 0;
+    const headBob = isMoving
+      ? Math.sin(phase * (gait === "gallop" ? 1.25 : 1.5)) * (gait === "gallop" ? 1.8 : 1.0)
+      : Math.sin(phase - 0.5) * 0.8;
     const tailSway = isMoving
-      ? Math.sin(phase - 0.9) * 0.22
+      ? Math.sin(phase - 0.9) * (gait === "gallop" ? 0.34 : 0.24)
       : Math.sin(time * 2.1) * 0.14;
     const earTwitch = Math.sin(time * 1.7) > 0.96 ? 0.18 : 0;
 
-    const isAggressive = state === "CHASE" || state === "ATTACK" || state === "ALERT";
-    const bodyTilt = isAggressive ? 0.08 : (isMoving ? 0.03 : 0);
-    const headTilt = isAggressive ? 0.18 : (headBob * 0.03);
-
-    const swingFL = isMoving ? Math.sin(phase) * (0.48 * Math.min(moveFactor, 1.25)) : 0;
-    const swingBR = isMoving ? Math.sin(phase + 0.15) * (0.45 * Math.min(moveFactor, 1.25)) : 0;
-    const swingFR = isMoving ? Math.sin(phase + Math.PI) * (0.48 * Math.min(moveFactor, 1.25)) : 0;
-    const swingBL = isMoving ? Math.sin(phase + Math.PI + 0.15) * (0.45 * Math.min(moveFactor, 1.25)) : 0;
+    const bodyTilt = isAggressive ? 0.12 + Math.sin(phase) * 0.035 : (isMoving ? 0.018 : 0);
+    const headTilt = isAggressive ? 0.2 : headBob * 0.035;
+    const bodyStretch = gait === "gallop" ? Math.sin(phase) * 0.055 : 0;
 
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // Grounded contact shadow remains anchored to the paws.
+    // Grounded contact shadow remains under the paws and tightens in flight.
     const shadowW = 30 - bounce * 0.8;
     const shadowH = 8.5 - bounce * 0.2;
     const shadowGrad = ctx.createRadialGradient(0, 2, 2, 0, 2, shadowW);
@@ -66,26 +79,25 @@ export const WolfRig = {
 
     ctx.translate(0, -18 - bounce);
     ctx.rotate(bodyTilt + verticalBias * 0.12);
-    ctx.scale(1, 1 + breathe);
+    ctx.scale(1 + bodyStretch, 1 + breathe - Math.abs(bodyStretch) * 0.25);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    // Far-side legs first, behind the torso.
-    this._drawBackLeg(ctx, -16, 4, swingBL, palette.farLeg, palette.outline, palette.paw);
-    this._drawFrontLeg(ctx, 13, 3, swingFL, palette.farLeg, palette.outline, palette.paw);
+    // Leg order: back-left, front-left, back-right, front-right.
+    // Walk is a four-beat sequence, trot uses diagonal pairs, gallop is rotary.
+    this._drawBackLeg(ctx, -16, 4, swing[0], palette.farLeg, palette.outline, palette.paw);
+    this._drawFrontLeg(ctx, 13, 3, swing[1], palette.farLeg, palette.outline, palette.paw);
 
     this._drawTail(ctx, -20, -2, tailSway, isAggressive, palette);
     this._drawTorso(ctx, palette);
     this._drawShoulderRuff(ctx, palette);
 
-    // Near-side legs overlap the body for clear 2.5D depth.
-    this._drawBackLeg(ctx, -13, 5, swingBR, palette.bodyMid, palette.outline, palette.pawLight);
-    this._drawFrontLeg(ctx, 16, 4, swingFR, palette.bodyMid, palette.outline, palette.pawLight);
+    this._drawBackLeg(ctx, -13, 5, swing[2], palette.bodyMid, palette.outline, palette.pawLight);
+    this._drawFrontLeg(ctx, 16, 4, swing[3], palette.bodyMid, palette.outline, palette.pawLight);
 
     this._drawHead(ctx, 20, -7 + headBob, headTilt, earTwitch, isAggressive, palette);
     ctx.restore();
   },
-
   _drawTail(ctx, tx, ty, sway, isAggressive, p) {
     ctx.save();
     ctx.translate(tx, ty);

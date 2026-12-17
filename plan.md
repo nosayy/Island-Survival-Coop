@@ -1146,3 +1146,13 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Zachované AI, kolízie, čuch, stopy a nové jelenie kopytá.
 - [x] Pridané testy integrácie, tieňa, gradientov, chôdze/úteku a variantov parožia/srsti.
 - [ ] Vizuálne potvrdenie na Android tablete čaká na používateľa.
+
+
+## Engine Lab — prirodzená lokomócia vlka (2026-12-18)
+- [x] Odstránený jeden univerzálny rýchly sínusový krok; vlk má samostatné štvorbeatové tempo chôdze, diagonálny klus a rotačný cval pri prenasledovaní.
+- [x] Prenasledovanie/útok prepína na dlhší a silnejší cval aj pri zachovanej rýchlosti AI; sledovanie stopy a alert používajú pomalšiu chôdzu.
+- [x] Cval pridáva výraznejší odraz tela, natiahnutie trupu, pohyb hlavy a chvosta; kontaktný tieň sa počas odrazu zmenšuje.
+- [x] Animácia používa výhradne dodaný simulation time, aby bola deterministická a nezávislá od systémových hodín.
+- [x] AI rýchlosť, pathfinding, kolízie, percepcia, stopy, hitbox a DeerRig zostávajú nezmenené.
+- [x] Regresné testy rozlišujú walk/trot/gallop, kontrolujú silnejší cval a deterministický čas animácie.
+- [ ] Android vizuálne potvrdenie: vlk pri patrol/track kráča alebo kluše a pri chase viditeľne prejde do plného cvalu.
