@@ -1435,3 +1435,12 @@ Po nasadení novej verzie otvor `/engine-lab.html` a over:
 - [ ] Skopíruj JSON diagnostiku a pošli ju; screenshot nie je potrebný.
 
 Diagnostika musí obsahovať `playerFloorLevel`, `playerWZ`, `activeRoomId`, `isInside`, `visibleFloors`, `hiddenUpperFloors`, `fadedWallsCount`, `buildingPiecesCount`, `updateMs`, `renderMs` a `drawCalls`.
+
+
+## Engine Lab — Android kontrola vlka SVG a zmyslov (2026-12-17)
+- [ ] Otvor Engine Lab a v karte Zvieratá vytvor vlka; over, že sa zobrazuje SVG a nie procedurálny fallback.
+- [ ] Otoč sa okolo vlka / nechaj ho meniť smer; skontroluj čitateľnosť všetkých ôsmich izometrických smerov.
+- [ ] Skontroluj, že SVG vlk stojí na zemi, nie je príliš veľký/malý a jeho nohy neplávajú nad terénom.
+- [ ] Over, že vlk naďalej vytvára svoje odtlačky a AI stopovanie sa správa rovnako ako pred zmenou grafiky.
+- [ ] V pravom spodnom paneli so zmyslami potiahni dlhý diagnostický výpis prstom hore/dole; obsah musí byť celý dostupný bez posúvania mapy.
+- Poznámka: automatické testy nenahrádzajú vizuálne potvrdenie na Androide; screenshot sa nerobí automaticky.

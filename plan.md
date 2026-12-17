@@ -1075,3 +1075,13 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Opravený pravý spodný panel `#animal-inspector`: odstránené `pointer-events:none`, ktoré blokovalo dotykové gestá a znemožňovalo rolovanie.
 - [x] Pridané natívne vertikálne touch scroll správanie, obmedzenie overscrollu a tenký scrollbar; horizontálne rolovanie je vypnuté.
 - [ ] Manuálne overiť rolovanie diagnostiky zmyslov na Android tablete pri dlhom výpise vlka/jeleňa.
+
+
+## Engine Lab — prvý SVG vlk (2026-12-17)
+- [x] Pridaný samostatný vektorový asset `src/archipelago/assets/wolf.svg` s organickou štvornohou siluetou, dlhou papuľou, vztýčenými ušami, huňatým nízko neseným chvostom, vrstvenou srsťou a oddelenými nohami.
+- [x] AssetPipeline načítava SVG asynchrónne; počas načítania zostáva bezpečný procedurálny fallback.
+- [x] Canvas2D vykresľuje SVG ako textúru a orientuje ho podľa izometrickej projekcie sveta; osem smerov používa projekciu zdieľanú s pohybom a stopami.
+- [x] AI, pathfinding, kolízie, pozícia ground pivotu a systém odtlačkov zostávajú oddelené a nezmenené.
+- [x] Automatické testy pokrývajú načítaný SVG asset, vykreslenie, osem izometrických smerov a fallback.
+- [ ] Fyzicky skontrolovať veľkosť, čitateľnosť a orientáciu vlka na Android tablete; vzhľad nie je schválený bez používateľovho potvrdenia.
+- [ ] Animácie chôdze a behu sa nezačínajú v tomto kroku.

@@ -341,7 +341,25 @@ export class Canvas2DRenderer {
     const c=this.context,n=this.zoom;
     const directions=[[0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]];
     const facing=directions[((agent.facingIndex??4)%8+8)%8];
-    const angle=Math.atan2(facing[1],facing[0]);
+    const facingX=Number.isFinite(agent.facingX)?agent.facingX:facing[0];
+    const facingY=Number.isFinite(agent.facingY)?agent.facingY:facing[1];
+    // Convert world direction into the same isometric screen axes used by movement and tracks.
+    const screenFacingX=(facingX-facingY)*this.tileWidth*.5;
+    const screenFacingY=(facingX+facingY)*this.tileHeight*.5;
+    const angle=Math.atan2(screenFacingY,screenFacingX);
+    const svgAsset=this.assetPipeline?.get("wolf");
+    if(svgAsset?.source){
+      c.save();
+      c.translate(x,y);
+      c.rotate(angle);
+      c.fillStyle="rgba(7,10,10,.34)";
+      c.beginPath();c.ellipse(0,1.5*n,28*n,7*n,-.04,0,Math.PI*2);c.fill();
+      const width=88*n,height=62*n;
+      c.drawImage(svgAsset.source,-width*.5,-height*.84,width,height);
+      c.restore();
+      this.lastDrawCount++;
+      return;
+    }
     const path=(commands,fill,stroke="#292b28",lineWidth=1)=>{
       c.beginPath();
       for(const command of commands){

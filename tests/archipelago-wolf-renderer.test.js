@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Canvas2DRenderer } from "../src/archipelago/render/Canvas2DRenderer.js";
+import { AssetPipeline } from "../src/archipelago/engine/AssetPipeline.js";
 
 function createRendererWithTrace() {
   const calls = [];
@@ -17,6 +18,37 @@ function createRendererWithTrace() {
   const renderer = new Canvas2DRenderer({ getContext: () => context });
   return { renderer, calls };
 }
+
+test("wolf SVG asset renders through AssetPipeline in all eight isometric directions", () => {
+  const { renderer, calls } = createRendererWithTrace();
+  const pipeline = new AssetPipeline();
+  pipeline.registerSprite("wolf", { width: 180, height: 128 }, {
+    width: 180, height: 128, anchorX: 0.5, anchorY: 0.84
+  });
+  renderer.setAssetPipeline(pipeline);
+
+  const angles = [];
+  for (let facingIndex = 0; facingIndex < 8; facingIndex++) {
+    calls.length = 0;
+    renderer.drawAiAgent(120, 80, {
+      type: "wolf", species: "wolf", animalProfile: "threat",
+      state: "patrol", facingIndex
+    });
+    const rotation = calls.find(call => call.name === "rotate");
+    assert.ok(rotation, `missing SVG rotation for facing ${facingIndex}`);
+    assert.ok(calls.some(call => call.name === "drawImage"),
+      `missing SVG drawImage call for facing ${facingIndex}`);
+    assert.equal(renderer.lastDrawCount, 1);
+    angles.push(rotation.args[0]);
+  }
+
+  assert.equal(new Set(angles.map(angle => angle.toFixed(5))).size, 8,
+    "all eight world directions must map to distinct isometric screen angles");
+  assert.ok(Math.abs(angles[0] - (-Math.atan2(12, 24))) < 1e-8,
+    "north-facing wolf should point along the north-east screen projection");
+  assert.ok(Math.abs(angles[4] - Math.atan2(12, -24)) < 1e-8,
+    "south-facing wolf should point along the south-west screen projection");
+});
 
 test("wolf renders a long, anatomically layered quadruped silhouette", () => {
   const { renderer, calls } = createRendererWithTrace();
