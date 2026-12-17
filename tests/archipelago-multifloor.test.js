@@ -107,10 +107,10 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
 test("outside behind-building cutaway hides only upper pieces in the player's isometric projection",()=>{
  const b=createThreeStoreyVilla(),p={x:4.5,y:-.5,floorLevel:0};
  updateBuildingXRay(b,p,.1,false,{behindBuilding:true});
- assert.ok(b.roofs.some(piece=>piece.targetAlpha===0),"roof pieces overlapping the player projection should be culled");
+ assert.ok(b.roofs.some(piece=>piece.targetAlpha<1),"roof pieces overlapping the player projection should become translucent");
  assert.ok(b.roofs.some(piece=>piece.targetAlpha===1),"distant roof pieces should remain visible");
  const upper=b.pieces.filter(piece=>piece.floorLevel>0);
- assert.ok(upper.some(piece=>piece.targetAlpha===0),"overlapping upper-storey pieces should be culled");
+ assert.ok(upper.some(piece=>piece.targetAlpha<1),"overlapping upper-storey pieces should become translucent");
  assert.ok(upper.some(piece=>piece.targetAlpha===1),"upper-storey pieces outside the projection should remain visible");
  assert.ok(b.pieces.filter(piece=>piece.floorLevel===0&&piece.type!=="roof").every(piece=>piece.targetAlpha===1),
    "ground-floor walls and contents must remain fully opaque");
@@ -138,7 +138,8 @@ test("X-ray and camera-facing wall cutaway resolve independently on all three fl
   updatePlayerVerticalTraversal(p,b);
   assert.notEqual(b.activeRoomId,null,"Floor "+floorLevel+" must resolve an active room.");
   updateBuildingXRay(b,p,.5,true);
-  assert.ok(b.roofs.every(piece=>piece.targetAlpha===0),"Roof must be hidden while inside on floor "+floorLevel+".");
+  if(floorLevel<2) assert.ok(b.roofs.every(piece=>piece.targetAlpha===0),"Roof above floor "+floorLevel+" must be hidden.");
+  else assert.ok(b.roofs.every(piece=>piece.targetAlpha===1),"Same-level roof panels must remain visible while standing on the roof.");
   assert.ok(b.pieces.filter(piece=>piece.floorLevel>floorLevel).every(piece=>piece.targetAlpha===0),"Floors above "+floorLevel+" must be hidden.");
   const cutaways=b.pieces.filter(piece=>piece.floorLevel===floorLevel&&piece.cutaway);
   assert.ok(cutaways.length>0,"Floor "+floorLevel+" must cut away camera-facing walls of the active room.");
