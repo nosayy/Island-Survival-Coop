@@ -200,12 +200,12 @@ test("second staircase carries the player from floor 1 to floor 2 with continuou
  assert.equal(p.wz,FLOOR_HEIGHT_PX*2);
 });
 
-test("roof terrace keeps its full perimeter railing and visually covers the stairwell tile",()=>{
+test("roof terrace keeps its full perimeter railing and a real stairwell opening",()=>{
  const b=createThreeStoreyVilla(),stair=b.stairs.find(item=>item.toFloor===2);
  assert.ok(stair,"Upper staircase must exist.");
  assert.equal(getFloorTile(b,2,stair.gx,stair.gy),null,"The stairwell collision opening must remain empty.");
  const stairwellTile=b.floors.find(tile=>tile.floorLevel===2&&tile.gx===stair.gx&&tile.gy===stair.gy);
- assert.equal(stairwellTile,undefined,"The roof must retain one real stairwell opening instead of drawing a false cap.");
+ assert.equal(stairwellTile,undefined,"The roof must retain one real stairwell opening and no visual cap.");
  assert.equal(b.floors.filter(tile=>tile.floorLevel===2).length,63,"The roof must be a complete 8x8 surface except for the stairwell opening.");
  const p={x:stair.gx+.5,y:stair.gy+.5-stair.length,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
  updatePlayerVerticalTraversal(p,b);
