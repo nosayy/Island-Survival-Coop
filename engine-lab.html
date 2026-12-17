@@ -45,8 +45,11 @@
     .console-entry.warn{border-color:#e5b65d;color:#ffe0a2}
     .console-entry.info{border-color:#76b9d1;color:#c5e9f4}
     #console-empty{color:#9baeb3;padding:8px}
-    #animal-inspector{position:absolute;z-index:5;right:8px;bottom:12px;width:min(270px,calc(100vw - 165px));max-height:34dvh;overflow:auto;white-space:pre-wrap;padding:9px 10px;border:1px solid #718b74;border-radius:10px;background:rgba(10,25,20,.88);backdrop-filter:blur(7px);box-shadow:0 6px 20px #0007;color:#e3f2d9;font:10px/1.5 ui-monospace,monospace;pointer-events:none}
+    #animal-inspector{position:absolute;z-index:5;right:8px;bottom:84px;width:min(270px,calc(100vw - 165px));max-height:30dvh;overflow:auto;white-space:pre-wrap;padding:9px 10px;border:1px solid #718b74;border-radius:10px;background:rgba(10,25,20,.88);backdrop-filter:blur(7px);box-shadow:0 6px 20px #0007;color:#e3f2d9;font:10px/1.5 ui-monospace,monospace;pointer-events:none}
     #animal-inspector:empty{display:none}
+    #action-button{position:fixed;z-index:22;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);min-width:148px;min-height:54px;padding:12px 16px;border:1px solid #9bd5ad;border-radius:999px;background:rgba(35,91,62,.96);color:#f2fff5;box-shadow:0 5px 18px #0009;font-size:12px;font-weight:800;letter-spacing:.02em}
+    #action-button[hidden]{display:none}
+    #action-button:disabled{background:rgba(63,68,60,.96);border-color:#9c9b82;color:#e1dfc8;opacity:.95}
     #move-stick{position:fixed;z-index:20;pointer-events:auto;left:18px;bottom:18px;width:124px;height:124px;border:1px solid #9bb9bd88;border-radius:50%;background:rgba(9,27,34,.58);backdrop-filter:blur(5px);touch-action:none;user-select:none}
     #move-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:1px solid #b9d8d8;border-radius:50%;background:rgba(67,125,133,.88);box-shadow:0 3px 12px #0008;pointer-events:none}
     #move-stick:focus-visible{outline:2px solid #9de4c2;outline-offset:3px}
@@ -61,6 +64,8 @@
       #panel-footer{font-size:9px;gap:4px;padding:4px 5px}
       #panel-hide{font-size:10px;min-height:28px;padding:4px 7px}
       #hint{left:150px;max-width:calc(100vw - 160px);white-space:normal}
+      #animal-inspector{bottom:82px;max-height:27dvh}
+      #action-button{right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);min-width:136px;min-height:50px}
     }
     @media(max-height:520px){
       #panel{max-height:43dvh;max-width:min(560px,calc(100vw - 16px))}
@@ -90,15 +95,16 @@
       <button id="scenario-behind" type="button" aria-pressed="false">Test: Za budovou</button>
       <button id="teleport-floor-1" type="button">TELEPORT · 2. PODLAŽIE</button>
       <button id="teleport-floor-2" type="button">TELEPORT · 3. PODLAŽIE / STRECHA</button>
-      <button id="door-toggle" type="button">Otvoriť/zavrieť najbližšie dvere</button>
       <button id="building-toggle" type="button" aria-pressed="true">Veľká budova: ON</button>
       <button id="spawn-villa" type="button">SPAWN 3-POSCHODOVÁ BUDOVA</button>
       <button id="spawn-ai-scout" type="button">SPAWN AI: VYZVEDAČ</button>
       <button id="spawn-ai-guard" type="button">SPAWN AI: STRÁŽNIK</button>
       <button id="animal-senses-toggle" type="button" aria-pressed="true" hidden>Zmysly: ZAPNUTÉ</button>
-      <button id="spawn-animal-threat" type="button" hidden>SPAWN ZVIERA: PREDÁTOR · VLK</button>
-      <button id="spawn-animal-shy" type="button" hidden>SPAWN ZVIERA: PLACHÉ · JELEŇ</button>
-      <button id="clear-ai" type="button">ZMAZAŤ VŠETKY AI</button>
+      <button id="spawn-animal-threat" type="button" hidden>SPAWN VLK</button>
+      <button id="spawn-animal-shy" type="button" hidden>SPAWN JELEŇ</button>
+      <button id="smell-test-downwind" type="button" hidden>TEST ČUCHU · PO VETRE</button>
+      <button id="smell-test-upwind" type="button" hidden>TEST ČUCHU · PROTI VETRU</button>
+      <button id="clear-ai" type="button" hidden>VYMAZAŤ ZVIERATÁ A STOPY</button>
       <button id="zoom-in" type="button" hidden>Zoom +</button>
       <button id="zoom-out" type="button" hidden>Zoom −</button>
       <button id="reset" type="button" hidden>Reset</button>
@@ -118,6 +124,7 @@
     <div id="copy-status" role="status" aria-live="polite"></div>
   </section>
   <button id="panel-toggle" class="toggle-is-hidden" type="button" aria-controls="panel" aria-expanded="false">Zobraziť ovládanie</button>
+  <button id="action-button" type="button" hidden>OTVORIŤ DVERE</button>
   <section id="debug-console" aria-label="Debug konzola" hidden><div id="console-head"><strong>DEBUG CONSOLE</strong><span id="console-count">0 záznamov</span><button id="console-copy" type="button">Kopírovať</button><button id="console-clear" type="button">Vymazať</button><button id="console-close" type="button" aria-label="Zavrieť konzolu">✕</button></div><div id="console-entries" aria-live="polite"><div id="console-empty">Zatiaľ bez chýb. Zachytávam chyby stránky…</div></div></section>
   <aside id="animal-inspector" aria-live="off">Zatiaľ bez zvierat. Spawnni vlka a jeleňa.</aside>
   <div id="move-stick" role="application" aria-label="Joystick na pohyb hráča" tabindex="0"><div id="move-knob"></div></div>
@@ -138,10 +145,10 @@
     const tabs=[...document.querySelectorAll("[data-tab]")];
     const actionButtons=[...document.querySelectorAll("#actions > button")];
     const groups={
-      tests:["scenario-inside","scenario-outside","scenario-behind","teleport-floor-1","teleport-floor-2","door-toggle","building-toggle","spawn-villa","spawn-ai-scout","spawn-ai-guard","clear-ai"],
+      tests:["scenario-inside","scenario-outside","scenario-behind","teleport-floor-1","teleport-floor-2","building-toggle","spawn-villa","spawn-ai-scout","spawn-ai-guard"],
       camera:["zoom-in","zoom-out","reset","follow-toggle"],
       debug:["scale-1","scale-15","scale-2","debug-toggle","stress-500","stress-2000","copy-report"],
-      animals:["animal-senses-toggle","spawn-animal-threat","spawn-animal-shy","clear-ai"]
+      animals:["animal-senses-toggle","spawn-animal-threat","spawn-animal-shy","smell-test-downwind","smell-test-upwind","clear-ai"]
     };
     function activateTab(name){
       for(const tab of tabs) tab.setAttribute("aria-selected",String(tab.dataset.tab===name));
@@ -247,6 +254,6 @@
     add("info","Debug konzola pripravená.");
   })();
   </script>
-  <script type="module" src="./src/archipelago/lab.js?v=animal-tracks-18s-1"></script>
+  <script type="module" src="./src/archipelago/lab.js?v=smell-tests-context-action-1"></script>
 </body>
 </html>
