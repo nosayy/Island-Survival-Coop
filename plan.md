@@ -1127,3 +1127,12 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Jelenie rozdelené kopyto ponechané bez zmeny.
 - [x] Pridané regresné testy tvaru vlčej labky, pazúrikov, sploštenia, orientácie a zachovania jelenieho kopyta.
 - [ ] Vizuálne potvrdenie na Android tablete čaká na používateľa.
+
+
+## Engine Lab — nové jelenie odtlačky (2026-12-18)
+- [x] Jelenia stopa používa dodaný tvar rozdeleného kopyta z dvoch samostatných ostrých polovíc.
+- [x] Odtlačok je sploštený v pomere 1 : 0,72 pre 2.5D terén a natočený podľa izometricky premietnutého smeru pohybu.
+- [x] Zachované časovanie, priehľadnosť a miznutie stôp; tvorba stôp a AI stopovanie sa nemenia.
+- [x] Vlčia labka zostáva nezmenená.
+- [x] Pridané regresné testy tvaru, dvoch polovíc, sploštenia a orientácie jelenieho kopyta.
+- [ ] Vizuálne potvrdenie na Android tablete čaká na používateľa.
