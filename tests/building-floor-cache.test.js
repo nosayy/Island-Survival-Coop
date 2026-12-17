@@ -15,7 +15,7 @@ test("roof cache preserves the entrance floor tile and applies X-ray alpha per t
     globalAlpha:1,
     save(){stack.push(this.globalAlpha);},
     restore(){this.globalAlpha=stack.pop()??1;},
-    beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},fill(){},stroke(){},
+    beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},fill(){},
     drawImage(_surface){draws.push(this.globalAlpha);}
   };
   const canvasFactory=(width,height)=>({width,height,getContext:()=>context});

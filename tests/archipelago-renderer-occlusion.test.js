@@ -84,7 +84,7 @@ test("villa furniture uses distinct isometric silhouettes and material faces",()
   });
   const renderer=new Canvas2DRenderer({getContext:()=>context});
   for(const type of ["chest","table","sofa","bed","wardrobe","generator"]){
-    calls.length=0;renderer.drawRoomFurniture(100,100,type);
+    calls.length=0;renderer.lastDrawCount=0;renderer.drawRoomFurniture(100,100,type);
     assert.ok(calls.includes("ellipse"),type+" should cast a grounded contact shadow.");
     assert.ok(calls.filter(call=>call==="fill").length>=3,type+" should have separate 3D material faces.");
     assert.ok(calls.includes("stroke"),type+" should expose restrained edge detail.");
