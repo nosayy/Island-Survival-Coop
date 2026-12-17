@@ -85,6 +85,8 @@
       <button id="scenario-inside" type="button" aria-pressed="true">Test: Vnútri</button>
       <button id="scenario-outside" type="button" aria-pressed="false">Test: Pred budovou</button>
       <button id="scenario-behind" type="button" aria-pressed="false">Test: Za budovou</button>
+      <button id="teleport-floor-1" type="button">TELEPORT · 2. PODLAŽIE</button>
+      <button id="teleport-floor-2" type="button">TELEPORT · 3. PODLAŽIE / STRECHA</button>
       <button id="door-toggle" type="button">Otvoriť/zavrieť najbližšie dvere</button>
       <button id="building-toggle" type="button" aria-pressed="true">Veľká budova: ON</button>
       <button id="spawn-villa" type="button">SPAWN 3-POSCHODOVÁ BUDOVA</button>
@@ -126,7 +128,7 @@
     const tabs=[...document.querySelectorAll("[data-tab]")];
     const actionButtons=[...document.querySelectorAll("#actions > button")];
     const groups={
-      tests:["scenario-inside","scenario-outside","scenario-behind","door-toggle","building-toggle","spawn-villa"],
+      tests:["scenario-inside","scenario-outside","scenario-behind","teleport-floor-1","teleport-floor-2","door-toggle","building-toggle","spawn-villa"],
       camera:["zoom-in","zoom-out","reset","follow-toggle"],
       debug:["scale-1","scale-15","scale-2","debug-toggle","stress-500","stress-2000","copy-report"]
     };
@@ -234,6 +236,6 @@
     add("info","Debug konzola pripravená.");
   })();
   </script>
-  <script type="module" src="./src/archipelago/lab.js?v=730b090"></script>
+  <script type="module" src="./src/archipelago/lab.js?v=teleport-floors-1"></script>
 </body>
 </html>
