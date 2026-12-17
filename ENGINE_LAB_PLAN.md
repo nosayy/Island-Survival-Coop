@@ -109,82 +109,31 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 **Viac chunkov, kamera a entity — viac chunkov, kamera a entity (automaticky overené):** commit `0615a7e9` pridal Playwright benchmark štyroch 320×240 chunkov, kamerového pan pohybu, jednej dynamickej entity a jednej transparentnej entity. CI potvrdilo 4 viditeľné chunky, dynamický aj transparentný pass, cache reuse a budget 2 457 600 B. V headless SwiftShader scéne bolo 6 WebGL2 draw calls oproti 30 Canvas2D volaniam v ekvivalentnom testovacom kreslení. CPU submit median/P95 bol v oboch prípadoch pod rozlíšením meracích hodín (0/0.1 ms); tieto čísla nie sú GPU čas, FPS ani výkon Androidu. Chunk build merania boli približne 0.1–0.6 ms v tejto malej syntetickej scéne. Screenshot workflow `50022057221` prešiel vrátane starších depth/context/LRU testov a X-ray regresie.
 
 **World/chunk projekcia — world/chunk projekčný adaptér (čiastočne overený, izolovaný):** `WebGL2ChunkProjection.js` prevádza world pozície na chunk-local clip-space vrátane elevation/WZ a počíta camera-relative kompozitný rect. Šesť pixelových kontrol v Playwright harness-e kreslí dve farebné značky do skutočnej WebGL2 chunk cache a overuje polohu pri počiatočnej kamere, po pan a po zoome vrátane orientácie textúry. Ďalší test vytvorí štyri susedné chunky a pixelovo kontroluje spoločnú východo-západnú hranu, severo-južnú hranu a roh štyroch chunkov pri počiatočnej kamere, po pan a po zoome. Samostatný test overuje dynamickú entitu prechádzajúcu cez hranicu dvoch chunkov: statická geometria ju zakrýva na oboch stranách a po presunutí entity pred geometriu je viditeľná; kontrola sa opakuje pri pan a zoome kamery. Screenshot workflow `50029822217` prešiel vrátane tohto testu. **Výškové vrstvy a WZ — pixelové overenie v WebGL2 (browser CI čaká na potvrdenie):** `engine-lab-depth-elevation.html` zobrazuje mobilne prispôsobenú testovaciu scénu s farebnou legendou a čitateľným stavom základnej kamery, pan a zoomu; surový JSON zostáva dostupný iba cez `window.__elevationWzResult` pre automatický Playwright test. Samotné pixelové kontroly sú nezmenené: tri značky (terén, elevácia +1, WZ 20 px) sa kontrolujú pri základnej kamere, po pan a po zoome. Toto zatiaľ nie je napojenie na `TerrainChunkCache` ani hlavný herný loop.
-### LAB-004 — Budovy: oddeliť roof collapse a room cutaway
+### LAB-004 — Integrácia WebGL2 do skutočného sveta a chunk systému
 
-**Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`, renderer, testy budov.
+**Stav: rozpracované.** WebGL2 renderer je automaticky overený izolovaný prototyp. Hlavná scéna stále používa Canvas2D.
 
-Nekombinovať všetko pod jedno všeobecné X-ray. Project Zomboid oddeľuje:
-- **Roof/upper-floor collapse:** keď je budova medzi kamerou a hráčom alebo hráč vstúpi do budovy, skryť iba tie strešné/horné časti, ktoré bránia viditeľnosti hráča. Nezakrývať entity, ktoré hráč má vidieť.
-- **Room cutaway:** keď je hráč v miestnosti, znížiť na krátke stuby len steny na strane kamery aktuálnej miestnosti; podľa viditeľnosti možno pridať susednú miestnosť pred hráčom. Steny ostávajú kolízne a logicky existujú.
-- **Room fade/lighting:** stmavenie neviditeľných miestností je samostatný systém, nie náhrada za odrezanie steny.
+**Aktuálny integračný most:** nový čistý prevodník `src/archipelago/render/TerrainChunkGeometry.js` premieňa existujúce záznamy `scene.renderChunks` na WebGL2 trojuholníky. Zachováva materiály, výškové rohy a bočné steny terénu; hĺbka používa absolútnu world pozíciu, aby susedné chunky mali porovnateľnú depth hodnotu. Canvas2D `TerrainChunkCache` a fallback zatiaľ ostávajú bez zmeny.
 
-**Súčasný stav:** room flood-fill a susedné room IDs existujú; S/E steny aktívnej miestnosti sa znižujú na stub. Behind-building logika je zatiaľ pevný U/V odhad pre jednu kameru a iba ground floor. Chýba všeobecný výber blokujúcich dielov, susedných viditeľných miestností a ochrana už viditeľných entít.
+**Ďalší postup:**
+1. Pripojiť prevodník k existujúcim render chunk dátam bez zmeny ich vlastníctva.
+2. V samostatnej testovacej scéne vykresliť skutočný generovaný terén cez WebGL2 a porovnať ho s Canvas2D.
+3. Pridať dynamickú entitu s rovnakou world/depth projekciou a overiť prekrytie nad/pod terénom.
+4. Až po pixelových regresiách rozhodnúť o voliteľnom WebGL2 render passe v hlavnom Engine Labe; Canvas2D musí zostať dostupný fallback.
 
-**Kroky:**
-1. Vytvoriť testovacie prípady: vonku pred/za domom, v každom rohu miestnosti, vo dverách, pri okne, v susednej miestnosti, na schodoch a na každom poschodí.
-2. Oddeliť `buildingVisibilityState` (strecha/horné poschodia) od `roomCutawayState` (steny aktuálnej a viditeľnej susednej miestnosti) a od `roomLightingState`.
-3. Určovať kamerovú stranu z kamery/projekcie, nie natvrdo iba `S/E`, ak sa neskôr zmení orientácia kamery.
-4. Skrývať iba diely, ktoré skutočne blokujú hráča/kameru; zachovať viditeľnosť testovacej entity za stenou, ak je označená ako už spozorovaná.
-5. Cutaway nemení kolízie, zvukové hranice ani room topology.
-6. Testovať prechody cez dvere, okná, rohy, viacposchodové budovy a návrat von.
+**Akceptácia:** skutočné chunky z `scene.renderChunks` sa zobrazia bez švov a posunu pri pan/zoom; výškové steny a materiály sa zachovajú; dynamická entita sa správne zakrýva; existujúce Canvas2D screenshoty a X-ray testy zostanú nezmenené.
 
-**Hotové až keď:** roof collapse, room cutaway a room lighting majú samostatné deterministické testy a žiadny vizuálny reveal nemení fyziku alebo topológiu miestnosti.
-### LAB-005 — Animované dvere a kolízia krídla
-**Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/scene/createEngineLabScene.js`, `src/archipelago/engine/physics.js`, `src/archipelago/lab.js`, `src/archipelago/render/Canvas2DRenderer.js`.
+### LAB-005 — Optimalizácia a pamäť
 
-Aktuálne dvere prepínajú `isOpen` okamžite; otvorené dvere odstránia hranu kolízie. Renderer kreslí odlišný otvorený/zatvorený vzhľad, ale nemá časový uhol krídla a kolíziu podľa uhla.
+**Stav: čiastočne overené.** WebGL2 cache má 64 MiB limit, LRU, invalidáciu a obnovu kontextu. Syntetické CI benchmarky merajú CPU submission, nie GPU čas.
 
-Kroky:
-1. Pridať stav animácie a uhol otvorenia do modelu dverí.
-2. Kresliť krídlo podľa uhla a orientácie pántu.
-3. Aktualizovať kolíziu podľa aktuálnej polohy krídla; nenechať priechod voľný skôr, než sa krídlo odsunie.
-4. Otestovať otvorenie, zatvorenie, prerušenie animácie a priechod hráča počas animácie.
+**Ďalej:** merať pamäť a GPU/CPU frame time pri reálnom teréne, viditeľných chunkoch, dynamických entitách a pri zmene/invalidácii chunku. Nepovažovať headless SwiftShader výsledky za Android výkon.
 
-### LAB-006 — Svetlo rešpektujúce geometriu
-**Súbory:** `src/archipelago/render/Canvas2DRenderer.js`, `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`.
+### LAB-006 — Finálne overenie a rozhodnutie o zapnutí
 
-Aktuálne `drawRoomLight` kreslí radiálne farebné vrstvy. Nevykonáva raycast/shadow test proti stenám a nepočíta šírenie cez otvorené dvere či okná.
+**Stav: čaká na integráciu.** Po dokončení LAB-004/005 spustiť celú regresnú sadu, orientáciu na mobile, stratu/obnovu WebGL kontextu, zmenu veľkosti viewportu a fyzické Android testy. WebGL2 nesmie byť pred týmto overením predvoleným rendererom.
 
-Kroky:
-1. Vytvoriť malú deterministickú miestnosť s jedným svetlom a označenými stenami/otvormi.
-2. Vypočítať, ktoré bunky sú osvetlené a aký majú útlm.
-3. Zohľadniť steny, okná, otvorené/zatvorené dvere.
-4. Oddeliť výpočet svetla od Canvas kreslenia a zmerať cenu výpočtu.
-5. Až potom doplniť vizuálne tiene/gradienty.
-
-### LAB-007 — Všeobecný model budov a vertikálnych úrovní
-**Súbor:** `src/archipelago/world/building/MultiFloorBuilding.js` a súvisiace testy.
-
-Aktuálny `validateLevel` povoľuje iba celé úrovne 0, 1, 2. `createThreeStoreyVilla` je pevná testovacia stavba. Záporné podlažia/pivnice ani ľubovoľný počet úrovní nie sú podporované.
-
-Kroky:
-1. Oddeliť generátor testovacej vily od všeobecného stavebného modelu.
-2. Nahradiť natvrdo zakódovaný rozsah úrovní konfigurovateľným rozsahom a explicitnou podporou záporných úrovní.
-3. Zovšeobecniť výšku podlažia, schody a floor lookup.
-4. Pridať testy pivnice, rôzneho počtu podlaží, chýbajúcich podlaží a prepojenia schodísk.
-5. Zachovať kompatibilitu existujúcej vily.
-
-### LAB-008 — Android benchmark a dotykové overenie
-**Súbory:** `src/archipelago/lab.js`, `src/archipelago/render/`, `engine-lab.html`.
-
-CI screenshoty bežia v Playwright headless prehliadači. Neoverujú skutočné Android GPU, dotyk, lifecycle, pamäť ani tepelný throttling.
-
-Kroky:
-1. Rozšíriť JSON diagnostiku o stabilné meracie okno, FPS/frame-time percentily a počet entít/draw calls.
-2. Pripraviť rovnaké scény pre 500 a 2 000 entít.
-3. Na fyzickom Androide zaznamenať model zariadenia, browser, rozlíšenie, DPR, FPS, update/render ms a správanie dotyku.
-4. Výsledok zapísať do tejto sekcie ako meranie s dátumom; Android checklist používateľa zostáva v `planandroid.md`, ale laboratórne benchmarky patria sem.
-
-### LAB-009 — Upratanie paralelného systému miestností
-**Súbory:** `src/archipelago/systems/RoomSystem.js`, `src/archipelago/systems/roomRenderState.js`, `tests/archipelago-scene.test.js`, `tests/archipelago-multifloor.test.js`.
-
-Aktuálna viacposchodová vila používa `world/building/MultiFloorBuilding.js`. Staršie `RoomSystem.js` a `roomRenderState.js` stále majú testovacie referencie v `archipelago-scene.test.js`; preto ich nemožno vymazať ako nepoužívaný balast bez kontroly konzumentov.
-
-Kroky:
-1. Vyhľadať všetky importy oboch modulov v celom repozitári.
-2. Rozhodnúť, či majú byť všeobecným samostatným room modulom alebo sa majú zlúčiť do building modelu.
-3. Zjednotiť vlastníctvo dát a odstrániť duplicitnú logiku až po presunutí testov.
-4. Spustiť celú testovaciu sadu.
+**Mimo aktuálneho integračného bloku:** všeobecné roof collapse/room cutaway, animované dvere, geometrické šírenie svetla, ľubovoľné poschodia/pivnice a upratanie paralelného room systému. Tieto systémy sa budú riešiť až po stabilnom renderovacom základe, bez vytvárania ďalších LAB podúloh.
 
 ## 5. Známe chyby a blokery
 
@@ -200,7 +149,7 @@ Kroky:
 
 ## 6. Ďalší presný krok (Next Action)
 
-**LAB-003:** dokončiť pixelové overenie elevácie/WZ v WebGL2; následne uzavrieť prototyp a pripraviť úzky integračný most k `TerrainChunkCache`. Canvas2D fallback musí zostať nedotknutý. Pred zapnutím WebGL2 v hlavnej hre treba fyzicky overiť Android kompatibilitu.
+**LAB-004:** napojiť `TerrainChunkGeometry.js` na existujúce `scene.renderChunks`, vytvoriť samostatný browser test skutočného ostrovného terénu a overiť vizuálnu zhodu, švy, výškové steny a depth prekrytie. Canvas2D renderer a jeho screenshot baseline sa nesmú zmeniť.
 
 ## 7. Dôležité súbory / cesty
 
