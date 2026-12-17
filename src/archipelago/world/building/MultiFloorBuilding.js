@@ -302,14 +302,21 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   const floorLevel=validateLevel(player.floorLevel??0);
   const activeRoomId=building.playerInside?building.activeRoomId:null;
   const speed=1-Math.exp(-10*dt);
-  let visibleFloors=0,fadedWallsCount=0,roofCulledCount=0;
+  let visibleFloors=0,fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
+  const playerU=player.x-player.y,playerV=player.x+player.y;
   for(const piece of building.pieces) {
     let target=1,darken=0;
     if(!building.buildingVisible) target=0;
     else if(!isInside && behindBuilding) {
-      // Outside the building, keep the current ground-level shell solid.
-      // Only upper storeys and roof pieces obstructing the view are culled.
-      if(piece.type==="roof"||piece.floorLevel>floorLevel) target=0;
+      // Cull only upper/roof pieces whose isometric footprint overlaps the
+      // player's projection. Distant wings of the building remain visible.
+      const pieceU=piece.gx-piece.gy;
+      const pieceV=piece.gx+piece.gy+1;
+      const overlapsPlayerProjection=Math.abs(pieceU-playerU)<=1.25&&pieceV>playerV&&pieceV<=playerV+4;
+      if(overlapsPlayerProjection&&(piece.type==="roof"||piece.floorLevel>floorLevel)) {
+        target=0;
+        behindCulledPieces++;
+      }
     }
     else if(isInside) {
       if(piece.type==="roof"||piece.floorLevel>floorLevel) target=0;
@@ -342,6 +349,7 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   building.hiddenUpperFloors=building.buildingVisible&&(isInside||behindBuilding)?Math.max(0,2-floorLevel):0;
   building.fadedWallsCount=fadedWallsCount;
   building.roofCulledCount=roofCulledCount;
+  building.behindCulledPieces=behindCulledPieces;
   building.activeRoomId=activeRoomId;
   return building;
 }

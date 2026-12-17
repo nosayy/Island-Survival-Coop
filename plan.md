@@ -8,6 +8,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 **Toto je aktuálny zdroj ďalšieho postupu.** Staršie historické poznámky nižšie sa zachovávajú, ale ich staré „najbližšie kroky“ a číslovanie M2 sa považujú za superseded týmto plánom. Nezačíname nové M3 systémy, kým M1 a M2 nie sú uzavreté.
 
 ### Aktuálny stav
+- [x] Engine Lab: za budovou sa selektívne skrývajú iba strešné/horné diely, ktorých izometrická projekcia prekrýva hráča; vzdialené časti budovy zostávajú viditeľné. Počet skrytých dielov je v diagnostike.
 - [x] Engine Lab: prvá geometrická detekcia hráča za budovou v izometrickom priestore (projekcia U=X−Y, hĺbka V=X+Y); výsledok sa odovzdáva do X-ray aktualizácie a diagnostiky. Zatiaľ ide o prototyp pre jednu pevnú izometrickú kameru a jednu testovaciu budovu.
 - [x] Engine Lab: testovacie scenáre budovy používajú celočíselné súradnice ostrovných dlaždíc a vyhľadávajú pevninu na správnej strane budovy; pri neplatnej oblasti zobrazia jasnú diagnostiku.
 - M1: **čiastočne implementované, nie uzavreté**. Automatické testy pokrývajú veľa základných ciest; fyzické Android overenie a viacero požiadaviek finálneho dizajnu chýbajú.
