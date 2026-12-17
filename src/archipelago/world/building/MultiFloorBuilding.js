@@ -323,6 +323,11 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
   if(!Number.isFinite(dt)||dt<0) throw new RangeError("dt must be finite and non-negative");
   const floorLevel=validateLevel(player.floorLevel??0);
   const activeRoomId=building.playerInside?building.activeRoomId:null;
+  // When the player reaches the roof (floor 2), the second-storey facade
+  // directly below the terrace must also cut away around the same XY room.
+  const lowerStoreyRoomId=floorLevel===2
+    ? resolvePlayerRoom(building,{...player,floorLevel:1})
+    : null;
   const speed=1-Math.exp(-10*dt);
   const occludedIds=occludedPieceIds instanceof Set?occludedPieceIds:new Set(occludedPieceIds??[]);
   let visibleFloors=0,fadedWallsCount=0,roofCulledCount=0,behindCulledPieces=0;
@@ -355,13 +360,18 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       // Project-Zomboid-style cutaway: only camera-facing boundaries of the
       // player's current room become low stubs. Other rooms stay enclosed.
       const belongsToActiveRoom=activeRoomId!==null&&(piece.adjacentRoomIds?.includes(activeRoomId)||piece.roomId===activeRoomId);
+      const belongsToLowerStoreyRoom=lowerStoreyRoomId!==null&&
+        (piece.adjacentRoomIds?.includes(lowerStoreyRoomId)||piece.roomId===lowerStoreyRoomId);
       const isCameraFacingBoundary=piece.orientation==="S"||piece.orientation==="E";
+      const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
       // The top terrace is an exposed roof deck: keep its perimeter railing
       // full-height instead of collapsing the white safety outline.
       const roofPerimeterRailing=floorLevel===2&&piece.floorLevel===2&&piece.type==="railing";
-      if(!roofPerimeterRailing&&piece.floorLevel===floorLevel&&belongsToActiveRoom&&
-        (piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing")&&
-        isCameraFacingBoundary) {target=Math.min(target,0.22);cutaway=true;}
+      const activeFloorBoundary=piece.floorLevel===floorLevel&&belongsToActiveRoom;
+      const secondStoreyBelowRoof= floorLevel===2&&piece.floorLevel===1&&belongsToLowerStoreyRoom;
+      if(!roofPerimeterRailing&&(activeFloorBoundary||secondStoreyBelowRoof)&&isBoundary&&isCameraFacingBoundary) {
+        target=Math.min(target,0.22);cutaway=true;
+      }
     }
     piece.cutaway=cutaway;
     piece.targetAlpha=target;piece.targetDarkenAlpha=darken;
