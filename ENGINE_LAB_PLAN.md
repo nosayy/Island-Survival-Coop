@@ -411,3 +411,6 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Android retest: jeleň pri prekážke zmení trasu; vlk po strate stopy prestane nekonečne naháňať hráča.
 
 **Hranice:** hráčsky LOS/FOV zostáva vypnutý. Zvieracie zmysly zostávajú samostatné. Tento krok zatiaľ nepridáva útoky, zranenia ani plnohodnotný lov zvieraťa na zviera.
+
+
+**Dodatočné pravidlo správania:** po vypršaní vyšetrovania sa zviera vráti k bežnému správaniu a na 4 sekundy ignoruje tú istú neobnovenú pachovú/zvukovú stopu. Zrak má stále prednosť, takže pri opätovnom vizuálnom kontakte sa predátor môže znovu prepnúť do prenasledovania. Regresný test overuje, že pretrvávajúci pach nespustí vyšetrovanie hneď v ďalšom update.

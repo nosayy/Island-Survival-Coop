@@ -64,6 +64,7 @@ export class AiSystem {
       alertTimer: 0,
       investigateTimer: 0,
       lastSeenTimer: 0,
+      ignoreTrailTimer: 0,
       lastKnownTarget: null,
       fleeTarget: null,
       path: [],
@@ -199,7 +200,7 @@ export class AiSystem {
       return;
     }
     if (agent.animalProfile === "threat") {
-      const hasTrail = perception.hearing || perception.smell;
+      const hasTrail = (perception.hearing || perception.smell) && agent.ignoreTrailTimer <= 0;
       if (perception.sight) {
         agent.lastKnownTarget = { x: player.x, y: player.y, floorLevel: player.floorLevel ?? 0 };
         agent.lastSeenTimer = 2.4;
@@ -223,10 +224,12 @@ export class AiSystem {
           agent.lastKnownTarget = { x: player.x, y: player.y, floorLevel: player.floorLevel ?? 0 };
         }
         agent.investigateTimer = Math.max(0, agent.investigateTimer - dt);
-        if (agent.investigateTimer <= 0 && agent.pathIndex >= agent.path.length) {
+        if (agent.investigateTimer <= 0) {
           this._setState(agent, "patrol");
           agent.path = [];
+          agent.pathIndex = 0;
           agent.lastKnownTarget = null;
+          agent.ignoreTrailTimer = 4;
         }
       } else if (hasTrail) {
         agent.lastKnownTarget = { x: player.x, y: player.y, floorLevel: player.floorLevel ?? 0 };
@@ -244,6 +247,7 @@ export class AiSystem {
     for (const agent of this.agents.values()) {
       agent.repathTimer = Math.max(0, agent.repathTimer - dt);
       agent.waitTimer = Math.max(0, agent.waitTimer - dt);
+      agent.ignoreTrailTimer = Math.max(0, agent.ignoreTrailTimer - dt);
       agent.rippleTime += dt;
 
       if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player });

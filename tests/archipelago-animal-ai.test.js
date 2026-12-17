@@ -100,4 +100,7 @@ test("Threat investigation expires even while the player remains detectable by s
   ai.update(.2,{island,player,spatialGrid:grid});
   assert.equal(wolf.state,"patrol");
   assert.equal(wolf.investigateTimer,0);
+  assert.equal(wolf.ignoreTrailTimer,4);
+  ai.update(.2,{island,player,spatialGrid:grid});
+  assert.equal(wolf.state,"patrol");
 });
