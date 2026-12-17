@@ -121,6 +121,9 @@ test("the upper staircase can also be climbed and holds the player inside its ra
  assert.equal(p.floorLevel,2);
  assert.equal(p.wz,FLOOR_HEIGHT_PX*2);
  assert.equal(p.onStairs,false);
+ assert.equal(p.stairLandingFloor,2,"The roof stairwell opening is a valid safe landing.");
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,false,"The roof landing must not pull the player back into the ramp while stationary.");
 });
 
 test("stairs keep the player's floor ownership until the far endpoint",()=>{
