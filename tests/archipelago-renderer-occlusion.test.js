@@ -106,3 +106,17 @@ test("villa roof renders as a layered isometric slab with restrained membrane se
   assert.ok(fillStyles.includes("#777064"),"Roof top must use the weathered mineral surface material.");
   assert.equal(renderer.lastDrawCount,1,"A roof tile remains one render item.");
 });
+
+test("villa wall foundation plinth is a separate shallow material layer and respects X-ray alpha",()=>{
+  const calls=[],fillStyles=[],alphas=[];
+  const context=new Proxy({globalAlpha:1},{
+    get(target,key){if(key in target)return target[key];return (...args)=>calls.push({name:String(key),args});},
+    set(target,key,value){if(key==="fillStyle")fillStyles.push(value);if(key==="globalAlpha")alphas.push(value);target[key]=value;return true;}
+  });
+  const renderer=new Canvas2DRenderer({getContext:()=>context});
+  renderer.drawRoomWall(100,100,"south",.25,false,false);
+  assert.ok(fillStyles.includes("#3d2b20"),"The wall must render its distinct dark foundation plinth.");
+  assert.ok(calls.filter(call=>call.name==="fill").length>=3,"The wall and plinth must be separate filled layers.");
+  assert.ok(alphas.includes(.25),"The plinth must inherit the wall's X-ray transparency.");
+  assert.equal(renderer.lastDrawCount,1,"The plinth remains part of its existing wall render item.");
+});
