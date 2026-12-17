@@ -7,7 +7,7 @@ function createRendererWithTrace(){
   const context=new Proxy({},{
     get(target,key){
       if(key in target)return target[key];
-      if(key==="createLinearGradient")return ()=>({addColorStop(){}});
+      if(key==="createLinearGradient")return (...args)=>{calls.push({name:key,args});return {addColorStop(){}};};
       return (...args)=>calls.push({name:key,args});
     },
     set(target,key,value){target[key]=value;return true;}
