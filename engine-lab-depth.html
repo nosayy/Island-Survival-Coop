@@ -45,6 +45,13 @@
       let contextRestored = false;
       let restoredPixelVisible = false;
       if (extension) {
+        const lost = new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error("WebGL context loss event timed out")), 5000);
+          canvas.addEventListener("webglcontextlost", () => {
+            clearTimeout(timeout);
+            resolve();
+          }, { once: true });
+        });
         const restored = new Promise((resolve, reject) => {
           const timeout = setTimeout(() => reject(new Error("WebGL context restore timed out")), 5000);
           canvas.addEventListener("webglcontextrestored", () => {
@@ -53,6 +60,8 @@
           }, { once: true });
         });
         extension.loseContext();
+        await lost;
+        extension.restoreContext();
         await restored;
         contextRestored = renderer.supported && renderer.chunkCount === 1;
         if (contextRestored) {
