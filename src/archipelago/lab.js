@@ -1201,8 +1201,14 @@ function startAnimalSmellTest(mode) {
 
 document.querySelector("#spawn-animal-threat").addEventListener("click",()=>{
   animalTestWind=null;animalTestMode=null;
-  const agent=scene.spawnAiAgent({type:"wolf",species:"wolf",animalProfile:"threat",x:scene.player.x+5,y:scene.player.y+2,floorLevel:0,state:"patrol"});
-  document.querySelector("#scenario-status").textContent=agent?"Predátor (vlk) spawnnutý · zrak, sluch a čuch aktívne.":"Nenašlo sa voľné miesto pre vlka.";
+  const agent=scene.spawnAiAgent({
+    type:"wolf",species:"wolf",animalProfile:"threat",
+    x:scene.player.x+1.5,y:scene.player.y+1.5,floorLevel:scene.player.floorLevel,
+    state:"patrol",preferNearestSpawn:true
+  });
+  document.querySelector("#scenario-status").textContent=agent
+    ?`🐺 Vlk vytvorený blízko hráča · [${agent.x.toFixed(1)}, ${agent.y.toFixed(1)}] · zrak, sluch a čuch aktívne.`
+    :"Nenašlo sa voľné miesto pre vlka v okolí hráča.";
   requestDraw();
 });
 document.querySelector("#spawn-animal-shy").addEventListener("click",()=>{
