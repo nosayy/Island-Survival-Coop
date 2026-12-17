@@ -279,17 +279,46 @@ export class Canvas2DRenderer {
     c.restore();this.lastDrawCount++;
   }
   drawRoomFurniture(x,y,type){const c=this.context,n=this.zoom;c.fillStyle=type==="bed"?"#a8b7b0":type==="table"?"#8e623c":type==="generator"?"#68777b":"#65452e";c.fillRect(x-8*n,y-7*n,16*n,8*n);c.fillStyle="rgba(0,0,0,.2)";c.fillRect(x-7*n,y+1*n,3*n,5*n);c.fillRect(x+4*n,y+1*n,3*n,5*n);this.lastDrawCount++}
-  drawRoomStairs(x,y,direction="E",indicator="up"){
-    const c=this.context,n=this.zoom;
-    c.save();c.fillStyle="#765b40";c.strokeStyle="#d4b78b";c.lineWidth=Math.max(.7,n);
-    c.beginPath();
-    if(direction==="E"){c.moveTo(x-15*n,y+5*n);c.lineTo(x+15*n,y-5*n);c.lineTo(x+15*n,y+5*n);c.lineTo(x-15*n,y+15*n)}
-    else if(direction==="W"){c.moveTo(x+15*n,y+5*n);c.lineTo(x-15*n,y-5*n);c.lineTo(x-15*n,y+5*n);c.lineTo(x+15*n,y+15*n)}
-    else if(direction==="N"){c.moveTo(x,y-16*n);c.lineTo(x+15*n,y-6*n);c.lineTo(x,y+5*n);c.lineTo(x-15*n,y-6*n)}
-    else{c.moveTo(x,y+16*n);c.lineTo(x+15*n,y+6*n);c.lineTo(x,y-5*n);c.lineTo(x-15*n,y+6*n)}
-    c.closePath();c.fill();c.stroke();
-    for(let i=1;i<=4;i++){const t=i/5;c.beginPath();c.moveTo(x-10*n+t*20*n,y+8*n-t*12*n);c.lineTo(x+10*n-t*20*n,y+8*n-t*12*n);c.strokeStyle="rgba(35,25,18,.75)";c.stroke()}
-    c.fillStyle="#f1dfb6";c.font="bold "+(11*n)+"px system-ui";c.textAlign="center";c.fillText(indicator==="up"?"↑":"↓",x,y-12*n);
+  drawRoomStairs(x,y,direction="E",indicator="up",length=2){
+    const c=this.context,n=this.zoom,hw=this.tileWidth*.5,hh=this.tileHeight*.5;
+    const vectors={N:[hw,-hh],E:[hw,hh],S:[-hw,hh],W:[-hw,-hh]};
+    const [vx,vy]=vectors[direction]??vectors.E;
+    const magnitude=Math.hypot(vx,vy)||1,sideX=(-vy/magnitude)*9,sideY=(vx/magnitude)*9;
+    const steps=Math.max(5,Math.round(Math.max(1,length)*3));
+    const totalX=vx*Math.max(1,length),totalY=vy*Math.max(1,length),stepHeight=FLOOR_HEIGHT_PX/steps;
+    c.save();c.lineJoin="round";c.lineWidth=Math.max(.8,n);
+    // Dark footprint makes the complete stair run legible against the floor.
+    c.fillStyle="rgba(34,24,17,.78)";
+    c.beginPath();c.moveTo((x-sideX)*n,(y-sideY)*n);
+    c.lineTo((x+totalX-sideX)*n,(y+totalY-sideY)*n);
+    c.lineTo((x+totalX+sideX)*n,(y+totalY+sideY)*n);
+    c.lineTo((x+sideX)*n,(y+sideY)*n);c.closePath();c.fill();
+    for(let i=0;i<steps;i++){
+      const t0=i/steps,t1=(i+1)/steps,z=(i+1)*stepHeight;
+      const ax=x+totalX*t0,ay=y+totalY*t0,bx=x+totalX*t1,by=y+totalY*t1;
+      const leftA=[(ax-sideX)*n,(ay-sideY-z)*n],rightA=[(ax+sideX)*n,(ay+sideY-z)*n];
+      const leftB=[(bx-sideX)*n,(by-sideY-z)*n],rightB=[(bx+sideX)*n,(by+sideY-z)*n];
+      // Vertical riser at the leading edge.
+      const lower=(i)*stepHeight;
+      c.beginPath();c.moveTo((bx-sideX)*n,(by-sideY-lower)*n);
+      c.lineTo((bx+sideX)*n,(by+sideY-lower)*n);
+      c.lineTo(rightB[0],rightB[1]);c.lineTo(leftB[0],leftB[1]);c.closePath();
+      c.fillStyle=i%2===0?"#65452f":"#765239";c.fill();
+      c.strokeStyle="#39291e";c.stroke();
+      // Individual tread top, with a bright front nosing.
+      c.beginPath();c.moveTo(...leftA);c.lineTo(...leftB);c.lineTo(...rightB);c.lineTo(...rightA);c.closePath();
+      c.fillStyle=i%2===0?"#b18a5c":"#c29a68";c.fill();
+      c.strokeStyle="#e0c397";c.stroke();
+      c.beginPath();c.moveTo(...leftB);c.lineTo(...rightB);
+      c.strokeStyle="rgba(245,220,177,.9)";c.lineWidth=Math.max(1.3*n,1);c.stroke();
+      c.lineWidth=Math.max(.8*n,1);
+    }
+    // Landing arrow and compact direction label.
+    const tipX=(x+totalX)*n,tipY=(y+totalY-FLOOR_HEIGHT_PX)*n;
+    c.fillStyle="#fff0c8";c.strokeStyle="#3a281b";c.lineWidth=Math.max(2*n,1.4);
+    c.font="bold "+(15*n)+"px system-ui";c.textAlign="center";c.textBaseline="middle";
+    c.strokeText(indicator==="up"?"↑":"↓",tipX,tipY-5*n);
+    c.fillText(indicator==="up"?"↑":"↓",tipX,tipY-5*n);
     c.restore();this.lastDrawCount++;
   }
   drawRoomRailing(x,y,side="north",cutaway=false){
