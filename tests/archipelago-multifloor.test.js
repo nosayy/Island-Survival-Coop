@@ -93,6 +93,11 @@ test("entering a stair locks the player to its ramp and permits climbing to the 
  assert.equal(p.stairLandingId,stair.stairId,"The missing floor tile is registered as a safe stair landing.");
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.onStairs,false,"Standing still on the landing must not reattach the player to the ramp.");
+ p.y+=.8;
+ updatePlayerVerticalTraversal(p,b);
+ assert.ok(Math.abs(p.y-g.y)<=g.width/2-p.collisionRadius+1e-8,
+   "The safe landing must prevent sideways movement across the open shaft.");
+ p.y=g.y;
  p.x=g.x+.1;
  updatePlayerVerticalTraversal(p,b);
  assert.equal(p.onStairs,true,"Moving inward from the landing must allow the player to descend again.");
