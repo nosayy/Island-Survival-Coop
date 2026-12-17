@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, hasAnimalLineOfSight, getAnimalPerception } from "../src/archipelago/systems/AnimalPerceptionSystem.js";
+import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, hasAnimalLineOfSight, getAnimalPerception, getAnimalSightAssessment } from "../src/archipelago/systems/AnimalPerceptionSystem.js";
 import { AiSystem, needsPathRefresh } from "../src/archipelago/systems/AiSystem.js";
 import { getFacingIndexFromWorldVector } from "../src/archipelago/entities/playerMovement.js";
 import { SpatialGrid } from "../src/archipelago/engine/spatialGrid.js";
@@ -229,4 +229,43 @@ test("large animal movement records every crossed footfall interval",()=>{
   const marks=trails.tracks.filter(mark=>mark.sourceId===wolf.id);
   assert.equal(marks.length,8);
   assert.deepEqual(marks.map(mark=>mark.stepIndex),[0,1,2,3,4,5,6,7]);
+});
+
+
+test("animal sight assessment reports cone and wall occlusion separately",()=>{
+  const observer={x:.5,y:1.5,floorLevel:0,facingIndex:2,senses:{visionRange:8,visionHalfAngle:Math.PI/4}};
+  const target={x:2.5,y:1.5,floorLevel:0};
+  const clear=getAnimalSightAssessment(observer,target);
+  assert.equal(clear.visible,true);assert.equal(clear.inCone,true);assert.equal(clear.lineOfSight,true);
+  const building={walls:[{type:"wall",gx:1,gy:1,floorLevel:0,orientation:"E"}],windows:[],doors:[]};
+  const blocked=getAnimalSightAssessment(observer,target,{building});
+  assert.equal(blocked.visible,false);assert.equal(blocked.inCone,true);assert.equal(blocked.lineOfSight,false);assert.equal(blocked.reason,"blocked");
+});
+
+test("wolf can pick up a nearby deer track even when the wind is against it",()=>{
+  const trails=new AnimalTrailSystem({stepDistance:.5,lifetimeSeconds:30});
+  const deer={id:"deer-upwind-track",species:"deer",animalProfile:"shy",x:2,y:4,floorLevel:0};
+  trails.update(1,[deer]);deer.x=4.2;trails.update(1,[deer]);
+  const target=trails.findNextTrack({x:2.75,y:4,floorLevel:0},"deer",8,{x:-1,y:0,strength:1});
+  assert.ok(target);assert.ok(target.x>2.75);assert.ok(target.downwindDot<0);
+});
+
+test("wolf follows deer tracks while the player-trail cooldown is active",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),wolf=ai.createAgent({id:"wolf-track-cooldown",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol"});
+  wolf.ignoreTrailTimer=4;
+  const trailSystem={findNextTrack:()=>({x:8.5,y:5.5,floorLevel:0,sourceId:"deer-source",markId:4,distance:2,age:1,downwindDot:-.2,remainingMarks:3})};
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(.3,{island,player:null,trailSystem});
+  assert.equal(wolf.state,"track");assert.equal(wolf.trackSourceId,"deer-source");assert.ok(wolf.ignoreTrailTimer>0);
+});
+
+test("wolf continues to the next print when it is less than one tile away",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),wolf=ai.createAgent({id:"wolf-track-close",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"track"});
+  wolf.trackSourceId="deer-source";let pathCalls=0;
+  ai.setTargetPath=(agent,target)=>{pathCalls++;agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  const trailSystem={findNextTrack:()=>({x:6.5,y:5.5,floorLevel:0,sourceId:"deer-source",markId:5,distance:.8,age:.5,downwindDot:.5,remainingMarks:2})};
+  ai.update(1/60,{island,player:null,trailSystem});
+  assert.equal(wolf.state,"track");assert.equal(pathCalls,1);
 });
