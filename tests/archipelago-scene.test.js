@@ -173,6 +173,10 @@ test("building entrance is blocked by a closed door and passable when the door i
   assert.ok(entity);
   const grid=new SpatialGrid({cellSize:4});
   for(const obstacle of scene.buildingEntities) if(obstacle.solid) grid.insert(obstacle);
+  assert.equal(entity.solid,true,"closed entrance door must be solid");
+  assert.equal(entity.x,door.gx+.5,"entrance door X must be centered on its edge");
+  assert.equal(entity.y,door.gy+1,"entrance door Y must be centered on its edge");
+  assert.ok(grid.queryNeighborhood(entity.x,entity.y,[],0).includes(entity),"closed entrance door must be registered in the collision grid");
   const start={x:door.gx+.5,y:door.gy+1.5,floorLevel:0,collisionRadius:.22};
   const island={getTile:()=>({material:"grass",elevation:0})};
   const closed={...start};
