@@ -1041,3 +1041,13 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 
 
 - [x] Engine Lab: pohyb s kolíziami teraz kontroluje diagonálnu trajektóriu po krátkych krokoch a pri blokovaní skúsi voľnú os. Odstránené pevné poradie X→Y, ktoré mohlo zachytiť hráča o rám pri šikmom vstupe do otvorených dverí. Pridaný test vstupu z oboch strán osi dverí; čaká na CI.
+
+
+## Vizuálny prototyp vlka — Engine Lab (2026-12-17)
+
+- [x] Prvý statický vlk nahrádza farebnú bodku/písmeno V: má štvornohú siluetu, objemové telo, samostatný krk a hlavu, papuľu, uši, oči, nos, huňatý chvost, nohy a jemné ťahy srsti.
+- [x] Telo sa orientuje podľa všetkých ôsmich smerov pohľadu; kotvenie zostáva na pozícii nôh a vizuál nemení kolízie, AI, rýchlosť ani stopy.
+- [x] Je to zámerne statická testovacia póza. Chôdza, beh a ďalšie animácie sa začnú až po používateľovom potvrdení vzhľadu vlka.
+- [x] Pridané automatické testy anatomických kresliacich operácií a ôsmich smerov.
+- [ ] Fyzické Android vizuálne potvrdenie pri bežnom zoome a pri všetkých smeroch; screenshoty sa nerobia automaticky.
+- [ ] Po schválení vlka pripraviť samostatný animačný plán; jelenia grafika zatiaľ zostáva placeholder.
