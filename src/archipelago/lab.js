@@ -213,9 +213,7 @@ function drawFrame(timestamp) {
   for (const entity of scene.buildingEntities) {
     const piece = entity.modelPiece;
     entity.roomId = piece.roomId;
-    entity.solid = piece.type === "wall" || piece.type === "window" || piece.type === "railing" ||
-      (piece.type === "door" && !piece.isOpen) ||
-      (piece.type === "furniture" && piece.collision);
+    entity.solid = Boolean(piece.blocksMovement) || (piece.type === "furniture" && piece.collision);
   }
 
   if (followEnabled) {
@@ -800,7 +798,7 @@ document.querySelector("#door-toggle").addEventListener("click",()=>{
   if(!nearest||best>3.5){status.textContent="Žiadne dvere v dosahu.";return;}
   toggleBuildingDoor(scene.building,nearest.id,!nearest.isOpen);
   const entity=scene.buildingEntities.find(item=>item.modelPiece===nearest);
-  if(entity){entity.solid=!nearest.isOpen;scene.spatialGrid.update(entity);}
+  if(entity){entity.solid=nearest.blocksMovement;scene.spatialGrid.update(entity);}
   for(const item of scene.buildingEntities)item.roomId=item.modelPiece.roomId;
   status.textContent=(nearest.label??"Dvere")+" · "+(nearest.isOpen?"otvorené":"zatvorené");
   requestDraw();
