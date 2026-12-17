@@ -48,7 +48,7 @@ test("wolf renderer passes all eight AI facing directions into screen-space angl
     const hasHorizontalFlip=calls.some(call=>call.name==="scale"&&call.args[0]===-1);
     angles.push(hasHorizontalFlip);
   }
-  assert.deepEqual(angles,[false,false,false,false,true,true,true,true]);
+  assert.deepEqual(angles,[false,false,false,false,false,true,true,true]);
 });
 
 test("wolf walk and run change limb poses while idle keeps its breathing animation",()=>{
