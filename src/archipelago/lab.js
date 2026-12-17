@@ -309,6 +309,8 @@ function updateContextAction() {
   if (!nearest || nearest.distance > 2.7) {
     actionButton.hidden = true;
     if (hint) hint.hidden = false;
+    const status = document.querySelector("#door-status");
+    if (status) status.textContent = "Dvere: mimo dosahu";
     return;
   }
   const blocked = nearest.door.isOpen && !canCloseBuildingDoor(nearest.door, scene.player);
