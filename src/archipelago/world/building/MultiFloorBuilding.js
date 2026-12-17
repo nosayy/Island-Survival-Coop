@@ -97,6 +97,86 @@ function boundaryForEdge(building,gx,gy,floorLevel,direction) {
   }
   return null;
 }
+
+const CARDINALS = Object.freeze([
+  {direction:"E",dx:1,dy:0},
+  {direction:"S",dx:0,dy:1},
+  {direction:"W",dx:-1,dy:0},
+  {direction:"N",dx:0,dy:-1}
+]);
+export function hasBuildingLineOfSight(building,floorLevel,fromX,fromY,toX,toY,{ignoreBoundaryId=null}={}) {
+  validateLevel(floorLevel);
+  if(![fromX,fromY,toX,toY].every(Number.isFinite)) throw new TypeError("Line-of-sight coordinates must be finite");
+  let gx=Math.floor(fromX),gy=Math.floor(fromY);
+  const targetGX=Math.floor(toX),targetGY=Math.floor(toY);
+  if(gx===targetGX&&gy===targetGY) return true;
+  const dx=toX-fromX,dy=toY-fromY;
+  const stepX=Math.sign(dx),stepY=Math.sign(dy);
+  const deltaX=stepX===0?Infinity:Math.abs(1/dx);
+  const deltaY=stepY===0?Infinity:Math.abs(1/dy);
+  let maxX=stepX>0?(gx+1-fromX)/dx:stepX<0?(fromX-gx)/-dx:Infinity;
+  let maxY=stepY>0?(gy+1-fromY)/dy:stepY<0?(fromY-gy)/-dy:Infinity;
+  const canCross=(x,y,direction)=>{
+    const edge=getBuildingEdgeProperties(building,x,y,floorLevel,direction);
+    return !edge.blocksVision||edge.piece?.id===ignoreBoundaryId;
+  };
+  const maxSteps=Math.abs(targetGX-gx)+Math.abs(targetGY-gy)+2;
+  for(let step=0;step<maxSteps&&(gx!==targetGX||gy!==targetGY);step++) {
+    if(Math.abs(maxX-maxY)<1e-10) {
+      if(stepX&&!canCross(gx,gy,stepX>0?"E":"W")) return false;
+      if(stepY&&!canCross(gx,gy,stepY>0?"S":"N")) return false;
+      // A ray touching a grid corner cannot leak diagonally between two walls.
+      if(stepX&&stepY&&(
+        !canCross(gx+stepX,gy,stepY>0?"S":"N")||
+        !canCross(gx,gy+stepY,stepX>0?"E":"W")
+      )) return false;
+      gx+=stepX;gy+=stepY;maxX+=deltaX;maxY+=deltaY;
+    } else if(maxX<maxY) {
+      if(!canCross(gx,gy,stepX>0?"E":"W")) return false;
+      gx+=stepX;maxX+=deltaX;
+    } else {
+      if(!canCross(gx,gy,stepY>0?"S":"N")) return false;
+      gy+=stepY;maxY+=deltaY;
+    }
+  }
+  return gx===targetGX&&gy===targetGY;
+}
+export function updateBuildingLineOfSight(building,player,{maxDistance=14}={}) {
+  if(!Number.isFinite(maxDistance)||maxDistance<0) throw new RangeError("Line-of-sight distance must be finite and non-negative");
+  const floorLevel=validateLevel(player.floorLevel??0);
+  const visibleCells=new Set(),visiblePieceIds=new Set();
+  for(const tile of building.floors) {
+    if(tile.floorLevel!==floorLevel) {tile.visibleByLOS=true;continue;}
+    const dx=tile.gx+.5-player.x,dy=tile.gy+.5-player.y;
+    const visible=dx*dx+dy*dy<=maxDistance*maxDistance&&
+      hasBuildingLineOfSight(building,floorLevel,player.x,player.y,tile.gx+.5,tile.gy+.5);
+    tile.visibleByLOS=visible;
+    if(visible) visibleCells.add(key(tile.gx,tile.gy));
+  }
+  for(const piece of building.pieces) {
+    if(piece.floorLevel!==floorLevel) {piece.visibleByLOS=true;continue;}
+    let visible=false;
+    if(["wall","door","window","window-frame","railing"].includes(piece.type)) {
+      const [dx,dy]=DELTAS[piece.orientation];
+      const targets=[[piece.gx+.5,piece.gy+.5],[piece.gx+dx+.5,piece.gy+dy+.5]];
+      visible=targets.some(([x,y])=>{
+        const ox=x-player.x,oy=y-player.y;
+        return ox*ox+oy*oy<=maxDistance*maxDistance&&
+          hasBuildingLineOfSight(building,floorLevel,player.x,player.y,x,y,{ignoreBoundaryId:piece.id});
+      });
+    } else {
+      const x=piece.x??piece.gx+.5,y=piece.y??piece.gy+.5,ox=x-player.x,oy=y-player.y;
+      visible=ox*ox+oy*oy<=maxDistance*maxDistance&&
+        hasBuildingLineOfSight(building,floorLevel,player.x,player.y,x,y);
+    }
+    piece.visibleByLOS=visible;
+    if(visible) visiblePieceIds.add(piece.id);
+  }
+  building.visibleCellsByLOS=visibleCells;
+  building.visiblePieceIdsByLOS=visiblePieceIds;
+  building.lineOfSightFloor=floorLevel;
+  return {floorLevel,visibleCells,visiblePieceIds};
+}
 export function getBuildingEdgeProperties(building,gx,gy,floorLevel,direction) {
   validateLevel(floorLevel);
   if(!BUILDING_DIRECTIONS.includes(direction)) throw new RangeError("Invalid building edge direction");
