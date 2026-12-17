@@ -391,9 +391,9 @@ test("AI spawn creates one renderable SpatialGrid entity and clears it cleanly",
   const baseGridCount = scene.spatialGrid.count;
   const agent = scene.spawnAiAgent({
     type: "guard",
-    x: 14.5,
-    y: 14.5,
-    floorLevel: 0,
+    x: scene.player.x + 2.5,
+    y: scene.player.y + 1,
+    floorLevel: scene.player.floorLevel,
     state: "idle"
   });
 
