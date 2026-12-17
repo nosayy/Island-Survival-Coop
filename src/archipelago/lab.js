@@ -8,7 +8,7 @@ import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import {
-  updatePlayerVerticalTraversal, updateBuildingXRay, toggleBuildingDoor,
+  updatePlayerVerticalTraversal, updateBuildingXRay, updateBuildingLineOfSight, toggleBuildingDoor,
   getFloorTile
 } from "./world/building/MultiFloorBuilding.js";
 
@@ -116,6 +116,7 @@ function updateBuildingVisibilityState(stepSeconds) {
   scene.isInsideBuilding = scene.building.playerInside;
   const occlusion=getCurrentBuildingOcclusion();
   updateBuildingXRay(scene.building,scene.player,stepSeconds,scene.isInsideBuilding,{behindBuilding:occlusion.occluded,occludedPieceIds:occlusion.occludedPieceIds});
+  updateBuildingLineOfSight(scene.building,scene.player);
 }
 
 function updateSimulation(stepSeconds) {
@@ -431,6 +432,7 @@ function draw(timestamp) {
       : camera.worldToScreenInto(screenPoint,entity.pivotWorldX,entity.pivotWorldY,entity.elevation,entity.floorLevel??0);
     const piece=entity.modelPiece;
     if(piece&&scene.isInsideBuilding&&piece.floorLevel>scene.player.floorLevel) return;
+    if(piece&&piece.visibleByLOS===false) return;
     if(piece&&piece.currentAlpha<=.005) return;
     const visualPad=["tree","palm","rock","bush","fern","pebble","shell","grass-tuft","root","shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)?58*(entity.scale??1)*camera.zoom:20*camera.zoom;
     if(!intersectsViewportRect(screen.x,screen.y,visualPad,visualPad,width,height)) return;
