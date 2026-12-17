@@ -10,144 +10,227 @@
     html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10242c;color:#e8f0ed;font:14px system-ui,sans-serif}
     #stage{position:absolute;inset:0}
     canvas{display:block;width:100%;height:100%;touch-action:none}
-    #panel{position:absolute;top:12px;left:12px;max-width:min(390px,calc(100vw - 24px));padding:12px 14px;border:1px solid #58717a;border-radius:12px;background:rgba(12,28,35,.9);backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005}
-    #panel strong{display:block;font-size:15px;margin-bottom:5px}
-    #stats{color:#b9d1d1;font:12px/1.55 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:pre-wrap}
-    #actions{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
-    button{border:1px solid #6b858c;border-radius:8px;background:#244550;color:white;padding:8px 10px;font:inherit;min-height:38px}
-    button[aria-pressed="true"]{background:#386b57;border-color:#76c49a}
-    #copy-status{font:11px/1.4 ui-monospace,monospace;color:#a8e7c2;margin-top:7px;min-height:15px}#panel.panel-is-hidden{display:none!important}#panel-toggle.toggle-is-hidden{display:none!important}#panel-toggle{position:absolute;z-index:5;right:10px;bottom:calc(env(safe-area-inset-bottom, 0px) + 78px);box-shadow:0 4px 16px #0008}#console-toggle{position:absolute;z-index:8;right:10px;top:10px;background:#482d31;border-color:#a66b70}#debug-console{position:absolute;z-index:9;right:10px;top:56px;width:min(460px,calc(100vw - 20px));max-height:min(48vh,390px);display:flex;flex-direction:column;border:1px solid #9b6269;border-radius:10px;background:rgba(13,18,23,.96);box-shadow:0 10px 30px #0009;overflow:hidden}#debug-console[hidden]{display:none}#console-head{display:flex;align-items:center;gap:7px;padding:8px 10px;background:#38262b;font:12px ui-monospace,monospace}#console-count{margin-right:auto;color:#ffd2a0}#console-entries{overflow:auto;padding:7px;display:flex;flex-direction:column;gap:5px;font:11px/1.4 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere} .console-entry{padding:5px 7px;border-left:3px solid #84949b;background:#ffffff0b;border-radius:3px}.console-entry.error{border-color:#ff6875;color:#ffc2c6}.console-entry.warn{border-color:#e5b65d;color:#ffe0a2}.console-entry.info{border-color:#76b9d1;color:#c5e9f4}#console-empty{color:#9baeb3;padding:8px}#move-stick{position:fixed;z-index:20;pointer-events:auto;left:18px;bottom:18px;width:124px;height:124px;border:1px solid #9bb9bd88;border-radius:50%;background:rgba(9,27,34,.58);backdrop-filter:blur(5px);touch-action:none;user-select:none}#move-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:1px solid #b9d8d8;border-radius:50%;background:rgba(67,125,133,.88);box-shadow:0 3px 12px #0008;pointer-events:none}#move-stick:focus-visible{outline:2px solid #9de4c2;outline-offset:3px}#hint{position:absolute;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#10242ccc;color:#d4e5e3;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
-    @media(max-width:520px){#panel{top:8px;left:8px;padding:9px 10px;max-width:calc(100vw - 16px)}#panel strong{font-size:13px}#stats{font-size:10px}button{padding:7px 8px;min-height:36px;font-size:12px}#hint{font-size:11px;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);left:154px;transform:none;max-width:calc(100vw - 166px);white-space:normal}}
+    button{border:1px solid #58737b;border-radius:9px;background:#1d3b45;color:#eaf5f2;padding:9px 11px;min-height:40px;font:600 12px/1.2 system-ui,sans-serif;touch-action:manipulation}
+    button:active{background:#315c62}
+    button[aria-pressed="true"]{background:#285b4a;border-color:#76c49a;color:#effff5}
+    #panel{position:absolute;z-index:6;top:8px;left:8px;width:min(510px,calc(100vw - 16px));max-height:39dvh;display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid #58717a;border-radius:13px;background:rgba(9,24,31,.94);backdrop-filter:blur(10px);box-shadow:0 8px 28px #0007;overflow:hidden}
+    #panel.panel-is-hidden{display:none!important}
+    #panel-head{display:flex;align-items:center;gap:8px;min-width:0}
+    #panel-title{min-width:0;flex:1;font-size:12px;line-height:1.15;letter-spacing:.07em;font-weight:800;color:#d9ece8}
+    #console-toggle{flex:0 0 auto;min-height:34px;padding:7px 9px;background:#482d31;border-color:#a66b70;font-size:11px;white-space:nowrap}
+    #stats{display:flex;flex-wrap:wrap;gap:3px 11px;padding:6px 8px;border:1px solid #34515a;border-radius:8px;background:#071a20;color:#bfe0db;font:10px/1.45 ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:normal;overflow:hidden}
+    #stats .stat{white-space:nowrap}
+    #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+    .tab-button{min-height:35px;padding:7px 5px;background:#142e37;border-color:#38535b;color:#bcd0d0;font-size:11px}
+    .tab-button[aria-selected="true"]{background:#315b57;border-color:#82c5a5;color:#fff}
+    #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:auto;overscroll-behavior:contain;min-height:0;padding:1px 2px 2px}
+    #actions[hidden]{display:none}
+    #actions button{min-width:0;min-height:38px;padding:7px 8px;text-align:center;overflow-wrap:anywhere}
+    #panel-footer{display:flex;align-items:center;gap:7px;min-height:30px;padding:5px 7px;border-top:1px solid #34515a;color:#b9d1c9;font:10px/1.35 ui-monospace,monospace}
+    #scenario-status,#door-status{display:inline}
+    #door-status:before{content:" · "}
+    #panel-hide{margin-left:auto;min-height:30px;padding:5px 9px;background:#35464b;border-color:#71858a;white-space:nowrap}
+    #panel-toggle{position:absolute;z-index:7;top:8px;left:8px;min-height:40px;box-shadow:0 4px 16px #0008}
+    #panel-toggle.toggle-is-hidden{display:none!important}
+    #copy-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    #debug-console{position:absolute;z-index:10;top:58px;right:8px;width:min(420px,calc(100vw - 16px));max-height:min(42dvh,350px);display:flex;flex-direction:column;border:1px solid #9b6269;border-radius:10px;background:rgba(13,18,23,.97);box-shadow:0 10px 30px #0009;overflow:hidden}
+    #debug-console[hidden]{display:none}
+    #console-head{display:flex;align-items:center;gap:6px;padding:7px 8px;background:#38262b;font:11px ui-monospace,monospace}
+    #console-head strong{margin-right:auto}
+    #console-count{color:#ffd2a0;white-space:nowrap}
+    #console-head button{min-height:30px;padding:5px 7px;font-size:10px}
+    #console-entries{overflow:auto;padding:7px;display:flex;flex-direction:column;gap:5px;font:10px/1.4 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .console-entry{padding:5px 7px;border-left:3px solid #84949b;background:#ffffff0b;border-radius:3px}
+    .console-entry.error{border-color:#ff6875;color:#ffc2c6}
+    .console-entry.warn{border-color:#e5b65d;color:#ffe0a2}
+    .console-entry.info{border-color:#76b9d1;color:#c5e9f4}
+    #console-empty{color:#9baeb3;padding:8px}
+    #move-stick{position:fixed;z-index:20;pointer-events:auto;left:18px;bottom:18px;width:124px;height:124px;border:1px solid #9bb9bd88;border-radius:50%;background:rgba(9,27,34,.58);backdrop-filter:blur(5px);touch-action:none;user-select:none}
+    #move-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:1px solid #b9d8d8;border-radius:50%;background:rgba(67,125,133,.88);box-shadow:0 3px 12px #0008;pointer-events:none}
+    #move-stick:focus-visible{outline:2px solid #9de4c2;outline-offset:3px}
+    #hint{position:absolute;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);left:154px;padding:8px 10px;border-radius:10px;background:#10242ccc;color:#d4e5e3;font-size:11px;max-width:calc(100vw - 166px);overflow:hidden;text-overflow:ellipsis}
+    @media(max-width:520px){
+      #panel{max-height:39dvh;padding:7px;gap:6px}
+      #panel-title{font-size:10px}
+      #stats{gap:2px 8px;padding:5px 6px;font-size:9px}
+      button{font-size:11px}
+      #actions{gap:5px}
+      #actions button{min-height:36px;font-size:10px}
+      #panel-footer{font-size:9px;gap:4px;padding:4px 5px}
+      #panel-hide{font-size:10px;min-height:28px;padding:4px 7px}
+      #hint{left:150px;max-width:calc(100vw - 160px);white-space:normal}
+    }
+    @media(max-height:520px){
+      #panel{max-height:43dvh;max-width:min(560px,calc(100vw - 16px))}
+      #stats{padding:3px 6px}
+      #actions button{min-height:32px;padding:5px}
+      #panel-footer{min-height:26px}
+    }
   </style>
 </head>
 <body>
   <div id="stage"><canvas id="lab"></canvas></div>
-  <section id="panel" aria-live="polite">
-    <strong>ARCHIPELAGO ENGINE · CAMERA & RENDERER LAB</strong>
-    <div id="stats">Pripravujem testovaciu scénu…</div>
-    <div id="actions">
-      <button id="panel-hide" type="button">Skryť panel</button><button id="zoom-in" type="button">Zoom +</button>
-      <button id="zoom-out" type="button">Zoom −</button>
-      <button id="reset" type="button">Reset</button>
-      <button id="follow-toggle" type="button" aria-pressed="false">Sledovať hráča: OFF</button>
-      <button id="debug-toggle" type="button" aria-pressed="false">Debug overlay: OFF</button>
-      <button id="stress-500" type="button" aria-pressed="false">STRESS 500</button><button id="stress-2000" type="button" aria-pressed="false">STRESS 2 000</button>
-      <button id="copy-report" type="button">Kopírovať diagnostiku</button>
-      <button id="scenario-inside" type="button" aria-pressed="true">Test: Vnútri</button><button id="scenario-outside" type="button" aria-pressed="false">Test: Pred budovou</button><button id="scenario-behind" type="button" aria-pressed="false">Test: Za budovou</button>
-      <button id="spawn-villa" type="button">SPAWN 3-POSCHODOVÁ BUDOVA</button>
+  <section id="panel" aria-label="Archipelago Engine testovacie menu">
+    <header id="panel-head">
+      <strong id="panel-title">ARCHIPELAGO ENGINE</strong>
+      <button id="console-toggle" type="button" aria-controls="debug-console" aria-expanded="false">Konzola · 0 chýb</button>
+    </header>
+    <div id="stats" aria-live="off"><span class="stat">Načítavam štatistiky…</span></div>
+    <nav id="tabs" role="tablist" aria-label="Kategórie testovacieho menu">
+      <button class="tab-button" id="tab-tests" type="button" role="tab" aria-selected="true" aria-controls="actions" data-tab="tests">Testy</button>
+      <button class="tab-button" id="tab-camera" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="camera">Kamera</button>
+      <button class="tab-button" id="tab-debug" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="debug">Výkon / Debug</button>
+    </nav>
+    <div id="actions" role="tabpanel" aria-labelledby="tab-tests" data-active-tab="tests">
+      <button id="scenario-inside" type="button" aria-pressed="true">Test: Vnútri</button>
+      <button id="scenario-outside" type="button" aria-pressed="false">Test: Pred budovou</button>
+      <button id="scenario-behind" type="button" aria-pressed="false">Test: Za budovou</button>
       <button id="door-toggle" type="button">Otvoriť/zavrieť najbližšie dvere</button>
       <button id="building-toggle" type="button" aria-pressed="true">Veľká budova: ON</button>
-      <button id="scale-1" type="button">Render 1.0×</button><button id="scale-15" type="button" aria-pressed="true">Render 1.5×</button><button id="scale-2" type="button">Render 2.0×</button>
-      <button data-move="0,-1" type="button">↑</button><button data-move="-1,0" type="button">←</button><button data-move="0,1" type="button">↓</button><button data-move="1,0" type="button">→</button>
+      <button id="spawn-villa" type="button">SPAWN 3-POSCHODOVÁ BUDOVA</button>
+      <button id="zoom-in" type="button" hidden>Zoom +</button>
+      <button id="zoom-out" type="button" hidden>Zoom −</button>
+      <button id="reset" type="button" hidden>Reset</button>
+      <button id="follow-toggle" type="button" aria-pressed="false" hidden>Sledovať hráča: OFF</button>
+      <button id="scale-1" type="button" hidden>Render 1.0×</button>
+      <button id="scale-15" type="button" aria-pressed="true" hidden>Render 1.5×</button>
+      <button id="scale-2" type="button" hidden>Render 2.0×</button>
+      <button id="debug-toggle" type="button" aria-pressed="false" hidden>Debug overlay: OFF</button>
+      <button id="stress-500" type="button" aria-pressed="false" hidden>STRESS 500</button>
+      <button id="stress-2000" type="button" aria-pressed="false" hidden>STRESS 2 000</button>
+      <button id="copy-report" type="button" hidden>Kopírovať diagnostiku</button>
     </div>
-    <div id="copy-status" role="status" aria-live="polite">Po teste stlač „Kopírovať diagnostiku“ a vlož text do chatu.</div>
-    <div id="scenario-status" role="status" style="font:11px/1.4 ui-monospace,monospace;color:#c5d8c8;margin-top:5px">Test: Vnútri miestnosti</div>
-    <div id="door-status" role="status" style="font:11px/1.4 ui-monospace,monospace;color:#c5d8c8;margin-top:5px">Dvere: pripravené</div>
+    <div id="panel-footer">
+      <span id="scenario-status" role="status">Test: Vnútri miestnosti</span><span id="door-status" role="status">Dvere: pripravené</span>
+      <button id="panel-hide" type="button" aria-controls="panel">Skryť panel</button>
+    </div>
+    <div id="copy-status" role="status" aria-live="polite"></div>
   </section>
   <button id="panel-toggle" class="toggle-is-hidden" type="button" aria-controls="panel" aria-expanded="false">Zobraziť ovládanie</button>
-  <button id="console-toggle" type="button" aria-controls="debug-console" aria-expanded="false">Konzola · 0</button>
   <section id="debug-console" aria-label="Debug konzola" hidden><div id="console-head"><strong>DEBUG CONSOLE</strong><span id="console-count">0 záznamov</span><button id="console-copy" type="button">Kopírovať</button><button id="console-clear" type="button">Vymazať</button><button id="console-close" type="button" aria-label="Zavrieť konzolu">✕</button></div><div id="console-entries" aria-live="polite"><div id="console-empty">Zatiaľ bez chýb. Zachytávam chyby stránky…</div></div></section>
   <div id="move-stick" role="application" aria-label="Joystick na pohyb hráča" tabindex="0"><div id="move-knob"></div></div>
   <div id="hint">Joystick/WASD: pohyb · schodisko: plynulý prechod · ťahaj obrazovku: kamera · 2 prsty: pinch</div>
   <script>
   (() => {
-    const panel = document.getElementById("panel");
-    const hide = document.getElementById("panel-hide");
-    const show = document.getElementById("panel-toggle");
-    const setPanelVisible = visible => {
-      panel.classList.toggle("panel-is-hidden", !visible);
-      show.classList.toggle("toggle-is-hidden", visible);
-      show.setAttribute("aria-expanded", String(visible));
+    const panel=document.getElementById("panel");
+    const show=document.getElementById("panel-toggle");
+    const setPanelVisible=visible=>{
+      panel.classList.toggle("panel-is-hidden",!visible);
+      show.classList.toggle("toggle-is-hidden",visible);
+      show.setAttribute("aria-expanded",String(visible));
     };
-    hide.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      setPanelVisible(false);
-    });
-    show.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      setPanelVisible(true);
-    });
+    document.getElementById("panel-hide").addEventListener("click",()=>setPanelVisible(false));
+    show.addEventListener("click",()=>setPanelVisible(true));
     setPanelVisible(true);
+
+    const tabs=[...document.querySelectorAll("[data-tab]")];
+    const actionButtons=[...document.querySelectorAll("#actions > button")];
+    const groups={
+      tests:["scenario-inside","scenario-outside","scenario-behind","door-toggle","building-toggle","spawn-villa"],
+      camera:["zoom-in","zoom-out","reset","follow-toggle"],
+      debug:["scale-1","scale-15","scale-2","debug-toggle","stress-500","stress-2000","copy-report"]
+    };
+    function activateTab(name){
+      for(const tab of tabs) tab.setAttribute("aria-selected",String(tab.dataset.tab===name));
+      const allowed=new Set(groups[name]);
+      for(const button of actionButtons) button.hidden=!allowed.has(button.id);
+      const content=document.getElementById("actions");
+      content.dataset.activeTab=name;
+      content.setAttribute("aria-labelledby","tab-"+name);
+    }
+    for(const tab of tabs){
+      tab.addEventListener("click",()=>activateTab(tab.dataset.tab));
+      tab.addEventListener("keydown",event=>{
+        if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+        event.preventDefault();
+        const index=tabs.indexOf(tab);
+        const next=event.key==="Home"?0:event.key==="End"?tabs.length-1:(index+(event.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+        tabs[next].focus();activateTab(tabs[next].dataset.tab);
+      });
+    }
+    activateTab("tests");
+
+    const stats=document.getElementById("stats");
+    const compactStats=()=>{
+      const raw=stats.textContent||"";
+      const pick=(pattern,label)=>{
+        const match=raw.match(pattern);
+        return match?label+match[1]:null;
+      };
+      const values=[
+        pick(/FPS:\s*([^·\n]+)/,"FPS "),
+        pick(/Render:\s*([0-9.]+\s*ms)/,"Render "),
+        pick(/Floor:\s*([^·\n]+)/,"Floor "),
+        pick(/Visible floors:\s*([^·\n]+)/,"Floors "),
+        pick(/Faded walls:\s*([^·\n]+)/,"Faded "),
+        pick(/Room:\s*([^·\n]+)/,"Room "),
+        pick(/Zoom:\s*([^·\n]+)/,"Zoom ")
+      ].filter(Boolean);
+      if(values.length)stats.innerHTML=values.map(value=>'<span class="stat"></span>').join("");
+      [...stats.children].forEach((node,index)=>node.textContent=values[index]);
+    };
+    new MutationObserver(compactStats).observe(stats,{childList:true,characterData:true,subtree:true});
+    compactStats();
   })();
   </script>
   <script>
   (() => {
-    const entries = [];
-    const limit = 80;
-    const panel = document.getElementById("debug-console");
-    const list = document.getElementById("console-entries");
-    const toggle = document.getElementById("console-toggle");
-    const count = document.getElementById("console-count");
-    const format = value => {
-      if (value instanceof Error) return value.stack || value.message;
-      if (typeof value === "string") return value;
-      try { return JSON.stringify(value); } catch { return String(value); }
+    const entries=[];
+    const limit=80;
+    const panel=document.getElementById("debug-console");
+    const list=document.getElementById("console-entries");
+    const toggle=document.getElementById("console-toggle");
+    const count=document.getElementById("console-count");
+    const format=value=>{
+      if(value instanceof Error)return value.stack||value.message;
+      if(typeof value==="string")return value;
+      try{return JSON.stringify(value)}catch{return String(value)}
     };
-    const add = (level, message) => {
-      const item = { time: new Date().toLocaleTimeString(), level, message: String(message) };
-      entries.push(item);
-      if (entries.length > limit) entries.shift();
-      const empty = document.getElementById("console-empty");
-      if (empty) empty.remove();
-      const row = document.createElement("div");
-      row.className = "console-entry " + level;
-      row.textContent = "[" + item.time + "] " + level.toUpperCase() + " · " + item.message;
-      list.append(row);
-      while (list.children.length > limit) list.firstElementChild.remove();
-      list.scrollTop = list.scrollHeight;
-      count.textContent = entries.length + " záznamov";
-      toggle.textContent = "Konzola · " + entries.filter(entry => entry.level === "error").length + " chýb";
+    const add=(level,message)=>{
+      const item={time:new Date().toLocaleTimeString(),level,message:String(message)};
+      entries.push(item);if(entries.length>limit)entries.shift();
+      const empty=document.getElementById("console-empty");if(empty)empty.remove();
+      const row=document.createElement("div");
+      row.className="console-entry "+level;
+      row.textContent="["+item.time+"] "+level.toUpperCase()+" · "+item.message;
+      list.append(row);while(list.children.length>limit)list.firstElementChild.remove();
+      list.scrollTop=list.scrollHeight;
+      count.textContent=entries.length+" záznamov";
+      toggle.textContent="Konzola · "+entries.filter(entry=>entry.level==="error").length+" chýb";
     };
-    window.__engineLabConsole = { add, entries };
-    toggle.addEventListener("click", () => {
-      panel.hidden = !panel.hidden;
-      toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    window.__engineLabConsole={add,entries};
+    toggle.addEventListener("click",()=>{
+      panel.hidden=!panel.hidden;
+      toggle.setAttribute("aria-expanded",String(!panel.hidden));
     });
-    document.getElementById("console-close").addEventListener("click", () => {
-      panel.hidden = true;
-      toggle.setAttribute("aria-expanded", "false");
+    document.getElementById("console-close").addEventListener("click",()=>{
+      panel.hidden=true;toggle.setAttribute("aria-expanded","false");
     });
-    document.getElementById("console-clear").addEventListener("click", () => {
-      entries.length = 0;
-      list.replaceChildren();
-      const empty = document.createElement("div");
-      empty.id = "console-empty";
-      empty.textContent = "Záznamy vymazané. Ďalšie chyby sa zachytia automaticky.";
-      list.append(empty);
-      count.textContent = "0 záznamov";
-      toggle.textContent = "Konzola · 0";
+    document.getElementById("console-clear").addEventListener("click",()=>{
+      entries.length=0;list.replaceChildren();
+      const empty=document.createElement("div");empty.id="console-empty";
+      empty.textContent="Záznamy vymazané. Ďalšie chyby sa zachytia automaticky.";
+      list.append(empty);count.textContent="0 záznamov";toggle.textContent="Konzola · 0 chýb";
     });
-    document.getElementById("console-copy").addEventListener("click", async () => {
-      const report = entries.map(item => "[" + item.time + "] " + item.level.toUpperCase() + " · " + item.message).join("\
-") || "Bez chýb.";
-      try {
-        await navigator.clipboard.writeText(report);
-        document.getElementById("console-copy").textContent = "Skopírované ✓";
-      } catch {
-        const area = document.createElement("textarea");
-        area.value = report;
-        document.body.append(area);
-        area.select();
-        document.execCommand("copy");
-        area.remove();
+    document.getElementById("console-copy").addEventListener("click",async()=>{
+      const report=entries.map(item=>"["+item.time+"] "+item.level.toUpperCase()+" · "+item.message).join("\n")||"Bez chýb.";
+      try{await navigator.clipboard.writeText(report);document.getElementById("console-copy").textContent="Skopírované ✓"}
+      catch{
+        const area=document.createElement("textarea");area.value=report;document.body.append(area);
+        area.select();document.execCommand("copy");area.remove();
       }
     });
-    window.addEventListener("error", event => {
-      const target = event.target;
-      if (target && target !== window) add("error", "Načítanie zdroja zlyhalo: " + (target.src || target.href || target.tagName));
-      else add("error", (event.message || "Neznáma JavaScript chyba") + (event.filename ? " · " + event.filename + ":" + event.lineno + ":" + event.colno : ""));
-    }, true);
-    window.addEventListener("unhandledrejection", event => add("error", "Nezachytená Promise chyba: " + format(event.reason)));
-    for (const level of ["error", "warn"]) {
-      const original = console[level].bind(console);
-      console[level] = (...args) => {
-        original(...args);
-        add(level, args.map(format).join(" "));
-      };
+    window.addEventListener("error",event=>{
+      const target=event.target;
+      if(target&&target!==window)add("error","Načítanie zdroja zlyhalo: "+(target.src||target.href||target.tagName));
+      else add("error",(event.message||"Neznáma JavaScript chyba")+(event.filename?" · "+event.filename+":"+event.lineno+":"+event.colno:""));
+    },true);
+    window.addEventListener("unhandledrejection",event=>add("error","Nezachytená Promise chyba: "+format(event.reason)));
+    for(const level of ["error","warn"]){
+      const original=console[level].bind(console);
+      console[level]=(...args)=>{original(...args);add(level,args.map(format).join(" "))};
     }
-    add("info", "Debug konzola pripravená.");
+    add("info","Debug konzola pripravená.");
   })();
   </script>
   <script type="module" src="./src/archipelago/lab.js?v=730b090"></script>
