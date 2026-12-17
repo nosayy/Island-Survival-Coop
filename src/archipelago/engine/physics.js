@@ -25,10 +25,23 @@ function blocked(x,y,radius,self,island,grid,out) {
   return false;
 }
 export function moveWithSliding(entity,dx,dy,island,grid,out,radius=entity.collisionRadius??.22) {
-  const sx=entity.x,sy=entity.y,nx=sx+dx;
-  if(!blocked(nx,sy,radius,entity,island,grid,out)) entity.x=nx;
-  const tx=entity.x,ty=sy+dy;
-  if(!blocked(tx,ty,radius,entity,island,grid,out)) entity.y=ty;
+  const sx=entity.x,sy=entity.y;
+  // Sweep movement in short axis-aligned steps. Checking only the final
+  // position lets fast entities tunnel through thin walls and door frames.
+  const maxStep=Math.max(.05,Math.min(.12,radius*.5));
+  const moveAxis=(axis,distance)=>{
+    if(!distance)return;
+    const steps=Math.max(1,Math.ceil(Math.abs(distance)/maxStep));
+    const step=distance/steps;
+    for(let i=0;i<steps;i++){
+      const x=axis==="x"?entity.x+step:entity.x;
+      const y=axis==="y"?entity.y+step:entity.y;
+      if(blocked(x,y,radius,entity,island,grid,out))break;
+      entity[axis]=axis==="x"?x:y;
+    }
+  };
+  moveAxis("x",dx);
+  moveAxis("y",dy);
   entity.velocityX=entity.x-sx;entity.velocityY=entity.y-sy;
   const tile=island.getTile(entity.x,entity.y);
   entity.elevation=tile?.elevation??0;entity.terrain=tile?.material??"water";
