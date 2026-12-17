@@ -366,10 +366,19 @@ export function updateBuildingXRay(building,player,dt,isInside=building.playerIn
       const belongsToActiveRoom=activeRoomId!==null&&(piece.adjacentRoomIds?.includes(activeRoomId)||piece.roomId===activeRoomId);
       const isCameraFacingBoundary=piece.orientation==="S"||piece.orientation==="E";
       const isBoundary=piece.type==="wall"||piece.type==="door"||piece.type==="window"||piece.type==="window-frame"||piece.type==="railing";
-      // The top terrace is an exposed roof deck: keep its perimeter railing
-      // full-height instead of collapsing the white safety outline.
+      // Cut the complete exterior front facade on the active occupied floor,
+      // not only the segment whose grid cell happens to own the active room.
+      const isExteriorFrontBoundary=(piece.orientation==="S"&&piece.gy===building.bounds?.maxY-1)||
+        (piece.orientation==="E"&&piece.gx===building.bounds?.maxX-1);
+      // The roof is an open terrace around a separate technical room. A wall
+      // shared with the terrace must stay intact unless the player is inside
+      // that technical room; otherwise it creates a diagonal notch above the facade.
+      const belongsToCutawayRoom=floorLevel===2
+        ? activeRoomId!==null&&piece.roomId===activeRoomId
+        : belongsToActiveRoom;
+      // The top terrace perimeter railing always remains full-height.
       const roofPerimeterRailing=floorLevel===2&&piece.floorLevel===2&&piece.type==="railing";
-      const activeFloorBoundary=piece.floorLevel===floorLevel&&belongsToActiveRoom;
+      const activeFloorBoundary=piece.floorLevel===floorLevel&&(isExteriorFrontBoundary||belongsToCutawayRoom);
       if(!roofPerimeterRailing&&activeFloorBoundary&&isBoundary&&isCameraFacingBoundary) {
         target=Math.min(target,0.22);cutaway=true;
       }
