@@ -729,8 +729,14 @@ function teleportToFloor(floorLevel) {
   scene.player.wz = floorLevel * FLOOR_HEIGHT_PX;
   scene.player.elevation = landing.terrainElevation ?? building.terrainElevation ?? 0;
   updatePlayerVerticalTraversal(scene.player, building);
+  scene.player.onStairs = false;
+  scene.playerRenderable.x = scene.player.x;
+  scene.playerRenderable.y = scene.player.y;
   scene.playerRenderable.pivotWorldX = scene.player.x;
   scene.playerRenderable.pivotWorldY = scene.player.y;
+  scene.playerRenderable.floorLevel = floorLevel;
+  scene.playerRenderable.wz = scene.player.wz;
+  scene.playerRenderable.elevation = scene.player.elevation;
   scene.playerRenderable.sortDepth = scene.player.x + scene.player.y;
   scene.renderables.sort(sortRenderables);
 
