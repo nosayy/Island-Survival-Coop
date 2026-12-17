@@ -21,6 +21,10 @@ test("building boundaries separate movement blocking from vision blocking",()=>{
  const [wx,wy]=delta[window.orientation];
  assert.equal(canOccupyBuildingCell(b,window.gx+wx,window.gy+wy,window.floorLevel,window.gx,window.gy),false,
   "The player must not pass through a window.");
+ const scene=createEngineLabScene();
+ const windowEntity=scene.buildingEntities.find(entity=>entity.modelPiece.type==="window");
+ assert.ok(windowEntity,"The scene must create a collision entity for each window.");
+ assert.equal(windowEntity.solid,true,"A window must remain a solid collision entity.");
  const wall=b.walls[0],wallEdge=getBuildingEdgeProperties(b,wall.gx,wall.gy,wall.floorLevel,wall.orientation);
  assert.equal(wallEdge.blocksMovement,true);
  assert.equal(wallEdge.blocksVision,true);
