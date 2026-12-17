@@ -101,7 +101,8 @@ export class AiSystem {
       velocityX: 0,
       velocityY: 0,
       terrain: "grass",
-      rippleTime: 0
+      rippleTime: 0,
+      animationTime: 0
     };
     this.agents.set(id, agent);
     return agent;
@@ -480,6 +481,7 @@ export class AiSystem {
       agent.waitTimer = Math.max(0, agent.waitTimer - dt);
       agent.ignoreTrailTimer = Math.max(0, agent.ignoreTrailTimer - dt);
       agent.rippleTime += dt;
+      agent.animationTime += dt;
 
       if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, {
         island, building, spatialGrid, player, trailSystem, wind,
