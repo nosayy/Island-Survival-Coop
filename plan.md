@@ -12,7 +12,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Engine Lab: za budovou sa selektívne skrývajú iba strešné/horné diely, ktorých izometrická projekcia prekrýva hráča; vzdialené časti budovy zostávajú viditeľné. Počet skrytých dielov je v diagnostike. Automatický test používa konkrétnu pozíciu hráča a kontroluje skryté aj ponechané diely.
 - [x] Engine Lab: prvá geometrická detekcia hráča za budovou v izometrickom priestore (projekcia U=X−Y, hĺbka V=X+Y); výsledok sa odovzdáva do X-ray aktualizácie a diagnostiky. Zatiaľ ide o prototyp pre jednu pevnú izometrickú kameru a jednu testovaciu budovu.
 - [x] Engine Lab: testovacie scenáre budovy používajú celočíselné súradnice ostrovných dlaždíc a vyhľadávajú pevninu na správnej strane budovy; pri neplatnej oblasti zobrazia jasnú diagnostiku.
-- [x] Engine Lab screenshot QA: test schodiska už nepredpokladá pevnú dĺžku 500 ms; počas držania joysticku čaká na skutočný stav Floor 1 / WZ 68 px (limit 2 s), aby rozdiely v plánovaní snímok CI nespôsobovali falošné zlyhania.
+- [x] Engine Lab screenshot QA: test schodiska už nepredpokladá pevnú dĺžku 500 ms; počas držania joysticku čaká na skutočný stav Floor 1 / WZ 68 px (limit 2 s), aby rozdiely v plánovaní snímok CI nespôsobovali falošné zlyhania. Aktuálny screenshot workflow `50004475686` prešiel.
 - [ ] Ak schodisko ani po dosiahnutí limitu nedosiahne WZ 68 px, diagnostika určí, či ide o blokujúcu kolíziu alebo chybu pohybu; samotné čakanie nie je dôkazom opravy kolízií.
 - M1: **čiastočne implementované, nie uzavreté**. Automatické testy pokrývajú veľa základných ciest; fyzické Android overenie a viacero požiadaviek finálneho dizajnu chýbajú.
 - M2: **čiastočne implementované, nie uzavreté**. Stavanie, truhlica, plť, kotvenie a rozšírenie existujú; skutočná slučka súostrovia a viacero cieľových funkcií chýbajú.
@@ -1031,3 +1031,4 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 
 - [x] Odstránené dekorácie z pôdorysu vily a vstupného koridoru; táborové objekty sa namiesto mazania presúvajú na najbližší bezpečný terén.
 - [x] Pridaný regresný test, že žiadny objekt nezasahuje do budovy ani do prístupovej trasy a všetky základné táborové objekty zostanú v scéne.
+- [x] Kolízny test stien rozšírený na prístup z oboch strán pre všetky štyri orientácie N/E/S/W; ide o rozšírenie automatického pokrytia, nie zmenu fyziky.

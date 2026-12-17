@@ -194,22 +194,24 @@ test("solid building walls block approach from both sides in all four orientatio
   const {SpatialGrid}=await import("../src/archipelago/engine/spatialGrid.js");
   const scene=createEngineLabScene({seed:1847,width:64,height:64});
   const island={getTile:()=>({material:"grass",elevation:0})};
-  const directions={
-    N:{dx:0,dy:.05,axis:"y",sign:-1},
-    E:{dx:-.05,dy:0,axis:"x",sign:1},
-    S:{dx:0,dy:-.05,axis:"y",sign:1},
-    W:{dx:.05,dy:0,axis:"x",sign:-1}
-  };
-  for(const [orientation,move] of Object.entries(directions)) {
-    const wall=scene.buildingEntities.find(entity=>
-      entity.modelPiece.type==="wall"&&entity.modelPiece.floorLevel===0&&entity.orientation===orientation);
+  const walls=scene.buildingEntities.filter(entity=>
+    entity.modelPiece.type==="wall"&&entity.modelPiece.floorLevel===0);
+  for(const orientation of ["N","E","S","W"]) {
+    const wall=walls.find(entity=>entity.orientation===orientation);
     assert.ok(wall,"missing wall orientation "+orientation);
-    const grid=new SpatialGrid({cellSize:4});grid.insert(wall);
-    const start={x:wall.x,y:wall.y,floorLevel:0,collisionRadius:.22};
-    start[move.axis]+=move.sign*.6;
-    for(let i=0;i<20;i++) moveWithSliding(start,move.dx,move.dy,island,grid,[],start.collisionRadius);
-    const stopped=move.axis==="x"?Math.abs(start.x-wall.x):Math.abs(start.y-wall.y);
-    assert.ok(stopped>=.25,orientation+" wall must stop the player before crossing its edge");
+    const vertical=orientation==="E"||orientation==="W";
+    const axis=vertical?"x":"y";
+    for(const side of [-1,1]) {
+      const player={x:wall.x,y:wall.y,floorLevel:0,collisionRadius:.22};
+      player[axis]+=side*.6;
+      const grid=new SpatialGrid({cellSize:4});grid.insert(wall);
+      const dx=vertical?-side*.05:0;
+      const dy=vertical?0:-side*.05;
+      for(let i=0;i<20;i++) moveWithSliding(player,dx,dy,island,grid,[],player.collisionRadius);
+      const separation=Math.abs(player[axis]-wall[axis]);
+      assert.ok(separation>=.25,
+        orientation+" wall must block crossing from side "+side+" (separation "+separation+")");
+    }
   }
 });
 
