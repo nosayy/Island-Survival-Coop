@@ -38,8 +38,9 @@ export function addCampfireFuel(state, fire, fuelId) {
   if (!seconds) return { ok: false, reason: "invalid_fuel" };
   const current = Number.isFinite(fire.fuelSeconds) ? Math.max(0, fire.fuelSeconds) : 0;
   if (current >= CAMPFIRE_MAX_FUEL_SECONDS) return { ok: false, reason: "fuel_full" };
+  if (current + seconds > CAMPFIRE_MAX_FUEL_SECONDS) return { ok: false, reason: "fuel_capacity" };
   if (!removeItem(state.inventory, fuelId, 1)) return { ok: false, reason: "missing_fuel" };
-  fire.fuelSeconds = Math.min(CAMPFIRE_MAX_FUEL_SECONDS, current + seconds);
+  fire.fuelSeconds = current + seconds;
   return { ok: true, fuelSeconds: fire.fuelSeconds, addedSeconds: fire.fuelSeconds - current };
 }
 
