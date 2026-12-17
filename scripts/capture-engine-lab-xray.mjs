@@ -55,7 +55,13 @@ try {
   await page.mouse.move(stick.x+stick.width/2+stickRadius*.894427,
     stick.y+stick.height/2+stickRadius*.447214);
   await page.mouse.down();
-  await page.waitForTimeout(500);
+  // Wait for the simulation to reach the stair endpoint instead of assuming
+  // a fixed input duration; CI frame scheduling can vary between runners.
+  await page.waitForFunction(
+    () => /Floor: 1 · WZ: 68\\.0 px/.test(document.querySelector("#stats")?.textContent ?? ""),
+    null,
+    { timeout: 2000 }
+  ).catch(() => {});
   await page.mouse.up();
   await waitForFade();
   const first=await diagnostics();

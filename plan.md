@@ -12,7 +12,8 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Engine Lab: za budovou sa selektívne skrývajú iba strešné/horné diely, ktorých izometrická projekcia prekrýva hráča; vzdialené časti budovy zostávajú viditeľné. Počet skrytých dielov je v diagnostike. Automatický test používa konkrétnu pozíciu hráča a kontroluje skryté aj ponechané diely.
 - [x] Engine Lab: prvá geometrická detekcia hráča za budovou v izometrickom priestore (projekcia U=X−Y, hĺbka V=X+Y); výsledok sa odovzdáva do X-ray aktualizácie a diagnostiky. Zatiaľ ide o prototyp pre jednu pevnú izometrickú kameru a jednu testovaciu budovu.
 - [x] Engine Lab: testovacie scenáre budovy používajú celočíselné súradnice ostrovných dlaždíc a vyhľadávajú pevninu na správnej strane budovy; pri neplatnej oblasti zobrazia jasnú diagnostiku.
-- [x] Engine Lab screenshot QA: kalibrácia joystickového testu schodiska upravená na 500 ms podľa neúspešného merania (465 ms nedosiahlo cieľové WZ 68 px); opakované CI overenie čaká na výsledok.
+- [x] Engine Lab screenshot QA: test schodiska už nepredpokladá pevnú dĺžku 500 ms; počas držania joysticku čaká na skutočný stav Floor 1 / WZ 68 px (limit 2 s), aby rozdiely v plánovaní snímok CI nespôsobovali falošné zlyhania.
+- [ ] Ak schodisko ani po dosiahnutí limitu nedosiahne WZ 68 px, diagnostika určí, či ide o blokujúcu kolíziu alebo chybu pohybu; samotné čakanie nie je dôkazom opravy kolízií.
 - M1: **čiastočne implementované, nie uzavreté**. Automatické testy pokrývajú veľa základných ciest; fyzické Android overenie a viacero požiadaviek finálneho dizajnu chýbajú.
 - M2: **čiastočne implementované, nie uzavreté**. Stavanie, truhlica, plť, kotvenie a rozšírenie existujú; skutočná slučka súostrovia a viacero cieľových funkcií chýbajú.
 - M3.1 `senses.js`: užitočný technický základ, ale živá fauna/AI je pozastavená do uzavretia M1/M2.
@@ -1015,7 +1016,7 @@ Rozsah je izolovaný v `src/archipelago/`; nejde o integráciu do survival gamep
 - [x] Engine Lab screenshot regression: drive the lower staircase with a calibrated isometric joystick vector and stop before overshooting the stair endpoint.
 - [x] Engine Lab X-ray: boundary pieces now store both adjacent room IDs; a shared wall/door/window can cut away from either room side, while unrelated rooms remain opaque. Regression test covers entry from the opposite side of an upper-floor partition.
 
-- [ ] Engine Lab screenshot QA: po predĺžení joystickového testu na 500 ms stále nedosahuje schodisko WZ 68 px; ďalší beh vypíše presnú polohu hráča a stair progress, aby sa opravila príčina namiesto slepého predlžovania pohybu.
+- [ ] Engine Lab screenshot QA: posledný beh pri pevnom 500 ms dosiahol WZ 63.83 px / progress 0.939; nový test čaká na koncový stav schodiska namiesto pevného časovača. Ak zlyhá, použijeme presnú diagnostiku pozície a progressu na určenie blokujúceho objektu.
 
 
 ### Engine Lab — oprava geometrie kolízií budovy (2026-12-17)
