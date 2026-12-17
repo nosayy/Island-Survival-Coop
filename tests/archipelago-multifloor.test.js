@@ -163,7 +163,7 @@ test("physical movement can climb and descend both staircases without furniture 
     const [dx,dy]=directions[stair.stairGeometry.direction];
     p.updateOnStairs(input.x,input.y,1/60,-dx,-dy,scene.island,scene.spatialGrid,obstacles);
    } else p.update(input.x,input.y,1/60,scene.island,scene.spatialGrid,obstacles);
-   updatePlayerVerticalTraversal(p,b);
+   updatePlayerVerticalTraversal(p,b,1/60);
   }
   assert.equal(p.floorLevel,targetFloor,"The player must reach floor "+targetFloor+" through normal collision-aware movement. State: "+JSON.stringify({x:p.x,y:p.y,floorLevel:p.floorLevel,onStairs:p.onStairs,stairId:p.stairId,progress:p.stairProgress,cooldown:p.stairTransitionCooldown,landing:p.stairLandingId,intent:p.stairMoveIntent}));
   assert.equal(p.onStairs,false,"The player must be released safely at the destination landing.");
