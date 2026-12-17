@@ -74,7 +74,7 @@ test("Threat pursues and Shy flees when both see the player",()=>{
   threat.facingIndex=getFacingIndexFromWorldVector(player.x-threat.x,player.y-threat.y);
   shy.facingIndex=getFacingIndexFromWorldVector(player.x-shy.x,player.y-shy.y);
   grid.insert(threat);grid.insert(shy);
-  ai.update(1/60,{island,player,spatialGrid:grid});
+  ai.update(.3,{island,player,spatialGrid:grid});
   assert.equal(threat.state,"chase");assert.equal(shy.state,"flee");
   assert.ok(threat.perception.sight&&shy.perception.sight);
 });

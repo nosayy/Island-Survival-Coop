@@ -257,6 +257,7 @@ export class AiSystem {
       if (agent.reactionTimer <= 0) {
         agent.pendingReactionTargetId = null;
         agent.pendingReactionState = null;
+        const previousTarget = agent.targetEntity;
         if (agent.animalProfile === "shy") {
           agent.targetEntity = animalTarget;
           agent.alertTimer = 2.5;
@@ -276,7 +277,7 @@ export class AiSystem {
             floorLevel: animalTarget.floorLevel ?? 0
           };
           agent.lastSeenTimer = 2.4;
-          if (agent.state !== "chase" || agent.targetEntity !== animalTarget) {
+          if (agent.state !== "chase" || previousTarget !== animalTarget) {
             this._setState(agent, "chase");
             agent.path = [];
             agent.repathTimer = 0;
