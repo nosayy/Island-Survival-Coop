@@ -69,18 +69,18 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - **Schody:** dolný let je jeden súvislý šikmý blok so stupňami a bočnicami, ktorý stúpa od spodného pristátia priamo do otvoru. Na cieľovom podlaží sa kreslí iba zapustený otvor s hornými schodmi smerom nadol.
 
 **Automatické výsledky aktuálneho buildu:**
-- M1: **275/275 testov úspešných** na commite `8f4d305` (Node.js 24).
-- GitHub Pages: **úspešne nasadené** z commitu `8f4d305`; živý Engine Lab už obsahuje opravy modelu a rendereru.
-- Playwright screenshot/X-ray: workflow pre commit `8f4d305` ešte beží; výsledok vizuálnej regresie zatiaľ nepotvrdený.
+- M1: **284/284 testov úspešných** na commite `4fe7698` (Node.js 24).
+- GitHub Pages: deploy pre commit `4fe7698` bol spustený; fyzické načítanie na Androide ešte čaká na používateľa.
+- Playwright screenshoty sú iba doplnková diagnostika, nie podmienka dokončenia; vizuálne správanie potvrdzuje používateľ na Androide.
 - Android: používateľ potvrdil meranie pri 2 817 entitách / 1 779 viditeľných: 41,2 FPS, update 14,4 ms, Canvas2D render 4,6 ms a pamäť 14,5 MB. Výsledok ukazuje na update slučku, nie na renderer; optimalizácia je zatiaľ odložená podľa zadania.
-- Fyzické Android vizuálne potvrdenie troch opráv ešte čaká na používateľa.
+- Nový X-ray a schodiskový trigger ešte čakajú na fyzické Android potvrdenie.
 
 1. **Floor slicing:** pri hráčovi na 0/1 sa všetky vyššie podlažia a strešné diely skryjú okamžite a kompletne; pri hráčovi na 2. úrovni zostane strešná terasa dostupná.
 2. **Cutaway lišta:** predné S/E steny aktívnej miestnosti sa kreslia ako nepriehľadný nízky okraj s tmavou hornou líniou.
 3. **Vonkajší zákryt:** iba preukázané predné prekážky budovy sa plynulo znížia na alpha 0.25; hráč sa kreslí normálnou textúrou/farbou.
 4. **Kontrast miestností:** aktívna miestnosť zostáva jasná; ostatné miestnosti majú nepriehľadnú podlahu s tmavým overlay a jemne utlmený obsah.
 4. **Miestnosti a dvere:** zatiaľ nezačaté.
-5. **Schody a kolízie:** spoločná svetová geometria riadi vizuálny let, floorCutout aj trigger; výška sa interpoluje po rampe a floorLevel sa prepne až na koncovom bode. Automatické testy a Android priechod čakajú na overenie.
+5. **Schody a kolízie:** jedna geometria `x/y/width/length/direction` riadi vizuálny let, floorCutout aj trigger; WZ sa interpoluje po rampe, floorLevel sa prepne iba na koncovom bode a pri otočení hráča sa smer prechodu korektne resetuje. Automatické testy a Android priechod čakajú na overenie.
 6. **Android potvrdenie:** čaká sa na fyzický retest po úspešnom nasadení Pages.
 
 **Akceptačné kritériá uzavretia:** všetky automatické testy prejdú; žiadny X-ray efekt nemení kolízie ani topológiu miestnosti; všetky tri existujúce podlažia a schody fungujú; používateľ potvrdí základné správanie na Androide.
