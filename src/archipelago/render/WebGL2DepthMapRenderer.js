@@ -124,13 +124,24 @@ export class WebGL2DepthMapRenderer {
           });
         }
       } catch (error) {
-        this.supported = false;
         this.lastError = error;
-        if (this.supported && !this.gl.isContextLost?.()) this.clearCache();
-        else {
+        const canReleaseResources = !this.gl.isContextLost?.();
+        if (canReleaseResources) {
+          this.clearCache();
+          if (this.geometryBuffer) this.gl.deleteBuffer(this.geometryBuffer);
+          if (this.compositeBuffer) this.gl.deleteBuffer(this.compositeBuffer);
+          if (this.geometryProgram) this.gl.deleteProgram(this.geometryProgram);
+          if (this.compositeProgram) this.gl.deleteProgram(this.compositeProgram);
+          this.geometryBuffer = null;
+          this.compositeBuffer = null;
+          this.geometryProgram = null;
+          this.compositeProgram = null;
+        } else {
           this.chunks.clear();
           this.cacheBytes = 0;
         }
+        this.contextLost = !canReleaseResources;
+        this.supported = false;
       }
     };
     canvas.addEventListener("webglcontextlost", this.handleContextLost);
@@ -169,7 +180,7 @@ export class WebGL2DepthMapRenderer {
   }
 
   buildChunk(key, { vertices, version = 0, width = this.chunkWidth, height = this.chunkHeight } = {}) {
-    if (!this.supported || this.gl.isContextLost?.()) return false;
+    if (this.disposed || !this.supported || this.contextLost || this.gl.isContextLost?.()) return false;
     if (typeof key !== "string" || !key || !Number.isInteger(version) || version < 0 ||
         !Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
       throw new TypeError("Chunk key, version and dimensions are invalid");
