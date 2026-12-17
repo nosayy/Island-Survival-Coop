@@ -165,7 +165,7 @@ test("animal tracks use an 18-second default lifetime and begin fading before ex
   const mark=trails.tracks[0];
   assert.equal(trails.lifetimeSeconds,18);
   assert.equal(trails.fadeStartRatio,.45);
-  trails.update(8,[]);
+  trails.update(8.5,[]);
   assert.ok(trails.getAlpha(mark)<1,"footprints should visibly fade before their 18-second expiry");
   trails.update(10,[]);
   assert.equal(trails.tracks.length,0,"all footprints should be removed after 18 seconds");
