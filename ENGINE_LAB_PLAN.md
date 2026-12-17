@@ -56,12 +56,12 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 ### LAB-003 — Dokončiť a uzavrieť viacposchodový X-ray základ
 
-**Stav: rozpracované — podlahy sú používateľom vizuálne potvrdené; posledné úpravy spájajú schody s otvorom a nahrádzajú priehľadnosť budovy obrysom hráča. Čaká sa na CI a Android retest.**
+**Stav: rozpracované — používateľ odmietol modrú siluetu. Aktuálna úloha nahrádza ju selektívnym X-ray alpha 0.25 a zjednocuje geometriu schodov, otvoru a triggera. Čaká sa na CI a Android retest.**
 
 **Nové potvrdené príčiny a zvolená oprava:**
 - Predchádzajúca logika miešala postupnú alpha interpoláciu horných poschodí s per-tile cache kreslením. Výsledkom boli čiastočne viditeľné horné diely a rozbité plochy.
 - Predné steny používali cutaway výšku 20 % podlažia (približne 14 px) a bez tmavej hornej línie. Nový rez je nízky, nepriehľadný a má tmavú linku.
-- Vonkajší zákryt už nemení alpha budovy: vila zostáva nepriehľadná a hráč dostane jemný obrys v samostatnom vrchnom render passe.
+- Vonkajší zákryt plynulo nastaví alpha 0.25 iba tým stenám a povrchom, ktoré geometricky zakrývajú hráča z pohľadu kamery; hráč sa kreslí normálne, bez siluety.
 - Podlahy iných miestností už nestrácajú alpha. Zostávajú nepriehľadné a dostávajú tmavý overlay; obsah a steny ostatných miestností sa len jemne utlmia.
 - Render pass aj floor cache majú samostatnú poistku: pri pobyte v budove sa úrovne nad hráčom vôbec nevykreslia.
 - **Cache podlahy:** pôvodná výška 256 px pri 8×8 pôdoryse končila pred južným hrotom izometrického diamantu (y≈320 px). Oprava používa 432×328 px; nejde o `ctx.clip()` ani chýbajúcu dlaždicu.
@@ -77,10 +77,10 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 
 1. **Floor slicing:** pri hráčovi na 0/1 sa všetky vyššie podlažia a strešné diely skryjú okamžite a kompletne; pri hráčovi na 2. úrovni zostane strešná terasa dostupná.
 2. **Cutaway lišta:** predné S/E steny aktívnej miestnosti sa kreslia ako nepriehľadný nízky okraj s tmavou hornou líniou.
-3. **Vonkajší zákryt:** vila zostane plne nepriehľadná; hráč za ňou dostane čitateľný obrys vykreslený navrchu.
+3. **Vonkajší zákryt:** iba preukázané predné prekážky budovy sa plynulo znížia na alpha 0.25; hráč sa kreslí normálnou textúrou/farbou.
 4. **Kontrast miestností:** aktívna miestnosť zostáva jasná; ostatné miestnosti majú nepriehľadnú podlahu s tmavým overlay a jemne utlmený obsah.
 4. **Miestnosti a dvere:** zatiaľ nezačaté.
-5. **Schody a kolízie:** súvislý schodiskový blok je zarovnaný k otvoru; na streche je iba zapustený vstup nadol. Automatické testy a Android priechod čakajú na overenie.
+5. **Schody a kolízie:** spoločná svetová geometria riadi vizuálny let, floorCutout aj trigger; výška sa interpoluje po rampe a floorLevel sa prepne až na koncovom bode. Automatické testy a Android priechod čakajú na overenie.
 6. **Android potvrdenie:** čaká sa na fyzický retest po úspešnom nasadení Pages.
 
 **Akceptačné kritériá uzavretia:** všetky automatické testy prejdú; žiadny X-ray efekt nemení kolízie ani topológiu miestnosti; všetky tri existujúce podlažia a schody fungujú; používateľ potvrdí základné správanie na Androide.
