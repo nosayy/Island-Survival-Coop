@@ -70,6 +70,8 @@ export class AiSystem {
       animalSightTarget: null,
       animalSightAssessment: null,
       animalTrackDebug: null,
+      trackScanTimer: 0,
+      cachedAnimalTrack: null,
       targetEntity: null,
       reactionTimer: 0,
       reactionStartedAt: 0,
@@ -232,9 +234,16 @@ export class AiSystem {
       targetSpecies:animalTarget.species??animalTarget.type,targetState:animalTarget.state
     } : null;
 
-    const animalTrack = agent.species === "wolf"
-      ? context.trailSystem?.findNextTrack(agent,"deer",agent.senses?.smellRange??13,playerPerception.wind)
-      : null;
+    let animalTrack = null;
+    if (agent.species === "wolf") {
+      if (agent.trackScanTimer <= 0) {
+        agent.cachedAnimalTrack = context.trailSystem?.findNextTrack(
+          agent, "deer", agent.senses?.smellRange ?? 13, playerPerception.wind
+        ) ?? null;
+        agent.trackScanTimer = 0.2;
+      }
+      animalTrack = agent.cachedAnimalTrack;
+    }
     agent.animalTrackDebug = agent.species === "wolf" ? {
       found:Boolean(animalTrack),distance:animalTrack?.distance??null,age:animalTrack?.age??null,
       downwindDot:animalTrack?.downwindDot??null,sourceId:animalTrack?.sourceId??null,
@@ -425,7 +434,9 @@ export class AiSystem {
   update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null } = {}) {
     if (!island || !Number.isFinite(dt) || dt <= 0) return;
     this.elapsedTime += dt;
-    for (const agent of this.agents.values()) {
+    const agents = [...this.agents.values()];
+    for (const agent of agents) {
+      agent.trackScanTimer = Math.max(0, agent.trackScanTimer - dt);
       agent.repathTimer = Math.max(0, agent.repathTimer - dt);
       agent.waitTimer = Math.max(0, agent.waitTimer - dt);
       agent.ignoreTrailTimer = Math.max(0, agent.ignoreTrailTimer - dt);
@@ -433,7 +444,7 @@ export class AiSystem {
 
       if (agent.animalProfile) this._updateAnimalBehavior(agent, dt, {
         island, building, spatialGrid, player, trailSystem,
-        agents: [...this.agents.values()]
+        agents
       });
 
       if (!agent.animalProfile && agent.aggroRadius > 0 && player && (player.floorLevel ?? 0) === agent.floorLevel) {
