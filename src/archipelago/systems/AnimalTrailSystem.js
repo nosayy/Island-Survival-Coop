@@ -16,6 +16,14 @@ export class AnimalTrailSystem {
     this.lastPositions = new Map();
   }
 
+  clear() {
+    this.elapsed = 0;
+    this.sequence = 0;
+    this.tracks.length = 0;
+    this.sources.clear();
+    this.lastPositions.clear();
+  }
+
   update(dt, agents = []) {
     if (!Number.isFinite(dt) || dt <= 0) return;
     this.elapsed += dt;
