@@ -22,10 +22,10 @@ function blocksAnimalVision(building,gx,gy,floorLevel,direction){
   if(edge.type==="door"&&edge.piece.isOpen===true)return false;
   return edge.type==="wall"||edge.type==="door";
 }
-export function hasAnimalLineOfSight(observer,target,options={}){
-  if(!validPoint(observer)||!validPoint(target))return false;
+export function getAnimalLineOfSightTrace(observer,target,options={}){
+  if(!validPoint(observer)||!validPoint(target))return{clear:false,blocker:null,reason:"invalid-target"};
   const floor=observer.floorLevel??options.floorLevel??0;
-  if((target.floorLevel??floor)!==floor)return false;
+  if((target.floorLevel??floor)!==floor)return{clear:false,blocker:null,reason:"different-floor"};
   const building=options.building??null;
   let x=Math.floor(observer.x),y=Math.floor(observer.y);
   const endX=Math.floor(target.x),endY=Math.floor(target.y);
@@ -36,14 +36,29 @@ export function hasAnimalLineOfSight(observer,target,options={}){
     const px=x,py=y,twice=error*2;
     if(twice>-dy){
       error-=dy;x+=stepX;
-      if(x!==px){const dir=EDGE_DIRECTIONS[`${x-px},0`];if(dir&&blocksAnimalVision(building,px,py,floor,dir))return false;}
+      if(x!==px){
+        const direction=EDGE_DIRECTIONS[(x-px)+",0"];
+        if(direction&&blocksAnimalVision(building,px,py,floor,direction)){
+          const edge=getBuildingEdgeProperties(building,px,py,floor,direction);
+          return{clear:false,reason:"blocked",blocker:{gx:px,gy:py,floorLevel:floor,direction,type:edge.type,id:edge.piece?.id??null,label:edge.piece?.label??null}};
+        }
+      }
     }
     if(twice<dx){
       error+=dx;y+=stepY;
-      if(y!==py){const dir=EDGE_DIRECTIONS[`0,${y-py}`];if(dir&&blocksAnimalVision(building,x,py,floor,dir))return false;}
+      if(y!==py){
+        const direction=EDGE_DIRECTIONS["0,"+(y-py)];
+        if(direction&&blocksAnimalVision(building,x,py,floor,direction)){
+          const edge=getBuildingEdgeProperties(building,x,py,floor,direction);
+          return{clear:false,reason:"blocked",blocker:{gx:x,gy:py,floorLevel:floor,direction,type:edge.type,id:edge.piece?.id??null,label:edge.piece?.label??null}};
+        }
+      }
     }
   }
-  return true;
+  return{clear:true,reason:"clear",blocker:null};
+}
+export function hasAnimalLineOfSight(observer,target,options={}){
+  return getAnimalLineOfSightTrace(observer,target,options).clear;
 }
 export function getAnimalSightAssessment(observer,target,options={}){
   if(!validPoint(observer)||!validPoint(target))return{visible:false,sameFloor:false,inRange:false,inCone:false,lineOfSight:false,reason:"invalid-target",distance:Infinity};
@@ -56,10 +71,11 @@ export function getAnimalSightAssessment(observer,target,options={}){
   let facingDot=1,angleRadians=0;
   if(distance>1e-9){const facing=getAnimalFacingVector(observer);facingDot=Math.max(-1,Math.min(1,(dx*facing.x+dy*facing.y)/distance));angleRadians=Math.acos(facingDot);}
   const inCone=distance<=1e-9||facingDot+1e-12>=Math.cos(halfAngle);
-  const lineOfSight=sameFloor&&inRange&&inCone?hasAnimalLineOfSight(observer,target,options):false;
+  const sightTrace=sameFloor&&inRange&&inCone?getAnimalLineOfSightTrace(observer,target,options):{clear:false,reason:!sameFloor?"different-floor":!inRange?"out-of-range":"outside-cone",blocker:null};
+  const lineOfSight=sightTrace.clear;
   const visible=sameFloor&&inRange&&inCone&&lineOfSight;
   const reason=!sameFloor?"different-floor":!inRange?"out-of-range":!inCone?"outside-cone":!lineOfSight?"blocked":"visible";
-  return{visible,sameFloor,inRange,inCone,lineOfSight,reason,distance,range,halfAngle,facingDot,angleRadians};
+  return{visible,sameFloor,inRange,inCone,lineOfSight,reason,distance,range,halfAngle,facingDot,angleRadians,blocker:sightTrace.blocker};
 }
 export function canAnimalSee(observer,target,options={}){
   return getAnimalSightAssessment(observer,target,options).visible;
