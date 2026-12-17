@@ -1,5 +1,6 @@
 import { createIsland } from "./world/islandGen.js";
 import { createPlayer, updateNeeds } from "./entities/player.js";
+import { getCampfireWarmth } from "./systems/campfire.js";
 import { render } from "./engine/renderer.js";
 import { setupControls } from "./ui/mobileControls.js";
 import { toggleHudVisibility, setRadialMenuOpen, setContextActionLabel, setBuildButtonState, temperatureIndexToCelsius, isGameplayInputBlocked } from "./ui/hud.js";
@@ -1434,7 +1435,7 @@ function frame(now) {
   }
 
   const healthBeforeNeeds = state.player.health;
-  updateNeeds(state.player, dt);
+  updateNeeds(state.player, dt, getCampfireWarmth(state.player, state.placedObjects));
   if (state.player.health < healthBeforeNeeds) {
     state.visualEffects.damageUntil = state.worldTime + 0.22;
     state.visualEffects.cameraShakeUntil = state.worldTime + 0.18;
