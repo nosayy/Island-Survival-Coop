@@ -358,6 +358,7 @@ export class WebGL2DepthMapRenderer {
       if (this.compositeProgram) gl.deleteProgram(this.compositeProgram);
     } else {
       this.chunks.clear();
+      this.cacheBytes = 0;
     }
     this.supported = false;
   }
