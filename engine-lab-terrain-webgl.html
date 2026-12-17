@@ -108,10 +108,42 @@ try{
    }
  }
  const allMatch=samples.length>=3&&samples.every(sample=>sample.match)&&dynamicVisible&&baselineMatchesCanvas&&behindOccluded&&behindMatchesTerrain;
- const payload={supported:true,chunkSize,visibleChunks:visible.length,renderedChunks:chunkDraws.length,drawCalls:stats.drawCalls,dynamicDrawCalls:stats.dynamicDrawCalls,playerPixel:[...playerPixel],dynamicVisible,behindPixel:[...behindPixel],behindOccluded,behindMatchesTerrain,behindDelta,terrainBaseline:[...terrainBaseline],canvasBaseline:[...canvasBaseline],baselineMatchesCanvas,cacheBytes:glRenderer.cacheUsageBytes,samples,allMatch};
+ // Re-run the real terrain through both renderers after camera pan and anchored zoom.
+ camera.panScreen(31,-19);
+ camera.setZoom(camera.zoom*1.25,width*.4,height*.55);
+ const movedBounds=camera.getVisibleWorldBounds(2),movedVisible=scene.island.chunks.getVisible(movedBounds,0),movedDraws=[];
+ for(const chunk of movedVisible){
+   const key=chunk.x+","+chunk.y,tiles=scene.renderChunks.get(key);
+   if(!tiles?.length)continue;
+   if(!glRenderer.chunks?.has?.(key)){
+     const vertices=buildTerrainChunkGeometry({tiles,chunkX:chunk.x,chunkY:chunk.y,chunkSize,tileWidth:48,tileHeight:24,elevationStep:7,marginX,marginY,textureWidth,textureHeight,depthRange});
+     glRenderer.buildChunk(key,{vertices,version:1,width:textureWidth,height:textureHeight});
+   }
+   movedDraws.push({key,rect:getChunkCompositeRect({camera,chunkX:chunk.x,chunkY:chunk.y,chunkSize,textureWidth,textureHeight,marginX,marginY})});
+ }
+ canvas2d.setZoom(camera.zoom);canvas2d.clear(width,height);
+ for(const chunk of movedVisible)terrainCache.draw(canvasContext,camera,chunk);
+ glRenderer.render({chunks:movedDraws,clearColor:[24/255,60/255,73/255,1]});
+ gl.finish();
+ const movedSample=movedVisible.flatMap(chunk=>scene.renderChunks.get(chunk.x+","+chunk.y)??[]).find(item=>{
+   if(item.tile.material!=="grass")return false;
+   const point=camera.worldToScreen(item.tileX,item.tileY,{elevation:item.corners.reduce((sum,value)=>sum+value,0)/4});
+   return point.x>12&&point.x<width-12&&point.y>12&&point.y<height-12;
+ });
+ if(!movedSample)throw new Error("No on-screen grass tile found after camera pan/zoom.");
+ const movedPoint=camera.worldToScreen(movedSample.tileX,movedSample.tileY,{elevation:movedSample.corners.reduce((sum,value)=>sum+value,0)/4});
+ const movedX=Math.round(movedPoint.x),movedY=Math.round(movedPoint.y);
+ const movedCanvas=canvasContext.getImageData(movedX,movedY,1,1).data;
+ const movedWebgl=new Uint8Array(4);
+ gl.readPixels(movedX,height-1-movedY,1,1,gl.RGBA,gl.UNSIGNED_BYTE,movedWebgl);
+ const cameraPanZoomDelta=Math.max(Math.abs(movedCanvas[0]-movedWebgl[0]),Math.abs(movedCanvas[1]-movedWebgl[1]),Math.abs(movedCanvas[2]-movedWebgl[2]));
+ const cameraPanZoomMatches=cameraPanZoomDelta<=3&&movedDraws.length>0&&camera.zoom>0.82;
+ const cameraPanZoom={pan:{x:31,y:-19},zoom:camera.zoom,visibleChunks:movedVisible.length,renderedChunks:movedDraws.length,sample:{x:movedX,y:movedY},canvas:[...movedCanvas],webgl:[...movedWebgl],delta:cameraPanZoomDelta,match:cameraPanZoomMatches};
+ const finalMatch=allMatch&&cameraPanZoomMatches;
+ const payload={supported:true,chunkSize,visibleChunks:visible.length,renderedChunks:chunkDraws.length,drawCalls:stats.drawCalls,dynamicDrawCalls:stats.dynamicDrawCalls,playerPixel:[...playerPixel],dynamicVisible,behindPixel:[...behindPixel],behindOccluded,behindMatchesTerrain,behindDelta,terrainBaseline:[...terrainBaseline],canvasBaseline:[...canvasBaseline],baselineMatchesCanvas,cacheBytes:glRenderer.cacheUsageBytes,samples,cameraPanZoom,allMatch:finalMatch};
  window.__terrainBridgeResult=payload;
  result.className=allMatch?"pass":"fail";
- result.innerHTML="<strong>"+(allMatch?"Pixelová zhoda terénu potvrdená":"Pixelová zhoda terénu neprešla")+"</strong><small>"+samples.length+" materiálových vzoriek · dynamický hráč "+(dynamicVisible?"hráč vpredu OK":"hráč vpredu FAIL")+" · "+(behindOccluded&&behindMatchesTerrain&&baselineMatchesCanvas?"prekrytie zozadu OK":"prekrytie zozadu FAIL")+" · "+chunkDraws.length+" WebGL2 chunkov · "+stats.drawCalls+" draw calls · "+glRenderer.cacheUsageBytes+" B GPU cache</small>";
+ result.innerHTML="<strong>"+(finalMatch?"Pixelová zhoda terénu potvrdená":"Pixelová zhoda terénu neprešla")+"</strong><small>"+samples.length+" materiálových vzoriek · dynamický hráč "+(dynamicVisible?"hráč vpredu OK":"hráč vpredu FAIL")+" · "+(behindOccluded&&behindMatchesTerrain&&baselineMatchesCanvas?"prekrytie zozadu OK":"prekrytie zozadu FAIL")+" · "+(cameraPanZoomMatches?"pan/zoom OK":"pan/zoom FAIL")+" · "+chunkDraws.length+" WebGL2 chunkov · "+stats.drawCalls+" draw calls · "+glRenderer.cacheUsageBytes+" B GPU cache</small>";
  glRenderer.dispose();
 }catch(error){
  glRenderer?.dispose();
