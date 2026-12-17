@@ -457,3 +457,15 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Engine Lab zobrazuje zorný kužeľ, maximálny dosah sluchu a smer vetra pre čuch.
 - [x] Live inspector zobrazuje stav AI, zachytené kanály, cieľ, dosahy a zostávajúci čas reakcie.
 - [ ] Fyzicky overiť vzájomné správanie a viditeľnosť kužeľov na Androide; potom upraviť rozsahy a reakčné časy podľa testu.
+
+
+## 24. Prirodzenejšie izometrické odtlačky zvierat (2026-12-17)
+
+- [x] Každý záznam predstavuje jeden jednotlivý došľap; ľavá a pravá noha sa striedajú po oboch stranách línie pohybu.
+- [x] Poloha odtlačku sa interpoluje podľa skutočne prejdenej vzdialenosti a používa kolmý bočný offset, nie iba stredovú stopu.
+- [x] Smer odtlačku sa ukladá z reálneho vektora pohybu a renderer ho premieta do izometrických screen osí.
+- [x] Vlk má detailnejší vankúšik a štyri prsty; jeleň má jedno rozdelené kopyto na každý došľap, nie dve samostatné kopytá spojené do jednej značky.
+- [x] Doplnené regresné testy striedania nôh, smeru pohybu a zachovania všetkých krokov aj pri väčšom posune medzi update-mi.
+- [ ] Overiť vizuálnu čitateľnosť na Android tablete pri bežnom zoome a na rôznych typoch terénu.
+- [ ] Neskôr pridať materiálovo špecifický vzhľad stôp (blato, hlina, sneh) po zavedení jednotného terénneho/weather systému.
+- [ ] Hráčske stopy zostávajú odložené; vlk zatiaľ stopuje iba jelenie stopy.
