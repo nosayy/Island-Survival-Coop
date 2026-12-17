@@ -65,7 +65,12 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - **Screenshot CI:** engine-lab.html skracuje diagnostický HUD cez MutationObserver a odstraňuje text Draw ops:. Screenshot test naň čakal, preto končil timeoutom ešte pred X-ray scenárom. Čakanie je zmenené na stabilné kompaktné polia HUD; test schodov tiež používa kompaktný text a následne overuje presnú výšku cez diagnostiku.
 - **GitHub Pages:** opakované spustenie neúspešného jobu vytvorilo viac artefaktov s rovnakým názvom github-pages. Upload a deploy teraz používajú názov unikátny pre github.run_attempt, aby opakovanie jobu nespôsobilo kolíziu.
 
-**Automatické výsledky aktuálneho opravného commitu:** čakajú na nové behy CI; predchádzajúce M1 výsledky sa nevzťahujú na tieto posledné zmeny. Fyzický Android retest ešte neprebehol.
+**Automatické výsledky aktuálneho buildu:**
+- M1: **275/275 testov úspešných** na commite `8f4d305` (Node.js 24).
+- GitHub Pages: **úspešne nasadené** z commitu `8f4d305`; živý Engine Lab už obsahuje opravy modelu a rendereru.
+- Playwright screenshot/X-ray: workflow pre commit `8f4d305` ešte beží; výsledok vizuálnej regresie zatiaľ nepotvrdený.
+- Android: používateľ potvrdil meranie pri 2 817 entitách / 1 779 viditeľných: 41,2 FPS, update 14,4 ms, Canvas2D render 4,6 ms a pamäť 14,5 MB. Výsledok ukazuje na update slučku, nie na renderer; optimalizácia je zatiaľ odložená podľa zadania.
+- Fyzické Android vizuálne potvrdenie troch opráv ešte čaká na používateľa.
 
 1. **X-ray na 2. podlaží:** celá predná vonkajšia fasáda aktívneho podlažia sa zníži; vnútorné steny iných miestností zostanú zachované.
 2. **Zákryt zvonka:** alpha modelu sa musí zachovať až do reálneho Canvas2D kreslenia steny.
