@@ -295,7 +295,7 @@ export class Canvas2DRenderer {
     c.lineTo(...point(totalX+sideX,totalY+sideY));
     c.lineTo(...point(sideX,sideY));c.closePath();c.fill();
     for(let i=0;i<steps;i++){
-      const t0=i/steps,t1=(i+1)/steps,z=(i+1)*stepHeight;
+      const t0=i/steps,t1=(i+1)/steps;
       const ax=totalX*t0,ay=totalY*t0,bx=totalX*t1,by=totalY*t1;
       const descending=indicator==="down";
       const treadZ=descending?FLOOR_HEIGHT_PX-(i+1)*stepHeight:(i+1)*stepHeight;
