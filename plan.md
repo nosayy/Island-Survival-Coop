@@ -15,6 +15,7 @@ Zdroj pravdy: tento plán určuje stav a ďalší krok; `GAME_DESIGN_DOCUMENT.md
 - [x] Engine Lab screenshot QA: test schodiska už nepredpokladá pevnú dĺžku 500 ms; počas držania joysticku čaká na skutočný stav Floor 1 / WZ 68 px (limit 2 s), aby rozdiely v plánovaní snímok CI nespôsobovali falošné zlyhania. Aktuálny screenshot workflow `50004475686` prešiel.
 - [ ] Ak schodisko ani po dosiahnutí limitu nedosiahne WZ 68 px, diagnostika určí, či ide o blokujúcu kolíziu alebo chybu pohybu; samotné čakanie nie je dôkazom opravy kolízií.
 - [x] Engine Lab: rozšírený regresný test kolízií na celý vonkajší obvod vily — každá vonkajšia stena aj okno sa skúša z oboch strán proti kompletnému collision gridu, nie izolovane. Commit `733f32e9`; čaká na CI.
+- [x] Engine Lab: doplnený test všetkých štyroch vonkajších rohov — diagonálny vstup cez spoj dvoch stien sa skúša s kompletnou kolíznou mriežkou. Commit `74b7d721`; čaká na CI.
 - M1: **čiastočne implementované, nie uzavreté**. Automatické testy pokrývajú veľa základných ciest; fyzické Android overenie a viacero požiadaviek finálneho dizajnu chýbajú.
 - M2: **čiastočne implementované, nie uzavreté**. Stavanie, truhlica, plť, kotvenie a rozšírenie existujú; skutočná slučka súostrovia a viacero cieľových funkcií chýbajú.
 - M3.1 `senses.js`: užitočný technický základ, ale živá fauna/AI je pozastavená do uzavretia M1/M2.
