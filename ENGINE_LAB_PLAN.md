@@ -510,3 +510,13 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - The active footprint ID invalidates stale paths when the next mark is selected.
 - Added regression tests for sequential footprint advancement and direct navigation.
 - Automated CI and Android verification pending.
+
+
+## 29. Wolf trail navigation: reachable waypoints and sequential scent cursor
+- Root cause: a fresh deer print can share a grid cell with the living deer. Pathfinding correctly rejects that occupied cell; routing directly to the print therefore returns no path. Reaching a raw print coordinate also did not match the pathfinder's cell-center waypoints.
+- Wolves now path to a reachable neighboring cell around an occupied print.
+- Trail progression uses a persistent source/mark cursor: after reaching the waypoint for one print, the wolf requests the next newer print from the same deer rather than reselecting the same nearby mark.
+- If the deer is still sensed but has not left a newer print yet, the wolf waits at the last reached print briefly instead of switching to generic investigation.
+- Engine Lab inspector now exposes route found/blocked, path node count/index, distance to target and stuck timer.
+- Added regression coverage for occupied print tiles and physical movement across sequential prints.
+- CI and Android verification pending.
