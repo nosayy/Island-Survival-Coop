@@ -226,3 +226,12 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Pridať cielené renderer regresie; bez screenshot workflow, pokiaľ si ho používateľ výslovne nevyžiada alebo nie je potrebný na konkrétnu diagnostiku.
 
 **Dôkazy v Git histórii:** `e36fcb6` (strecha), `1c77cac` (plinta), `27171b0` (test plinty), `8b98fb2` (záznam a finálny M1 CI). Git história je detailný záznam zmien; táto sekcia drží iba aktuálny stav a najbližší krok.
+
+
+### Engine Lab — odstránenie duplicitných rohových stĺpikov (2026-12-17)
+- [x] Rohové stĺpiky sa už nekreslia na oboch koncoch každého dlaždicového segmentu.
+- [x] Každý skutočný kolmý spoj stien dostane práve jedného vlastníka stĺpika; rovné pokračovanie steny nevytvára opakované stĺpiky.
+- [x] Výber stĺpikov je odvodený z hraníc modelu budovy a nemení geometriu, kolízie, podlahy, dvere ani schody.
+- [x] Regresný test kontroluje jedinečné priradenie stĺpikov na kolmých spojoch.
+- [ ] CI a Pages deploy pre túto zmenu; fyzická vizuálna kontrola vily na Androide zostáva používateľovi.
+- **Ďalší krok:** po vizuálnom potvrdení skontrolovať napojenie rámov dverí a okien; nepridávať ďalšie dekoratívne vrstvy, kým sa neoverí čistota existujúcich spojov.

@@ -5,6 +5,43 @@ import { Player } from "../entities/player.js";
 import { createThreeStoreyVilla } from "../world/building/MultiFloorBuilding.js";
 import { BuildingFloorCache } from "../render/BuildingFloorCache.js";
 
+// Assign one timber post to each true perpendicular wall junction.
+export function getBuildingWallCornerPosts(model) {
+  const vertices=new Map();
+  const endpointCoords=piece=>{
+    const {gx,gy,orientation}=piece;
+    switch(orientation){
+      case "N": return [[gx,gy],[gx+1,gy]];
+      case "E": return [[gx+1,gy],[gx+1,gy+1]];
+      case "S": return [[gx,gy+1],[gx+1,gy+1]];
+      case "W": return [[gx,gy],[gx,gy+1]];
+      default: return [];
+    }
+  };
+  for(const piece of model.pieces){
+    if(!["wall","window","door","railing"].includes(piece.type)) continue;
+    const axis=piece.orientation==="N"||piece.orientation==="S"?"x":"y";
+    const endpoints=endpointCoords(piece);
+    endpoints.forEach(([x,y],index)=>{
+      const key=piece.floorLevel+":"+x+":"+y;
+      let vertex=vertices.get(key);
+      if(!vertex){vertex={axes:new Set(),candidates:[]};vertices.set(key,vertex);}
+      vertex.axes.add(axis);
+      if(piece.type==="wall"||piece.type==="window") vertex.candidates.push({piece,index});
+    });
+  }
+  const assignments=new Map();
+  for(const vertex of vertices.values()){
+    if(vertex.axes.size<2||vertex.candidates.length===0) continue;
+    vertex.candidates.sort((a,b)=>a.piece.id-b.piece.id);
+    const owner=vertex.candidates[0];
+    let flags=assignments.get(owner.piece.id);
+    if(!flags){flags={start:false,end:false};assignments.set(owner.piece.id,flags);}
+    flags[owner.index===0?"start":"end"]=true;
+  }
+  return assignments;
+}
+
 export function getTileCornerHeights(island, x, y) {
   const cornerHeight = (cornerX, cornerY) => {
     const values = [
@@ -189,6 +226,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   const buildingFloorCache=new BuildingFloorCache(building,{tileWidth,tileHeight});
   function createBuildingEntities(model) {
     const mapped=[];
+    const cornerPosts=getBuildingWallCornerPosts(model);
     for(const piece of model.pieces) {
       if(piece.type==="floor") continue;
       const type=piece.type==="roof"?"room-roof":piece.type==="wall"||piece.type==="window"?"room-wall":
@@ -210,7 +248,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
         x:worldX,y:worldY,pivotWorldX:piece.x,pivotWorldY:piece.y,
         elevation:piece.terrainElevation??model.terrainElevation,sortDepth:piece.x+piece.y+piece.floorLevel*.001,
         roomId:piece.roomId,isFront:piece.orientation==="S"||piece.orientation==="E",
-        windowed:Boolean(piece.windowed)||piece.type==="window",furniture:piece.furniture,
+        windowed:Boolean(piece.windowed)||piece.type==="window",cornerPosts:cornerPosts.get(piece.id)??null,furniture:piece.furniture,
         collisionShape:"box",
         // Furniture occupies a real 2D footprint; boundary pieces are thin
         // segments aligned to their N/E/S/W edge.

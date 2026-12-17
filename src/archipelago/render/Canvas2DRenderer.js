@@ -230,7 +230,7 @@ export class Canvas2DRenderer {
     c.restore();
     c.restore();this.lastDrawCount++;
   }
-  drawRoomWall(x,y,side,alpha=1,windowed=false,cutaway=false){
+  drawRoomWall(x,y,side,alpha=1,windowed=false,cutaway=false,cornerPosts=null){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
     const floorHeight=FLOOR_HEIGHT_PX*n;
     const edge=getRoomBoundaryEndpoints(x,y,side,hw,hh);
@@ -273,12 +273,13 @@ export class Canvas2DRenderer {
     c.strokeStyle="#493526";c.lineWidth=Math.max(2*n,1.5);c.beginPath();c.moveTo(a[0],a[1]-1*n);c.lineTo(b[0],b[1]-1*n);c.stroke();
     if(cutaway){c.strokeStyle="#211710";c.lineWidth=Math.max(2.5*n,1.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
     else{c.strokeStyle="rgba(225,194,151,.72)";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(topA[0],topA[1]);c.lineTo(topB[0],topB[1]);c.stroke()}
-    // Thick corner posts tie adjoining wall planes together.
+    // Corner posts are emitted only at real wall junctions. Adjacent tile-sized
+    // wall segments no longer draw two overlapping posts at every shared endpoint.
     const postW=Math.max(4*n,3);
     const edgeX=b[0]-a[0],edgeY=b[1]-a[1],edgeLength=Math.hypot(edgeX,edgeY)||1;
     const tangent=[edgeX/edgeLength,edgeY/edgeLength],normal=[-tangent[1],tangent[0]];
-    for(const p of [a,b]){
-      // A small isometric footprint keeps the pillar attached to both adjoining wall planes.
+    for(const {point:p,enabled} of [{point:a,enabled:cornerPosts?.start},{point:b,enabled:cornerPosts?.end}]){
+      if(!enabled) continue;
       const corners=[
         [p[0]-tangent[0]*postW*.5-normal[0]*postW*.5,p[1]-tangent[1]*postW*.5-normal[1]*postW*.5],
         [p[0]+tangent[0]*postW*.5-normal[0]*postW*.5,p[1]+tangent[1]*postW*.5-normal[1]*postW*.5],
@@ -286,7 +287,6 @@ export class Canvas2DRenderer {
         [p[0]-tangent[0]*postW*.5+normal[0]*postW*.5,p[1]-tangent[1]*postW*.5+normal[1]*postW*.5]
       ];
       c.fillStyle="#493526";c.beginPath();c.moveTo(corners[0][0],corners[0][1]);for(let i=1;i<4;i++)c.lineTo(corners[i][0],corners[i][1]);c.closePath();c.fill();
-      // Two shaded vertical faces and a closed top cap make each post read as a solid timber column.
       c.fillStyle="#60452f";c.beginPath();c.moveTo(corners[1][0],corners[1][1]);c.lineTo(corners[2][0],corners[2][1]);c.lineTo(corners[2][0],corners[2][1]-wallHeight);c.lineTo(corners[1][0],corners[1][1]-wallHeight);c.closePath();c.fill();
       c.fillStyle="#76563a";c.beginPath();c.moveTo(corners[0][0],corners[0][1]);c.lineTo(corners[1][0],corners[1][1]);c.lineTo(corners[1][0],corners[1][1]-wallHeight);c.lineTo(corners[0][0],corners[0][1]-wallHeight);c.closePath();c.fill();
       c.fillStyle="#a27a53";c.beginPath();c.moveTo(corners[0][0],corners[0][1]-wallHeight);for(let i=1;i<4;i++)c.lineTo(corners[i][0],corners[i][1]-wallHeight);c.closePath();c.fill();

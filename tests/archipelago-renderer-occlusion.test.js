@@ -1,7 +1,46 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createThreeStoreyVilla, updateBuildingXRay } from "../src/archipelago/world/building/MultiFloorBuilding.js";
+import { getBuildingWallCornerPosts } from "../src/archipelago/scene/createEngineLabScene.js";
 import { Canvas2DRenderer, getPlayerBuildingOcclusion, getRoomBoundaryEndpoints } from "../src/archipelago/render/Canvas2DRenderer.js";
+
+test("villa corner posts are assigned once per perpendicular wall junction",()=>{
+  const building=createThreeStoreyVilla({x:10,y:10});
+  const assignments=getBuildingWallCornerPosts(building);
+  const boundaryVertices=new Map();
+  for(const piece of building.pieces){
+    if(!["wall","window","door","railing"].includes(piece.type))continue;
+    const {gx,gy,orientation}=piece;
+    const endpoints=orientation==="N"?[[gx,gy],[gx+1,gy]]:
+      orientation==="E"?[[gx+1,gy],[gx+1,gy+1]]:
+      orientation==="S"?[[gx,gy+1],[gx+1,gy+1]]:[[gx,gy],[gx,gy+1]];
+    const axis=orientation==="N"||orientation==="S"?"x":"y";
+    for(const [x,y] of endpoints){
+      const key=piece.floorLevel+":"+x+":"+y;
+      let value=boundaryVertices.get(key);if(!value){value={axes:new Set(),walls:[]};boundaryVertices.set(key,value);}
+      value.axes.add(axis);if(piece.type==="wall"||piece.type==="window")value.walls.push(piece.id);
+    }
+  }
+  const claimed=new Set();
+  for(const [id,flags] of assignments){
+    const piece=building.pieces.find(item=>item.id===id);
+    assert.ok(piece&&["wall","window"].includes(piece.type),"Only wall/window segments may own a corner post.");
+    for(const [index,enabled] of [[0,flags.start],[1,flags.end]]){
+      if(!enabled)continue;
+      const {gx,gy,orientation}=piece;
+      const [x,y]=(orientation==="N"?[[gx,gy],[gx+1,gy]]:
+        orientation==="E"?[[gx+1,gy],[gx+1,gy+1]]:
+        orientation==="S"?[[gx,gy+1],[gx+1,gy+1]]:[[gx,gy],[gx,gy+1]])[index];
+      const key=piece.floorLevel+":"+x+":"+y;
+      const vertex=boundaryVertices.get(key);
+      assert.ok(vertex.axes.size>1,"A post must exist only where perpendicular boundaries meet.");
+      assert.ok(!claimed.has(key),"A shared corner must have exactly one post owner.");
+      claimed.add(key);
+    }
+  }
+  const expected=[...boundaryVertices.values()].filter(v=>v.axes.size>1&&v.walls.length>0).length;
+  assert.equal(claimed.size,expected,"Every structural junction receives one post, not one per adjoining segment.");
+});
 
 test("front south and east wall geometry shares one exact lower corner",()=>{
   const south=getRoomBoundaryEndpoints(120,80,"south",24,12),east=getRoomBoundaryEndpoints(120,80,"east",24,12);
