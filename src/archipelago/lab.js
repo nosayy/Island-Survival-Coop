@@ -159,12 +159,21 @@ function drawAnimalSensesOverlay(agent) {
     ctx.stroke();
   }
   const target=agent.animalSightTarget, assessment=agent.animalSightAssessment;
-  if(target&&(target.floorLevel??0)===floor){
+  if(target&&(target.floorLevel??0)===floor&&assessment){
     const targetPoint=camera.worldToScreen(target.x,target.y,{elevation:getElevationAtWorld(target.x,target.y),floorLevel:floor});
-    ctx.setLineDash(assessment?.visible?[]:[5,4]);
-    ctx.strokeStyle=assessment?.visible?"rgba(90,245,145,.95)":assessment?.inCone&&assessment?.lineOfSight===false?"rgba(255,155,75,.95)":"rgba(235,235,235,.65)";
-    ctx.lineWidth=Math.max(1.5,camera.zoom*1.5);
+    const rayColor=assessment.visible?"rgba(80,245,145,.98)":assessment.reason==="blocked"?"rgba(255,125,65,.98)":assessment.reason==="outside-cone"?"rgba(250,215,85,.95)":"rgba(185,195,205,.72)";
+    ctx.setLineDash(assessment.visible?[]:[5,4]);ctx.strokeStyle=rayColor;ctx.lineWidth=Math.max(1.5,camera.zoom*1.5);
     ctx.beginPath();ctx.moveTo(center.x,center.y);ctx.lineTo(targetPoint.x,targetPoint.y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=rayColor;ctx.beginPath();ctx.arc(targetPoint.x,targetPoint.y,4.2,0,Math.PI*2);ctx.fill();
+    if(assessment.blocker){
+      const blocker=assessment.blocker;
+      const bx=blocker.gx+(blocker.direction==="E"?1:blocker.direction==="W"?0:.5);
+      const by=blocker.gy+(blocker.direction==="S"?1:blocker.direction==="N"?0:.5);
+      const marker=camera.worldToScreen(bx,by,{elevation:getElevationAtWorld(bx,by),floorLevel:floor});
+      ctx.strokeStyle="rgba(255,80,55,1)";ctx.fillStyle="rgba(255,65,45,.22)";ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.arc(marker.x,marker.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(marker.x-5,marker.y-5);ctx.lineTo(marker.x+5,marker.y+5);ctx.moveTo(marker.x+5,marker.y-5);ctx.lineTo(marker.x-5,marker.y+5);ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -183,10 +192,13 @@ function updateAnimalInspector(timestamp) {
     const player=agent.perception?[agent.perception.sight?"hráč: zrak":null,agent.perception.hearing?"hráč: sluch":null,agent.perception.smell?"hráč: čuch":null].filter(Boolean).join(", "):"";
     const reaction=agent.reactionTimer>0?`reakcia za ${agent.reactionTimer.toFixed(2)} s`:"bez čakania";
     const sight=agent.animalSightAssessment;
-    const sightLine=sight?`Kontrola zraku: ${sight.distance.toFixed(1)}/${sight.range} · ${sight.inCone?"v kuželi":"mimo kužeľa"} · ${sight.lineOfSight?"LOS voľný":sight.inCone?"LOS blokovaný":sight.reason} · ${sight.visible?"VIDÍ":"NEVIDÍ"}`:"Kontrola zraku: bez zvieracieho cieľa";
+    const sightReason=sight?.reason==="visible"?"VIDÍ CIEĽ":sight?.reason==="blocked"?"NEVIDÍ · PREKÁŽKA":sight?.reason==="outside-cone"?"NEVIDÍ · MIMO ZORNÉHO KUŽEĽA":sight?.reason==="out-of-range"?"NEVIDÍ · PRÍLIŠ ĎALEKO":sight?.reason==="different-floor"?"NEVIDÍ · INÉ PODLAŽIE":sight?.reason==="invalid-target"?"NEVIDÍ · NEPLATNÝ CIEĽ":"—";
+    const blocker=sight?.blocker;
+    const blockerLine=blocker?`Blokuje: ${blocker.label??blocker.type} · ${blocker.direction} · [${blocker.gx}, ${blocker.gy}]`:"";
+    const sightLine=sight?`Zrak: ${sightReason} · ${sight.distance.toFixed(1)}/${sight.range} · ${sight.inCone?"v kuželi":"mimo kužeľa"} · ${sight.lineOfSight?"dráha voľná":sight.reason}`:"Zrak: bez zvieracieho cieľa";
     const track=agent.animalTrackDebug;
     const trackLine=isWolf?(track?.found?`Stopa: NÁJDENÁ · ${track.distance.toFixed(1)} m · vek ${track.age.toFixed(1)} s · ďalšie odtlačky: ${track.remainingMarks}`:"Stopa: nič v dosahu / vietor ju neprináša"):"";
-    return [`${name} · ${agent.state.toUpperCase()}`,`Zachytil: ${target} / ${channels}`,sightLine,trackLine,`Hráč: ${player||"nezachytený"}`,`Dosah Z/S/Č: ${agent.senses.visionRange}/${agent.senses.hearingRange}/${agent.senses.smellRange} · ${reaction}`].filter(Boolean).join("\n");
+    return [`${name} · ${agent.state.toUpperCase()}`,`Zachytil: ${target} / ${channels}`,sightLine,blockerLine,trackLine,`Hráč: ${player||"nezachytený"}`,`Dosah Z/S/Č: ${agent.senses.visionRange}/${agent.senses.hearingRange}/${agent.senses.smellRange} · ${reaction}`].filter(Boolean).join("\n");
   }).join("\n\n");
 }
 function buildDiagnosticReport(){
