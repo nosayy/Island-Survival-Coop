@@ -129,9 +129,12 @@ export class AnimalTrailSystem {
           if (downwindDot < -0.15 && distance > Math.min(3.5, range * 0.4)) continue;
         }
         const isNewest = i === list.length - 1;
-        if (isNewest && distance < 0.65) continue;
         const next = list[i + 1] ?? mark;
         if (this.getAlpha(next) <= 0.08) continue;
+        const targetDistance = Math.hypot(observer.x - next.x, observer.y - next.y);
+        // Once the observer has reached the next print, advance to the following
+        // footfall instead of repeatedly returning the same target forever.
+        if (isNewest ? targetDistance < 0.65 : targetDistance < 0.48) continue;
         const age = Math.max(0, this.elapsed - mark.createdAt);
         const windPenalty = windLength > 1e-6 ? Math.max(0, 0.15 - downwindDot) * 1.4 : 0;
         const score = distance + age * 0.003 + windPenalty;
