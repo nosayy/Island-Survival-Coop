@@ -12,6 +12,27 @@ export class Player {
     this.facingIndex=4;this.facingDirection="down";this.facingFrame=4;this.facingMirror=false;
     this.pivotWorldX=x;this.pivotWorldY=y;this.sortDepth=x+y;
   }
+  updateFacing(ix,iy) {
+    const inputLength=Math.hypot(ix,iy);
+    if(inputLength>0.0001) {
+      this.updateFacing(ix,iy);
+    }
+  }
+  updateOnStairs(ix,iy,dt,ascentX,ascentY) {
+    const inputLength=Math.hypot(ix,iy);
+    if(inputLength>1){ix/=inputLength;iy/=inputLength;}
+    this.updateFacing(ix,iy);
+    const alongInput=ix*ascentX+iy*ascentY;
+    const oldX=this.x,oldY=this.y;
+    this.x+=ascentX*alongInput*this.speed*dt;
+    this.y+=ascentY*alongInput*this.speed*dt;
+    if(dt>0){this.velocityX=(this.x-oldX)/dt;this.velocityY=(this.y-oldY)/dt;}
+    else{this.velocityX=0;this.velocityY=0;}
+    this.moveVectorX=ascentX*alongInput;
+    this.moveVectorY=ascentY*alongInput;
+    this.moving=Math.abs(this.velocityX)+Math.abs(this.velocityY)>.0001;
+    this.pivotWorldX=this.x;this.pivotWorldY=this.y;this.sortDepth=this.x+this.y;
+  }
   update(ix,iy,dt,island,grid,out) {
     const oldX=this.x,oldY=this.y;
     const inputLength=Math.hypot(ix,iy);
