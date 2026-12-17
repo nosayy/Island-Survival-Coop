@@ -5,6 +5,7 @@ import { screenToWorldMovement } from "../src/archipelago/entities/playerMovemen
 import { createEngineLabScene } from "../src/archipelago/scene/createEngineLabScene.js";
 import {
   createThreeStoreyVilla,getFloorTile,getRoomId,getStairProgress,getBuildingEdgeProperties,
+  hasBuildingLineOfSight,updateBuildingLineOfSight,
   updatePlayerVerticalTraversal,toggleBuildingDoor,canOccupyBuildingCell,
   isSafeFloorEdge,updateBuildingXRay,canPlaceFloorTile
 } from "../src/archipelago/world/building/MultiFloorBuilding.js";
@@ -43,6 +44,38 @@ test("building boundaries separate movement blocking from vision blocking",()=>{
  assert.equal(toggleBuildingDoor(b,door.id,false),true);
  assert.equal(doorEdge().blocksMovement,true);
  assert.equal(doorEdge().blocksVision,true);
+});
+
+
+test("line of sight respects opaque walls, open doors and transparent windows",()=>{
+ const b=createThreeStoreyVilla();
+ const x=b.x,y=b.y;
+ assert.equal(hasBuildingLineOfSight(b,0,x+3.5,y+3.5,x+3.5,y+4.5),false,
+  "A closed internal door must block the view.");
+ const door=b.doors.find(piece=>piece.label==="living-to-store");
+ assert.equal(toggleBuildingDoor(b,door.id,true),true);
+ assert.equal(hasBuildingLineOfSight(b,0,x+3.5,y+3.5,x+3.5,y+4.5),true,
+  "An open internal door must reveal the adjacent room.");
+ assert.equal(hasBuildingLineOfSight(b,0,x+5.5,y-1.5,x+5.5,y+.5),false,
+  "An opaque exterior wall must block the view.");
+ assert.equal(hasBuildingLineOfSight(b,0,x+6.5,y-1.5,x+6.5,y+.5),true,
+  "A window must transmit the view while remaining a movement blocker.");
+});
+test("line of sight does not leak diagonally through a pair of opaque corner edges",()=>{
+ const b=createThreeStoreyVilla();
+ assert.equal(hasBuildingLineOfSight(b,0,b.x+2.5,b.y+2.5,b.x+4.5,b.y+4.5),false,
+  "A ray touching a blocked grid corner must not reveal the diagonal cell.");
+});
+test("building line-of-sight visibility marks only reachable cells and nearby boundaries",()=>{
+ const b=createThreeStoreyVilla(),player={x:b.x+6.5,y:b.y-1.5,floorLevel:0};
+ const result=updateBuildingLineOfSight(b,player);
+ assert.ok(result.visibleCells.has((b.x+6)+","+(b.y)));
+ assert.equal(getFloorTile(b,0,b.x+5,b.y).visibleByLOS,false,
+  "The tile behind the solid wall next to the window must remain hidden.");
+ const window=b.windows[0];
+ assert.equal(window.visibleByLOS,true,"The window itself must be visible from outside.");
+ assert.equal(b.furniture.find(piece=>piece.floorLevel===0&&piece.gx===b.x+5&&piece.gy===b.y+1).visibleByLOS,false,
+  "Furniture behind the opaque wall must remain hidden.");
 });
 
 test("villa contains three exact grid floors, directional pieces and stairwell cutouts",()=>{
