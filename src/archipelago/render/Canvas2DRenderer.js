@@ -1,5 +1,6 @@
 import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 import { WolfRig } from "./WolfRig.js";
+import { DeerRig } from "./DeerRig.js";
 
 
 export function getRoomBoundaryEndpoints(x,y,side,halfWidth,halfHeight){
@@ -381,8 +382,30 @@ export class Canvas2DRenderer {
     });
     this.lastDrawCount++;
   }
+  drawDeer(x,y,agent){
+    const movingSpeed=Math.hypot(agent.velocityX??0,agent.velocityY??0);
+    const directionIndex=((agent.facingIndex??4)%8+8)%8;
+    const angle=movingSpeed>0.035
+      ? Math.atan2((agent.velocityX+agent.velocityY)*0.5,agent.velocityX-agent.velocityY)
+      : directionIndex*Math.PI/4-Math.PI/2;
+    const state=agent.state==="flee"?"FLEE":
+      ["track","investigate","alert","chase","attack"].includes(agent.state)?"ALERT":
+      agent.state==="idle"?"GRAZE":"PATROL";
+    DeerRig.draw(this.context,x,y,{
+      angle,
+      speed:movingSpeed,
+      time:agent.animationTime??0,
+      scale:this.zoom,
+      state,
+      coat:agent.coat??"stag",
+      antlers:agent.antlers
+    });
+    this.lastDrawCount++;
+  }
+
   drawAiAgent(x,y,agent){
     if(agent.species==="wolf"||agent.type==="wolf"){this.drawWolf(x,y,agent);return}
+    if(agent.species==="deer"||agent.type==="deer"){this.drawDeer(x,y,agent);return}
     const c=this.context,n=this.zoom,animal=Boolean(agent.animalProfile);
     c.save();c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.ellipse(x,y+2*n,9*n,4.5*n,0,0,Math.PI*2);c.fill();
     const color=agent.state==="chase"?"#e05656":agent.state==="flee"?"#e8c66a":agent.animalProfile==="shy"?"#79a96b":agent.state==="patrol"?"#4ea8de":"#a8dadc";
