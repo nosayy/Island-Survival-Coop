@@ -74,6 +74,24 @@ test("stairs keep the player's floor ownership until the far endpoint",()=>{
  assert.notEqual(b.activeRoomId,null);
 });
 
+test("reversing direction at the top stair landing keeps floor ownership until the opposite endpoint",()=>{
+ const b=createThreeStoreyVilla(),stair=b.stairs[0];
+ const p={x:stair.gx+.5+stair.length*.5,y:stair.gy+.5,floorLevel:0,wz:0};
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,0);
+ p.x=stair.gx+.5;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,1);
+ p.x=stair.gx+.5+stair.length*.5;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,1,"Turning back onto the ramp must retain the upper floor.");
+ assert.equal(p.wz,FLOOR_HEIGHT_PX*1.5);
+ p.x=stair.gx+.5+stair.length;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,0,"The floor changes back only at the lower endpoint.");
+ assert.equal(p.wz,FLOOR_HEIGHT_PX);
+});
+
 test("closed doors block movement and opening a door merges flood-filled rooms",()=>{
  const b=createThreeStoreyVilla(),door=b.doors.find(d=>d.label==="living-to-store");
  const left=getRoomId(b,0,door.gx,door.gy),right=getRoomId(b,0,door.gx,door.gy+1);
