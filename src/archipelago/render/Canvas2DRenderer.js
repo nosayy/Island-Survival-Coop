@@ -22,9 +22,14 @@ export function getPlayerBuildingOcclusion(building,player,{tileWidth=48,tileHei
   const pp=project(player.x,player.y,player.elevation??building.terrainElevation??0,player.wz??floorLevel*floorHeight);
   const rect={left:pp[0]-playerHalfWidth,right:pp[0]+playerHalfWidth,top:pp[1]-playerTop,bottom:pp[1]+playerBottom},hw=tileWidth*.5,hh=tileHeight*.5;
   for(const piece of building.pieces){
-    const above=piece.floorLevel>floorLevel,front=piece.floorLevel===floorLevel&&["wall","window","door","railing"].includes(piece.type)&&(piece.orientation==="S"||piece.orientation==="E");
-    if(!above&&!front)continue;
-    if(piece.gx+piece.gy+1<=player.x+player.y)continue;
+    // Test every same-floor boundary orientation: rear (N/W) walls can
+    // occlude the player too. Higher floors/roof surfaces remain candidates.
+    const boundary=["wall","window","door","railing"].includes(piece.type);
+    const surface=piece.type==="floor"||piece.type==="roof";
+    const above=piece.floorLevel>floorLevel;
+    const sameFloorBoundary=piece.floorLevel===floorLevel&&boundary;
+    if(!above&&!sameFloorBoundary)continue;
+    if(surface&&!above)continue;
     const base=project(piece.x,piece.y,piece.terrainElevation??building.terrainElevation??0,piece.floorLevel*floorHeight);
     let polygon=null;
     if(piece.type==="floor"||piece.type==="roof")polygon=[[base[0],base[1]-hh],[base[0]+hw,base[1]],[base[0],base[1]+hh],[base[0]-hw,base[1]]];
