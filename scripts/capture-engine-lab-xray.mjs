@@ -26,7 +26,7 @@ function assert(condition,message){if(!condition)errors.push(message);}
 
 try {
   await page.goto("http://127.0.0.1:4173/engine-lab.html",{waitUntil:"networkidle"});
-  await page.waitForFunction(()=>document.querySelector("#stats")?.textContent.includes("Floor:"),null,{timeout:10000});
+  await page.waitForFunction(()=>/Floor\s*0\b/.test(document.querySelector("#stats")?.textContent??""),null,{timeout:10000});
   await waitForFade();
 
   const ground=await diagnostics();
