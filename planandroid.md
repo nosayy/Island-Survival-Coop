@@ -1474,3 +1474,11 @@ Diagnostika musí obsahovať `playerFloorLevel`, `playerWZ`, `activeRoomId`, `is
 - [ ] Skontroluj zmenšovanie kontaktného tieňa počas odrazu a návrat kopýt na zem po dopade.
 - [ ] Over, že smer, mierka, AI, kolízie, hitboxy a stopy zostali nezmenené.
 - [ ] Poznámka: samostatný stav JUMP je vizuálne podporený; fyzické preskakovanie prekážok ani zmena trajektórie AI nie sú súčasťou tejto úpravy.
+
+
+## Engine Lab — Android kontrola jemne zmenšenej mierky zvierat (2026-12-18)
+- [ ] Vlk má byť o trochu menší než v predchádzajúcej verzii, stále jasne rozpoznateľný.
+- [ ] Jeleň má byť o trochu menší než v predchádzajúcej verzii a stále mierne väčší než vlk.
+- [ ] Skontroluj proporcie oboch zvierat voči stromom pri bežnom aj vzdialenom zoome.
+- [ ] Over, že labky a kontaktné tiene zostávajú na zemi a animácie chôdze, cvalu a skoku sú čitateľné.
+- [ ] Potvrď, že AI, rýchlosť pohybu, kolízie, hitboxy a stopy sa nezmenili.
