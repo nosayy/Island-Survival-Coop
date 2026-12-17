@@ -203,3 +203,30 @@ test("deer detects a visible wolf and flees after a short reaction delay",()=>{
   assert.equal(deer.targetEntity,wolf);
   assert.equal(deer.animalPerception.sight,true);
 });
+
+
+test("animal footfalls alternate left and right around the real movement direction",()=>{
+  const trails=new AnimalTrailSystem({stepDistance:.5,lifetimeSeconds:30});
+  const deer={id:"deer-gait",species:"deer",animalProfile:"shy",x:2,y:2,floorLevel:0};
+  trails.update(1,[deer]);
+  deer.x=4.2;
+  trails.update(1,[deer]);
+  const marks=trails.tracks.filter(mark=>mark.sourceId===deer.id);
+  assert.ok(marks.length>=4);
+  assert.notEqual(marks[0].side,marks[1].side);
+  assert.notEqual(marks[1].side,marks[2].side);
+  assert.ok(marks.every(mark=>mark.facingX>.99&&Math.abs(mark.facingY)<1e-9));
+  assert.ok(marks.some(mark=>mark.y>2));
+  assert.ok(marks.some(mark=>mark.y<2));
+});
+
+test("large animal movement records every crossed footfall interval",()=>{
+  const trails=new AnimalTrailSystem({stepDistance:.4,lifetimeSeconds:30});
+  const wolf={id:"wolf-long-step",species:"wolf",animalProfile:"threat",x:1,y:1,floorLevel:0};
+  trails.update(1,[wolf]);
+  wolf.x=4.25;
+  trails.update(1,[wolf]);
+  const marks=trails.tracks.filter(mark=>mark.sourceId===wolf.id);
+  assert.equal(marks.length,8);
+  assert.deepEqual(marks.map(mark=>mark.stepIndex),[0,1,2,3,4,5,6,7]);
+});
