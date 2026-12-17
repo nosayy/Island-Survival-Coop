@@ -119,11 +119,28 @@ Po splnení tejto definície **Engine Lab zmrazíme ako overený základ** a pre
 - **Miestnosti už majú základnú topológiu:** `roomFloodFill` v `MultiFloorBuilding.js` rozdeľuje dlaždice na samostatné miestnosti podľa `wallEdges` a zatvorených dverí. Otvorenie/zatvorenie dverí spustí `rebuildRooms`. Toto je označenie miestností, nie výpočet toho, čo postava vidí.
 - **Viditeľnosť zatiaľ nie je skutočný LOS:** `updateBuildingXRay` považuje za interiér aj samotný pôdorys budovy a podľa `activeRoomId` mení alpha/darken/cutaway. Nezisťuje, či medzi hráčom a objektom stojí stena.
 - **Renderer používa globálny stav interiéru:** `lab.js` vypína horné poschodia a exteriérové spoje podľa `scene.isInsideBuilding`. Rohové stĺpiky a zvislé spoje sa teda nevyberajú podľa toho, či sú v aktuálnom výhľade.
-- **Okná majú iba stavebnú/kolíznu reprezentáciu:** v `wallEdges` sa správajú ako stena a v scéne sú solid. Chýba samostatné pravidlo, že okno blokuje pohyb, ale môže prepustiť výhľad.
+- **Okná (po prvej implementačnej etape):** majú explicitné `blocksMovement=true` a `blocksVision=false`; zostávajú nepriechodné, ale dátový model ich už nepovažuje za nepriehľadnú stenu. Renderer zatiaľ LOS ešte nepoužíva.
 - **Dvere prepájajú miestnosti topologicky:** otvorené dvere odstránia hranu a zlúčia miestnosti; zatvorené dvere ich oddelia. Samostatná kontrola výhľadu cez otvor dverí zatiaľ neexistuje.
 - **Nábytok a ostatné prekážky:** nie je zavedené konzistentné rozhodovanie o tom, ktoré objekty blokujú zorný lúč podľa svojej výšky.
 - **Dôležitá hranica:** súčasný flood-fill je užitočný základ a nemá sa bez dôkazu zahodiť. Treba oddeliť topológiu miestností, priechodnosť, priehľadnosť a vizuálne odkrývanie.
 
+### Implementačný stav — etapa 1
+
+**Dokončené v kóde:** vlastnosti hraníc sú oddelené od vykresľovania a od seba navzájom.
+- Stena: blokuje pohyb aj výhľad.
+- Okno: blokuje pohyb, prepúšťa výhľad.
+- Zatvorené dvere: blokujú pohyb aj výhľad.
+- Otvorené dvere: neblokujú pohyb ani výhľad.
+- Zábradlie: blokuje pohyb; v tejto etape sa nepovažuje za nepriehľadnú stenu.
+- Flood-fill miestností a `canOccupyBuildingCell` používajú explicitné `blocksMovement`.
+- Scéna, SpatialGrid a dverový prepínač synchronizujú kolíziu z rovnakej vlastnosti na stavebnom diele.
+- Export `getBuildingEdgeProperties(...)` poskytuje jednotné čítanie vlastností hrany pre nasledujúci LOS výpočet.
+
+**Zmenené súbory:** `MultiFloorBuilding.js`, `createEngineLabScene.js`, `lab.js`, `archipelago-multifloor.test.js`.
+
+**Regresný test:** overuje, že okno je nepriechodné, ale priehľadné; stena a zatvorené dvere blokujú obe vlastnosti; otvorené dvere prepúšťajú obe a znovu spoja susedné miestnosti.
+
+**Zostáva:** LOS výpočet ešte nie je implementovaný a renderer zatiaľ nevykresľuje podľa `blocksVision`. Automatické testy a fyzické Android overenie tejto etapy treba potvrdiť po CI/Pages.
 ### Navrhnuté poradie implementácie
 
 1. **Zjednotiť vlastnosti hraníc:** každá hrana steny/dverí/okna musí mať samostatne definované blokovanie pohybu a blokovanie výhľadu. Okno ostáva nepriechodné, ale prepúšťa výhľad; otvorené dvere prepúšťajú pohyb aj výhľad; zatvorené dvere blokujú oboje.
