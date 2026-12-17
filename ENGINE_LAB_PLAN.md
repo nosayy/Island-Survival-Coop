@@ -94,7 +94,7 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 - Pixelový Playwright test overuje čiastočné prekrytie postavy stenou.
 - CI benchmark (SwiftShader, 640×480, 20 warmup + 120 frame): 500 objektov — Canvas2D median/P95 CPU submit 0.70/1.10 ms, WebGL2 0.00/0.10 ms, chunk build 62.3 ms; 2 000 objektov — Canvas2D 1.40/3.80 ms, WebGL2 0.00/0.10 ms, chunk build 141 ms. Canvas2D vykonal 500/2 000 draw calls, WebGL2 jeden kompozitný draw call. Odhad color+depth cache je 2 457 600 B na 640×480 chunk.
 - **Interpretácia benchmarku:** iba CPU submission time v headless SwiftShader teste; nie GPU čas, FPS ani Android meranie. Scéna je statická a zjednodušená.
-- **Obmedzenia:** chunk geometria používa clip-space; renderer nie je napojený na `TerrainChunkCache` ani herný loop. World transformácia a realistický viac-chunkový benchmark chýbajú.
+- **Obmedzenia:** viac-chunkový benchmark používa deterministické testovacie dáta a clip-space obdĺžniky; nie je to ešte integrácia reálneho `TerrainChunkCache` ani herného loopu. Nový projekčný adaptér prevádza world súradnice na chunk-local clip-space a kameru na kompozitný rect, ale zatiaľ ho nepoužíva hlavná scéna.
 
 
 
@@ -105,6 +105,10 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 **LAB-003C — GPU cache budget + LRU (automaticky overené):** predvolený limit je 64 MiB a možno ho nastaviť cez `maxCacheBytes`. Veľkosť chunku sa odhaduje ako 8 bajtov/pixel (RGBA8 + 32-bit alokácia depth texture). Použitie chunku ho presunie na koniec LRU poradia; pri prekročení limitu sa najstaršie chunky uvoľnia. Dostupné je `cacheUsageBytes`; invalidácia, clear cache aj dispose po strate kontextu aktualizujú účtovanie. CI browser test kontroluje eviction, zachovanie nedávno použitého chunku, dodržanie limitu a nulové využitie po invalidácii.
 
 **Zostáva:** fyzický Android test; GPU pamäťové odhady sa môžu líšiť podľa ovládača. Renderer zatiaľ neprepájať do hlavnej hry.
+
+**LAB-003D — viac chunkov, kamera a entity (automaticky overené):** commit `0615a7e9` pridal Playwright benchmark štyroch 320×240 chunkov, kamerového pan pohybu, jednej dynamickej entity a jednej transparentnej entity. CI potvrdilo 4 viditeľné chunky, dynamický aj transparentný pass, cache reuse a budget 2 457 600 B. V headless SwiftShader scéne bolo 6 WebGL2 draw calls oproti 30 Canvas2D volaniam v ekvivalentnom testovacom kreslení. CPU submit median/P95 bol v oboch prípadoch pod rozlíšením meracích hodín (0/0.1 ms); tieto čísla nie sú GPU čas, FPS ani výkon Androidu. Chunk build merania boli približne 0.1–0.6 ms v tejto malej syntetickej scéne. Screenshot workflow `50022057221` prešiel vrátane starších depth/context/LRU testov a X-ray regresie.
+
+**LAB-003E — world/chunk projekčný adaptér (rozpracované):** nový izolovaný modul `WebGL2ChunkProjection.js` poskytuje prevod world pozícií na chunk-local clip-space vrátane elevation/WZ a výpočet camera-relative kompozitného rectu podľa rozmerov textúry a okrajov. Zatiaľ je to čistá matematická vrstva s Node testami; renderer ani herný loop ju ešte nepoužívajú. Ďalší krok je prepojiť ju s reálnym chunk cache fixture a pixelovo otestovať orientáciu textúry, hranice chunkov, výšku a pohyb kamery.
 ### LAB-004 — Budovy: oddeliť roof collapse a room cutaway
 
 **Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`, renderer, testy budov.
@@ -196,7 +200,7 @@ Kroky:
 
 ## 6. Ďalší presný krok (Next Action)
 
-**LAB-003D:** rozšíriť benchmark na viac chunkov, pohyb kamery a dynamické/transparentné entity; následne navrhnúť world/chunk transformáciu a integračný adaptér bez zásahu do Canvas2D fallbacku. Pred integráciou treba fyzicky overiť Android kompatibilitu.
+**LAB-003E:** dokončiť projekčný adaptér testom skutočnej kompozície viacerých chunkov: orientácia textúr, spoločné hranice, elevácia/WZ, pan/zoom a depth pre dynamické entity. Až potom navrhnúť úzky integračný most k `TerrainChunkCache`; Canvas2D fallback musí zostať nedotknutý. Pred zapnutím WebGL2 v hlavnej hre treba fyzicky overiť Android kompatibilitu.
 
 ## 7. Dôležité súbory / cesty
 
