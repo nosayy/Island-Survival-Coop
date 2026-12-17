@@ -1041,3 +1041,24 @@ body, #game, #world, button, .mobile-controls {
   #audio-toggle span:last-child { display: none; }
   #audio-toggle { width: 40px; min-width: 40px; }
 }
+
+
+/* M1-B: touch-first campfire fuel and cooking panel */
+.campfire-screen{position:absolute;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(4,14,18,.82);touch-action:manipulation}
+.campfire-screen[hidden]{display:none}
+.campfire-window{width:min(460px,100%);max-height:92%;overflow-y:auto;overscroll-behavior:contain;background:#10252c;border:1px solid #8bd5b0;border-radius:13px;box-shadow:0 12px 40px #000b}
+.campfire-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #45616a}
+.campfire-header b{display:block;font-size:13px;letter-spacing:1px}
+.campfire-header small{display:block;margin-top:3px;color:#a8c1b8;font-size:10px}
+.campfire-header button,.campfire-actions button{min-height:42px;border:1px solid #668c7b;border-radius:8px;background:#285640;color:#f0fff4;font-size:10px;font-weight:800;padding:8px 10px;touch-action:manipulation}
+.campfire-header button{min-width:42px;background:#34474a}
+.campfire-content{display:grid;gap:9px;padding:13px}
+.campfire-status{margin:0;color:#e8f1ed;font-size:12px;line-height:1.4}
+#campfire-fuel-progress{width:100%;height:13px;accent-color:#e59a4a}
+#campfire-fuel-label{font-size:10px;color:#a8c1b8}
+.campfire-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.campfire-actions button:disabled{opacity:.38;filter:saturate(.45)}
+.campfire-cooking{display:grid;gap:8px;padding-top:10px;border-top:1px solid #45616a}
+.campfire-cooking>b{font-size:11px;letter-spacing:.8px;color:#f1c18b}
+.campfire-cooking p{margin:0;font-size:11px;line-height:1.4;color:#c5d5d0}
+@media(max-width:420px){.campfire-window{max-height:94%}.campfire-content{padding:10px}.campfire-actions button{min-height:44px;font-size:9px;padding:7px}}
