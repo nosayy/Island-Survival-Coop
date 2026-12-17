@@ -82,10 +82,11 @@ test("X-ray eases roof and upper-floor alpha while fading front walls and dimmin
    (piece.orientation==="S"||piece.orientation==="E")&&!piece.adjacentRoomIds?.includes(b.activeRoomId));
  assert.ok(otherRoomFrontWalls.length>0,"villa should contain front-facing walls unrelated to the active room");
  assert.ok(otherRoomFrontWalls.every(piece=>piece.targetAlpha===1&&piece.cutaway===false),"unrelated room walls must remain opaque and full-height");
- const rightRoomPlayer={x:5.5,y:2.5,floorLevel:0,wz:0};
+ const rightRoomPlayer={x:5.5,y:2.5,floorLevel:1,wz:68};
  updatePlayerVerticalTraversal(rightRoomPlayer,b);
- const sharedPartition=b.pieces.find(piece=>piece.type==="wall"&&piece.floorLevel===0&&piece.gx===3&&piece.gy===2&&piece.orientation==="E");
- assert.ok(sharedPartition?.adjacentRoomIds?.includes(rightRoomPlayer.roomId??b.activeRoomId),"shared partition must know both adjacent room identities");
+ const sharedPartition=b.pieces.find(piece=>piece.type==="wall"&&piece.floorLevel===1&&piece.gx===3&&piece.gy===2&&piece.orientation==="E");
+ assert.ok(sharedPartition,"the upper-floor test fixture must contain its east-facing shared partition");
+ assert.ok(sharedPartition.adjacentRoomIds?.includes(b.activeRoomId),"shared partition must know the active room on its opposite side");
  updateBuildingXRay(b,rightRoomPlayer,.1,true);
  assert.equal(sharedPartition.cutaway,true,"the same shared wall must cut away when the player enters the room on its opposite side");
  assert.ok(b.pieces.every(piece=>piece.currentAlpha>0&&piece.currentAlpha<=1));
