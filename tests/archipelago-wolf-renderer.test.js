@@ -79,3 +79,36 @@ test("deer keeps its existing renderer and does not invoke WolfRig",()=>{
   assert.equal(calls.some(call=>call.name==="createRadialGradient"),false);
   assert.equal(calls.some(call=>call.name==="drawImage"),false);
 });
+
+
+test("wolf footprints use the supplied four-toe paw with claw tips and 2.5D flattening",()=>{
+  const {renderer,calls}=createRendererWithTrace();
+  renderer.drawAnimalTrack(120,80,{species:"wolf",facingX:1,facingY:0},.6);
+  assert.equal(renderer.lastDrawCount,1);
+  assert.equal(calls.filter(call=>call.name==="ellipse").length,4,
+    "The paw must contain exactly four individually drawn toe pads.");
+  assert.equal(calls.filter(call=>call.name==="lineTo").length,8,
+    "Each toe must include a small triangular claw tip.");
+  assert.ok(calls.some(call=>call.name==="quadraticCurveTo"),
+    "The central paw pad must use the supplied rounded contour.");
+  const flatten=calls.find(call=>call.name==="scale");
+  assert.ok(flatten);
+  assert.ok(Math.abs(flatten.args[0]-1.45)<1e-9);
+  assert.ok(Math.abs(flatten.args[1]-.72*1.45)<1e-9,
+    "Paw impressions must be compressed vertically for the 2.5D ground plane.");
+  const rotation=calls.find(call=>call.name==="rotate");
+  assert.ok(Math.abs(rotation.args[0]-Math.atan2(12,24))<1e-9,
+    "The paw's forward toes must align with the isometric projection of travel.");
+  assert.ok(calls.some(call=>call.name==="fillStyle"&&call.args?.[0]==="rgba(22, 32, 24, 0.35)")===false,
+    "The Canvas trace records style assignment separately from drawing calls.");
+});
+
+test("deer footprints keep their original split-hoof rendering",()=>{
+  const {renderer,calls}=createRendererWithTrace();
+  renderer.drawAnimalTrack(120,80,{species:"deer",facingX:1,facingY:0},.8);
+  assert.equal(renderer.lastDrawCount,1);
+  assert.equal(calls.filter(call=>call.name==="ellipse").length,1,
+    "The deer retains its soft hoof contact shadow.");
+  assert.equal(calls.filter(call=>call.name==="lineTo").length,1,
+    "The deer retains its central cloven-hoof cleft.");
+});
