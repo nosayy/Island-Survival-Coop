@@ -40,6 +40,9 @@ jobs:
       - name: Benchmark Engine Lab Canvas2D vs WebGL2
         run: node scripts/benchmark-engine-lab-depth.mjs
 
+      - name: Benchmark Engine Lab multi-chunk camera and entity passes
+        run: node scripts/benchmark-engine-lab-depth-world.mjs
+
       - name: Verify Engine Lab room X-ray
         run: node scripts/capture-engine-lab-xray.mjs
 
