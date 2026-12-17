@@ -202,6 +202,7 @@ try {
       stats.includes("FPS") && stats.includes("Floor");
   }, { timeout: 15000 });
   const initialFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
+  await labPage.locator("#tab-camera").click();
   await labPage.locator("#zoom-in").click();
   await labPage.waitForTimeout(100);
   const zoomedFrame = await labPage.locator("#lab").evaluate((canvas) => canvas.toDataURL());
