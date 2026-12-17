@@ -230,7 +230,7 @@ export class Canvas2DRenderer {
     c.restore();
     c.restore();this.lastDrawCount++;
   }
-  drawRoomWall(x,y,side,alpha=1,windowed=false,cutaway=false,cornerPosts=null){
+  drawRoomWall(x,y,side,alpha=1,windowed=false,cutaway=false,cornerPosts=null,showWallJoints=true){
     const c=this.context,n=this.zoom,hw=this.tileWidth*n*.5,hh=this.tileHeight*n*.5;
     const floorHeight=FLOOR_HEIGHT_PX*n;
     const edge=getRoomBoundaryEndpoints(x,y,side,hw,hh);
@@ -256,10 +256,13 @@ export class Canvas2DRenderer {
       const bx=b[0]+(topB[0]-b[0])*t,by=b[1]+(topB[1]-b[1])*t;
       c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
     }
-    c.strokeStyle="rgba(229,199,157,.12)";c.lineWidth=Math.max(.65*n,.5);
-    for(let seam=1;seam<=2;seam++){
-      const t=seam/3,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;
-      c.beginPath();c.moveTo(px,py);c.lineTo(px,py-wallHeight);c.stroke();
+    // Vertical panel joints are exterior-only; interior wall faces stay visually continuous.
+    if(showWallJoints){
+      c.strokeStyle="rgba(229,199,157,.12)";c.lineWidth=Math.max(.65*n,.5);
+      for(let seam=1;seam<=2;seam++){
+        const t=seam/3,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;
+        c.beginPath();c.moveTo(px,py);c.lineTo(px,py-wallHeight);c.stroke();
+      }
     }
     c.restore();
     // A shallow stone/timber plinth separates the wall from the floor without changing its footprint.
