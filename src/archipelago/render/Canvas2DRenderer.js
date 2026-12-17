@@ -176,6 +176,33 @@ function drawWolfPaw(ctx,x,y,angle,scale=1,alpha=.35){
   ctx.restore();
 }
 
+function drawDeerHoof(ctx,x,y,angle,scale=1,alpha=.35){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.scale(scale,scale*.72);
+  ctx.fillStyle=`rgba(22, 32, 24, ${alpha})`;
+
+  // Left half of the cloven hoof.
+  ctx.beginPath();
+  ctx.moveTo(-2.6,-.45);
+  ctx.quadraticCurveTo(-2.2,-2,-.1,-1.85);
+  ctx.quadraticCurveTo(1.8,-1.5,2.9,-.35);
+  ctx.quadraticCurveTo(.8,-.25,-2.6,-.45);
+  ctx.closePath();
+  ctx.fill();
+
+  // Right half of the cloven hoof.
+  ctx.beginPath();
+  ctx.moveTo(-2.6,.45);
+  ctx.quadraticCurveTo(-2.2,2,-.1,1.85);
+  ctx.quadraticCurveTo(1.8,1.5,2.9,.35);
+  ctx.quadraticCurveTo(.8,.25,-2.6,.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 export class Canvas2DRenderer {
   constructor(canvas, { tileWidth = 48, tileHeight = 24, elevationStep = 7 } = {}) {
     if (!canvas || typeof canvas.getContext !== "function") throw new TypeError("Canvas2DRenderer requires a canvas");
@@ -326,29 +353,8 @@ export class Canvas2DRenderer {
       // The supplied paw faces along local +X; the helper handles its own transform.
       drawWolfPaw(c,x,y,Math.atan2(screenY,screenX),n,.35);
     }else{
-      // Keep the existing split-hoof artwork and its original orientation unchanged.
-      c.save();
-      c.translate(x,y);
-      c.rotate(Math.atan2(screenY,screenX)+Math.PI*.5);
-      c.fillStyle="rgba(28,23,18,.17)";
-      c.beginPath();c.ellipse(0,.2*n,4.2*n,5.7*n,0,0,Math.PI*2);c.fill();
-      c.fillStyle="rgba(105,75,43,.9)";
-      c.strokeStyle="rgba(220,190,145,.78)";
-      c.lineWidth=Math.max(.7,n*.3);
-      for(const side of [-1,1]){
-        const cx=side*1.35*n;
-        c.beginPath();
-        c.moveTo(cx+side*.12*n,3.6*n);
-        c.quadraticCurveTo(cx-side*.82*n,1.2*n,cx-side*.78*n,-2.25*n);
-        c.quadraticCurveTo(cx-side*.55*n,-4.05*n,cx,-4.35*n);
-        c.quadraticCurveTo(cx+side*.55*n,-4.05*n,cx+side*.78*n,-2.25*n);
-        c.quadraticCurveTo(cx+side*.82*n,1.2*n,cx-side*.12*n,3.6*n);
-        c.closePath();c.fill();c.stroke();
-      }
-      c.strokeStyle="rgba(242,218,180,.34)";
-      c.lineWidth=Math.max(.45,n*.16);
-      c.beginPath();c.moveTo(0,-3.15*n);c.lineTo(0,2.35*n);c.stroke();
-      c.restore();
+      // The supplied split hoof points along local +X, just like the wolf paw.
+      drawDeerHoof(c,x,y,Math.atan2(screenY,screenX),n,.35);
     }
     c.restore();
     this.lastDrawCount++;
