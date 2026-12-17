@@ -194,3 +194,26 @@ test("roof terrace keeps its full perimeter railing and visually covers the stai
  assert.ok(perimeter.every(piece=>piece.cutaway===false&&piece.targetAlpha===1),
    "The complete white terrace railing must stay full-height on the roof.");
 });
+
+test("roof-level player also cuts away the second-storey front facade below the terrace",()=>{
+ const b=createThreeStoreyVilla();
+ const tile=b.floors.find(item=>item.floorLevel===2&&
+   !b.stairs.some(stair=>stair.toFloor===2&&stair.gx===item.gx&&stair.gy===item.gy)&&
+   getRoomId(b,1,item.gx,item.gy)!==null&&
+   b.pieces.some(piece=>piece.floorLevel===1&&(piece.type==="wall"||piece.type==="door"||piece.type==="window")&&
+     (piece.orientation==="S"||piece.orientation==="E")&&
+     (piece.adjacentRoomIds?.includes(getRoomId(b,1,item.gx,item.gy))||piece.roomId===getRoomId(b,1,item.gx,item.gy))));
+ assert.ok(tile,"The roof fixture must overlap a second-storey room.");
+ const p={x:tile.gx+.5,y:tile.gy+.5,floorLevel:2,wz:FLOOR_HEIGHT_PX*2};
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.floorLevel,2);
+ updateBuildingXRay(b,p,.5,true);
+ const roomId=getRoomId(b,1,tile.gx,tile.gy);
+ const lowerFront=b.pieces.filter(piece=>piece.floorLevel===1&&
+   (piece.type==="wall"||piece.type==="door"||piece.type==="window")&&
+   (piece.orientation==="S"||piece.orientation==="E")&&
+   (piece.adjacentRoomIds?.includes(roomId)||piece.roomId===roomId));
+ assert.ok(lowerFront.length>0);
+ assert.ok(lowerFront.every(piece=>piece.cutaway&&piece.targetAlpha===.22),
+   "Front walls directly below the roof-level player must lower just like ground-floor walls.");
+});
