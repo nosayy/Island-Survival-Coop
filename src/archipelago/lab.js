@@ -428,12 +428,15 @@ function draw(timestamp) {
   fpsLastFrameTime = isAnimating ? timestamp : 0;
   lastDrawMs = performance.now() - drawStarted;
   stats.textContent =
-    "FPS: " + (fps ? fps.toFixed(0) : "—") + " · Update: " + lastUpdateMs.toFixed(2) + " ms · Render: " + lastDrawMs.toFixed(2) + " ms\n" +
+    "FPS: " + (fps ? fps.toFixed(0) : "—") + " · Update: " + lastUpdateMs.toFixed(2) + " ms · Render: " + lastDrawMs.toFixed(2) + " ms
+" +
     "Draw ops: " + renderer.lastDrawCount + " (Canvas draw calls)" + " · Entity: " + visibleEntityCount + "/" + scene.renderables.length + " · Grid: " + scene.spatialGrid.count + " · Scale: " + renderScale.toFixed(1) + "×" +
-    " · Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + " · Stress: " + scene.stressEntityCount + "\n" +
+    " · Tiles: " + visibleTileCount + " · Chunks: " + visibleChunkCount + " · Stress: " + scene.stressEntityCount + "
+" +
     "Floor: " + scene.player.floorLevel + " · WZ: " + scene.player.wz.toFixed(1) +
     " px · Room: " + (scene.building.activeRoomId??"outside") + " · Visible floors: " + scene.building.visibleFloors +
-    " · Faded walls: " + scene.building.fadedWallsCount + "\n" +
+    " · Faded walls: " + scene.building.fadedWallsCount + "
+" +
     "Zoom: " + camera.zoom.toFixed(2) + "× · Camera: [" + center.x.toFixed(1) + ", " + center.y.toFixed(1) +
     "] · Tile: " + pointerTile;
   dirty = false;
@@ -626,7 +629,9 @@ function activateStressTest(staticCount, dynamicCount, button) {
 document.querySelector("#stress-500").addEventListener("click", event => activateStressTest(300, 200, event.currentTarget));
 document.querySelector("#stress-2000").addEventListener("click", event => activateStressTest(1200, 800, event.currentTarget));
 copyReportButton.addEventListener("click",copyDiagnostics);
-for(const [id,scenario] of [["scenario-inside","inside"],["scenario-outside","outside"],["scenario-behind","behind"]]) {\n  document.querySelector("#"+id).addEventListener("click",()=>setBuildingTestScenario(scenario));\n}
+for(const [id,scenario] of [["scenario-inside","inside"],["scenario-outside","outside"],["scenario-behind","behind"]]) {
+  document.querySelector("#"+id).addEventListener("click",()=>setBuildingTestScenario(scenario));
+}
 
 scene.buildingVisible=true;
 const buildingButton=document.querySelector("#building-toggle");
