@@ -115,6 +115,19 @@ Fixed 1/60 s update je zapojený v `lab.js`, ale CI odhalilo chybu inicializáci
 **PixiJS 8:** iba voliteľná tretia varianta, ak pomôže so správou textúr/scény. RenderLayers samotné nie sú depth map ani occlusion systém.
 
 **Hotové až keď:** máme porovnateľný obrazový test, merania a rozhodnutie, či WebGL2 backend prináša dostatočný prínos oproti Canvas2D na Android zariadení.
+### LAB-003 — WebGL2 depth map a chunk render cache (rozpracované)
+
+**Stav:** prvý izolovaný prototyp je implementovaný v src/archipelago/render/WebGL2DepthMapRenderer.js. Nezasahuje do hlavného Canvas2D render loopu ani do hernej scény.
+
+- Statický chunk sa vykreslí do samostatnej RGBA color textúry a DEPTH_COMPONENT24 depth textúry.
+- Pri kompozícii chunku sa jeho depth textúra zapíše do cieľového depth bufferu cez gl_FragDepth; dynamické entity sa potom depth-testujú voči hĺbke každého pixelu.
+- Chunk cache používa explicitnú version; rovnaká verzia sa znovu nestavia, zmena verzie nahradí GPU zdroje a invalidateChunk ich uvoľní.
+- Alpha-blended geometria má samostatný pass s depth testom zapnutým a depth write vypnutým. Transparentný obsah sa zatiaľ nezapečie do statickej cache.
+- Canvas2D zostáva nedotknutý ako referenčný renderer a fallback.
+- engine-lab-depth.html a scripts/verify-engine-lab-depth.mjs overujú prípad, kde tá istá stena zakrýva ľavú časť postavy a pravú nechá pred sebou.
+- **Zatiaľ neoverené:** výkon, veľkosť cache, reálne Android WebGL2 ovládače, reálne mapovanie world/chunk súradníc a invalidácia pri herných udalostiach. Prototyp používa lokálne clip-space chunk geometriu a zatiaľ nie je napojený na TerrainChunkCache.
+
+**Akceptácia ďalšieho kroku:** Playwright musí potvrdiť pixelové prekrytie, cache reuse/rebuild/invalidation; Node testy musia odmietnuť chybné geometrie. Potom pridať benchmark s rovnakou geometriou Canvas2D vs WebGL2 a zmerať GPU/CPU/memory; až potom rozhodnúť o integrácii.
 ### LAB-004 — Budovy: oddeliť roof collapse a room cutaway
 
 **Súbory:** `src/archipelago/world/building/MultiFloorBuilding.js`, `src/archipelago/lab.js`, renderer, testy budov.
@@ -200,13 +213,13 @@ Kroky:
 4. **Obmedzenie budov:** iba úrovne 0–2; žiadne pivnice.
 5. **Obmedzenie dverí:** stav sa prepína okamžite; chýba animované krídlo a pohyblivá kolízia.
 6. **Obmedzenie svetla:** radiálny vizuálny efekt bez geometrického blokovania.
-7. **Čas simulácie (LAB-002):** fixed 1/60 s je zapojený. Oprava nulovej delty teraz synchronizuje room/floor/X-ray ciele bez simulovaného pohybu; čaká na CI screenshot regresiu. Render interpolácia sa zatiaľ nepoužíva.
+7. **Čas simulácie (LAB-002) — automaticky overené:** fixed 1/60 s, oddelený update/render a nulová delta synchronizujú odvodený room/floor/X-ray stav bez umelého pohybu. M1 core checks a screenshot workflow vrátane X-ray regresie prešli na commite 72998a9. Render interpolácia sa zatiaľ nepoužíva.
 8. **Neoverené na zariadení:** fyzický Android výkon, GPU, dotyk a dlhodobá stabilita. CI nie je Android certifikácia.
-9. **Aktuálny CI stav (commit `33929b7`):** M1 core checks success, Deploy success, Automated game screenshots failure v `Verify Engine Lab room X-ray`. Príčina je reprodukovaná v LAB-002.
+9. **CI stav LAB-002 (commit `72998a9`):** M1 core checks, Deploy aj Automated game screenshots vrátane `Verify Engine Lab room X-ray` prešli.
 
 ## 6. Ďalší presný krok (Next Action)
 
-**Overiť opravu LAB-002 v CI:** spustiť automatické testy a screenshot workflow. Potvrdiť štartovaciu vilu bez pohybu hráča, roof/wall cutaway, dvere a schody. Ak regresia prejde, označiť LAB-002 ako automaticky overené; až potom pokračovať na LAB-003 WebGL2 depth-map chunk prototyp.
+**LAB-003 pokračuje:** overiť izolovaný WebGL2 depth-map renderer pomocou Playwright pixelového smoke testu a Node testov; následne pridať benchmark rovnakých scén Canvas2D vs WebGL2. Renderer zatiaľ neprepájať do hlavnej hry, kým nepreukáže korektnosť, merateľný prínos a Android kompatibilitu.
 
 ## 7. Dôležité súbory / cesty
 
@@ -226,6 +239,7 @@ Kroky:
 | `src/archipelago/render/Canvas2DRenderer.js` | Súčasný Canvas2D renderer a kreslenie dielov budovy |
 | `src/archipelago/render/BuildingFloorCache.js` | Cache podláh podľa poschodia/miestnosti a room revision |
 | `src/archipelago/render/TerrainChunkCache.js` | Cache statického terénu |
+| `src/archipelago/render/WebGL2DepthMapRenderer.js` | Izolovaný WebGL2 color/depth chunk renderer a dynamický depth pass |
 | `src/archipelago/engine/spriteCache.js` | Procedurálne sprite povrchy |
 | `src/archipelago/core/FixedStepClock.js` | Akumulátor pevného simulačného kroku |
 | `src/archipelago/core/GameLoop.js` | Oddelenie update/render loopu |

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Engine Lab — WebGL2 depth map prototype</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;background:#101820;color:#eef4f7;font:14px system-ui}
+    main{display:grid;place-items:center;min-height:100%;gap:12px}
+    canvas{width:640px;height:480px;max-width:96vw;max-height:80vh;background:#000}
+    output{font:12px ui-monospace,monospace;white-space:pre-wrap}
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="depth-test" width="320" height="240"></canvas>
+    <output id="result">Running WebGL2 depth-map test…</output>
+  </main>
+  <script type="module">
+    import { WebGL2DepthMapRenderer } from "./src/archipelago/render/WebGL2DepthMapRenderer.js";
+    const canvas = document.querySelector("#depth-test");
+    const renderer = new WebGL2DepthMapRenderer(canvas, { chunkWidth: 320, chunkHeight: 240 });
+    const output = document.querySelector("#result");
+    if (!renderer.supported) {
+      window.__depthTestResult = { supported: false, reason: "WebGL2 is unavailable" };
+      output.textContent = JSON.stringify(window.__depthTestResult);
+    } else {
+      const quad = (left,bottom,right,top,leftDepth,rightDepth,rgba) => [
+        left,bottom,leftDepth,...rgba, right,bottom,rightDepth,...rgba, left,top,leftDepth,...rgba,
+        left,top,leftDepth,...rgba, right,bottom,rightDepth,...rgba, right,top,rightDepth,...rgba
+      ];
+      const wall = quad(-0.8,-0.8,0.8,0.8,0.2,0.8,[0.05,0.2,0.95,1]);
+      const player = quad(-0.55,-0.55,0.55,0.55,0.5,0.5,[0.95,0.08,0.04,1]);
+      const firstBuild = renderer.buildChunk("depth-wall", { vertices: wall, version: 1 });
+      const cacheReuse = renderer.buildChunk("depth-wall", { vertices: wall, version: 1 }) === false;
+      const versionRebuild = renderer.buildChunk("depth-wall", { vertices: wall, version: 2 });
+      const stats = renderer.render({ chunks: [{ key: "depth-wall" }], dynamicVertices: player });
+      const gl = canvas.getContext("webgl2");
+      const left = new Uint8Array(4), right = new Uint8Array(4);
+      gl.readPixels(100, 120, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, left);
+      gl.readPixels(220, 120, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, right);
+      const leftWallVisible = left[2] > left[0];
+      const rightPlayerVisible = right[0] > right[2];
+      const invalidated = renderer.invalidateChunk("depth-wall");
+      const result = {
+        supported: true, firstBuild, cacheReuse, versionRebuild, invalidated,
+        chunkCountAfterInvalidate: renderer.chunkCount, stats,
+        leftPixel: Array.from(left), rightPixel: Array.from(right),
+        leftWallVisible, rightPlayerVisible,
+        perPixelDepthOcclusion: leftWallVisible && rightPlayerVisible,
+        renderer: gl.getParameter(gl.RENDERER)
+      };
+      window.__depthTestResult = result;
+      output.textContent = JSON.stringify(result, null, 2);
+    }
+  </script>
+</body>
+</html>
