@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engine Lab — projected WebGL2 chunk</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#101820;color:#eef4f7;font:14px system-ui}main{display:grid;place-items:center;min-height:100%;gap:12px}canvas{width:640px;height:480px;max-width:96vw;max-height:80vh;background:#000}output{font:12px ui-monospace,monospace;white-space:pre-wrap}</style></head>
+<body><main><canvas id="projection-test" width="640" height="480"></canvas><output id="result">Running projected chunk test…</output></main>
+<script type="module">
+import { Camera2D } from "./src/archipelago/camera/Camera2D.js";
+import { WebGL2DepthMapRenderer } from "./src/archipelago/render/WebGL2DepthMapRenderer.js";
+import { worldToChunkClip, getChunkCompositeRect } from "./src/archipelago/render/WebGL2ChunkProjection.js";
+const output=document.querySelector("#result"),canvas=document.querySelector("#projection-test");
+const camera=new Camera2D({x:0,y:0,zoom:1,minZoom:.5,maxZoom:2,tileWidth:48,tileHeight:24});camera.resize(640,480);
+const textureWidth=224,textureHeight=128,marginX=112,marginY=16,chunkSize=4;
+const renderer=new WebGL2DepthMapRenderer(canvas,{chunkWidth:textureWidth,chunkHeight:textureHeight,maxCacheBytes:textureWidth*textureHeight*8});
+function marker(worldX,worldY,color){const p=worldToChunkClip({worldX,worldY,chunkX:0,chunkY:0,chunkSize,tileWidth:48,tileHeight:24,marginX,marginY,textureWidth,textureHeight});const hw=14/textureWidth,hh=14/textureHeight,l=p.x-hw,r=p.x+hw,b=p.y-hh,t=p.y+hh,d=.4;return [l,b,d,...color,r,b,d,...color,l,t,d,...color,l,t,d,...color,r,b,d,...color,r,t,d,...color]}
+function read(x,y){const p=new Uint8Array(4);renderer.gl.finish();renderer.gl.readPixels(x,480-y,1,1,renderer.gl.RGBA,renderer.gl.UNSIGNED_BYTE,p);return [...p]}
+function draw(x,y,channel){const rect=getChunkCompositeRect({camera,chunkX:0,chunkY:0,chunkSize,textureWidth,textureHeight,marginX,marginY});renderer.render({chunks:[{key:"projected-chunk",rect}]});const pixel=read(x,y);return {pixel,visible:pixel[channel]>180}}
+try{
+ if(!renderer.supported)throw new Error("WebGL2 is unavailable");
+ const built=renderer.buildChunk("projected-chunk",{vertices:[...marker(1,1,[.05,.9,.15,1]),...marker(3,1,[.05,.2,.95,1])],version:1});
+ const initialGreen=draw(320,264,1),initialBlue=draw(368,288,2);
+ camera.panScreen(30,-20);
+ const pannedGreen=draw(350,244,1),pannedBlue=draw(398,268,2);
+ camera.setZoom(1.5);
+ const zoomedGreen=draw(365,246,1),zoomedBlue=draw(437,282,2);
+ const result={supported:true,built,initialGreen,initialBlue,pannedGreen,pannedBlue,zoomedGreen,zoomedBlue,projectionAndOrientationPassed:initialGreen.visible&&initialBlue.visible,cameraPanPassed:pannedGreen.visible&&pannedBlue.visible,cameraZoomPassed:zoomedGreen.visible&&zoomedBlue.visible,drawStats:renderer.lastStats};
+ renderer.dispose();window.__projectionTestResult=result;output.textContent=JSON.stringify(result,null,2);
+}catch(error){renderer.dispose();window.__projectionTestResult={supported:Boolean(renderer.gl),error:error.message,stack:error.stack||""};output.textContent=JSON.stringify(window.__projectionTestResult,null,2)}
+</script></body></html>
