@@ -95,7 +95,7 @@ export function updateCampfires(state, dt) {
   if (!Array.isArray(state?.placedObjects) || !Number.isFinite(dt) || dt <= 0) {
     return { changed: false, extinguished: 0 };
   }
-  const elapsed = Math.min(dt, 60);
+  const elapsed = dt;
   let changed = false;
   let extinguished = 0;
   for (const fire of state.placedObjects) {
