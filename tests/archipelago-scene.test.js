@@ -399,6 +399,10 @@ test("AI spawn creates one renderable SpatialGrid entity and clears it cleanly",
 
   assert.equal(agent.type, "guard", "AI role must remain available to the renderer");
   assert.equal(agent.entityType, "ai-agent");
+  assert.ok(agent.x > scene.building.x + scene.building.size && agent.y > scene.building.y + scene.building.size,
+    "AI requested from inside the villa must be relocated to the visible south-east exterior");
+  assert.equal(agent.pivotWorldX, agent.x);
+  assert.equal(agent.pivotWorldY, agent.y);
   assert.ok(scene.renderables.includes(agent), "spawned AI must be in the render list");
   assert.equal(agent.__grid, scene.spatialGrid, "the same agent object must be in SpatialGrid");
   assert.equal(scene.spatialGrid.count, baseGridCount + 1);

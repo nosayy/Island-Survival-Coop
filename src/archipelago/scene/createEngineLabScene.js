@@ -427,7 +427,59 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
   const aiSystem = new AiSystem();
   const aiAgents = [];
 
+  const aiSpawnScratch = [];
+  function isAiSpawnPositionAvailable(x, y, floorLevel) {
+    const tile = island.getTile(Math.floor(x), Math.floor(y));
+    if (!tile || tile.material === "water") return false;
+    const radius = 0.22;
+    if (floorLevel === 0 &&
+        x > buildingClearance.minX - radius && x < buildingClearance.maxX + radius &&
+        y > buildingClearance.minY - radius && y < buildingClearance.maxY + radius) return false;
+    spatialGrid.queryNeighborhood(x, y, aiSpawnScratch, floorLevel);
+    for (const obstacle of aiSpawnScratch) {
+      if (!obstacle.solid || (obstacle.floorLevel ?? 0) !== floorLevel) continue;
+      if (obstacle.collisionShape === "box") {
+        const halfW = (obstacle.collisionWidth ?? 0.8) / 2;
+        const halfH = (obstacle.collisionHeight ?? 0.8) / 2;
+        const nearX = Math.max(obstacle.x - halfW, Math.min(x, obstacle.x + halfW));
+        const nearY = Math.max(obstacle.y - halfH, Math.min(y, obstacle.y + halfH));
+        if ((x - nearX) ** 2 + (y - nearY) ** 2 < radius ** 2) return false;
+      } else {
+        const minDistance = radius + (obstacle.collisionRadius ?? 0.25);
+        if ((x - obstacle.x) ** 2 + (y - obstacle.y) ** 2 < minDistance ** 2) return false;
+      }
+    }
+    return true;
+  }
+
+  function findVisibleAiSpawnPosition(requestedX, requestedY, floorLevel) {
+    if (isAiSpawnPositionAvailable(requestedX, requestedY, floorLevel)) {
+      return { x: requestedX, y: requestedY };
+    }
+    const requestedInsideVilla = floorLevel === 0 &&
+      requestedX >= buildingClearance.minX && requestedX <= buildingClearance.maxX &&
+      requestedY >= buildingClearance.minY && requestedY <= buildingClearance.maxY;
+    const anchorX = requestedInsideVilla ? Math.ceil(buildingClearance.maxX) + 0.5 : requestedX;
+    const anchorY = requestedInsideVilla ? Math.ceil(buildingClearance.maxY) + 0.5 : requestedY;
+    for (let radius = 0; radius <= 10; radius += 1) {
+      for (let oy = -radius; oy <= radius; oy += 1) {
+        for (let ox = -radius; ox <= radius; ox += 1) {
+          if (Math.max(Math.abs(ox), Math.abs(oy)) !== radius) continue;
+          const x = Math.floor(anchorX) + ox + 0.5;
+          const y = Math.floor(anchorY) + oy + 0.5;
+          if (requestedInsideVilla && (x <= buildingClearance.maxX + 0.22 || y <= buildingClearance.maxY + 0.22)) continue;
+          if (isAiSpawnPositionAvailable(x, y, floorLevel)) return { x, y };
+        }
+      }
+    }
+    return null;
+  }
+
   function spawnAiAgent({ type = "scout", x = player.x + 2, y = player.y + 2, floorLevel = player.floorLevel, state = "patrol" } = {}) {
+    const spawn = findVisibleAiSpawnPosition(x, y, floorLevel);
+    if (!spawn) return null;
+    x = spawn.x;
+    y = spawn.y;
     const id = "ai_" + Math.random().toString(36).substring(2, 7);
     const elevation = island.getTile(Math.floor(x), Math.floor(y))?.elevation ?? 0;
     const agent = aiSystem.createAgent({
@@ -447,8 +499,6 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
       leashRadius: 14
     });
     // The AI agent itself is the renderable and the SpatialGrid entity.
-    // Keeping one object identity prevents duplicate grid entries and lets
-    // moveWithSliding ignore the moving agent's own collision shape.
     agent.entityType = "ai-agent";
     aiAgents.push({ agent, renderable: agent });
     renderables.push(agent);
@@ -458,7 +508,6 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     );
     return agent;
   }
-
   function clearAiAgents() {
     for (const item of aiAgents) {
       spatialGrid.remove(item.renderable);

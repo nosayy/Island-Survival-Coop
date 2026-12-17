@@ -368,3 +368,14 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Zachovaný agent.type (scout / guard) pre farebné a textové rozlíšenie; render dispatch používa samostatné entityType.
 - [x] Regresný test pokrýva spawn, render registráciu, identitu v SpatialGrid, update bez duplicitného záznamu a kompletné odstránenie.
 - [ ] Po úspešnom CI fyzicky otestovať obe tlačidlá SPAWN AI na Androide.
+
+
+## 17. Viditeľná pozícia Spawn AI
+
+**Stav: implementované v kóde; automatické CI čaká na dokončenie.**
+
+- [x] AI spawn už nezostáva vnútri vily za stenami: pri požiadavke z interiéru vyhľadá voľnú pozíciu na juhovýchodnej vonkajšej strane budovy.
+- [x] Kandidát musí byť na existujúcej pevnine a nesmie kolidovať so statickými objektmi ani stavebnými dielmi.
+- [x] Ak sa voľné miesto nenájde, spawn vráti null a UI zobrazí zrozumiteľnú chybu namiesto falošného potvrdenia.
+- [x] Regresný test vyžaduje, aby spawn z interiéru skončil mimo pôdorysu vily a mal platné renderovacie súradnice.
+- [ ] Fyzicky overiť viditeľnosť na Androide.
