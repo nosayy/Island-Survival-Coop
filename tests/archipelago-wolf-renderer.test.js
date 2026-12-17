@@ -162,21 +162,25 @@ test("deer footprints use the supplied two-part pointed hoof with 2.5D flattenin
 
 test("wolf uses a four-beat walk, diagonal trot, and faster rotary gallop",()=>{
   const render=(state,speed,time)=>{
-    const {calls}=createRendererWithTrace();
-    WolfRig.draw(new Proxy({},{
+    const calls=[];
+    const context=new Proxy({},{
       get(target,key){
         if(key in target)return target[key];
         if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
-        return ()=>{};
+        return (...args)=>calls.push({name:key,args});
       },
       set(target,key,value){target[key]=value;return true;}
-    }),0,0,{state,speed,time,angle:0});
+    });
+    WolfRig.draw(context,0,0,{state,speed,time,angle:0});
     return calls;
   };
   const walk=render("PATROL",.8,.12);
   const trot=render("PATROL",2.35,.12);
   const gallop=render("CHASE",2.35,.12);
-  const legAngles=calls=>calls.filter(call=>call.name==="rotate").slice(1,5).map(call=>call.args[0]);
+  const legAngles=calls=>{
+    const rotations=calls.filter(call=>call.name==="rotate").map(call=>call.args[0]);
+    return [rotations[1],rotations[2],rotations[4],rotations[5]];
+  };
   assert.notDeepEqual(legAngles(walk),legAngles(trot),"walk and diagonal trot use different footfall timing");
   assert.notDeepEqual(legAngles(trot),legAngles(gallop),"pursuit switches to a rotary gallop");
   assert.ok(Math.max(...legAngles(gallop).map(Math.abs))>Math.max(...legAngles(trot).map(Math.abs)),
