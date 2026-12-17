@@ -5,6 +5,13 @@
  * amber eyes, grounded contact shadow and mobile-friendly silhouette.
  */
 
+const WOLF_GAITS = Object.freeze({
+  idle: Object.freeze({ frequency: 2.2, stride: 0, offsets: [0, 0, 0, 0] }),
+  walk: Object.freeze({ frequency: 5.4, stride: 0.76, offsets: [0, Math.PI / 2, Math.PI, Math.PI * 1.5] }),
+  trot: Object.freeze({ frequency: 8.6, stride: 0.88, offsets: [0, Math.PI, Math.PI, 0] }),
+  gallop: Object.freeze({ frequency: 11.2, stride: 1.12, offsets: [0, 2.12, 0.72, 1.42] })
+});
+
 export const WolfRig = {
   /**
    * Draw an animated stylized wolf at (x, y) ground anchor.
@@ -31,15 +38,12 @@ export const WolfRig = {
     // stable movement speed while changing from patrol to pursuit.
     const gait = !isMoving ? "idle" : isAggressive ? "gallop" :
       (isStalking || speed < 1.15) ? "walk" : "trot";
-    const gaitProfiles = {
-      idle:   { frequency: 2.2, stride: 0, offsets: [0, 0, 0, 0] },
-      walk:   { frequency: 5.4, stride: 0.76, offsets: [0, Math.PI / 2, Math.PI, Math.PI * 1.5] },
-      trot:   { frequency: 8.6, stride: 0.88, offsets: [0, Math.PI, Math.PI, 0] },
-      gallop: { frequency: 11.2, stride: 1.12, offsets: [0, 2.12, 0.72, 1.42] }
-    };
-    const profile = gaitProfiles[gait];
+    const profile = WOLF_GAITS[gait];
     const phase = time * profile.frequency;
-    const swing = profile.offsets.map(offset => Math.sin(phase + offset) * profile.stride);
+    const swingBL = Math.sin(phase + profile.offsets[0]) * profile.stride;
+    const swingFL = Math.sin(phase + profile.offsets[1]) * profile.stride;
+    const swingBR = Math.sin(phase + profile.offsets[2]) * profile.stride;
+    const swingFR = Math.sin(phase + profile.offsets[3]) * profile.stride;
 
     const breathe = isMoving ? 0 : Math.sin(phase) * 0.028;
     const bounce = gait === "gallop"
@@ -85,15 +89,15 @@ export const WolfRig = {
 
     // Leg order: back-left, front-left, back-right, front-right.
     // Walk is a four-beat sequence, trot uses diagonal pairs, gallop is rotary.
-    this._drawBackLeg(ctx, -16, 4, swing[0], palette.farLeg, palette.outline, palette.paw);
-    this._drawFrontLeg(ctx, 13, 3, swing[1], palette.farLeg, palette.outline, palette.paw);
+    this._drawBackLeg(ctx, -16, 4, swingBL, palette.farLeg, palette.outline, palette.paw);
+    this._drawFrontLeg(ctx, 13, 3, swingFL, palette.farLeg, palette.outline, palette.paw);
 
     this._drawTail(ctx, -20, -2, tailSway, isAggressive, palette);
     this._drawTorso(ctx, palette);
     this._drawShoulderRuff(ctx, palette);
 
-    this._drawBackLeg(ctx, -13, 5, swing[2], palette.bodyMid, palette.outline, palette.pawLight);
-    this._drawFrontLeg(ctx, 16, 4, swing[3], palette.bodyMid, palette.outline, palette.pawLight);
+    this._drawBackLeg(ctx, -13, 5, swingBR, palette.bodyMid, palette.outline, palette.pawLight);
+    this._drawFrontLeg(ctx, 16, 4, swingFR, palette.bodyMid, palette.outline, palette.pawLight);
 
     this._drawHead(ctx, 20, -7 + headBob, headTilt, earTwitch, isAggressive, palette);
     ctx.restore();
