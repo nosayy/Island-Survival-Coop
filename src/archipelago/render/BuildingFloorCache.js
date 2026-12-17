@@ -17,7 +17,10 @@ export class BuildingFloorCache {
   constructor(building,{tileWidth=48,tileHeight=24,canvasFactory=createCanvas}={}) {
     this.tileWidth=tileWidth;this.tileHeight=tileHeight;this.canvasFactory=canvasFactory;
     this.marginX=building.size*tileWidth/2+24;this.marginY=building.size*tileHeight/2+32;
-    this.width=Math.ceil(building.size*tileWidth+48);this.height=Math.ceil(building.size*tileHeight+64);
+    this.width=Math.ceil(building.size*tileWidth+48);
+    // The isometric footprint extends to size * tileHeight + marginY at its south tip.
+    // The previous size*tileHeight+64 canvas clipped the lower ~64px of an 8x8 villa.
+    this.height=Math.ceil(building.size*tileHeight+this.marginY+8);
     this.entries=new Map();this.origin={x:0,y:0};this.tileScreen={x:0,y:0};this.buildCount=0;this.lastDrawCount=0;
     this.setBuilding(building);
   }
