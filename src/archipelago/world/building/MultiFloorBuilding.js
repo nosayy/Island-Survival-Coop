@@ -324,7 +324,10 @@ export function isSafeFloorEdge(building,gx,gy,floorLevel,direction) {
   const hasWall=building.wallEdges.has(edgeKey(floorLevel,gx,gy,direction));
   const hasRailing=building.railings.some(piece=>piece.floorLevel===floorLevel&&piece.gx===gx&&piece.gy===gy&&piece.orientation===direction);
   if(!getFloorTile(building,floorLevel,nx,ny)) {
-    const hasStair=building.stairs.some(stair=>stair.floorLevel===floorLevel&&stair.gx===gx&&stair.gy===gy&&stair.orientation===direction);
+    const hasStair=building.stairs.some(stair=>{
+      const cutout=stair.floorCutout??{gx:stair.gx,gy:stair.gy,floorLevel:stair.floorLevel+1,direction:stair.orientation};
+      return cutout.floorLevel===floorLevel&&cutout.gx===gx&&cutout.gy===gy&&cutout.direction===direction;
+    });
     const hasLift=building.pieces.some(piece=>piece.type==="elevator"&&piece.floorLevel===floorLevel&&piece.gx===gx&&piece.gy===gy);
     return hasWall||hasRailing||hasStair||hasLift;
   }
@@ -332,7 +335,10 @@ export function isSafeFloorEdge(building,gx,gy,floorLevel,direction) {
 }
 export function canPlaceFloorTile(building,gx,gy,floorLevel) {
   validateLevel(floorLevel);
-  return !building.stairs.some(stair=>stair.floorLevel+1===floorLevel&&stair.gx===gx&&stair.gy===gy);
+  return !building.stairs.some(stair=>{
+    const cutout=stair.floorCutout??{gx:stair.gx,gy:stair.gy,floorLevel:stair.floorLevel+1};
+    return cutout.floorLevel===floorLevel&&cutout.gx===gx&&cutout.gy===gy;
+  });
 }
 export function updateBuildingXRay(building,player,dt,isInside=building.playerInside,{behindBuilding=false,occludedPieceIds=[]}={}) {
   if(!Number.isFinite(dt)||dt<0) throw new RangeError("dt must be finite and non-negative");
