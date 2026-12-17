@@ -96,6 +96,10 @@ Pozitívny scenár dosiahol Floor 1 / WZ 68.0 px a automatická kontrola prešla
 - **Interpretácia benchmarku:** iba CPU submission time v headless SwiftShader teste; nie GPU čas, FPS ani Android meranie. Scéna je statická a zjednodušená.
 - **Obmedzenia:** chunk geometria používa clip-space; renderer nie je napojený na `TerrainChunkCache` ani herný loop. World transformácia a realistický viac-chunkový benchmark chýbajú.
 
+
+
+**Nedávna regresia CI (2026-12-17):** screenshot workflow `50018641445` prešiel mobilnými screenshotmi, ale zlyhal v teste obnovy WebGL kontextu (`WebGL context restore timed out`). To znamená, že LAB-003B zatiaľ nie je potvrdený v CI. Opravené je uvoľnenie čiastočne obnovených GPU zdrojov pri zlyhaní obnovy; predchádzajúca vetva kontroly bola nedosiahnuteľná po nastavení `supported = false`. `buildChunk` zároveň odmieta prácu po `dispose()`. Nový CI beh pre commit `357c6f4` ešte prebieha.
+
 **LAB-003B — Obnova WebGL kontextu:** renderer reaguje na `webglcontextlost/restored`, pri strate pozastaví kreslenie a po obnove znovu vytvorí programy/buffery a GPU chunk cache z uchovaných CPU vertex dát. Pri neúspešnej obnove zaznamená `lastError` a uvoľní čiastočne obnovenú cache. `dispose()` odpojí listenery a bezpečne pracuje aj po strate kontextu.
 
 **LAB-003C — GPU cache budget + LRU:** predvolený limit je 64 MiB a možno ho nastaviť cez `maxCacheBytes`. Veľkosť chunku sa odhaduje ako 8 bajtov/pixel (RGBA8 + 32-bit alokácia depth texture). Použitie chunku ho presunie na koniec LRU poradia; pri prekročení limitu sa najstaršie chunky uvoľnia. Dostupné je `cacheUsageBytes`; invalidácia a clear cache aktualizujú účtovanie. CI browser test kontroluje eviction, zachovanie nedávno použitého chunku a nulové využitie po invalidácii.
