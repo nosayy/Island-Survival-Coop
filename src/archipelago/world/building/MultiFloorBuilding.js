@@ -299,7 +299,10 @@ export function updatePlayerVerticalTraversal(player,building) {
           ? rawProgress<landingProgress-1e-5
           : rawProgress>landingProgress+1e-5;
         if(!movingIntoRamp) {
-          if(getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) {
+          const leftLandingZone=landingProgress>=0.5
+            ? rawProgress>landingProgress+0.18/geometry.length
+            : rawProgress<landingProgress-0.18/geometry.length;
+          if(leftLandingZone&&getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) {
             player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
           }
           continue;
@@ -335,7 +338,7 @@ export function updatePlayerVerticalTraversal(player,building) {
   } else {
     player.onStairs=false;player.stairId=null;player.stairStartFloor=null;player.stairProgress=0;
     player.wz=player.floorLevel*FLOOR_HEIGHT_PX;
-    if(player.stairLandingId&&getFloorTile(building,player.floorLevel,Math.floor(player.x),Math.floor(player.y))) {
+    if(player.stairLandingId&&player.stairLandingFloor!==player.floorLevel) {
       player.stairLandingId=null;player.stairLandingFloor=null;player.stairLandingProgress=null;
     }
   }
