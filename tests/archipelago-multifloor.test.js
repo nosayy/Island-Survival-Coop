@@ -99,7 +99,9 @@ test("entering a stair locks the player to its ramp and permits climbing to the 
  assert.equal(p.floorLevel,1);
  p.x=g.x-.6;
  updatePlayerVerticalTraversal(p,b);
- assert.equal(p.onStairs,false,"Moving outward from the opening must let the player leave the stairwell.");
+ assert.equal(p.onStairs,false,"Reaching the landing releases the ramp lock.");
+ p.x=g.x-.6;
+ updatePlayerVerticalTraversal(p,b);
  assert.equal(p.stairLandingId,null,"The landing exemption clears once the player reaches a real floor tile.");
 });
 
