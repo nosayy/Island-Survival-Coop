@@ -90,6 +90,17 @@ test("entering a stair locks the player to its ramp and permits climbing to the 
  assert.equal(p.floorLevel,1,"The player reaches the upper floor at the top endpoint.");
  assert.equal(p.wz,FLOOR_HEIGHT_PX);
  assert.equal(p.onStairs,false,"The ramp lock releases only after reaching the landing.");
+ assert.equal(p.stairLandingId,stair.stairId,"The missing floor tile is registered as a safe stair landing.");
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,false,"Standing still on the landing must not reattach the player to the ramp.");
+ p.x=g.x+.1;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,true,"Moving inward from the landing must allow the player to descend again.");
+ assert.equal(p.floorLevel,1);
+ p.x=g.x-.6;
+ updatePlayerVerticalTraversal(p,b);
+ assert.equal(p.onStairs,false,"Moving outward from the opening must let the player leave the stairwell.");
+ assert.equal(p.stairLandingId,null,"The landing exemption clears once the player reaches a real floor tile.");
 });
 
 test("the upper staircase can also be climbed and holds the player inside its ramp",()=>{
