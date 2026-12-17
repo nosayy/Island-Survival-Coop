@@ -192,8 +192,13 @@ export class Canvas2DRenderer {
     const edges={north:[[x,y-hh],[x+hw,y]],east:[[x+hw,y],[x,y+hh]],south:[[x,y+hh],[x-hw,y]],west:[[x-hw,y],[x,y-hh]]};
     const [a,b]=edges[side]??edges.south;
     const mid=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],dx=(b[0]-a[0])*.22,dy=(b[1]-a[1])*.22;
-    const p0=[mid[0]-dx,mid[1]-dy],p1=[mid[0]+dx,mid[1]+dy],p2=[p1[0],p1[1]-h*.82],p3=[p0[0],p0[1]-h*.82];
-    c.save();c.fillStyle="#30251d";c.beginPath();c.moveTo(p0[0]-2*n,p0[1]);c.lineTo(p1[0]+2*n,p1[1]);c.lineTo(p2[0]+2*n,p2[1]);c.lineTo(p3[0]-2*n,p3[1]);c.closePath();c.fill();
+    const inheritedAlpha=c.globalAlpha;
+    const cutaway=(side==="south"||side==="east")&&inheritedAlpha<.55;
+    const doorHeight=h*(cutaway?.2:.82);
+    const p0=[mid[0]-dx,mid[1]-dy],p1=[mid[0]+dx,mid[1]+dy],p2=[p1[0],p1[1]-doorHeight],p3=[p0[0],p0[1]-doorHeight];
+    c.save();
+    if(cutaway)c.globalAlpha=1;
+    c.fillStyle="#30251d";c.beginPath();c.moveTo(p0[0]-2*n,p0[1]);c.lineTo(p1[0]+2*n,p1[1]);c.lineTo(p2[0]+2*n,p2[1]);c.lineTo(p3[0]-2*n,p3[1]);c.closePath();c.fill();
     c.fillStyle=isOpen?"#59432f":"#8c5c37";c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.closePath();c.fill();
     c.strokeStyle="#c19462";c.lineWidth=Math.max(1*n,.8);c.beginPath();c.moveTo(p3[0]+2*n,p3[1]+2*n);c.lineTo(p2[0]-2*n,p2[1]+2*n);c.stroke();
     c.restore();this.lastDrawCount++;
