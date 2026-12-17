@@ -469,3 +469,15 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Overiť vizuálnu čitateľnosť na Android tablete pri bežnom zoome a na rôznych typoch terénu.
 - [ ] Neskôr pridať materiálovo špecifický vzhľad stôp (blato, hlina, sneh) po zavedení jednotného terénneho/weather systému.
 - [ ] Hráčske stopy zostávajú odložené; vlk zatiaľ stopuje iba jelenie stopy.
+
+
+## 25. Animal sight diagnostics and persistent deer-track following (2026-12-17)
+
+- [x] AI sight and inspector use one shared assessment for floor, range, cone angle and building line-of-sight.
+- [x] The nearest opposite-species animal remains visible in diagnostics even when no sense detects it; a target ray distinguishes a clear view from a blocked line.
+- [x] The player-scent cooldown no longer suppresses the wolf's deer-track search.
+- [x] Nearby deer prints remain detectable against unfavourable wind; wind still biases longer-range scent acquisition.
+- [x] Trail-following arrival radius is smaller so the wolf does not stop over a tile away from the next print.
+- [x] Regression tests cover sight/occlusion diagnostics, upwind nearby tracks, cooldown isolation and close-range continuation.
+- [ ] Android verification: compare the inspector's cone/LOS result with the target ray and confirm the wolf follows deer tracks after losing sight.
+- [ ] Player tracks remain intentionally deferred.
