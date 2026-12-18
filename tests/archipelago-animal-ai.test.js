@@ -105,6 +105,27 @@ test("wolf cannot visually acquire a crouched survivor hidden in a dense bush",(
   assert.equal(wolf.state,"chase","the wolf should reacquire the standing survivor");
 });
 
+test("wolf hears a thrown rock when the player throws it from a crouched bush",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const bush={type:"bush",x:10.5,y:10.5,floorLevel:0,scale:1};
+  const player={id:"player",type:"player",x:10.5,y:10.5,floorLevel:0,velocityX:0,velocityY:0,isCrouching:true,isSprinting:false};
+  player.concealment=getPlayerConcealment(player,[bush]);
+  const wolf=ai.createAgent({id:"wolf-rock-from-bush",type:"wolf",species:"wolf",animalProfile:"threat",
+    x:16.5,y:11,floorLevel:0,state:"patrol",
+    senses:{visionRange:12,visionHalfAngle:Math.PI*.49,hearingRange:18,smellRange:0}});
+  const dx=player.x-wolf.x,dy=player.y-wolf.y,distance=Math.hypot(dx,dy);
+  wolf.facingX=dx/distance;wolf.facingY=dy/distance;grid.insert(wolf);
+  for(let i=0;i<3;i++)ai.update(.1,{island,player,spatialGrid:grid,wind:{x:1,y:0,strength:1},objects:[bush]});
+  assert.equal(wolf.perception.sight,false,"the crouched player must remain hidden before throwing");
+  assert.equal(wolf.perception.hearing,false,"the crouched idle player must not be heard");
+  const rock={id:"rock-from-bush",kind:"rock",x:13.5,y:7.5,floorLevel:0,intensity:.95};
+  ai.update(.1,{island,player,spatialGrid:grid,wind:{x:1,y:0,strength:1},objects:[bush],noiseEvents:[rock]});
+  assert.equal(wolf.state,"search","the wolf must investigate the loud impact while the player remains hidden");
+  assert.deepEqual(wolf.lastKnownTarget,{x:rock.x,y:rock.y,floorLevel:0});
+  assert.equal(wolf.lastDetectionChannel,"návnada · zvuk");
+});
+
 test("wolf investigates a heard thrown-rock decoy once without replacing it with the player position",()=>{
   const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),grid=new SpatialGrid();
