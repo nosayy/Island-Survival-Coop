@@ -312,7 +312,8 @@ export class AiSystem {
       building: context.building,
       worldTime: this.elapsedTime,
       windSeed: context.island.seed ?? 1847,
-      wind: context.wind ?? undefined
+      wind: context.wind ?? undefined,
+      weather: context.weather ?? null
     };
     const playerPerception = getAnimalPerception(agent, context.player, windOptions);
     agent.perception = playerPerception;
@@ -350,12 +351,13 @@ export class AiSystem {
           ? { sourceId: agent.trackSourceId, afterMarkId: agent.trackProgressMarkId }
           : null;
         const trackProgress = progress ? { ...progress, visitedTracks: agent.visitedTracks } : { visitedTracks: agent.visitedTracks };
+        const trackSmellRange=(agent.senses?.smellRange??13)*(1-Math.max(0,Math.min(1,context.weather?.rain??0))*.4);
         agent.cachedAnimalTrack = context.trailSystem?.findNextTrack(
-          agent, "deer", agent.senses?.smellRange ?? 13, playerPerception.wind,
+          agent, "deer", trackSmellRange, playerPerception.wind,
           trackProgress.sourceId!=="player"?trackProgress:null
         ) ?? null;
         agent.cachedPlayerTrack = context.trailSystem?.findNextTrack(
-          agent, "player", agent.senses?.smellRange ?? 13, playerPerception.wind,
+          agent, "player", trackSmellRange, playerPerception.wind,
           trackProgress.sourceId==="player"?trackProgress:null
         ) ?? null;
         agent.trackScanTimer = 0.2;
@@ -702,7 +704,7 @@ export class AiSystem {
       }
     }
   }
-  update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null, wind = null, objects = [] } = {}) {
+  update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null, wind = null, weather = null, objects = [] } = {}) {
     if (!island || !Number.isFinite(dt) || dt <= 0) return;
     this.elapsedTime += dt;
     const agents = [...this.agents.values()];
@@ -737,7 +739,7 @@ export class AiSystem {
       }
 
       if (agent.animalProfile) {
-        this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player, trailSystem, wind, objects, agents });
+        this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player, trailSystem, wind, weather, objects, agents });
         if (agent.lastKnownTarget) agent.lastKnownPos = { ...agent.lastKnownTarget };
       }
 
