@@ -256,3 +256,19 @@ test("campfire flame and flashlight beam render as separate light effects",()=>{
   assert.ok(calls.some(c=>c.name==="createRadialGradient"),"campfire has a soft radial glow");
   assert.ok(calls.filter(c=>c.name==="fill").length>=3,"campfire and flashlight produce visible filled effects");
 });
+
+test("animal renderer exposes ALERT, TRACK and FLEE through distinct body poses",()=>{
+  const wolfPatrol=drawWolf(2,0,0,0,"patrol").calls;
+  const wolfTrack=drawWolf(2,0,0,0,"search").calls;
+  const wolfFireAlert=drawWolf(2,0,0,0,"avoid_fire").calls;
+  assert.notDeepEqual(wolfPatrol.filter(c=>c.name==="lineTo").map(c=>c.args),wolfTrack.filter(c=>c.name==="lineTo").map(c=>c.args));
+  assert.notDeepEqual(wolfPatrol.filter(c=>c.name==="quadraticCurveTo").map(c=>c.args),wolfFireAlert.filter(c=>c.name==="quadraticCurveTo").map(c=>c.args));
+  const deerPatrol=drawDeer("patrol").calls;
+  const deerAlert=drawDeer("alert").calls;
+  const deerTrack=drawDeer("track").calls;
+  const deerFlee=drawDeer("flee",2,.7).calls;
+  assert.notDeepEqual(deerPatrol.filter(c=>c.name==="lineTo").map(c=>c.args),deerAlert.filter(c=>c.name==="lineTo").map(c=>c.args));
+  assert.notDeepEqual(deerPatrol.filter(c=>c.name==="lineTo").map(c=>c.args),deerTrack.filter(c=>c.name==="lineTo").map(c=>c.args));
+  assert.notDeepEqual(deerAlert.filter(c=>c.name==="lineTo").map(c=>c.args),deerFlee.filter(c=>c.name==="lineTo").map(c=>c.args));
+});
+
