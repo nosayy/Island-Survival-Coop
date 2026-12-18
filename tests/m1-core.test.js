@@ -13,7 +13,7 @@ import { findNearbyResource, collectNearbyResource, listNearbyItems, collectNear
 import { removeItem } from "../src/systems/inventory.js";
 import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialMetrics, getTutorialStatus } from "../src/systems/tutorial.js";
-import { render, getNightOpacity, getTerrainPalette, drawGroundContact } from "../src/engine/renderer.js";
+import { render, getNightOpacity, getTerrainPalette, drawGroundContact, getPlayerRenderMotion } from "../src/engine/renderer.js";
 import { compareIsoDepth, fromScreen } from "../src/engine/iso.js";
 import { clampCameraZoom, getPinchZoom, getCameraViewBounds, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
@@ -1676,6 +1676,51 @@ test("landmark and pickup ground contact share the same soft rim and shadow rend
   ));
   assert.ok(calls.some(([type, value]) => type === "strokeStyle" && value === "rgba(224, 232, 207, 0.24)"));
   assert.ok(calls.some(([type, value]) => type === "fillStyle" && value === "rgba(18, 35, 29, 0.12)"));
+});
+
+test("main-game survivor rig derives idle, walk, run and crouch poses without changing saved player data", () => {
+  const state = {
+    player: { x: 10, y: 10, speed: 3.2, health: 100, stealth: false, facing: { x: 1, y: 0 } },
+    worldTime: 1,
+    visualEffects: {}
+  };
+
+  const idle = getPlayerRenderMotion(state);
+  assert.equal(idle.state, "IDLE");
+  assert.equal(idle.speed, 0);
+  assert.equal(idle.equipped, "none");
+  assert.ok(Math.abs(idle.dirAngle - Math.atan2(0.5, 1)) < 1e-10);
+  assert.equal(idle.scale, 1.15);
+
+  state.player.x += 0.064;
+  state.worldTime += 0.02;
+  const walking = getPlayerRenderMotion(state);
+  assert.equal(walking.state, "WALK");
+  assert.ok(Math.abs(walking.speed - 3.2) < 1e-8);
+
+  state.player.x += 0.096;
+  state.worldTime += 0.02;
+  const running = getPlayerRenderMotion(state);
+  assert.equal(running.state, "RUN");
+  assert.ok(Math.abs(running.speed - 4.8) < 1e-8);
+
+  state.player.stealth = true;
+  state.player.y += 0.04;
+  state.worldTime += 0.02;
+  assert.equal(getPlayerRenderMotion(state).state, "CROUCH");
+
+  state.player.stealth = false;
+  state.player.x += 5;
+  state.worldTime += 0.02;
+  assert.equal(getPlayerRenderMotion(state).state, "IDLE", "Teleport displacement must not trigger a running animation.");
+
+  state.activeRaftId = "placed-1";
+  state.player.x += 0.08;
+  state.worldTime += 0.02;
+  assert.equal(getPlayerRenderMotion(state).state, "IDLE", "Movement of an occupied raft must not animate the player as walking.");
+
+  assert.deepEqual(Object.keys(state.player).sort(), ["equippedItem", "facing", "health", "speed", "stealth", "x", "y"].sort().filter(key => key !== "equippedItem"));
+  assert.equal(state.visualEffects.playerRenderSample.x, state.player.x);
 });
 
 test("renderer exports the zoom-aware world renderer", () => {
