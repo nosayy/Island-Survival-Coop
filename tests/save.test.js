@@ -219,7 +219,7 @@ test("save/load preserves placed campfires and rafts and migrates version 4", ()
     seed: 1847, collected: [], groundItems: [], tutorial: { crafted: [] }, worldTime: 0
   }));
   const migrated = loadGame();
-  assert.equal(migrated.version, 12);
+  assert.equal(migrated.version, 13);
   assert.deepEqual(migrated.placedObjects, []);
   assert.deepEqual(migrated.discoveredLandmarks, []);
   assert.deepEqual(migrated.lootedLandmarks, []);
