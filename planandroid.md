@@ -56,7 +56,8 @@
 
 ### 7. Vizuál a výkon
 - [ ] Hráč, zdroje, landmarky a stavby sú čitateľné pri bežnom zoome.
-- [ ] Nový artikulovaný hráč v hlavnej hre má správny smer, veľkosť a čitateľné animácie státia, chôdze, behu a plíženia; po teleporte alebo pohybe plte nezostane zaseknutá animácia.
+- [ ] Nový PlayerRig: samostatné pózy E/SE/S/SW/W/NW/N/NE sú čitateľné; tvár a batoh sa zobrazujú na správnej strane; otočenie počas chôdze je plynulé.
+- [ ] Overiť státie, chôdzu, beh, plíženie, zmenu smeru o 180°, rýchle diagonálne zmeny, teleport a pohyb na plti.
 - [ ] Texty, tlačidlá a dotykové ciele sa neprekrývajú.
 - [ ] Pinch zoom a viacdotykové ovládanie nespôsobujú nechcený pohyb ani skok kamery.
 - [ ] Hra zostáva plynulá pri pohybe, otvorení mapy a zmene orientácie.
