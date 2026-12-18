@@ -182,30 +182,53 @@ function drawWolfPaw(ctx,x,y,angle,scale=1,alpha=.35){
   ctx.restore();
 }
 
-function drawDeerHoof(ctx,x,y,angle,scale=1,alpha=.35){
+function drawHumanFootprint(ctx,x,y,angle,scale=1,alpha=.35,side=1){
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(angle);
-  ctx.scale(scale,scale*.72);
+  // Opposite feet mirror across the travel axis, so the pair reads as a
+  // natural left/right human gait rather than two identical stamps.
+  ctx.scale(scale,scale*.72*(side<0?-1:1));
   ctx.fillStyle=`rgba(22, 32, 24, ${alpha})`;
 
-  // Left half of the cloven hoof.
+  // Heel-to-ball sole: broad heel, narrow medial arch and broad forefoot.
   ctx.beginPath();
-  ctx.moveTo(-2.6,-.45);
-  ctx.quadraticCurveTo(-2.2,-2,-.1,-1.85);
-  ctx.quadraticCurveTo(1.8,-1.5,2.9,-.35);
-  ctx.quadraticCurveTo(.8,-.25,-2.6,-.45);
+  ctx.moveTo(-5.7,-1.05);
+  ctx.quadraticCurveTo(-5.8,-2.35,-3.9,-2.55);
+  ctx.quadraticCurveTo(-2.1,-2.7,-.55,-2.05);
+  ctx.quadraticCurveTo(1.15,-2.85,3.35,-2.55);
+  ctx.quadraticCurveTo(5.25,-2.1,5.55,-.75);
+  ctx.quadraticCurveTo(5.9,.8,4.35,2.05);
+  ctx.quadraticCurveTo(2.8,3.05,.95,2.45);
+  ctx.quadraticCurveTo(-1.35,1.72,-2.85,2.2);
+  ctx.quadraticCurveTo(-5.1,2.65,-5.7,1.15);
+  ctx.quadraticCurveTo(-6,.05,-5.7,-1.05);
   ctx.closePath();
   ctx.fill();
 
-  // Right half of the cloven hoof.
+  // Pressure zones: heel and metatarsal ball, with the arch left lighter.
+  ctx.globalAlpha*=.58;
   ctx.beginPath();
-  ctx.moveTo(-2.6,.45);
-  ctx.quadraticCurveTo(-2.2,2,-.1,1.85);
-  ctx.quadraticCurveTo(1.8,1.5,2.9,.35);
-  ctx.quadraticCurveTo(.8,.25,-2.6,.45);
-  ctx.closePath();
+  ctx.ellipse(-4.35,0,.95,1.35,-.08,0,Math.PI*2);
   ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(2.85,0,1.55,2.05,.02,0,Math.PI*2);
+  ctx.fill();
+
+  // Five distinct human toes; the big toe is fuller and set slightly inward.
+  const toes=[
+    {x:5.25,y:-1.72,rx:.92,ry:.7},
+    {x:5.75,y:-.78,rx:.72,ry:.58},
+    {x:5.9,y:.12,rx:.65,ry:.53},
+    {x:5.55,y:1.02,rx:.58,ry:.48},
+    {x:5.12,y:1.82,rx:.5,ry:.42}
+  ];
+  ctx.globalAlpha/= .58;
+  for(const toe of toes){
+    ctx.beginPath();
+    ctx.ellipse(toe.x,toe.y,toe.rx,toe.ry,-.08,0,Math.PI*2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -377,10 +400,13 @@ export class Canvas2DRenderer {
     c.save();
     c.globalAlpha*=Math.max(0,Math.min(1,alpha));
     if(wolf){
-      // The supplied paw faces along local +X; the helper handles its own transform.
+      // The wolf paw faces along local +X.
       drawWolfPaw(c,x,y,Math.atan2(screenY,screenX),n,.35);
+    }else if(mark.species==="player"){
+      // Player tracks are anatomically human: heel, arch, ball and five toes.
+      drawHumanFootprint(c,x,y,Math.atan2(screenY,screenX),n,.35,mark.side??1);
     }else{
-      // The supplied split hoof points along local +X, just like the wolf paw.
+      // Deer tracks retain their split two-part hoof.
       drawDeerHoof(c,x,y,Math.atan2(screenY,screenX),n,.35);
     }
     c.restore();
