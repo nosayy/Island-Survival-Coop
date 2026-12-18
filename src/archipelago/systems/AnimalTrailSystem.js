@@ -51,7 +51,7 @@ export class AnimalTrailSystem {
         const lateralOffset = species === "wolf" ? 0.15 : 0.19;
 
         for (let i = 0; i < footfalls; i += 1) {
-          const along = firstFootfallDistance + i * this.stepDistance;
+          const along = firstFootfallDistance + i * stepDistance;
           const t = Math.max(0, Math.min(1, along / distance));
           const side = previous.stepIndex % 2 === 0 ? -1 : 1;
           const centerX = previous.x + dx * t;
@@ -90,8 +90,8 @@ export class AnimalTrailSystem {
     if (!removed) return;
     const list = this.sources.get(removed.sourceId);
     if (!list) return;
-    const index = list.indexOf(removed);
-    if (index >= 0) list.splice(index, 1);
+    const sourceIndex = list.indexOf(removed);
+    if (sourceIndex >= 0) list.splice(sourceIndex, 1);
     if (!list.length) this.sources.delete(removed.sourceId);
   }
 

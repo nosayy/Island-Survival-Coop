@@ -8,7 +8,7 @@ import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { LightingLayer, getDaylightState, collectSceneLights, normalizeTimeOfDay } from "./render/LightingSystem.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
-import { getAnimalFacingVector, getAnimalSightAssessment } from "./systems/AnimalPerceptionSystem.js";
+import { getAnimalFacingVector, getAnimalSightAssessment, getPlayerNoiseIntensity } from "./systems/AnimalPerceptionSystem.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import { EventBus } from "./core/EventBus.js";
 import { MeleeCombatSystem } from "./systems/MeleeCombatSystem.js";
@@ -95,6 +95,7 @@ scene.player.equippedItem="axe";
 scene.player.attackProgress=0;
 const collisionCandidates = [];
 const meleeTargetsScratch = [];
+const trailAgentsScratch = [];
 const visibleChunks = [];
 const floorQueue = [];
 const exteriorFrontQueue = [];
@@ -117,6 +118,16 @@ function getCurrentBuildingOcclusion() {
 
 function getElevationAtWorld(wx, wy) {
   return scene.island.getTile(Math.round(wx), Math.round(wy))?.elevation ?? 0;
+}
+
+function drawPlayerNoiseOverlay(){
+  const player=scene.player;
+  const intensity=getPlayerNoiseIntensity(player);
+  if(intensity<=.001||(player.floorLevel??0)!==(scene.player.floorLevel??0))return;
+  const radius=(player.senses?.hearingRange??10)*intensity;
+  if(radius<=.05)return;
+  const center=camera.worldToScreen(player.x,player.y,{elevation:getElevationAtWorld(player.x,player.y),floorLevel:player.floorLevel??0});
+  renderer.drawNoiseRadius(center.x,center.y,radius);
 }
 
 function drawAnimalSensesOverlay(agent) {
@@ -860,6 +871,7 @@ function draw(timestamp) {
       const animal = item.agent;
       if ((animal.floorLevel ?? 0) === renderFloor) drawAnimalSensesOverlay(animal);
     }
+    if((scene.player.floorLevel??0)===renderFloor)drawPlayerNoiseOverlay();
     // Animal tracks are ground decals: draw them after terrain/floor and before entities.
     // This keeps prints visible while allowing trees, rocks and animals to overlap them naturally.
     if (!scene.isInsideBuilding || renderFloor === activeVisualFloor) {

@@ -76,6 +76,7 @@ export class AiSystem {
       animalTrackDebug: null,
       trackScanTimer: 0,
       cachedAnimalTrack: null,
+      cachedPlayerTrack: null,
       targetEntity: null,
       reactionTimer: 0,
       reactionStartedAt: 0,
@@ -243,23 +244,31 @@ export class AiSystem {
       targetSpecies:animalTarget.species??animalTarget.type,targetState:animalTarget.state
     } : null;
 
-    let animalTrack = null;
+    let animalTrack = null, playerTrack = null;
     if (agent.species === "wolf") {
       if (agent.trackScanTimer <= 0) {
         const progress = agent.trackSourceId && agent.trackProgressMarkId != null
           ? { sourceId: agent.trackSourceId, afterMarkId: agent.trackProgressMarkId }
           : null;
         agent.cachedAnimalTrack = context.trailSystem?.findNextTrack(
-          agent, "deer", agent.senses?.smellRange ?? 13, playerPerception.wind, progress
+          agent, "deer", agent.senses?.smellRange ?? 13, playerPerception.wind,
+          progress?.sourceId!=="player"?progress:null
+        ) ?? null;
+        agent.cachedPlayerTrack = context.trailSystem?.findNextTrack(
+          agent, "player", agent.senses?.smellRange ?? 13, playerPerception.wind,
+          progress?.sourceId==="player"?progress:null
         ) ?? null;
         agent.trackScanTimer = 0.2;
       }
       animalTrack = agent.cachedAnimalTrack;
+      playerTrack = agent.cachedPlayerTrack;
     }
+    const debugTrack=playerTrack??animalTrack;
     agent.animalTrackDebug = agent.species === "wolf" ? {
-      found:Boolean(animalTrack),distance:animalTrack?.distance??null,age:animalTrack?.age??null,
-      downwindDot:animalTrack?.downwindDot??null,sourceId:animalTrack?.sourceId??null,
-      markId:animalTrack?.markId??null,remainingMarks:animalTrack?.remainingMarks??0,
+      found:Boolean(debugTrack),distance:debugTrack?.distance??null,age:debugTrack?.age??null,
+      downwindDot:debugTrack?.downwindDot??null,sourceId:debugTrack?.sourceId??null,
+      markId:debugTrack?.markId??null,remainingMarks:debugTrack?.remainingMarks??0,
+      playerTrackFound:Boolean(playerTrack),
       pathFound:agent.trackPathFound,pathNodes:agent.path.length,pathIndex:agent.pathIndex,
       progressMarkId:agent.trackProgressMarkId,
       targetDistance:agent.lastKnownTarget?Math.hypot(agent.x-agent.lastKnownTarget.x,agent.y-agent.lastKnownTarget.y):null,
@@ -411,6 +420,22 @@ export class AiSystem {
           agent.path = [];
           agent.repathTimer = 0;
         }
+      } else if (playerTrack) {
+        agent.targetEntity = null;
+        if (agent.trackSourceId && agent.trackSourceId !== playerTrack.sourceId) agent.trackProgressMarkId = null;
+        if (agent.state !== "track" || agent.trackSourceId !== playerTrack.sourceId || agent.trackMarkId !== playerTrack.markId) {
+          this._setState(agent, "track");
+          agent.path = [];
+          agent.pathIndex = 0;
+          agent.repathTimer = 0;
+        }
+        agent.lastKnownTarget = {
+          x: playerTrack.x, y: playerTrack.y,
+          floorLevel: playerTrack.floorLevel
+        };
+        agent.trackSourceId = playerTrack.sourceId;
+        agent.trackMarkId = playerTrack.markId;
+        agent.trackLostTimer = 2.2;
       } else if (animalTrack) {
         agent.targetEntity = null;
         if (agent.trackSourceId && agent.trackSourceId !== animalTrack.sourceId) agent.trackProgressMarkId = null;
