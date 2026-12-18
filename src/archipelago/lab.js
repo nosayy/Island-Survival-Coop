@@ -614,7 +614,7 @@ function updateSimulation(stepSeconds) {
       scene.player.update(movementX,movementY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
     }
   } else {
-    scene.player.update(inputX,inputY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
+    scene.player.update(movementX,movementY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
   }
   updatePlayerVerticalTraversal(scene.player, scene.building, stepSeconds);
   const onSafeStairLanding=Boolean(scene.player.stairLandingId&&
