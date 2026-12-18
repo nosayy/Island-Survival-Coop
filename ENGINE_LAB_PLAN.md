@@ -610,3 +610,12 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Aktualizovaný allowlist na `test-deer-alert`, `test-herd-signal`, `test-wolf-prey`.
 - [x] Regresný test teraz kontroluje skutočný obsah skupiny Situácie, nielen existenciu tlačidiel.
 - [ ] Overiť zobrazenie po nasadení na Android zariadení.
+
+
+## 34. Oprava prípravy scenára zdieľania hrozby v stáde (2026-12-18)
+
+- [x] Používateľ fyzicky potvrdil scenár 8 (srnka ALERT → FLEE) a 10 (výber koristi) ako PASS.
+- [x] Scenár 9 pri prvej Android skúške nevytvoril situáciu; odstránená nadbytočná podmienka vyžadujúca, aby druhá srnka bola viac než 8 jednotiek od vlka.
+- [x] Druhá srnka má `visionRange: 0`, takže vzdialenosť od vlka nie je potrebná na vylúčenie priameho spozorovania; naďalej sa kontroluje dosah vlk → prvá srnka (7) a dosah zdieľania stáda (7.5).
+- [x] Pridaný regresný test pre tieto podmienky a obnovený cache-buster Engine Lab skriptu.
+- [ ] Zopakovať fyzický Android test scenára 9 po nasadení.
