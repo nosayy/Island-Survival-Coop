@@ -373,9 +373,8 @@ export class Canvas2DRenderer {
     const angle=movingSpeed>0.035
       ? Math.atan2((agent.velocityX+agent.velocityY)*0.5,agent.velocityX-agent.velocityY)
       : directionIndex*Math.PI/4-Math.PI/2;
-    const state=agent.state==="chase"?"CHASE":
-      agent.state==="attack"?"ATTACK":
-      ["track","investigate","alert"].includes(agent.state)?"ALERT":"PATROL";
+    const state=agent.state==="chase"||agent.state==="attack"?"CHASE":
+      ["track","investigate"].includes(agent.state)?"TRACK":"PATROL";
     WolfRig.draw(this.context,x,y,{
       angle,
       speed:movingSpeed,
@@ -392,18 +391,15 @@ export class Canvas2DRenderer {
     const angle=movingSpeed>0.035
       ? Math.atan2((agent.velocityX+agent.velocityY)*0.5,agent.velocityX-agent.velocityY)
       : directionIndex*Math.PI/4-Math.PI/2;
-    const state=agent.state==="jump"?"JUMP":
-      agent.state==="flee"?"BOUND":
-      ["track","investigate","alert","chase","attack"].includes(agent.state)?"ALERT":
-      agent.state==="idle"?"GRAZE":"PATROL";
+    const state=agent.state==="flee"?"FLEE":
+      ["alert","track","investigate","chase","attack"].includes(agent.state)?"ALERT":"PATROL";
     DeerRig.draw(this.context,x,y,{
       angle,
       speed:movingSpeed,
       time:agent.animationTime??0,
       scale:this.zoom*DEER_VISUAL_SCALE,
       state,
-      coat:agent.coat??"stag",
-      antlers:agent.antlers
+      antlers:agent.hasAntlers??agent.antlers??agent.coat!=="doe"
     });
     this.lastDrawCount++;
   }
