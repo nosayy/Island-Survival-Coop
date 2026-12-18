@@ -124,15 +124,15 @@ test("Engine Lab player uses the supplied layered human survival rig",()=>{
 });
 test("crouch lowers the helmet and changes the player silhouette",()=>{
   const idle=drawPlayerPose({time:.3,moving:false}).calls;
-  const crouch=drawPlayerPose({time:.3,moving:false,crouchBlend:1}).calls;
+  const crouch=drawPlayerPose({time:.3,moving:false,state:"CROUCH"}).calls;
   const idleHead=idle.filter(c=>c.name==="arc")[0].args;
   const crouchHead=crouch.filter(c=>c.name==="arc")[0].args;
   assert.ok(crouchHead[1]>idleHead[1],"crouched head is visibly lower");
   assert.notDeepEqual(idle.filter(c=>c.name==="lineTo").map(c=>c.args),crouch.filter(c=>c.name==="lineTo").map(c=>c.args));
 });
 test("sprint has a distinct faster arm and leg cycle from walking",()=>{
-  const walk=drawPlayerPose({time:.37,moving:true}).calls;
-  const sprint=drawPlayerPose({time:.37,moving:true,sprintBlend:1}).calls;
+  const walk=drawPlayerPose({time:.37,moving:true,state:"WALK",speed:1}).calls;
+  const sprint=drawPlayerPose({time:.37,moving:true,state:"RUN",speed:4.2}).calls;
   assert.notDeepEqual(walk.filter(c=>c.name==="lineTo").map(c=>c.args),sprint.filter(c=>c.name==="lineTo").map(c=>c.args));
   assert.notDeepEqual(walk.filter(c=>c.name==="quadraticCurveTo").map(c=>c.args),sprint.filter(c=>c.name==="quadraticCurveTo").map(c=>c.args));
 });

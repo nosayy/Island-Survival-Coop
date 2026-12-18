@@ -395,6 +395,45 @@ function updateBuildingVisibilityState(stepSeconds) {
   // Directional line of sight is disabled; room and wall presentation uses X-ray only.
 }
 
+
+function getNearestAttackWolf(maxDistance=3.8){
+  let nearest=null,best=maxDistance;
+  for(const item of scene.aiAgents){
+    const agent=item.agent;
+    if(agent.species!=="wolf"||agent.isDead||(agent.floorLevel??0)!==(scene.player.floorLevel??0))continue;
+    const distance=Math.hypot(agent.x-scene.player.x,agent.y-scene.player.y);
+    if(distance<best){best=distance;nearest=agent}
+  }
+  return nearest;
+}
+function startPlayerAttack(){
+  const player=scene.player;
+  const target=getNearestAttackWolf();
+  if(target)player.updateFacing(target.x-player.x,target.y-player.y);
+  if(!meleeCombat.start(player))return;
+  crouchEnabled=false;
+  updateLocomotionButtons();
+  requestDraw();
+}
+function updatePlayerCombat(stepSeconds){
+  const targets=scene.aiAgents.map(item=>item.agent);
+  const hits=meleeCombat.update(stepSeconds,scene.player,targets);
+  for(const hit of hits){
+    const target=hit.target;
+    if(hit.killed&&!target.collisionRemoved){
+      scene.spatialGrid.remove(target);
+      target.solid=false;
+      target.collisionRemoved=true;
+    }
+    const status=document.querySelector("#scenario-status");
+    status.textContent=hit.killed
+      ? "Vlk porazený · 0/"+target.maxHealth+" HP · môžeš ho znovu spawnúť."
+      : "Zásah vlka · -"+hit.damage+" HP · zostáva "+hit.remaining+"/"+target.maxHealth+" HP.";
+    requestDraw();
+  }
+  if(!meleeCombat.active&&attackButton.getAttribute("aria-pressed")==="true")updateLocomotionButtons();
+}
+
 function updateSimulation(stepSeconds) {
   const player=scene.player;
   const sprintRequested=sprintToggleEnabled||sprintKeyDown;
