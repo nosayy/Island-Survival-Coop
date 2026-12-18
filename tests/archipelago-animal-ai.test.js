@@ -682,3 +682,41 @@ test("a nearby wolf inherits and maintains its pack leader's chase target",()=>{
   assert.ok(follower.path.length>0,"pack member should follow the same prey");
 });
 
+
+
+test("rain accelerates the fading of existing footprints", async () => {
+  const { AnimalTrailSystem } = await import("../src/archipelago/systems/AnimalTrailSystem.js");
+  const dry = new AnimalTrailSystem({ lifetimeSeconds: 10, fadeStartRatio: 0.45 });
+  const wet = new AnimalTrailSystem({ lifetimeSeconds: 10, fadeStartRatio: 0.45 });
+  const walker = { id: "player", type: "player", species: "player", x: 0, y: 0, trackSource: true };
+  for (const system of [dry, wet]) {
+    system.update(1 / 60, [walker]);
+    walker.x = 1;
+    system.update(1 / 60, [walker]);
+  }
+  assert.ok(dry.tracks.length > 0 && wet.tracks.length > 0);
+  dry.update(5, [], { rainIntensity: 0 });
+  wet.update(5, [], { rainIntensity: 1 });
+  assert.ok(dry.getAlpha(dry.tracks[0]) > 0.9);
+  assert.equal(wet.tracks.length, 0);
+});
+
+test("rain and fog reduce animal sensory range without mutating base senses", async () => {
+  const { getAnimalPerception } = await import("../src/archipelago/systems/AnimalPerceptionSystem.js");
+  const observer = {
+    x: 0, y: 0, floorLevel: 0, species: "wolf", facingX: 1, facingY: 0,
+    senses: { visionRange: 10, visionHalfAngle: Math.PI, hearingRange: 10, smellRange: 10 }
+  };
+  const target = { x: 8, y: 0, floorLevel: 0, velocityX: 4.2, velocityY: 0 };
+  const wind = { x: -1, y: 0, strength: 1 };
+  const clear = getAnimalPerception(observer, target, { wind, weather: { rain: 0, fog: 0 } });
+  const rain = getAnimalPerception(observer, target, { wind, weather: { rain: 1, fog: 0 } });
+  const fog = getAnimalPerception(observer, target, { wind, weather: { rain: 0, fog: 1 } });
+  assert.equal(clear.hearing, true);
+  assert.equal(rain.hearing, false);
+  assert.equal(clear.smell, true);
+  assert.equal(rain.smell, false);
+  assert.equal(clear.sight, true);
+  assert.equal(fog.sight, false);
+  assert.deepEqual(observer.senses, { visionRange: 10, visionHalfAngle: Math.PI, hearingRange: 10, smellRange: 10 });
+});
