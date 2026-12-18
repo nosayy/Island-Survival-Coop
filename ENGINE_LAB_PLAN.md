@@ -551,3 +551,16 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Aktualizované regresné testy pre vykreslenie, orientáciu, pózy, veľkosť a stopy; Engine Lab cache token obnovený.
 - [ ] Vizuálne potvrdiť na Androide vzhľad oboch zvierat pri bežnom zoome a počas chôdze/úteku. Automatické testy nenahrádzajú kontrolu používateľa.
 - Zdroje: src/archipelago/render/WolfRig.js, src/archipelago/render/DeerRig.js, src/archipelago/render/Canvas2DRenderer.js, tests/archipelago-wolf-renderer.test.js.
+
+
+### Hráč v Engine Labe — crouch a sprint (2026-12-18)
+
+- [x] Vykreslenie hráča nahradené vrstvenou artikulovanou Canvas2D postavou s prilbou, visorom, batohom, trupom, rukami, nohami a kontaktným tieňom.
+- [x] Pridaná plynulá prikrčená póza s nižším ťažiskom a kratším krokom; pohyb pri crouch má 48 % základnej rýchlosti.
+- [x] Pridaný šprint s výraznejším cyklom rúk/nôh a odrazom tela; pohyb má 165 % základnej rýchlosti.
+- [x] Dotykové prepínače CROUCH/SPRINT; kláves C prepína crouch, Shift drží šprint. Aktivácia šprintu postavu postaví.
+- [x] Zachované ôsme smery, pôvodná kolízna kapsula, schody a pohybové vstupy; zmeny rýchlosti a póz sú iba v Engine Labe.
+- [x] Pridané regresné testy pre vrstvený rig, crouch, sprint a osem smerov.
+- [ ] Vizuálne overiť na Androide čitateľnosť prikrčenia a šprintu pri bežnom zoome; skontrolovať ovládacie tlačidlá v orientácii na výšku aj na šírku.
+- [ ] Fyzicky overiť rozdiel rýchlosti pri rovnakej dĺžke vstupu a správanie na schodoch/pri kolíziách.
+- Zdroje: src/archipelago/render/Canvas2DRenderer.js, src/archipelago/lab.js, engine-lab.html, tests/archipelago-wolf-renderer.test.js.
