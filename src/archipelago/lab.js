@@ -1668,6 +1668,9 @@ function resetPreparedScenario(){
   sprintKeyDown=false;
   scene.player.isCrouching=false;
   scene.player.isSprinting=false;
+  scene.player.concealment=0;
+  scene.player.hideBush=null;
+  scene.player.coverAlpha=1;
   scene.player.velocityX=0;
   scene.player.velocityY=0;
   throwCooldown=0;
@@ -1724,6 +1727,15 @@ function placePlayerForPreparedScenario(targetX,targetY,{crouch=false,facingInde
   updatePlayerVerticalTraversal(player,scene.building,0);
   updateBuildingVisibilityState(0);
   player.concealment=getPlayerConcealment(player,scene.objects);
+  let nearestBush=null,nearestBushDistance=Infinity;
+  for(const object of scene.objects){
+    if(object.type!=="bush"||(object.floorLevel??0)!==0)continue;
+    const distance=Math.hypot(object.x-player.x,object.y-player.y);
+    const hideRadius=1.2+Math.max(0,object.scale??1)*.42;
+    if(distance<hideRadius&&distance<nearestBushDistance){nearestBush=object;nearestBushDistance=distance;}
+  }
+  player.hideBush=nearestBush;
+  player.coverAlpha=nearestBush?(crouch?.36:.62):1;
   concealmentScanTimer=0;contextScanTimer=0;contextTargetCache=null;
   followEnabled=true;camera.setZoom(.76);
   camera.updateFollow(player,.5,{smoothing:30,lookAhead:0});
