@@ -27,7 +27,7 @@ Každá nová funkcia musí priamo podporiť objavovanie, prežitie počas výpr
 - [x] Mapa hlavnej hry začala používať lokálne odhaľovanie terénu; explored tiles sa ukladajú v save v13.
 - [x] CI: **443/443 testov úspešných** na Node.js 24 (M1 core checks run #1784, commit `7f3f29f`); fog-of-war, save v13 a regresné testy prešli.
 - [x] GitHub Pages deploy úspešný (run #1524, commit `1a9df58`); fyzický Android test mapy ešte čaká.
-- [ ] Fyzický Android test mapy: štartovacia oblasť, postupné odhaľovanie, návrat na už objavené miesto a zachovanie po reload-e.
+- [x] Používateľ fyzicky potvrdil na Androide: mapa funguje. Podrobné podbody (reload, starý save v12, portrait/landscape a FPS) neboli samostatne potvrdené; zostávajú v `planandroid.md` ako doplňujúce kontroly.
 - [ ] Znovu auditovať M1/M2 podľa nového GDD a aktuálneho kódu; starý `M1_M2_GAP_AUDIT.md` je historický audit z 2026-12-16 a nie je automaticky aktuálny.
 - [ ] Uzavrieť najmenší kompletný herný celok M1 pred ďalším rozširovaním ekosystému.
 
