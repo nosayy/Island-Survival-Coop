@@ -281,7 +281,9 @@ export class AiSystem {
           (member.floorLevel ?? 0) !== (source.floorLevel ?? 0)) continue;
       if (Math.hypot(member.x - source.x, member.y - source.y) > radius) continue;
       if (source.state === "chase" && !source.targetEntity) continue;
-      const changed = member.state !== source.state || member.targetEntity !== source.targetEntity;
+      const stateChanged = member.state !== source.state;
+      const targetChanged = member.targetEntity !== source.targetEntity;
+      const changed = stateChanged || targetChanged;
       member.groupSourceId = source.id;
       member.targetEntity = source.targetEntity ?? null;
       if (source.lastKnownTarget) {
@@ -290,14 +292,16 @@ export class AiSystem {
       }
       if (source.state === "chase") member.groupSignalTimer = 1.2;
       if (changed) {
-        this._setState(member, source.state);
-        if (source.state === "alert" || source.state === "flee") {
-          member.alertTimer = Math.max(source.alertTimer, source.state === "alert" ? 1 : .22);
+        if (stateChanged) {
+          this._setState(member, source.state);
+          if (source.state === "alert" || source.state === "flee") {
+            member.alertTimer = Math.max(source.alertTimer, source.state === "alert" ? 1 : .22);
+          }
         }
         member.path = [];
         member.pathIndex = 0;
         member.repathTimer = 0;
-        if (source.state === "flee" && (changed || needsPathRefresh(member))) {
+        if (source.state === "flee") {
           member.fleeTarget = null;
           this._setFleePath(member, member.targetEntity ?? source, context);
           member.repathTimer = 0.8;
