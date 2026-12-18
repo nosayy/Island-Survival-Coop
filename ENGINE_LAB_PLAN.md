@@ -1,3 +1,16 @@
+## Rozhodnutie o ďalšom smerovaní — 2026-12-18
+
+Používateľ schválil nový smer hlavnej hry: živý prírodný svet, objavovanie ako hlavná motivácia a veľký rozsah budovaný postupne. Engine Lab zostáva samostatným technickým laboratóriom, nie hlavným gameplay plánom.
+
+- [x] Používateľ fyzicky potvrdil PASS všetkých 10 pripravených ekologických Android scenárov (7 stealth/počasie/terén + 3 správanie ekosystému).
+- [x] Séria scenárov je uzavretá; nevytvárať ďalšie testovacie tlačidlá bez konkrétneho nového gameplay/engine rizika.
+- [ ] Zachovať regresné testy a existujúci prototyp; nepridávať nové druhy/AI funkcie, kým M1/M2 hlavnej hry nebudú znovu auditované a stabilné.
+- [ ] Budúca integrácia zvierat do hlavnej hry musí mať vlastnú dátovú/AI/render väzbu, performance budget a Android akceptáciu.
+
+Nižšie uvedené LAB-003 a technické poznámky zostávajú samostatnou históriou/technickým stavom Engine Labu. Neprepisujú roadmapu hry v `plan.md`.
+
+---
+
 # ENGINE LAB — samostatný technický plán
 
 > Tento dokument patrí výhradne k Archipelago Engine Labu. Nie je plánom vývoja hry ani Android checklistom.
