@@ -34,11 +34,13 @@ Používateľ fyzicky potvrdil PASS pre všetkých 10 pripravených scenárov. T
 
 **Výsledok:** používateľ potvrdil, že všetkých sedem scenárov funguje na Androide. Predchádzajúca séria je uzavretá a jej tlačidlá boli nahradené ďalšími testami.
 
-## Ďalšia séria — ekosystém zvierat
+## Ďalšia séria — ekosystém zvierat (uzavreté 2026-12-18)
 
-- [ ] **8. Srnka: ALERT → FLEE:** po zaznamenaní vlka najprv stuhne a zdvihne hlavu/chvost; až potom utečie.
-- [ ] **9. Varovanie stáda — FAIL (prvá príprava):** tlačidlo scenár nevytvorilo; po oprave prípravy treba test zopakovať. Druhá srnka má prevziať hrozbu od prvej, aj keď vlka sama nevidí.
-- [ ] **10. Výber koristi:** vlk, ktorý vidí hráča aj srnku, uprednostní srnku; srnka prejde z ALERT do FLEE.
+- [x] **8. Srnka: ALERT → FLEE — PASS.**
+- [x] **9. Varovanie stáda — PASS:** druhá srnka prevzala hrozbu od prvej aj bez priameho výhľadu na vlka.
+- [x] **10. Výber koristi — PASS:** vlk uprednostnil srnku pred hráčom.
+
+**Výsledok:** používateľ potvrdil PASS pre všetkých 10 pripravených Android scenárov. Ide o konkrétne scenáre Engine Labu, nie o potvrdenie celej hlavnej hry.
 
 ## Počasie a vietor — Engine Lab (2026-12-18)
 - [ ] Prepínač JASNO / DAŽĎ / HMLA funguje na dotyk a správne mení vizuál.
