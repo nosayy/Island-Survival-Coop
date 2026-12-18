@@ -2,7 +2,7 @@ import { moveWithSliding } from "../engine/physics.js";
 import { getFacingIndexFromWorldVector } from "../entities/playerMovement.js";
 import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 import { findPath } from "./PathfindingSystem.js";
-import { getAnimalPerception, getAnimalSightAssessment } from "./AnimalPerceptionSystem.js";
+import { getAnimalPerception } from "./AnimalPerceptionSystem.js";
 
 export function needsPathRefresh(agent) {
   return (agent?.repathTimer ?? 0) <= 0 ||
@@ -377,10 +377,11 @@ export class AiSystem {
         agent.trackSourceId === animalTarget.id) {
       agent.trackLostTimer = Math.max(0, agent.trackLostTimer - dt);
       if (agent.trackLostTimer <= 0) {
-        this._setState(agent, "patrol");
-        agent.path = []; agent.pathIndex = 0;
-        agent.lastKnownTarget = null;
-        agent.trackSourceId = null; agent.trackMarkId = null; agent.trackProgressMarkId = null;
+        this._startSearch(agent, agent.lastKnownTarget ?? agent.lastKnownPos, 2.6);
+        agent.trackSourceId = null;
+        agent.trackMarkId = null;
+        agent.trackProgressMarkId = null;
+        agent.visitedTracks.clear();
       }
       return;
     }
@@ -509,7 +510,7 @@ export class AiSystem {
     agent.reactionTimer = 0;
 
     if (agent.animalProfile === "shy") {
-      const threat = nearestAnimal?.animalProfile === "threat" ? nearestAnimal :
+      const threat = nearestAnimal?.animalProfile === "threat" && nearestAnimalPerception?.detected ? nearestAnimal :
         (playerPerception.detected ? context.player : null);
       if (threat) {
         agent.targetEntity = threat;
@@ -554,7 +555,7 @@ export class AiSystem {
 
     if (agent.animalProfile === "threat") {
       const hasTrail = (playerPerception.hearing || playerPerception.smell) && agent.ignoreTrailTimer <= 0;
-      if (playerPerception.sight) {
+      if (playerPerception.sight && agent.exhaustedTimer <= 0) {
         agent.targetEntity = null;
         agent.lastKnownTarget = {
           x: context.player.x, y: context.player.y,
@@ -585,24 +586,28 @@ export class AiSystem {
         agent.trackLostTimer = 2.2;
       } else if (playerTrack) {
         agent.targetEntity = null;
-        if (agent.trackSourceId && agent.trackSourceId !== animalTrack.sourceId) agent.trackProgressMarkId = null;
-        if (agent.state !== "track" || agent.trackSourceId !== animalTrack.sourceId || agent.trackMarkId !== animalTrack.markId) {
+        if (agent.trackSourceId && agent.trackSourceId !== playerTrack.sourceId) {
+          agent.trackProgressMarkId = null;
+          agent.visitedTracks.clear();
+        }
+        if (agent.state !== "track" || agent.trackSourceId !== playerTrack.sourceId || agent.trackMarkId !== playerTrack.markId) {
           this._setState(agent, "track");
           agent.path = [];
           agent.pathIndex = 0;
           agent.repathTimer = 0;
         }
         agent.lastKnownTarget = {
-          x: animalTrack.x, y: animalTrack.y,
-          floorLevel: animalTrack.floorLevel
+          x: playerTrack.x, y: playerTrack.y,
+          floorLevel: playerTrack.floorLevel
         };
-        agent.trackSourceId = animalTrack.sourceId;
-        agent.trackMarkId = animalTrack.markId;
+        agent.lastKnownPos = { ...agent.lastKnownTarget };
+        agent.trackSourceId = playerTrack.sourceId;
+        agent.trackMarkId = playerTrack.markId;
         agent.trackLostTimer = 2.2;
       } else if (agent.state === "track") {
         agent.trackLostTimer = Math.max(0, agent.trackLostTimer - dt);
         if (agent.trackLostTimer <= 0) {
-          this._startSearch(agent, agent.lastKnownTarget, 2.6);
+          this._startSearch(agent, agent.lastKnownTarget ?? agent.lastKnownPos, 2.6);
           agent.trackSourceId = null;
           agent.trackMarkId = null;
           agent.trackProgressMarkId = null;
@@ -680,7 +685,7 @@ export class AiSystem {
           agent.chaseStamina = Math.max(0, agent.chaseStamina - dt * 10);
           if (agent.chaseStamina <= 0) {
             agent.exhaustedTimer = 3.0;
-            this._startSearch(agent, agent.targetEntity ?? player ?? agent.lastKnownTarget, 2.6);
+            this._startSearch(agent, agent.targetEntity ?? player ?? agent.lastKnownTarget ?? agent.lastKnownPos, 2.6);
             agent.ignoreTrailTimer = Math.max(agent.ignoreTrailTimer, 2.5);
           }
         } else {
@@ -691,7 +696,7 @@ export class AiSystem {
 
       if (agent.animalProfile) {
         this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player, trailSystem, wind, objects, agents });
-        agent.lastKnownPos = agent.lastKnownTarget ? { ...agent.lastKnownTarget } : null;
+        if (agent.lastKnownTarget) agent.lastKnownPos = { ...agent.lastKnownTarget };
         this._shareGroupState(agent, agents);
       }
 
