@@ -2,14 +2,16 @@
 
 Použi kartu **Situácie** v testovacom paneli. Potvrdené testy sa po vyhodnotení odstránia z aktívnej série; neúspešné zostávajú otvorené na opravu.
 
-- [ ] **1. Úkryt v kríku + vlk — OPAKOVANÝ TEST ČAKÁ:** prvý test zlyhal, vlk hráča okamžite odhalil. Kód bol upravený tak, aby prikrčenie v hustej vegetácii výrazne prerušilo zrakové zameranie; postavenie má hráča znovu odhaliť. Fyzicky znovu otestovať.
+- [x] **1. Úkryt v kríku + vlk — PASS:** používateľ potvrdil, že prikrčený hráč zostane v kríku skrytý a vlk ho po postavení odhalí.
 - [x] **2. Vlk sleduje moje stopy — PASS:** používateľ potvrdil funkčnosť na Androide.
 - [x] **3. Odlákanie vlka kameňom — PASS:** používateľ potvrdil funkčnosť na Androide.
 - [x] **4. Dážď zmýva stopy — PASS:** používateľ potvrdil funkčnosť na Androide.
 - [x] **5. Hmla a dohľad vlka — PASS:** používateľ potvrdil funkčnosť na Androide.
-- [ ] **6. Vychodený chodník — OPAKOVANÝ TEST ČAKÁ:** prvý test neukázal viditeľnú zmenu. Opotrebovanie sa teraz počíta podľa prejdenej vzdialenosti a scenár vyznačí bezpečnú 8-dlaždicovú trasu so ŠTART/CIEĽ; staré opotrebovanie sa pred testom vymaže. Fyzicky znovu otestovať.
+- [x] **6. Vychodený chodník — PASS:** používateľ potvrdil viditeľné opotrebovanie po opakovanom šprinte po vyznačenej trase.
 
-**Výsledok fyzického Android testu:** body 2–5 potvrdené; prvé pokusy bodov 1 a 6 zlyhali. Opravy sú implementované a nasadené; čaká sa už iba na opakovaný Android test.
+**Výsledok fyzického Android testu:** body 1–6 potvrdené. Následne sa našla samostatná chyba: vlk v scenári úkrytu mal vypnutý sluch, preto nereagoval na kameň. Oprava je implementovaná; čaká sa na CI/deploy a nový test kameňa priamo z kríka.
+- [ ] **7. Kameň z kríka — RETEST ČAKÁ:** v scenári úkrytu má vlk počuť hod kameňa (dosah sluchu 18), ale ignorovať tichého prikrčeného hráča; po dopade má ísť preveriť miesto nárazu.
+
 ## Počasie a vietor — Engine Lab (2026-12-18)
 - [ ] Prepínač JASNO / DAŽĎ / HMLA funguje na dotyk a správne mení vizuál.
 - [ ] Dážď je čitateľný, mierne stmaví scénu a neskrýva hráča ani zvieratá.
