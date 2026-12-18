@@ -60,6 +60,8 @@
     #movement-modes #attack-button{background:rgba(105,43,43,.96);border-color:#c77a72;color:#fff0eb;min-width:74px}
     #movement-modes #tool-toggle{background:rgba(58,67,78,.96);border-color:#8e9ba8;min-width:58px}
     #movement-modes #attack-button[aria-pressed="true"]{background:rgba(157,57,48,.98);border-color:#ffb09e}
+    #throw-button{position:fixed;z-index:21;right:16px;bottom:82px;min-width:118px;min-height:46px;padding:8px 11px;border:1px solid #9dc9d0;border-radius:12px;background:rgba(30,66,77,.96);color:#eafaff;box-shadow:0 4px 14px #0008;font-size:10px;font-weight:850}
+    #throw-button:disabled{opacity:.68}
     #hint{position:absolute;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);left:154px;padding:8px 10px;border-radius:10px;background:#10242ccc;color:#d4e5e3;font-size:11px;max-width:calc(100vw - 166px);overflow:hidden;text-overflow:ellipsis}
     @media(max-width:520px){
       #panel{height:min(68dvh,520px);max-height:calc(100dvh - 16px);padding:7px;gap:6px}
@@ -140,13 +142,14 @@
   <section id="debug-console" aria-label="Debug konzola" hidden><div id="console-head"><strong>DEBUG CONSOLE</strong><span id="console-count">0 záznamov</span><button id="console-copy" type="button">Kopírovať</button><button id="console-clear" type="button">Vymazať</button><button id="console-close" type="button" aria-label="Zavrieť konzolu">✕</button></div><div id="console-entries" aria-live="polite"><div id="console-empty">Zatiaľ bez chýb. Zachytávam chyby stránky…</div></div></section>
   <aside id="animal-inspector" aria-live="off">Zatiaľ bez zvierat. Spawnni vlka a jeleňa.</aside>
   <div id="move-stick" role="application" aria-label="Joystick na pohyb hráča" tabindex="0"><div id="move-knob"></div></div>
+  <button id="throw-button" type="button" aria-label="Hodiť kameň a odlákať vlka">HODIŤ KAMEŇ</button>
   <div id="movement-modes" role="group" aria-label="Pohybové režimy hráča">
     <button id="crouch-toggle" type="button" aria-pressed="false" title="Prepnúť prikrčenie">CROUCH</button>
     <button id="sprint-toggle" type="button" aria-pressed="false" title="Prepnúť šprint">SPRINT</button>
     <button id="tool-toggle" type="button" aria-label="Zmeniť nástroj" title="Zmeniť nástroj">TOOL</button>
     <button id="attack-button" type="button" aria-pressed="false" aria-label="Zaútočiť zbraňou">ATTACK</button>
   </div>
-  <div id="hint">Joystick/WASD: pohyb · C: crouch · Shift: sprint · SPACE: útok · ACTION: dvere · ťahaj obrazovku: kamera · 2 prsty: zoom</div>
+  <div id="hint">Joystick/WASD: pohyb · C: crouch · Shift: sprint · G: hodiť kameň · SPACE: útok · ACTION: dvere · ťahaj obrazovku: kamera · 2 prsty: zoom</div>
   <script>
   (() => {
     const panel=document.getElementById("panel");
