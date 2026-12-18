@@ -1,3 +1,13 @@
+## Pripravené situácie — aktuálna séria v Engine Labe
+Použi kartu **Situácie** v testovacom paneli. Každé tlačidlo automaticky pripraví pozíciu hráča a potrebné herné podmienky. Po teste mi napíš, ktoré body si dokončil; potvrdené scenáre odškrtnem a ich tlačidlá vymením za ďalšiu sériu.
+
+- [ ] **Úkryt v kríku + vlk:** zostaň prikrčený v kríku, sleduj vlka, potom sa postav a porovnaj jeho zrak; skontroluj aj prekrytie astronauta lístím.
+- [ ] **Vlk sleduje moje stopy:** prejdi 8–10 dlaždíc rovno od vlka, zastav a sleduj, či nájde a sleduje ľudské odtlačky.
+- [ ] **Odlákanie vlka kameňom:** zostaň stáť, hoď kameň a over, či vlk ide k miestu dopadu, nie k hráčovi.
+- [ ] **Dážď zmýva stopy:** prejdi 8–10 dlaždíc v daždi, zastav a sleduj rýchlosť miznutia odtlačkov.
+- [ ] **Hmla a dohľad vlka:** pozoruj vlka v hmle, potom prepnúť na jasno a porovnaj vzdialenosť, z ktorej ťa zbadá.
+- [ ] **Vychodený chodník:** opakovane šprintuj po rovnakej trávnatej trase, potom ju prejdi prikrčený a porovnaj opotrebovanie.
+
 ## Počasie a vietor — Engine Lab (2026-12-18)
 - [ ] Prepínač JASNO / DAŽĎ / HMLA funguje na dotyk a správne mení vizuál.
 - [ ] Dážď je čitateľný, mierne stmaví scénu a neskrýva hráča ani zvieratá.
