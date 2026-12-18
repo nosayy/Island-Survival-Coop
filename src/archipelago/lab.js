@@ -8,7 +8,7 @@ import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { LightingLayer, getDaylightState, collectSceneLights, normalizeTimeOfDay } from "./render/LightingSystem.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
-import { getAnimalFacingVector, getAnimalSightAssessment, getPlayerNoiseIntensity, getWindVector } from "./systems/AnimalPerceptionSystem.js";
+import { getAnimalFacingVector, getAnimalSightAssessment, getPlayerConcealment, getPlayerNoiseIntensity, getWindVector } from "./systems/AnimalPerceptionSystem.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import { EventBus } from "./core/EventBus.js";
 import { MeleeCombatSystem } from "./systems/MeleeCombatSystem.js";
@@ -34,6 +34,9 @@ const crouchButton=document.querySelector("#crouch-toggle");
 const sprintButton=document.querySelector("#sprint-toggle");
 const attackButton=document.querySelector("#attack-button");
 const toolButton=document.querySelector("#tool-toggle");
+const throwButton=document.querySelector("#throw-button");
+const noiseDecoys=[],activeNoiseDecoys=[];
+let throwCooldown=0,decoySequence=0,concealmentScanTimer=0;
 let crouchEnabled=false;
 let sprintToggleEnabled=false;
 let sprintKeyDown=false;
@@ -317,7 +320,7 @@ function shouldKeepAnimating() {
   const locomotionTransition=Math.abs((player.crouchBlend??0)-(crouchEnabled?1:0))>.01||
     Math.abs((player.sprintBlend??0)-((sprintToggleEnabled||sprintKeyDown)&&!crouchEnabled&&Math.hypot(inputX,inputY)>.05?1:0))>.01;
   return followEnabled || pointers.size > 0 || scene.stressEnabled || scene.player.bleeding || scene.player.interactionTimer>0 || scene.player.stamina<scene.player.maxStamina ||
-    scene.aiAgents.length > 0 || (scene.trailSystem?.tracks.length ?? 0) > 0 ||
+    scene.aiAgents.length > 0 || (scene.trailSystem?.tracks.length ?? 0) > 0 || noiseDecoys.length > 0 ||
     TIME_PRESETS[timePresetIndex].hours === null || weatherIndex!==0 ||
     inputX !== 0 || inputY !== 0 || locomotionTransition || meleeCombat.active || isBuildingFading();
 }
@@ -337,6 +340,7 @@ function updateLocomotionButtons(){
   sprintButton.title=crouchEnabled?"Šprint sa aktivuje po postavení.":"Podrž Shift alebo ťukni pre prepnutie šprintu.";
   attackButton.textContent=meleeCombat.active?"SWING…":scene.player.equippedItem==="bandage"?"USE BANDAGE":"ATTACK";
   if(toolButton){toolButton.textContent="TOOL";toolButton.title="V ruke: "+(scene.player.equippedItem??"none");}
+  if(throwButton){throwButton.disabled=throwCooldown>0;throwButton.textContent=throwCooldown>0?"KAMEŇ · "+throwCooldown.toFixed(1)+"s":"HODIŤ KAMEŇ";}
   attackButton.setAttribute("aria-pressed",String(meleeCombat.active));
 }
 function updateButtons() {
@@ -455,6 +459,33 @@ function completePlayerInteraction(kind,entity){
   contextScanTimer=0;contextTargetCache=null;
   requestDraw();
 }
+function performThrowDecoy(){
+  const player=scene.player;
+  if(throwCooldown>0||player.interactionTimer>0||player.onStairs)return;
+  const facing=getAnimalFacingVector(player);
+  let landing=null;
+  for(let distance=4.2;distance>=2;distance-=.35){
+    const x=player.x+facing.x*distance,y=player.y+facing.y*distance;
+    const tile=scene.island.getTile(Math.floor(x),Math.floor(y));
+    if(!tile||["water","shallow","deepWater"].includes(tile.material))continue;
+    landing={x,y,elevation:tile.elevation};
+    break;
+  }
+  if(!landing){
+    document.querySelector("#scenario-status").textContent="Kameň sa nedá hodiť: pred hráčom nie je bezpečná pevnina.";
+    requestDraw();return;
+  }
+  noiseDecoys.push({
+    id:"rock-decoy-"+(++decoySequence),kind:"rock",x:landing.x,y:landing.y,
+    startX:player.x,startY:player.y,floorLevel:player.floorLevel??0,
+    elevation:landing.elevation,intensity:.95,flightElapsed:0,flightDuration:.38,
+    active:false,expiresAt:Infinity
+  });
+  throwCooldown=5;
+  document.querySelector("#scenario-status").textContent="Kameň odhodený · vlk môže ísť preveriť miesto dopadu.";
+  updateLocomotionButtons();requestDraw();
+}
+
 function updatePlayerInteraction(dt){
   const player=scene.player;
   if(player.interactionTimer<=0||!player.pendingInteraction)return;
@@ -642,10 +673,23 @@ function updateSimulation(stepSeconds) {
 
   updatePlayerCombat(stepSeconds);
   updateBuildingVisibilityState(stepSeconds);
+  throwCooldown=Math.max(0,throwCooldown-stepSeconds);
+  if(throwButton){throwButton.disabled=throwCooldown>0;throwButton.textContent=throwCooldown>0?"KAMEŇ · "+throwCooldown.toFixed(1)+"s":"HODIŤ KAMEŇ";}
+  for(const decoy of noiseDecoys){
+    if(!decoy.active){
+      decoy.flightElapsed=Math.min(decoy.flightDuration,decoy.flightElapsed+stepSeconds);
+      if(decoy.flightElapsed>=decoy.flightDuration){decoy.active=true;decoy.expiresAt=weatherElapsed+5;decoy.impactTime=weatherElapsed;}
+    }
+  }
+  for(let i=noiseDecoys.length-1;i>=0;i--)if(noiseDecoys[i].active&&noiseDecoys[i].expiresAt<=weatherElapsed)noiseDecoys.splice(i,1);
+  concealmentScanTimer-=stepSeconds;
+  if(concealmentScanTimer<=0){scene.player.concealment=getPlayerConcealment(scene.player,scene.objects);concealmentScanTimer=.1;}
+  activeNoiseDecoys.length=0;
+  for(const decoy of noiseDecoys)if(decoy.active)activeNoiseDecoys.push(decoy);
   scene.aiSystem?.update(stepSeconds, {
     island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid,
     player: animalTestWind ? null : scene.player, trailSystem: scene.trailSystem,
-    wind, weather, objects: scene.objects
+    wind, weather, objects: scene.objects, noiseEvents: activeNoiseDecoys
   });
   updateWolfAttacks(stepSeconds);
   updatePlayerInteraction(stepSeconds);
@@ -660,6 +704,7 @@ function updateSimulation(stepSeconds) {
   scene.player.trackStepDistance=crouchEnabled ? .52 : sprintingNow ? .82 : .68;
   scene.player.scentStrength=scene.player.bleeding ? 1 : crouchEnabled ? .55 : 1;
   scene.trailSystem?.update(stepSeconds,trailAgentsScratch,{rainIntensity:weather.rain});
+  scene.terrainWearSystem?.update(stepSeconds,scene.player,scene.island);
 
   if (scene.stressEnabled) {
     for (const entity of scene.dynamicEntities) {
@@ -947,6 +992,14 @@ function draw(timestamp) {
   for(const chunk of chunks)terrainCache.draw(renderer.context,camera,chunk);
   terrainCache.pruneOutside(chunks,3);
   for(const item of scene.renderTiles){
+    const wear=scene.terrainWearSystem?.getWearAt(item.tileX,item.tileY)??0;
+    if(wear>.025&&item.tileX>=bounds.minX-1&&item.tileX<=bounds.maxX+1&&item.tileY>=bounds.minY-1&&item.tileY<=bounds.maxY+1){
+      const point=camera.worldToScreenInto(screenPoint,item.tileX,item.tileY,item.tile.elevation);
+      if(intersectsViewportRect(point.x,point.y,renderer.tileWidth*camera.zoom/2,renderer.tileHeight*camera.zoom/2,width,height))
+        renderer.drawTerrainWear(point.x,point.y,wear,item.tile.material);
+    }
+  }
+  for(const item of scene.renderTiles){
     if(item.tile.material!=="shallow"&&item.tile.material!=="wetSand")continue;
     if(item.tileX<bounds.minX-1||item.tileX>bounds.maxX+1||item.tileY<bounds.minY-1||item.tileY>bounds.maxY+1)continue;
     const point=camera.worldToScreenInto(screenPoint,item.tileX,item.tileY,item.tile.elevation);
@@ -1042,6 +1095,16 @@ function draw(timestamp) {
       if ((animal.floorLevel ?? 0) === renderFloor) drawAnimalSensesOverlay(animal);
     }
     if((scene.player.floorLevel??0)===renderFloor){drawPlayerNoiseOverlay();drawPlayerFlashlightOverlay(daylight.nightFactor);}
+    for(const decoy of noiseDecoys){
+      if((decoy.floorLevel??0)!==renderFloor)continue;
+      const progress=decoy.active?1:Math.max(0,Math.min(1,decoy.flightElapsed/decoy.flightDuration));
+      const x=decoy.startX+(decoy.x-decoy.startX)*progress;
+      const y=decoy.startY+(decoy.y-decoy.startY)*progress;
+      const arc=Math.sin(progress*Math.PI)*(decoy.active?0:18);
+      const point=camera.worldToScreenInto(screenPoint,x,y,decoy.elevation,renderFloor);
+      if(decoy.active)renderer.drawNoiseRadius(point.x,point.y,2.1+.18*Math.sin(weatherElapsed*5));
+      renderer.drawPebble(point.x,point.y-arc*camera.zoom,.46);
+    }
     // Animal tracks are ground decals: draw them after terrain/floor and before entities.
     // This keeps prints visible while allowing trees, rocks and animals to overlap them naturally.
     if (!scene.isInsideBuilding || renderFloor === activeVisualFloor) {
@@ -1298,6 +1361,7 @@ sprintButton.addEventListener("click",()=>{
   requestDraw();
 });
 attackButton.addEventListener("click",startPlayerAttack);
+throwButton?.addEventListener("click",performThrowDecoy);
 toolButton.addEventListener("click",()=>{
   const tools=["axe","flashlight","knife","bandage","none"];
   const index=tools.indexOf(scene.player.equippedItem??"axe");
@@ -1307,6 +1371,7 @@ toolButton.addEventListener("click",()=>{
 window.addEventListener("keydown",event=>{
   if(event.code==="KeyE"&&!event.repeat){event.preventDefault();performContextAction();}
   if(event.code==="KeyQ"&&!event.repeat){event.preventDefault();toolButton.click();}
+  if(event.code==="KeyG"&&!event.repeat){event.preventDefault();performThrowDecoy();}
 });
 function setBuildingTestScenario(scenario) {
   const bounds=scene.building.bounds;
