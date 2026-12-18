@@ -563,6 +563,21 @@ test("a nearby deer inherits another deer's alert and then its flee signal",()=>
   assert.ok(follower.path.length>0,"the follower should choose its own escape route");
 });
 
+test("herd alert sharing does not continually reset a member's one-second warning timer",()=>{
+  const ai=new AiSystem();
+  const source=ai.createAgent({id:"deer-alert-source",type:"deer",species:"deer",animalProfile:"shy",x:4,y:4,state:"alert"});
+  const member=ai.createAgent({id:"deer-alert-member",type:"deer",species:"deer",animalProfile:"shy",x:5,y:4,state:"alert"});
+  source.alertTimer=.04;
+  member.alertTimer=.015;
+  ai._shareGroupState(source,[source,member],{});
+  assert.equal(member.alertTimer,.015,"an unchanged ALERT state must keep counting down instead of being refreshed");
+  source.state="flee";
+  source.alertTimer=2.5;
+  ai._shareGroupState(source,[source,member],{});
+  assert.equal(member.state,"flee");
+  assert.equal(member.alertTimer,2.5,"a genuine state transition must copy the new flee duration");
+});
+
 test("wolf prefers fresh deer tracks over player tracks when both are available",()=>{
   const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),grid=new SpatialGrid();
