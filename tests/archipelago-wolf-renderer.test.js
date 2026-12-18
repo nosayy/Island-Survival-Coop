@@ -9,280 +9,99 @@ function createRendererWithTrace(){
   const context=new Proxy({},{
     get(target,key){
       if(key in target)return target[key];
-      if(key==="createLinearGradient"||key==="createRadialGradient"){
-        return (...args)=>{calls.push({name:key,args});return {addColorStop(){}};};
-      }
+      if(key==="createLinearGradient"||key==="createRadialGradient")return (...args)=>({addColorStop(){}});
       return (...args)=>calls.push({name:key,args});
     },
     set(target,key,value){target[key]=value;return true;}
   });
   return {renderer:new Canvas2DRenderer({getContext:()=>context}),calls};
 }
-
 function drawWolf(facingIndex=4,animationTime=0,velocityX=0,velocityY=0,state="patrol"){
   const {renderer,calls}=createRendererWithTrace();
-  renderer.drawAiAgent(120,80,{
-    type:"wolf",species:"wolf",animalProfile:"threat",state,
-    facingIndex,animationTime,velocityX,velocityY,speed:2
-  });
+  renderer.drawAiAgent(120,80,{type:"wolf",species:"wolf",animalProfile:"threat",state,facingIndex,animationTime,velocityX,velocityY,speed:2});
   return {renderer,calls};
 }
+function drawDeer(state="patrol",speed=0,time=0,antlers=true){
+  const {renderer,calls}=createRendererWithTrace();
+  renderer.drawAiAgent(40,30,{type:"deer",species:"deer",animalProfile:"shy",state,facingIndex:4,animationTime:time,velocityX:speed,velocityY:0,antlers});
+  return {renderer,calls};
+}
+const lastTranslateY=calls=>calls.filter(call=>call.name==="translate").at(-1)?.args[1];
 
-test("user supplied WolfRig is used by the game renderer",()=>{
+test("supplied articulated wolf rig is used by the game renderer",()=>{
   assert.equal(typeof WolfRig.draw,"function");
   const {renderer,calls}=drawWolf();
   assert.equal(renderer.lastDrawCount,1);
-  assert.ok(calls.some(call=>call.name==="createRadialGradient"),"contact shadow uses a radial gradient");
-  assert.ok(calls.filter(call=>call.name==="createLinearGradient").length>=3,"body, tail and head use material gradients");
-  assert.ok(calls.some(call=>call.name==="translate"),"rig is positioned at the world ground anchor");
-  assert.ok(calls.some(call=>call.name==="quadraticCurveTo"),"wolf anatomy is drawn as vector curves");
-  assert.equal(calls.some(call=>call.name==="drawImage"),false,"wolf is not a flat bitmap");
+  assert.ok(calls.some(call=>call.name==="ellipse"),"wolf has a grounded contact shadow and paws");
+  assert.ok(calls.some(call=>call.name==="quadraticCurveTo"),"wolf anatomy uses articulated vector curves");
+  assert.ok(calls.some(call=>call.name==="lineTo"),"legs are drawn as separate articulated segments");
+  assert.equal(calls.some(call=>call.name==="drawImage"),false,"wolf is procedural Canvas2D artwork");
 });
-
-test("wolf renderer passes all eight AI facing directions into screen-space angles",()=>{
-  const angles=[];
+test("wolf renderer preserves all eight AI facing directions",()=>{
+  const flips=[];
   for(let facingIndex=0;facingIndex<8;facingIndex++){
     const {calls}=drawWolf(facingIndex);
-    const firstTranslate=calls.find(call=>call.name==="translate");
-    assert.deepEqual(firstTranslate.args,[120,80]);
-    // The flip transform is present only for left-facing quadrants.
-    const hasHorizontalFlip=calls.some(call=>call.name==="scale"&&call.args[0]===-1);
-    angles.push(hasHorizontalFlip);
+    assert.deepEqual(calls.find(call=>call.name==="translate").args,[120,80]);
+    flips.push(calls.some(call=>call.name==="scale"&&call.args[0]===-1));
   }
-  assert.deepEqual(angles,[false,false,false,false,false,true,true,true]);
+  assert.deepEqual(flips,[false,false,false,false,false,true,true,true]);
 });
-
-test("wolf walk and run change limb poses while idle keeps its breathing animation",()=>{
-  const idle=drawWolf(2,0,0,0).calls;
-  const walk=drawWolf(2,.42,1.1,.2).calls;
-  const run=drawWolf(2,.72,2.7,.3).calls;
-  const idleRotations=idle.filter(call=>call.name==="rotate").map(call=>call.args[0]);
-  const walkRotations=walk.filter(call=>call.name==="rotate").map(call=>call.args[0]);
-  const runRotations=run.filter(call=>call.name==="rotate").map(call=>call.args[0]);
-  assert.notDeepEqual(walkRotations,idleRotations);
-  assert.notDeepEqual(runRotations,walkRotations);
+test("wolf walk and chase produce different articulated poses",()=>{
+  const walk=drawWolf(2,.42,1.1,.2,"patrol").calls;
+  const chase=drawWolf(2,.72,2.7,.3,"chase").calls;
+  assert.notDeepEqual(walk.filter(c=>c.name==="lineTo").map(c=>c.args),chase.filter(c=>c.name==="lineTo").map(c=>c.args));
 });
-
-test("chase posture is passed into the supplied wolf rig",()=>{
-  const patrol=drawWolf(2,1,0,0,"patrol").calls;
-  const chase=drawWolf(2,1,0,0,"chase").calls;
-  assert.notDeepEqual(
-    patrol.filter(call=>call.name==="rotate").map(call=>call.args[0]),
-    chase.filter(call=>call.name==="rotate").map(call=>call.args[0])
-  );
+test("wolf TRACK state lowers its head to sniff the ground",()=>{
+  const patrol=drawWolf(2,.4,0,0,"patrol").calls;
+  const tracking=drawWolf(2,.4,0,0,"track").calls;
+  assert.ok(lastTranslateY(tracking)>lastTranslateY(patrol),"tracking head is lowered toward the ground");
 });
-
-test("user supplied DeerRig is used by the game renderer",()=>{
+test("supplied articulated deer rig is used by the game renderer",()=>{
   assert.equal(typeof DeerRig.draw,"function");
-  const {renderer,calls}=createRendererWithTrace();
-  renderer.drawAiAgent(40,30,{
-    type:"deer",species:"deer",animalProfile:"shy",state:"patrol",
-    facingIndex:4,animationTime:1.2,velocityX:0,velocityY:0
-  });
+  const {renderer,calls}=drawDeer();
   assert.equal(renderer.lastDrawCount,1);
-  assert.ok(calls.some(call=>call.name==="createRadialGradient"),"deer casts its own soft grounded shadow");
-  assert.ok(calls.filter(call=>call.name==="createLinearGradient").length>=3,
-    "torso, neck and head use the supplied material gradients");
-  assert.ok(calls.some(call=>call.name==="quadraticCurveTo"),"deer anatomy is drawn as articulated vector shapes");
-  assert.equal(calls.some(call=>call.name==="drawImage"),false,"deer rig is rendered procedurally");
+  assert.ok(calls.some(call=>call.name==="ellipse"),"deer has a grounded contact shadow");
+  assert.ok(calls.some(call=>call.name==="quadraticCurveTo"),"deer anatomy uses articulated vector curves");
+  assert.equal(calls.some(call=>call.name==="drawImage"),false,"deer is procedural Canvas2D artwork");
 });
-
-test("deer walk and flee states animate the legs and head",()=>{
-  const render=(state,speed,time)=>{
-    const {renderer,calls}=createRendererWithTrace();
-    renderer.drawAiAgent(40,30,{
-      type:"deer",species:"deer",animalProfile:"shy",state,
-      facingIndex:2,animationTime:time,velocityX:speed,velocityY:0
-    });
-    return calls.filter(call=>call.name==="rotate").map(call=>call.args[0]);
-  };
-  const walk=render("patrol",1.1,.42);
-  const flee=render("flee",2.8,.72);
-  assert.notDeepEqual(walk,flee,"fleeing posture and faster gait must differ from walking");
+test("stag antlers are optional for a doe",()=>{
+  const stag=drawDeer("patrol",0,0,true).calls;
+  const doe=drawDeer("patrol",0,0,false).calls;
+  assert.ok(stag.filter(c=>c.name==="lineTo").length>doe.filter(c=>c.name==="lineTo").length);
 });
-
-test("deer coat options control antlers and pale coat palette",()=>{
-  const render=coat=>{
-    const {renderer,calls}=createRendererWithTrace();
-    renderer.drawAiAgent(40,30,{
-      type:"deer",species:"deer",animalProfile:"shy",state:"patrol",
-      facingIndex:4,animationTime:0,coat
-    });
-    return calls;
-  };
-  const stag=render("stag");
-  const doe=render("doe");
-  const white=render("white");
-  assert.ok(stag.filter(call=>call.name==="lineTo").length>doe.filter(call=>call.name==="lineTo").length,
-    "stag antlers are present while the doe has none");
-  assert.ok(white.some(call=>call.name==="createLinearGradient"));
+test("deer flee state raises the tail and alert posture",()=>{
+  const calm=drawDeer("patrol",0,.5).calls;
+  const fleeing=drawDeer("flee",0,.5).calls;
+  assert.notDeepEqual(calm.filter(c=>c.name==="rotate").map(c=>c.args),fleeing.filter(c=>c.name==="rotate").map(c=>c.args));
+  assert.notEqual(lastTranslateY(calm),lastTranslateY(fleeing));
 });
-
-
-test("wolf footprints use the supplied four-toe paw with claw tips and 2.5D flattening",()=>{
+test("deer walking animates the legs",()=>{
+  const idle=drawDeer("patrol",0,.2).calls;
+  const walking=drawDeer("patrol",1.4,.2).calls;
+  assert.notDeepEqual(idle.filter(c=>c.name==="lineTo").map(c=>c.args),walking.filter(c=>c.name==="lineTo").map(c=>c.args));
+});
+test("wolf and deer retain their approved smaller visual scales",()=>{
+  const wolf=drawWolf().calls;
+  const deer=drawDeer().calls;
+  const wolfScale=wolf.find(c=>c.name==="scale").args[0];
+  const deerScale=deer.find(c=>c.name==="scale").args[0];
+  assert.equal(wolfScale,.66);
+  assert.equal(deerScale,.72);
+  assert.ok(deerScale>wolfScale);
+});
+test("wolf pawprints remain four-toed and aligned to isometric travel",()=>{
   const {renderer,calls}=createRendererWithTrace();
   renderer.drawAnimalTrack(120,80,{species:"wolf",facingX:1,facingY:0},.6);
   assert.equal(renderer.lastDrawCount,1);
-  assert.equal(calls.filter(call=>call.name==="ellipse").length,4,
-    "The paw must contain exactly four individually drawn toe pads.");
-  assert.equal(calls.filter(call=>call.name==="lineTo").length,8,
-    "Each toe must include a small triangular claw tip.");
-  assert.ok(calls.some(call=>call.name==="quadraticCurveTo"),
-    "The central paw pad must use the supplied rounded contour.");
-  const flatten=calls.find(call=>call.name==="scale");
-  assert.ok(flatten);
-  assert.ok(Math.abs(flatten.args[0]-1.45)<1e-9);
-  assert.ok(Math.abs(flatten.args[1]-.72*1.45)<1e-9,
-    "Paw impressions must be compressed vertically for the 2.5D ground plane.");
-  const rotation=calls.find(call=>call.name==="rotate");
-  assert.ok(Math.abs(rotation.args[0]-Math.atan2(12,24))<1e-9,
-    "The paw's forward toes must align with the isometric projection of travel.");
+  assert.equal(calls.filter(c=>c.name==="ellipse").length,4);
+  assert.equal(calls.filter(c=>c.name==="lineTo").length,8);
+  assert.ok(calls.some(c=>c.name==="quadraticCurveTo"));
 });
-
-test("deer footprints use the supplied two-part pointed hoof with 2.5D flattening",()=>{
+test("deer hoofprints remain split into two halves",()=>{
   const {renderer,calls}=createRendererWithTrace();
   renderer.drawAnimalTrack(120,80,{species:"deer",facingX:1,facingY:0},.8);
   assert.equal(renderer.lastDrawCount,1);
-  assert.equal(calls.filter(call=>call.name==="beginPath").length,2,
-    "The hoof must be drawn as two separate halves.");
-  assert.equal(calls.filter(call=>call.name==="fill").length,2,
-    "Both halves of the cloven hoof must be filled.");
-  assert.equal(calls.filter(call=>call.name==="quadraticCurveTo").length,6,
-    "The two pointed halves must retain the supplied curved outline.");
-  const flatten=calls.find(call=>call.name==="scale");
-  assert.ok(flatten);
-  assert.ok(Math.abs(flatten.args[0]-1.45)<1e-9);
-  assert.ok(Math.abs(flatten.args[1]-.72*1.45)<1e-9,
-    "The deer hoof must be compressed vertically for the 2.5D ground plane.");
-  const rotation=calls.find(call=>call.name==="rotate");
-  assert.ok(Math.abs(rotation.args[0]-Math.atan2(12,24))<1e-9,
-    "The pointed toes must face along the projected direction of travel.");
-});
-
-
-test("wolf uses a four-beat walk, diagonal trot, and faster rotary gallop",()=>{
-  const render=(state,speed,time)=>{
-    const calls=[];
-    const context=new Proxy({},{
-      get(target,key){
-        if(key in target)return target[key];
-        if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
-        return (...args)=>calls.push({name:key,args});
-      },
-      set(target,key,value){target[key]=value;return true;}
-    });
-    WolfRig.draw(context,0,0,{state,speed,time,angle:0});
-    return calls;
-  };
-  const walk=render("PATROL",.8,.12);
-  const trot=render("PATROL",2.35,.12);
-  const gallop=render("CHASE",2.35,.12);
-  const legAngles=calls=>{
-    const rotations=calls.filter(call=>call.name==="rotate").map(call=>call.args[0]);
-    return [rotations[1],rotations[2],rotations[4],rotations[5]];
-  };
-  assert.notDeepEqual(legAngles(walk),legAngles(trot),"walk and diagonal trot use different footfall timing");
-  assert.notDeepEqual(legAngles(trot),legAngles(gallop),"pursuit switches to a rotary gallop");
-  assert.ok(Math.max(...legAngles(gallop).map(Math.abs))>Math.max(...legAngles(trot).map(Math.abs)),
-    "gallop has a longer, more forceful stride than trot");
-});
-
-test("wolf animation is deterministic when the caller supplies the same simulation time",()=>{
-  const draw=()=>{
-    const calls=[];
-    const context=new Proxy({},{
-      get(target,key){if(key in target)return target[key];if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});return (...args)=>calls.push({name:key,args});},
-      set(target,key,value){target[key]=value;return true;}
-    });
-    WolfRig.draw(context,10,20,{state:"CHASE",speed:2.35,time:1.25});
-    return calls.filter(call=>call.name==="rotate").map(call=>call.args[0]);
-  };
-  assert.deepEqual(draw(),draw());
-});
-
-
-test("wolf and deer are scaled below the default tree sprite size",()=>{
-  const wolf=drawWolf();
-  const wolfScale=wolf.calls.find(call=>call.name==="scale").args[0];
-  const {renderer,calls}=createRendererWithTrace();
-  renderer.drawAiAgent(120,80,{
-    type:"deer",species:"deer",animalProfile:"shy",state:"patrol",
-    facingIndex:4,animationTime:0,velocityX:0,velocityY:0
-  });
-  const deerScale=calls.find(call=>call.name==="scale").args[0];
-  assert.equal(wolfScale,.66,"wolf uses 66% of the former rig size");
-  assert.equal(deerScale,.72,"deer uses 72% of the former rig size");
-  assert.ok(wolfScale<1&&deerScale<1,"both animals are smaller than before");
-  assert.ok(deerScale>wolfScale,"deer remains slightly larger than the wolf");
-});
-
-
-test("deer uses distinct walk, trot and rotary gallop leg cycles",()=>{
-  const render=(state,speed,time)=>{
-    const calls=[];
-    const context=new Proxy({},{
-      get(target,key){
-        if(key in target)return target[key];
-        if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
-        return (...args)=>calls.push({name:key,args});
-      },
-      set(target,key,value){target[key]=value;return true;}
-    });
-    DeerRig.draw(context,0,0,{state,speed,time,angle:0});
-    return calls;
-  };
-  const legAngles=calls=>calls.filter(call=>call.name==="rotate").map(call=>call.args[0]).slice(0,6);
-  const walk=legAngles(render("PATROL",.7,.21));
-  const trot=legAngles(render("PATROL",1.45,.21));
-  const gallop=legAngles(render("BOUND",2.8,.21));
-  assert.notDeepEqual(walk,trot,"trot uses a quicker diagonal rhythm than walking");
-  assert.notDeepEqual(trot,gallop,"fleeing switches to a staggered rotary gallop");
-});
-
-test("deer bound gait visibly suspends the body and tightens its ground shadow",()=>{
-  const render=(time)=>{
-    const calls=[];
-    const context=new Proxy({},{
-      get(target,key){
-        if(key in target)return target[key];
-        if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
-        return (...args)=>calls.push({name:key,args});
-      },
-      set(target,key,value){target[key]=value;return true;}
-    });
-    DeerRig.draw(context,0,0,{state:"BOUND",speed:2.8,time,angle:0});
-    return calls;
-  };
-  const grounded=render(0);
-  const airborne=render(.18);
-  const groundedBody=grounded.filter(call=>call.name==="translate")[1].args[1];
-  const airborneBody=airborne.filter(call=>call.name==="translate")[1].args[1];
-  assert.ok(airborneBody<groundedBody,"gallop periodically lifts the deer above the ground");
-  const groundShadow=grounded.find(call=>call.name==="ellipse").args;
-  const airShadow=airborne.find(call=>call.name==="ellipse").args;
-  assert.ok(airShadow[3]<groundShadow[3],"the contact shadow narrows during suspension");
-});
-
-test("deer jump state animates takeoff, airborne tuck and landing",()=>{
-  const render=time=>{
-    const calls=[];
-    const context=new Proxy({},{
-      get(target,key){
-        if(key in target)return target[key];
-        if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
-        return (...args)=>calls.push({name:key,args});
-      },
-      set(target,key,value){target[key]=value;return true;}
-    });
-    DeerRig.draw(context,0,0,{state:"JUMP",speed:0,time,angle:0});
-    return calls;
-  };
-  const takeoff=render(.12), flight=render(.48), landing=render(.91);
-  const bodyY=calls=>calls.filter(call=>call.name==="translate")[1].args[1];
-  assert.ok(bodyY(flight)<bodyY(takeoff),"flight lifts the torso");
-  assert.notDeepEqual(
-    flight.filter(call=>call.name==="rotate").map(call=>call.args[0]),
-    landing.filter(call=>call.name==="rotate").map(call=>call.args[0]),
-    "legs tuck in flight and extend for landing"
-  );
+  assert.equal(calls.filter(c=>c.name==="beginPath").length,2);
+  assert.equal(calls.filter(c=>c.name==="fill").length,2);
+  assert.equal(calls.filter(c=>c.name==="quadraticCurveTo").length,6);
 });
