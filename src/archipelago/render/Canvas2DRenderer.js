@@ -275,10 +275,14 @@ export class Canvas2DRenderer {
     this.sprites = null;
     this.assetPipeline = null;
     this.sunShadow = { offsetX: 3.5, offsetY: 2.2, alpha: 0.24 };
+    this.environment = { weather: { id: "clear", rain: 0, fog: 0 }, wind: { x: .6, y: .2, strength: .45 }, time: 0 };
   }
 
   setSpriteCache(cache) { this.sprites=cache; }
   setAssetPipeline(pipeline) { this.assetPipeline=pipeline; }
+  setEnvironment({weather=this.environment.weather,wind=this.environment.wind,time=this.environment.time}={}) {
+    this.environment={weather,wind,time:Number.isFinite(time)?time:0};
+  }
   setSunShadow({offsetX=3.5,offsetY=2.2,alpha=0.24}={}) {
     this.sunShadow={offsetX,offsetY,alpha};
   }
@@ -344,8 +348,16 @@ export class Canvas2DRenderer {
     c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.lineTo(dx2,dy2);c.closePath();c.fillStyle=MATERIALS[material]??MATERIALS.grass;c.fill();if(material==="shallow"||material==="wetSand"){const wave=(time*.7+x*.013+baseY*.009)%1;c.strokeStyle=material==="shallow"?"rgba(194,249,239,.22)":"rgba(236,224,184,.22)";c.lineWidth=.8;c.beginPath();c.moveTo(nx+hw*.42,ny+hh*.2);c.quadraticCurveTo(nx,ny+hh*(.55+wave*.15),nx+hw*.78,ny+hh*.34);c.stroke()}if(material==="shallow"){const pulse=(time*1.1+x*.021+baseY*.017)%1;c.strokeStyle="rgba(226,255,246,"+(.18+(1-pulse)*.25)+")";c.beginPath();c.moveTo(nx-hw*.7,ny+hh*.35);c.quadraticCurveTo(nx,ny+hh*(.55+pulse*.15),nx+hw*.72,ny+hh*.38);c.stroke()}this.lastDrawCount++
   }
 
-  drawSprite(name,x,y,scale=1,width=null,height=null){
+  drawSprite(name,x,y,scale=1,width=null,height=null,swayAmount=0){
     const asset=this.assetPipeline?.get(name);
+    const environment=this.environment??{};
+    const wind=environment.wind??{x:0,y:0,strength:0};
+    const windProjection=(wind.x-wind.y)*.5+(wind.x+wind.y)*.12;
+    const swayAngle=swayAmount>0
+      ? windProjection*(wind.strength??0)*(.28+Math.sin((environment.time??0)*2.1+x*.17+y*.13)*.72)*swayAmount
+      : 0;
+    const ctx=this.context;
+    if(Math.abs(swayAngle)>.0001){ctx.save();ctx.translate(x,y);ctx.rotate(swayAngle);ctx.translate(-x,-y);}
     if(asset){
       const n=scale*(asset.scale??1)*this.zoom;
       const drawW=(width??asset.width)*n,drawH=(height??asset.height)*n;
@@ -356,6 +368,7 @@ export class Canvas2DRenderer {
         this.context.drawImage(asset.source,dx,dy,drawW,drawH);
       }
       this.lastDrawCount++;
+      if(Math.abs(swayAngle)>.0001)ctx.restore();
       return;
     }
     const sprite=this.sprites?.get(name);
@@ -364,6 +377,7 @@ export class Canvas2DRenderer {
       const w=(width??sprite.width??48)*n,h=(height??sprite.height??48)*n;
       this.context.drawImage(sprite,x-w/2,y-h,w,h);
       this.lastDrawCount++;
+      if(Math.abs(swayAngle)>.0001)ctx.restore();
       return;
     }
     if(this.assetPipeline){
@@ -375,8 +389,9 @@ export class Canvas2DRenderer {
       c.fill();c.stroke();c.restore();
       this.lastDrawCount++;
     }
+    if(Math.abs(swayAngle)>.0001)ctx.restore();
   }
-  drawTree(x,y,scale=1){this.drawSprite("tree",x,y,scale,64,78)}
+  drawTree(x,y,scale=1){this.drawSprite("tree",x,y,scale,64,78,.035)}
   drawBuilding(name,x,y,scale=1,width=64,height=56){this.drawSprite(name,x,y,scale,width,height)}
   drawCampfireFlame(x,y,time=0){
     const c=this.context,n=this.zoom,pulse=.9+Math.sin(time*8)*.1;
@@ -386,18 +401,18 @@ export class Canvas2DRenderer {
     c.fillStyle="#f28a38";c.beginPath();c.moveTo(x-5*n,y-2*n);c.quadraticCurveTo(x-9*n,y-13*n,x,y-21*n*pulse);c.quadraticCurveTo(x+8*n,y-12*n,x+5*n,y-2*n);c.closePath();c.fill();
     c.fillStyle="#ffd36c";c.beginPath();c.moveTo(x-2*n,y-2*n);c.quadraticCurveTo(x-4*n,y-10*n,x+1*n,y-15*n*pulse);c.quadraticCurveTo(x+5*n,y-8*n,x+3*n,y-2*n);c.closePath();c.fill();c.restore();this.lastDrawCount++;
   }
-  drawPalm(x,y,scale=1){this.drawSprite("palm",x,y,scale,68,82)}
-  drawPine(x,y,scale=1){this.drawSprite("pine",x,y,scale,60,88)}
-  drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,52,36)}
-  drawFern(x,y,scale=1){this.drawSprite("fern",x,y,scale,42,44)}
-  drawReeds(x,y,scale=1){this.drawSprite("reeds",x,y,scale,36,46)}
+  drawPalm(x,y,scale=1){this.drawSprite("palm",x,y,scale,68,82,.07)}
+  drawPine(x,y,scale=1){this.drawSprite("pine",x,y,scale,60,88,.028)}
+  drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,52,36,.055)}
+  drawFern(x,y,scale=1){this.drawSprite("fern",x,y,scale,42,44,.12)}
+  drawReeds(x,y,scale=1){this.drawSprite("reeds",x,y,scale,36,46,.15)}
   drawDriftwood(x,y,scale=1){this.drawSprite("driftwood",x,y,scale,56,26)}
   drawFlowers(x,y,scale=1){this.drawSprite("flowers",x,y,scale,30,24)}
   drawRock(x,y,scale=1){this.drawSprite("rock",x,y,scale,48,38)}
   drawBoulder(x,y,scale=1){this.drawSprite("boulder",x,y,scale,66,54)}
   drawPebble(x,y,scale=1){this.drawSprite("pebble",x,y,scale,24,16)}
   drawShell(x,y,scale=1){this.drawSprite("shell",x,y,scale,22,16)}
-  drawGrassTuft(x,y,scale=1){this.drawSprite("grass-tuft",x,y,scale,28,26)}
+  drawGrassTuft(x,y,scale=1){this.drawSprite("grass-tuft",x,y,scale,28,26,.18)}
   drawRoots(x,y,scale=1){this.drawSprite("root",x,y,scale,52,24)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
   drawFlashlightBeam(x,y,dirX,dirY,worldRange=7,alpha=.16){
@@ -1084,6 +1099,37 @@ export class Canvas2DRenderer {
     c.beginPath();c.moveTo(lx,lt);c.lineTo(rx,rt);c.strokeStyle="#c29a65";c.stroke();this.lastDrawCount++
   }
 
+  drawWeatherOverlay(width,height,time=this.environment.time,weather=this.environment.weather,wind=this.environment.wind){
+    const c=this.context,rain=Math.max(0,Math.min(1,weather?.rain??0)),fog=Math.max(0,Math.min(1,weather?.fog??0));
+    if(rain>0){
+      c.save();c.fillStyle="rgba(8,18,27,"+(rain*.13).toFixed(3)+")";c.fillRect(0,0,width,height);
+      c.strokeStyle="rgba(190,216,225,"+(rain*.34).toFixed(3)+")";c.lineWidth=.8;
+      const windLean=((wind?.x??0)-(wind?.y??0))*.5;
+      const count=Math.round(72+rain*56),phase=time*190;
+      for(let i=0;i<count;i++){
+        const seed=i*73.17;
+        const x=((seed*17+phase*(.72+rain*.28))%(width+70))-35;
+        const y=((seed*31+phase*1.8)%(height+70))-35;
+        const length=5+((i*13)%7)*.7;
+        c.beginPath();c.moveTo(x,y);c.lineTo(x+2+windLean*5,y+length);c.stroke();
+      }
+      c.restore();
+    }
+    if(fog>0){
+      c.save();c.fillStyle="rgba(174,190,192,"+(fog*.105).toFixed(3)+")";c.fillRect(0,0,width,height);
+      for(let i=0;i<5;i++){
+        const cx=((i*197+time*(7+i*1.4))%(width+240))-120;
+        const cy=height*(.18+(i%3)*.31)+Math.sin(time*.12+i)*18;
+        const radius=Math.max(width,height)*(.22+(i%2)*.07);
+        const gradient=c.createRadialGradient(cx,cy,0,cx,cy,radius);
+        gradient.addColorStop(0,"rgba(218,228,226,"+(fog*.16).toFixed(3)+")");
+        gradient.addColorStop(1,"rgba(218,228,226,0)");
+        c.fillStyle=gradient;c.fillRect(cx-radius,cy-radius,radius*2,radius*2);
+      }
+      c.restore();
+    }
+    if(rain>0||fog>0)this.lastDrawCount++;
+  }
   drawPlayer(x,y,terrain="grass",rippleTime=0,facingIndex=4,motion={}){
     const vectors=[[0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]];
     const [faceX,faceY]=vectors[((facingIndex%8)+8)%8];
