@@ -213,12 +213,23 @@ test("player movement noise is drawn as a soft isometric ground ring",()=>{
   assert.ok(calls.some(call=>call.name==="stroke"),"noise range has a readable soft outline");
 });
 
-test("player footprints reuse the deer hoofprint visual",()=>{
-  const deer=createRendererWithTrace();
+test("player footprints use a human heel-arch-ball shape with five toes",()=>{
   const player=createRendererWithTrace();
+  player.renderer.drawAnimalTrack(120,80,{species:"player",facingX:1,facingY:0,side:1},.8);
+  assert.equal(player.renderer.lastDrawCount,1);
+  assert.equal(player.calls.filter(c=>c.name==="ellipse").length,7,"human print has heel, ball and five separate toes");
+  assert.ok(player.calls.filter(c=>c.name==="quadraticCurveTo").length>=8,"the sole contour has a visible arch and rounded forefoot");
+  assert.ok(player.calls.some(c=>c.name==="rotate"),"footprint follows the player's travel direction");
+});
+test("left and right human footprints mirror while deer hooves stay unchanged",()=>{
+  const left=createRendererWithTrace(),right=createRendererWithTrace(),deer=createRendererWithTrace();
+  left.renderer.drawAnimalTrack(120,80,{species:"player",facingX:1,facingY:0,side:-1},.8);
+  right.renderer.drawAnimalTrack(120,80,{species:"player",facingX:1,facingY:0,side:1},.8);
   deer.renderer.drawAnimalTrack(120,80,{species:"deer",facingX:1,facingY:0},.8);
-  player.renderer.drawAnimalTrack(120,80,{species:"player",facingX:1,facingY:0},.8);
-  assert.deepEqual(player.calls.map(c=>c.name),deer.calls.map(c=>c.name));
+  const leftScale=left.calls.filter(c=>c.name==="scale").at(-1).args;
+  const rightScale=right.calls.filter(c=>c.name==="scale").at(-1).args;
+  assert.equal(leftScale[1],-rightScale[1],"opposite steps mirror across the travel axis");
+  assert.equal(deer.calls.filter(c=>c.name==="beginPath").length,2,"deer still leaves a split hoof");
 });
 
 
