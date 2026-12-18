@@ -1840,8 +1840,7 @@ function prepareHerdSignalScenario(){
   const herdDeer=spawnPreparedDeer(scene.player.x-6,scene.player.y,{visionRange:0,hearingRange:0,smellRange:0});
   const wolfToLead=wolf&&leadDeer?Math.hypot(wolf.x-leadDeer.x,wolf.y-leadDeer.y):Infinity;
   const herdDistance=leadDeer&&herdDeer?Math.hypot(leadDeer.x-herdDeer.x,leadDeer.y-herdDeer.y):Infinity;
-  const wolfToHerd=wolf&&herdDeer?Math.hypot(wolf.x-herdDeer.x,wolf.y-herdDeer.y):0;
-  if(!wolf||!leadDeer||!herdDeer||wolfToLead>7||herdDistance>7.5||wolfToHerd<8){
+  if(!wolf||!leadDeer||!herdDeer||wolfToLead>7||herdDistance>7.5){
     scene.clearAiAgents();
     finishPreparedScenario("Test stáda sa nedá pripraviť: nenašli sa tri bezpečné miesta s potrebným odstupom.");return;
   }
