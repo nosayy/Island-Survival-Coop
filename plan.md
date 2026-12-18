@@ -1,3 +1,13 @@
+## Fyzické skrývanie v hustých kríkoch — Engine Lab (2026-12-18)
+- [x] Kríky majú väčší vrstvený sprite s konármi, tieňovaným jadrom, viacerými masami lístia, mikrodetailmi a samostatnou prednou vrstvou lístia.
+- [x] Hráč môže vojsť do kríka; kríky a paprade už neblokujú pohyb.
+- [x] Pri vstupe do kríka sa postava čiastočne stratí za lístím; pri prikrčení je výraznejšie skrytá, predná vrstva lístia sa vykreslí nad postavou.
+- [x] Zvýšená hustota kríkov na trávnatých a lesných plochách; paprade zostávajú slabším krytím.
+- [x] Krytie je silné v strede kríka, slabne pri okraji a nemení sluch ani čuch zvierat; šprint znižuje účinnosť skrývania.
+- [x] Regresný test pokrýva silné krytie v kríku, rozdiel státie/čupenie/šprint, slabšie krytie paprade a nulový efekt mimo porastu.
+- [ ] Fyzický Android test: vstúpiť do kríka, zostať stáť, čupnúť, vyjsť a overiť čitateľnosť postavy, prekrytie lístím, kolízie a FPS.
+- Poznámka: izolované v Engine Labe; hlavná survival scéna sa nemení.
+
 ## Taktické skrývanie, odhodený kameň a opotrebovanie terénu — Engine Lab (2026-12-18)
 - [x] Vegetácia (kríky, paprade, trstina) poskytuje odstupňované krytie; prikrčenie ho zosilňuje a šprint oslabuje. Krytie skracuje iba dosah zraku, nie sluchu ani čuchu.
 - [x] Hodený kameň má krátku letovú animáciu, dopad vytvorí samostatnú zvukovú udalosť a vlk ju môže preveriť bez znalosti polohy hráča; ten istý dopad neresetuje časovač vyšetrovania.
