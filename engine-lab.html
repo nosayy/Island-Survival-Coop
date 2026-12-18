@@ -110,6 +110,7 @@
       <button id="spawn-villa" type="button">SPAWN 3-POSCHODOVÁ BUDOVA</button>
       <button id="spawn-ai-scout" type="button">SPAWN AI: VYZVEDAČ</button>
       <button id="spawn-ai-guard" type="button">SPAWN AI: STRÁŽNIK</button>
+      <button id="weather-toggle" type="button" aria-pressed="false" hidden>POČASIE: JASNO</button>
       <button id="animal-senses-toggle" type="button" aria-pressed="true" hidden>Zmysly: ZAPNUTÉ</button>
       <button id="spawn-animal-threat" type="button" hidden>🐺 SPAWN VLK PRI HRÁČOVI</button>
       <button id="spawn-animal-shy" type="button" hidden>SPAWN JELEŇ</button>
@@ -165,7 +166,7 @@
       tests:["scenario-inside","scenario-outside","scenario-behind","teleport-floor-1","teleport-floor-2","building-toggle","spawn-villa","spawn-ai-scout","spawn-ai-guard"],
       camera:["zoom-in","zoom-out","reset","follow-toggle"],
       debug:["scale-1","scale-15","scale-2","debug-toggle","stress-500","stress-2000","copy-report"],
-      animals:["animal-senses-toggle","spawn-animal-threat","spawn-animal-shy","smell-test-downwind","smell-test-upwind","clear-ai"]
+      animals:["weather-toggle","animal-senses-toggle","spawn-animal-threat","spawn-animal-shy","smell-test-downwind","smell-test-upwind","clear-ai"]
     };
     function activateTab(name){
       for(const tab of tabs) tab.setAttribute("aria-selected",String(tab.dataset.tab===name));
@@ -271,6 +272,6 @@
     add("info","Debug konzola pripravená.");
   })();
   </script>
-  <script type="module" src="./src/archipelago/lab.js?v=wildlife-ecosystem-1"></script>
+  <script type="module" src="./src/archipelago/lab.js?v=weather-environment-1"></script>
 </body>
 </html>
