@@ -513,3 +513,140 @@ test("bleeding increases the range at which a wolf can smell the player",()=>{
   const deer={...wolf,species:"deer"};
   assert.equal(getAnimalPerception(deer,player,{wind}).smell,false,"blood scent range bonus belongs to wolves");
 });
+
+test("deer freezes in ALERT for one second before switching to FLEE",()=>{
+  const island={width:40,height:40,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const deer=ai.createAgent({id:"deer-alert-delay",type:"deer",species:"deer",animalProfile:"shy",x:8.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:12,visionHalfAngle:Math.PI/2,hearingRange:0,smellRange:0}});
+  const wolf=ai.createAgent({id:"wolf-alert-delay",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:0,hearingRange:0,smellRange:0}});
+  deer.facingIndex=getFacingIndexFromWorldVector(wolf.x-deer.x,wolf.y-deer.y);
+  grid.insert(deer);grid.insert(wolf);
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:agent.x+2,y:agent.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(.1,{island,player:null,spatialGrid:grid});
+  assert.equal(deer.state,"patrol","short sensory reaction still runs first");
+  ai.update(.1,{island,player:null,spatialGrid:grid});
+  assert.equal(deer.state,"alert");
+  assert.equal(deer.velocityX,0);
+  assert.equal(deer.velocityY,0);
+  assert.ok(deer.alertTimer>.8&&deer.alertTimer<=1);
+  ai.update(.6,{island,player:null,spatialGrid:grid});
+  assert.equal(deer.state,"alert","deer must hold its raised-head warning pose");
+  ai.update(.45,{island,player:null,spatialGrid:grid});
+  assert.equal(deer.state,"flee","flight begins only after the alert pause");
+});
+
+test("a nearby deer inherits another deer's alert and then its flee signal",()=>{
+  const island={width:40,height:40,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const leader=ai.createAgent({id:"deer-herd-leader",type:"deer",species:"deer",animalProfile:"shy",x:8.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:4,visionHalfAngle:Math.PI/2,hearingRange:0,smellRange:0}});
+  const follower=ai.createAgent({id:"deer-herd-follower",type:"deer",species:"deer",animalProfile:"shy",x:12.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:1,visionHalfAngle:Math.PI/2,hearingRange:0,smellRange:0}});
+  const wolf=ai.createAgent({id:"wolf-herd-threat",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:0,hearingRange:0,smellRange:0}});
+  leader.facingIndex=getFacingIndexFromWorldVector(wolf.x-leader.x,wolf.y-leader.y);
+  grid.insert(leader);grid.insert(follower);grid.insert(wolf);
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:agent.x+2,y:agent.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(.3,{island,player:null,spatialGrid:grid});
+  assert.equal(leader.state,"alert");
+  assert.equal(follower.state,"alert","the nearby herd member should copy the alarm");
+  ai.update(1.05,{island,player:null,spatialGrid:grid});
+  assert.equal(leader.state,"flee");
+  assert.equal(follower.state,"flee","the nearby herd member should copy the flight response");
+  assert.ok(follower.path.length>0,"the follower should choose its own escape route");
+});
+
+test("wolf prefers fresh deer tracks over player tracks when both are available",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem();
+  const wolf=ai.createAgent({id:"wolf-prey-priority",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:0,hearingRange:0,smellRange:0}});
+  const trails={findNextTrack:(_observer,species)=>species==="deer"
+    ?{x:8.5,y:5.5,floorLevel:0,sourceId:"deer-fresh-source",markId:20,distance:3,age:.1,remainingMarks:2}
+    :{x:4.5,y:8.5,floorLevel:0,sourceId:"player",markId:21,distance:3,age:.1,remainingMarks:2}};
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(.1,{island,player:null,trailSystem:trails});
+  assert.equal(wolf.state,"track");
+  assert.equal(wolf.trackSourceId,"deer-fresh-source");
+  assert.equal(wolf.trackMarkId,20);
+});
+
+test("visited deer footprints are skipped and the scent cursor only advances to newer prints",()=>{
+  const trails=new AnimalTrailSystem({lifetimeSeconds:30});
+  const marks=[
+    {id:1,sourceId:"deer-visited",species:"deer",x:1,y:0,floorLevel:0,createdAt:1},
+    {id:2,sourceId:"deer-visited",species:"deer",x:2,y:0,floorLevel:0,createdAt:2},
+    {id:3,sourceId:"deer-visited",species:"deer",x:3,y:0,floorLevel:0,createdAt:3}
+  ];
+  trails.elapsed=3;
+  trails.tracks.push(...marks);
+  trails.sources.set("deer-visited",marks);
+  const next=trails.findNextTrack({x:2,y:0,floorLevel:0},"deer",8,null,
+    {sourceId:"deer-visited",afterMarkId:1,visitedTracks:new Set([1,2])});
+  assert.equal(next.markId,3);
+  assert.equal(next.createdAt,undefined,"track results expose age, not internal timestamps");
+});
+
+test("wolf avoids the campfire glow and circles outside its light",()=>{
+  const island={width:24,height:24,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem();
+  const wolf=ai.createAgent({id:"wolf-fire-fear",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:12,visionHalfAngle:Math.PI/2,hearingRange:0,smellRange:0}});
+  const player={x:8.5,y:5.5,floorLevel:0,velocityX:0,velocityY:0};
+  wolf.facingIndex=getFacingIndexFromWorldVector(player.x-wolf.x,player.y-wolf.y);
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  const fire={id:"campfire-test",type:"campfire",x:6.5,y:5.5,floorLevel:0};
+  ai.update(.1,{island,player,objects:[fire]});
+  assert.equal(wolf.state,"avoid_fire");
+  assert.equal(wolf.fireTarget.id,"campfire-test");
+  assert.ok(wolf.path.length>0,"wolf should move around the light's perimeter, not through the fire");
+});
+
+test("wolf remembers its last known position and searches before returning to patrol",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem();
+  const wolf=ai.createAgent({id:"wolf-last-known-search",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"chase",
+    senses:{visionRange:1,hearingRange:0,smellRange:0}});
+  wolf.lastSeenTimer=.1;
+  wolf.lastKnownTarget={x:8.5,y:5.5,floorLevel:0};
+  wolf.lastKnownPos={...wolf.lastKnownTarget};
+  const player={x:20.5,y:20.5,floorLevel:0,velocityX:0,velocityY:0};
+  ai.update(.2,{island,player});
+  assert.equal(wolf.state,"search");
+  assert.deepEqual(wolf.lastKnownPos,{x:8.5,y:5.5,floorLevel:0});
+  assert.ok(wolf.searchTimer>2.5);
+  wolf.x=8.5;wolf.y=5.5;
+  ai.update(.5,{island,player:null});
+  assert.equal(wolf.state,"search");
+  assert.ok(wolf.searchTimer>1.5&&wolf.searchTimer<2.2);
+  ai.update(2.2,{island,player:null});
+  assert.equal(wolf.state,"patrol");
+});
+
+test("a wolf whose chase stamina is exhausted slows down and switches to search",()=>{
+  const island={width:24,height:24,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem();
+  const wolf=ai.createAgent({id:"wolf-out-of-breath",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"chase"});
+  wolf.chaseStamina=.5;
+  wolf.targetEntity={id:"deer-tired-target",x:9.5,y:5.5,floorLevel:0};
+  ai.update(.1,{island,player:null});
+  assert.equal(wolf.state,"search");
+  assert.equal(wolf.chaseStamina,0);
+  assert.ok(wolf.exhaustedTimer>2.8);
+});
+
+test("a closed door gives a wolf a reachable search point on its own side",()=>{
+  const ai=new AiSystem();
+  const wolf={x:8.5,y:5.5,floorLevel:0};
+  const building={doors:[{id:"closed-door",gx:5,gy:5,floorLevel:0,isOpen:false}]};
+  const target=ai._getDoorApproachTarget(wolf,{
+    reason:"blocked",
+    blocker:{id:"closed-door",gx:5,gy:5,floorLevel:0,direction:"E",type:"door"}
+  },building);
+  assert.ok(target);
+  assert.ok(target.x>6&&target.x<wolf.x);
+  assert.equal(target.floorLevel,0);
+});
+
