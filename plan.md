@@ -36,10 +36,12 @@ M1 ani M2 zatiaľ neoznačovať za dokončené. Starý gap audit z 2026-12-16 je
 ## Vizuálna parita Lab → hlavná hra
 
 - [x] Prvý pilot: hlavná hra používa existujúci PlayerRig z Engine Labu; chôdza, beh a plíženie sa odvodzujú z pohybu bez zmeny save schémy.
-- [x] Oprava animácie: fáza krokov sa odvíja od prejdenej vzdialenosti, prechod idle/pohyb sa plynulo mieša a profil postavy má samostatnejší bočný pohľad.
-- [x] Nové regresné testy a CI po oprave animácií úspešné — workflow #1806, Node.js 24.
+- [x] Oprava cyklu krokov: fáza sa odvíja od prejdenej vzdialenosti a idle/pohyb sa plynulo mieša — CI #1806 PASS.
+- [x] Prvá 8-smerová revízia: samostatné profily E/SE/S/SW/W/NW/N/NE, smerové vrstvenie batohu/tváre/končatín a uhlové vyhladzovanie otáčania.
+- [ ] Overiť nové 8-smerové regresné testy a CI #1810.
+- [ ] Fyzicky overiť na Androide všetkých 8 smerov a plynulé otočenie počas chôdze.
 - [ ] Fyzicky overiť chôdzu, beh, zastavenie, plíženie a všetkých 8 smerov na Androide.
-- [ ] Potvrdiť GitHub Pages deploy pilotu; posledný známy deploy workflow #1539 skončil ako cancelled.
+- [ ] Potvrdiť GitHub Pages deploy aktuálnej 8-smerovej opravy.
 - [ ] Fyzicky overiť na Androide smerovanie, veľkosť, animácie a čitateľnosť postavy pri bežnom zoome.
 - Ďalšie prvky prenášať jednotlivo. Neprenášať celý Lab renderer ani nemeníť hernú logiku pri vizuálnom pilote.
 
