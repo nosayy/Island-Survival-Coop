@@ -990,7 +990,7 @@ export class Canvas2DRenderer {
     c.beginPath();c.moveTo(lx,lt);c.lineTo(rx,rt);c.strokeStyle="#c29a65";c.stroke();this.lastDrawCount++
   }
 
-  drawPlayer(x, y, terrain = "grass", rippleTime = 0, facingIndex = 4) {
+  drawPlayer(x, y, terrain = "grass", rippleTime = 0, facingIndex = 4, motion = {}) {
     const ctx = this.context;
     const size = this.zoom;
     const facingVectors = [
@@ -999,27 +999,180 @@ export class Canvas2DRenderer {
       [-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]
     ];
     const [faceX,faceY] = facingVectors[((facingIndex%8)+8)%8];
-    const sun=this.sunShadow??{offsetX:3.5,offsetY:2.2,alpha:0.25};
-    if(sun.alpha>0.01){
-      ctx.fillStyle = "rgba(10,14,18," + sun.alpha.toFixed(3) + ")";
+    const crouch = Math.max(0,Math.min(1,motion.crouchBlend??(motion.crouching?1:0)));
+    const sprint = Math.max(0,Math.min(1,(motion.sprintBlend??(motion.sprinting?1:0))*(1-crouch)));
+    const moving = Boolean(motion.moving);
+    const time = Number.isFinite(motion.time)?motion.time:0;
+    const phase = time * (sprint>.05?13.5:crouch>.05?5.2:moving?8.2:1.7);
+    const stride = moving ? (0.28+crouch*.13+sprint*.48) : 0;
+    const legSwing = Math.sin(phase)*stride;
+    const oppositeSwing = Math.sin(phase+Math.PI)*stride;
+    const bodyBob = moving ? Math.abs(Math.sin(phase*2))*(.45+crouch*.25+sprint*1.05) : Math.sin(time*1.8)*.22;
+    const facingRotation = Math.atan2(faceY,faceX)+Math.PI/2;
+
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(size,size);
+
+    // Soft ground contact shadow remains fixed while the body bobs above it.
+    ctx.fillStyle = "rgba(10,14,18,.34)";
+    ctx.beginPath();
+    ctx.ellipse(2,2,6.8+crouch*.8,3.2,0,0,Math.PI*2);
+    ctx.fill();
+    if (terrain === "shallow") {
+      const pulse=(rippleTime*2.4)%1;
+      ctx.strokeStyle="rgba(160,245,245,.75)";
+      ctx.lineWidth=1;
       ctx.beginPath();
-      ctx.ellipse(x + sun.offsetX * size, y + sun.offsetY * size, 6.2 * size, 3.1 * size, 0, 0, Math.PI * 2);
+      ctx.ellipse(0,2,(8+pulse*8),(3+pulse*3),0,0,Math.PI*2);
+      ctx.stroke();
+    }
+
+    // Local forward is -Y. Rotating the complete rig preserves all eight facings.
+    ctx.rotate(facingRotation);
+    ctx.translate(0,bodyBob);
+
+    const hipY=-3+crouch*1.5;
+    const kneeY=1.2+crouch*1.1;
+    const footY=5.5+crouch*.7;
+    const legSpread=1.9+crouch*.35;
+    const stridePixels=legSwing*4.8;
+    const farFootX=-legSpread+stridePixels;
+    const nearFootX=legSpread-stridePixels;
+    const legWidth=2.15;
+
+    // Far leg, drawn behind the torso.
+    ctx.lineCap="round";
+    ctx.lineJoin="round";
+    ctx.strokeStyle="#26343a";
+    ctx.lineWidth=legWidth+1.4;
+    ctx.beginPath();
+    ctx.moveTo(-1.6,hipY);
+    ctx.lineTo(-2.2+stridePixels*.35,kneeY);
+    ctx.lineTo(farFootX,footY);
+    ctx.stroke();
+    ctx.strokeStyle="#71838a";
+    ctx.lineWidth=legWidth;
+    ctx.beginPath();
+    ctx.moveTo(-1.6,hipY);
+    ctx.lineTo(-2.2+stridePixels*.35,kneeY);
+    ctx.lineTo(farFootX,footY);
+    ctx.stroke();
+
+    // Backpack gives the survivor a readable outdoor silhouette.
+    ctx.fillStyle="#a65c32";
+    ctx.strokeStyle="#27343a";
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.roundRect(2.6,-10+crouch*1.8,4.2,7.8-crouch*.8,1.3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle="#d18a4d";
+    ctx.fillRect(3.5,-8.7+crouch*1.8,2.1,1.1);
+
+    // Torso: crouch lowers the center of mass; sprint pitches the silhouette forward.
+    const torsoTop=-11+crouch*3-sprint*1.1;
+    const torsoBottom=-3+crouch*1.7;
+    const torsoGradient=ctx.createLinearGradient(-4,torsoTop,4,torsoBottom);
+    torsoGradient.addColorStop(0,"#e1e9e9");
+    torsoGradient.addColorStop(.58,"#aebfc2");
+    torsoGradient.addColorStop(1,"#71868c");
+    ctx.fillStyle=torsoGradient;
+    ctx.strokeStyle="#27343a";
+    ctx.lineWidth=1.15;
+    ctx.beginPath();
+    ctx.moveTo(-3.2,torsoTop+1.2);
+    ctx.quadraticCurveTo(0,torsoTop-.8,3.2,torsoTop+1.2);
+    ctx.lineTo(3.5,torsoBottom-1);
+    ctx.quadraticCurveTo(0,torsoBottom+1,-3.5,torsoBottom-1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Chest panel and straps add depth without turning the character into a flat icon.
+    ctx.fillStyle="#d17a43";
+    ctx.beginPath();
+    ctx.roundRect(-1.55,torsoTop+2.2,3.1,2.6,0.7);
+    ctx.fill();
+    ctx.strokeStyle="rgba(39,52,58,.8)";
+    ctx.lineWidth=.55;
+    ctx.beginPath();
+    ctx.moveTo(-2.6,torsoTop+1.8);
+    ctx.lineTo(-1.2,torsoBottom-.5);
+    ctx.moveTo(2.6,torsoTop+1.8);
+    ctx.lineTo(1.2,torsoBottom-.5);
+    ctx.stroke();
+
+    // Arms pump in opposite rhythm while sprinting; crouch keeps them tucked in.
+    const armSwing=legSwing*(1.7+sprint*2.2);
+    const armY=torsoTop+2.1;
+    const elbowDrop=crouch*1.4+sprint*.3;
+    for(const side of [-1,1]){
+      const shoulderX=side*3;
+      const elbowX=side*(4.4-crouch*.6)+(side===-1?armSwing:-armSwing);
+      const handX=side*(4.1-crouch*.5)+(side===-1?-armSwing:armSwing);
+      ctx.strokeStyle="#27343a";
+      ctx.lineWidth=3.1;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX,armY);
+      ctx.quadraticCurveTo(elbowX,armY+2.1+elbowDrop,handX,armY+4.1+elbowDrop);
+      ctx.stroke();
+      ctx.strokeStyle=side<0?"#788c91":"#aebfc2";
+      ctx.lineWidth=1.8;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX,armY);
+      ctx.quadraticCurveTo(elbowX,armY+2.1+elbowDrop,handX,armY+4.1+elbowDrop);
+      ctx.stroke();
+      ctx.fillStyle="#d9e3e3";
+      ctx.beginPath();
+      ctx.arc(handX,armY+4.1+elbowDrop,1.05,0,Math.PI*2);
       ctx.fill();
     }
-    if (terrain === "shallow") { const pulse=(rippleTime*2.4)%1;ctx.strokeStyle="rgba(160,245,245,.75)";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+size,(8+pulse*8)*size,(3+pulse*3)*size,0,0,Math.PI*2);ctx.stroke(); }
-    ctx.fillStyle = "#d8e1e4";
+
+    // Helmet and dark visor stay readable from every isometric direction.
+    const headY=-15+crouch*4.1-sprint*1.2;
+    const helmetGradient=ctx.createLinearGradient(-4,headY-4,4,headY+4);
+    helmetGradient.addColorStop(0,"#f1f5f2");
+    helmetGradient.addColorStop(.62,"#c4d2d3");
+    helmetGradient.addColorStop(1,"#82969c");
+    ctx.fillStyle=helmetGradient;
+    ctx.strokeStyle="#27343a";
+    ctx.lineWidth=1.15;
     ctx.beginPath();
-    ctx.arc(x, y - 11 * size, 5 * size, 0, Math.PI * 2);
+    ctx.ellipse(0,headY,4.1,4.35,0,0,Math.PI*2);
     ctx.fill();
-    // Directional visor gives the current eight-way facing a visible cue;
-    // the same facing index maps to five unique sprite frames plus mirroring.
-    ctx.fillStyle = "#426b78";
+    ctx.stroke();
+    ctx.fillStyle="#365d69";
     ctx.beginPath();
-    ctx.ellipse(x + faceX * 3 * size, y - 11 * size + faceY * 3 * size,
-      2.1 * size, 1.45 * size, Math.atan2(faceY, faceX), 0, Math.PI * 2);
+    ctx.ellipse(0,headY-1.1,2.65,1.85,0,0,Math.PI*2);
     ctx.fill();
-    ctx.fillStyle = "#d17a43";
-    ctx.fillRect(x - 4 * size, y - 7 * size, 8 * size, 11 * size);
-    this.lastDrawCount += 1;
+    ctx.strokeStyle="rgba(211,238,238,.85)";
+    ctx.lineWidth=.65;
+    ctx.beginPath();
+    ctx.arc(-.65,headY-1.55,1.15,Math.PI*1.05,Math.PI*1.75);
+    ctx.stroke();
+
+    // Near leg is drawn last so the foot remains visible in front of the torso.
+    ctx.strokeStyle="#26343a";
+    ctx.lineWidth=legWidth+1.4;
+    ctx.beginPath();
+    ctx.moveTo(1.6,hipY);
+    ctx.lineTo(2.2-stridePixels*.35,kneeY);
+    ctx.lineTo(nearFootX,footY);
+    ctx.stroke();
+    ctx.strokeStyle="#d17a43";
+    ctx.lineWidth=legWidth;
+    ctx.beginPath();
+    ctx.moveTo(1.6,hipY);
+    ctx.lineTo(2.2-stridePixels*.35,kneeY);
+    ctx.lineTo(nearFootX,footY);
+    ctx.stroke();
+    ctx.fillStyle="#35434a";
+    ctx.beginPath();
+    ctx.ellipse(nearFootX,footY,2.1,1.35,0,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.restore();
+    this.lastDrawCount++;
   }
 }
