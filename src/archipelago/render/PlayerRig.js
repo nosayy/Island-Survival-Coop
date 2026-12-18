@@ -4,9 +4,40 @@
  */
 function clamp(v,min,max){return v<min?min:v>max?max:v}
 function lerp(a,b,t){return a+(b-a)*t}
-function getIsoFacing(angle){
-  const cos=Math.cos(angle),sin=Math.sin(angle);
-  return {flipX:cos<0?-1:1,sin,cos};
+const DIRECTION_POSES = [
+  { name: "E",  view: "side",           backpack: .86, face: .9, torsoWidth: .78, headOffset: 1.5, limbSpread: .72 },
+  { name: "SE", view: "front-quarter", backpack: .28, face: 1,  torsoWidth: .91, headOffset: .8, limbSpread: .9 },
+  { name: "S",  view: "front",          backpack: 0,   face: 1,  torsoWidth: 1,   headOffset: 0,  limbSpread: 1 },
+  { name: "SW", view: "front-quarter", backpack: .28, face: 1,  torsoWidth: .91, headOffset: .8, limbSpread: .9 },
+  { name: "W",  view: "side",           backpack: .86, face: .9, torsoWidth: .78, headOffset: 1.5, limbSpread: .72 },
+  { name: "NW", view: "back-quarter",   backpack: 1,   face: .12,torsoWidth: .91, headOffset: .8, limbSpread: .9 },
+  { name: "N",  view: "back",           backpack: 1,   face: 0,  torsoWidth: 1,   headOffset: 0,  limbSpread: 1 },
+  { name: "NE", view: "back-quarter",   backpack: 1,   face: .12,torsoWidth: .91, headOffset: .8, limbSpread: .9 }
+];
+
+function wrapDirection(index){return (index % 8 + 8) % 8}
+function smoothStep(value){return value*value*(3-2*value)}
+
+export function getPlayerFacingPose(angle=0){
+  const safeAngle=Number.isFinite(angle)?angle:Math.PI/2;
+  const direction=((safeAngle/(Math.PI/4))%8+8)%8;
+  const lower=Math.floor(direction),upper=wrapDirection(lower+1);
+  const blend=smoothStep(direction-lower);
+  const a=DIRECTION_POSES[lower],b=DIRECTION_POSES[upper];
+  const mix=(key)=>a[key]+(b[key]-a[key])*blend;
+  const nearest=wrapDirection(Math.round(direction));
+  const view=DIRECTION_POSES[nearest].view;
+  return {
+    directionIndex:nearest,
+    directionName:DIRECTION_POSES[nearest].name,
+    view,
+    mirrorX:Math.cos(safeAngle)<0?-1:1,
+    backpackVisibility:mix("backpack"),
+    faceVisibility:mix("face"),
+    torsoWidth:mix("torsoWidth"),
+    headOffset:mix("headOffset"),
+    limbSpread:mix("limbSpread")
+  };
 }
 function drawLimb(ctx,x,y,a1,l1,a2,l2,width,color,outline,endColor){
   const jx=x+Math.sin(a1)*l1,jy=y+Math.cos(a1)*l1;
@@ -34,8 +65,9 @@ function drawEquippedItem(ctx,x,y,angle,type,outline){
   }
   ctx.restore();
 }
-function drawBackpack(ctx,x,y,outline,isBackView,loadRatio=0){
-  ctx.save();ctx.translate(x,y);
+function drawBackpack(ctx,x,y,outline,isBackView,loadRatio=0,visibility=1){
+  if(visibility<=.01)return;
+  ctx.save();ctx.globalAlpha*=visibility;ctx.translate(x,y);
   const load=clamp(loadRatio,0,1),w=(isBackView?12:7)+load*3.2,h=13+load*2;
   ctx.fillStyle=load>.72?"#697052":"#5c664a";ctx.strokeStyle=outline;ctx.lineWidth=1.25;
   ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,3);ctx.fill();ctx.stroke();
@@ -46,9 +78,11 @@ function drawBackpack(ctx,x,y,outline,isBackView,loadRatio=0){
 }
 export function drawPlayerRig(ctx,x,y,opts={}){
   const {dirAngle=0,speed=0,time=0,state="IDLE",attackProgress=0,hasBackpack=true,equipped="axe",scale=1,healthRatio=1,bleeding=false,staminaRatio=1,exhausted=false,backpackLoadRatio=0}=opts;
-  const {flipX,sin,cos}=getIsoFacing(dirAngle);
-  const isSideView=Math.abs(cos)>0.72;
-  const isBackView=sin<-.25&&!isSideView;
+  const facing=getPlayerFacingPose(dirAngle);
+  const {mirrorX,view,backpackVisibility,faceVisibility,torsoWidth,headOffset,limbSpread}=facing;
+  const isSideView=view==="side";
+  const isBackView=view==="back"||view==="back-quarter";
+  const isFrontView=view==="front"||view==="front-quarter";
   const isMoving=speed>.12&&state!=="IDLE";
   const isRunning=state==="RUN"||(state!=="WALK"&&speed>3.8);
   const isCrouching=state==="CROUCH";
@@ -66,12 +100,14 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   const cJacket="#4c5b61",cJacketDark="#364146",cPants="#4b463d",cPantsDark="#36322b",cBoot="#262320";
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   ctx.fillStyle="rgba(12,16,14,.32)";ctx.beginPath();ctx.ellipse(0,2,isCrouching?12.5:10.5,5.2,0,0,Math.PI*2);ctx.fill();
-  ctx.scale(flipX,1);
+  ctx.scale(mirrorX,1);
   const crouchDrop=isCrouching?6:0;
   const hipY=-14+crouchDrop-bob,torsoH=isCrouching?12:14.5;
   const shoulderY=hipY-torsoH;
   const torsoLean=((isRunning?.22:isCrouching?.34:isMoving?.08:0)*gaitBlend)+(fatigue?.2:0)+limp*.07;
   const legSwing=Math.sin(phase)*stride;
+  const hipSpread=1.5*limbSpread;
+  const shoulderSpread=2.2*limbSpread;
   const kneeBendA=isMoving?Math.max(0,-Math.cos(phase))*(isRunning?.7:.4):(isCrouching?.55:.06);
   const kneeBendB=isMoving?Math.max(0,Math.cos(phase))*(isRunning?.7:.4):(isCrouching?.55:.06);
   const armSwingFar=isMoving?Math.sin(phase)*stride*.85:.08;
@@ -86,25 +122,31 @@ export function drawPlayerRig(ctx,x,y,opts={}){
     armSwingNear=lerp(-.2,.7,p);
     elbowNear=lerp(-.22,-.82,p);
   }else if(equipped==="flashlight"){armSwingNear=.85;elbowNear=-.35}
-  drawLimb(ctx,-1.5,hipY,-legSwing+(isCrouching?.2:0),isCrouching?7.5:8.5,kneeBendA,8.2,4.4,cPantsDark,cOutline,cBoot);
-  drawLimb(ctx,1,shoulderY+2.5,armSwingFar,6.8,-.25,6.2,3.5,cJacketDark,cOutline,cSkin);
-  if(hasBackpack&&!isBackView){ctx.save();ctx.rotate(torsoLean+Math.sin(phase-.55)*.07*gaitBlend);drawBackpack(ctx,-6.5,shoulderY+6.5,cOutline,false,backpackLoadRatio);ctx.restore()}
+  drawLimb(ctx,-hipSpread,hipY,-legSwing+(isCrouching?.2:0),isCrouching?7.5:8.5,kneeBendA,8.2,4.4,cPantsDark,cOutline,cBoot);
+  if(hasBackpack&&backpackVisibility>.01){
+    const packX=isBackView?0:-6.5;
+    ctx.save();ctx.rotate(torsoLean+Math.sin(phase-.55)*.07*gaitBlend);
+    drawBackpack(ctx,packX,shoulderY+6.5,cOutline,isBackView,backpackLoadRatio,backpackVisibility);
+    ctx.restore();
+  }
+  drawLimb(ctx,-shoulderSpread,shoulderY+2.5,armSwingFar,6.8,-.25,6.2,3.5,cJacketDark,cOutline,cSkin);
   ctx.save();ctx.rotate(torsoLean);
-  const torsoGradient=ctx.createLinearGradient(-5,shoulderY,5,hipY);
+  const torsoHalfWidth=5.2*torsoWidth;
+  const torsoGradient=ctx.createLinearGradient(-torsoHalfWidth,shoulderY,torsoHalfWidth,hipY);
   torsoGradient.addColorStop(0,"#87969a");torsoGradient.addColorStop(.52,cJacket);torsoGradient.addColorStop(1,cJacketDark);
   ctx.fillStyle=torsoGradient;ctx.strokeStyle=cOutline;ctx.lineWidth=1.25;
-  ctx.beginPath();ctx.roundRect(-5.2,shoulderY,10.4,torsoH+1.5,3.2);ctx.fill();ctx.stroke();
-  if(!isBackView){
-    ctx.strokeStyle="#343e3b";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(1.5,shoulderY+1);ctx.lineTo(1.5,hipY+.5);ctx.stroke();
-    ctx.fillStyle="#8c795c";ctx.fillRect(-3.7,shoulderY+4,2.1,2.3);
+  ctx.beginPath();ctx.roundRect(-torsoHalfWidth,shoulderY,torsoHalfWidth*2,torsoH+1.5,3.2*torsoWidth);ctx.fill();ctx.stroke();
+  if(isFrontView){
+    ctx.strokeStyle="#343e3b";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(.8,shoulderY+1);ctx.lineTo(.8,hipY+.5);ctx.stroke();
+    ctx.fillStyle="#8c795c";ctx.fillRect(-torsoHalfWidth*.62,shoulderY+4,2.1,2.3);
   }
   const headY=shoulderY-5.2;
-  const headX=isSideView?1.2:.5;
+  const headX=isSideView?headOffset:headOffset*.55;
   const skinGradient=ctx.createLinearGradient(-4,headY-4,4,headY+4);
   skinGradient.addColorStop(0,"#e3c2a5");skinGradient.addColorStop(1,cSkin);
   ctx.fillStyle=skinGradient;ctx.strokeStyle=cOutline;ctx.lineWidth=1.2;
   ctx.beginPath();
-  if(isSideView)ctx.ellipse(headX,headY,4.7,5.2,0,0,Math.PI*2);
+  if(isSideView)ctx.ellipse(headX,headY,4.45,5.2,0,0,Math.PI*2);
   else ctx.arc(headX,headY,5.2,0,Math.PI*2);
   ctx.fill();ctx.stroke();
   ctx.fillStyle=cHair;ctx.beginPath();
@@ -116,16 +158,22 @@ export function drawPlayerRig(ctx,x,y,opts={}){
     ctx.closePath();
   }else{ctx.arc(headX,headY-1.2,5.3,Math.PI*.85,Math.PI*2.15);ctx.quadraticCurveTo(-2,headY+1,-4.6,headY+.5);ctx.closePath()}
   ctx.fill();ctx.stroke();
-  if(!isBackView){
+  if(!isBackView&&faceVisibility>.01){
+    ctx.save();ctx.globalAlpha*=faceVisibility;
     ctx.fillStyle="#1b1d1e";
-    ctx.fillRect(isSideView?headX+2.6:headX+2.1,headY-.8,1.3,1.5);
-    if(isSideView){ctx.fillStyle="#d8ad90";ctx.beginPath();ctx.ellipse(headX+4.1,headY+.9,1.2,.7,.15,0,Math.PI*2);ctx.fill();}
+    if(view==="front"){
+      ctx.fillRect(-2.2,headY-.8,1.1,1.5);ctx.fillRect(2.1,headY-.8,1.1,1.5);
+      ctx.fillStyle="#d8ad90";ctx.beginPath();ctx.ellipse(0,headY+1.5,1.15,.8,0,0,Math.PI*2);ctx.fill();
+    }else{
+      ctx.fillRect(headX+2.2,headY-.8,1.25,1.5);
+      if(isSideView){ctx.fillStyle="#d8ad90";ctx.beginPath();ctx.ellipse(headX+4.0,headY+.9,1.2,.7,.15,0,Math.PI*2);ctx.fill();}
+    }
+    ctx.restore();
   }
-  if(hasBackpack&&isBackView)drawBackpack(ctx,0,shoulderY+7.2,cOutline,true,backpackLoadRatio);
   ctx.restore();
-  drawLimb(ctx,1.5,hipY,legSwing+(isCrouching?.25:0)+limp*Math.abs(Math.sin(phase))*.22,isCrouching?7.5:8.5,kneeBendB,8.2,4.6,cPants,cOutline,cBoot);
+  drawLimb(ctx,hipSpread,hipY,legSwing+(isCrouching?.25:0)+limp*Math.abs(Math.sin(phase))*.22,isCrouching?7.5:8.5,kneeBendB,8.2,4.6,cPants,cOutline,cBoot);
   if(bleeding||healthRatio<.4){ctx.fillStyle="rgba(142,35,30,.88)";ctx.beginPath();ctx.ellipse(2.5,hipY+10,1.55,2.35,.22,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(70,24,22,.72)";ctx.lineWidth=.55;ctx.stroke();}
-  const hand=drawLimb(ctx,0,shoulderY+3,armSwingNear,7,-.0+elbowNear,6.4,3.7,cJacket,cOutline,cSkin);
+  const hand=drawLimb(ctx,shoulderSpread,shoulderY+3,armSwingNear,7,-.0+elbowNear,6.4,3.7,cJacket,cOutline,cSkin);
   drawEquippedItem(ctx,hand.ex,hand.ey,hand.endAngle,equipped,cOutline);
   ctx.restore();
 }
