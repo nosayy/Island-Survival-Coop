@@ -1,5 +1,5 @@
 import { Camera2D } from "./camera/Camera2D.js";
-import { screenToWorldMovement } from "./entities/playerMovement.js";
+import { screenToWorldMovement, getFacingIndexFromWorldVector } from "./entities/playerMovement.js";
 import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=terrain-wear-hide-fix-1";
 import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js?v=terrain-wear-hide-fix-1";
 import { SpriteCache } from "./engine/spriteCache.js";
@@ -1799,89 +1799,73 @@ function finishPreparedScenario(message){
   document.querySelector("#scenario-status").textContent=message;
   updateContextAction();requestDraw();
 }
-function prepareBushHidingScenario(){
+function spawnPreparedDeer(x,y,{visionRange=10,hearingRange=0,smellRange=0}={}){
+  const deer=scene.spawnAiAgent({
+    type:"deer",species:"deer",animalProfile:"shy",
+    x,y,floorLevel:0,state:"patrol",preferNearestSpawn:true
+  });
+  if(!deer)return null;
+  Object.assign(deer.senses,{
+    visionRange,visionHalfAngle:Math.PI*.49,hearingRange,smellRange
+  });
+  return deer;
+}
+function facePreparedAnimal(observer,target){
+  const dx=target.x-observer.x,dy=target.y-observer.y;
+  observer.facingIndex=getFacingIndexFromWorldVector(dx,dy);
+}
+function prepareDeerAlertScenario(){
   resetPreparedScenario();
-  const bushes=scene.objects.filter(object=>object.type==="bush"&&(object.floorLevel??0)===0);
-  bushes.sort((a,b)=>Math.hypot(a.x-scene.player.x,a.y-scene.player.y)-Math.hypot(b.x-scene.player.x,b.y-scene.player.y));
-  const bush=bushes.find(object=>isSafePreparedPosition(object.x,object.y));
-  if(!bush){finishPreparedScenario("Test sa nedá pripraviť: na ostrove sa nenašiel bezpečný hustý krík.");return;}
-  if(!placePlayerForPreparedScenario(bush.x,bush.y,{crouch:true,facingIndex:2})){
-    finishPreparedScenario("Test sa nedá pripraviť: hráča sa nepodarilo umiestniť do kríka.");return;
+  if(!placePlayerForPreparedScenario(scene.player.x+18,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
+    finishPreparedScenario("Test srnky sa nedá pripraviť: nenašla sa bezpečná plocha pre hráča.");return;
   }
-  const wolf=spawnPreparedWolf(bush.x+6,bush.y+.5,{visionRange:12,hearingRange:18,smellRange:0});
-  if(!wolf||Math.hypot(wolf.x-scene.player.x,wolf.y-scene.player.y)<4.8){
+  const wolf=spawnPreparedWolf(scene.player.x-14,scene.player.y,{visionRange:7,hearingRange:0,smellRange:0});
+  const deer=spawnPreparedDeer(scene.player.x-9,scene.player.y,{visionRange:7,hearingRange:0,smellRange:0});
+  const distance=wolf&&deer?Math.hypot(wolf.x-deer.x,wolf.y-deer.y):Infinity;
+  if(!wolf||!deer||distance<3||distance>7){
     scene.clearAiAgents();
-    finishPreparedScenario("Krík je pripravený, ale nenašlo sa vhodné miesto pre vlka. Skús tlačidlo znova.");return;
+    finishPreparedScenario("Test srnky sa nedá pripraviť: nenašli sa dve bezpečné miesta v správnej vzdialenosti.");return;
   }
-  finishPreparedScenario("TEST 1/6 · Si prikrčený v kríku. Najprv zostaň skrytý a over, že ťa vlk nevidí. Potom z kríka hoď kameň: vlk má preveriť miesto dopadu. Nakoniec sa postav a over, že ťa dokáže zbadať.");
+  facePreparedAnimal(wolf,deer);facePreparedAnimal(deer,wolf);
+  animalTestMode="SRNKA · ALERT → FLEE";
+  finishPreparedScenario("TEST 1/3 · Vlk je pred srnkou. Sleduj: srnka má najprv stuhnúť v stave ALERT, zdvihnúť hlavu/chvost a až potom utiecť do bezpečia.");
 }
-function preparePlayerTrackScenario(){
+function prepareHerdSignalScenario(){
   resetPreparedScenario();
-  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
-    finishPreparedScenario("Test stôp sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
+  if(!placePlayerForPreparedScenario(scene.player.x+20,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
+    finishPreparedScenario("Test stáda sa nedá pripraviť: nenašla sa bezpečná plocha pre hráča.");return;
   }
-  const wolf=spawnPreparedWolf(scene.player.x-5,scene.player.y,{visionRange:0,hearingRange:0,smellRange:16});
-  if(!wolf||wolf.x>=scene.player.x-2){
+  const wolf=spawnPreparedWolf(scene.player.x-16,scene.player.y,{visionRange:7,hearingRange:0,smellRange:0});
+  const leadDeer=spawnPreparedDeer(scene.player.x-11,scene.player.y,{visionRange:7,hearingRange:0,smellRange:0});
+  const herdDeer=spawnPreparedDeer(scene.player.x-6,scene.player.y,{visionRange:0,hearingRange:0,smellRange:0});
+  const wolfToLead=wolf&&leadDeer?Math.hypot(wolf.x-leadDeer.x,wolf.y-leadDeer.y):Infinity;
+  const herdDistance=leadDeer&&herdDeer?Math.hypot(leadDeer.x-herdDeer.x,leadDeer.y-herdDeer.y):Infinity;
+  const wolfToHerd=wolf&&herdDeer?Math.hypot(wolf.x-herdDeer.x,wolf.y-herdDeer.y):0;
+  if(!wolf||!leadDeer||!herdDeer||wolfToLead>7||herdDistance>7.5||wolfToHerd<8){
     scene.clearAiAgents();
-    finishPreparedScenario("Test stôp sa nedá pripraviť: nenašlo sa voľné miesto za hráčom.");return;
+    finishPreparedScenario("Test stáda sa nedá pripraviť: nenašli sa tri bezpečné miesta s potrebným odstupom.");return;
   }
-  const dx=wolf.x-scene.player.x,dy=wolf.y-scene.player.y,distance=Math.hypot(dx,dy)||1;
-  animalTestWind={x:dx/distance,y:dy/distance,strength:1};
-  animalTestMode="SLEDOVANIE HRÁČSKYCH STÔP";
-  finishPreparedScenario("TEST 2/6 · Vlk je za tebou a nevidí ani nepočuje ťa. Choď rovno 8–10 dlaždíc, potom zastav a sleduj, či nájde a sleduje tvoje odtlačky.");
+  facePreparedAnimal(wolf,leadDeer);facePreparedAnimal(leadDeer,wolf);
+  animalTestMode="STÁDO · ZDIEĽANIE HROZBY";
+  finishPreparedScenario("TEST 2/3 · Iba prvá srnka vidí vlka. Druhá ho nemá sama zachytiť; má však prevziať varovanie od stáda a po krátkom ALERT tiež utiecť.");
 }
-function prepareRockDecoyScenario(){
+function prepareWolfPreyPriorityScenario(){
   resetPreparedScenario();
-  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
-    finishPreparedScenario("Test kameňa sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
-  }
-  const wolf=spawnPreparedWolf(scene.player.x+6,scene.player.y,{visionRange:0,hearingRange:18,smellRange:0});
-  if(!wolf||wolf.x<=scene.player.x+3.5){
+  const wolf=spawnPreparedWolf(scene.player.x+7,scene.player.y,{visionRange:10,hearingRange:0,smellRange:0});
+  const deer=spawnPreparedDeer(scene.player.x+3,scene.player.y,{visionRange:10,hearingRange:0,smellRange:0});
+  const distance=wolf&&deer?Math.hypot(wolf.x-deer.x,wolf.y-deer.y):Infinity;
+  if(!wolf||!deer||distance<2||distance>8){
     scene.clearAiAgents();
-    finishPreparedScenario("Test kameňa sa nedá pripraviť: nenašlo sa vhodné miesto pred hráčom.");return;
+    finishPreparedScenario("Test predátora sa nedá pripraviť: nenašli sa bezpečné miesta pre vlka a srnku.");return;
   }
-  throwCooldown=0;updateLocomotionButtons();
-  finishPreparedScenario("TEST 3/6 · Vlk používa iba sluch. Zostaň stáť a stlač HODIŤ KAMEŇ. Sleduj, či vlk preverí miesto dopadu namiesto tvojej polohy.");
-}
-function prepareRainTracksScenario(){
-  resetPreparedScenario();
-  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
-    finishPreparedScenario("Test dažďa sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
-  }
-  setPreparedWeather(1);
-  finishPreparedScenario("TEST 4/6 · Dážď je zapnutý. Prejdi 8–10 dlaždíc, zastav a sleduj odtlačky. Porovnaj, ako rýchlo miznú oproti suchému počasiu.");
-}
-function prepareFogVisionScenario(){
-  resetPreparedScenario();
-  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
-    finishPreparedScenario("Test hmly sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
-  }
-  setPreparedWeather(2);
-  const wolf=spawnPreparedWolf(scene.player.x+6,scene.player.y,{visionRange:10,hearingRange:0,smellRange:0});
-  if(!wolf||Math.hypot(wolf.x-scene.player.x,wolf.y-scene.player.y)<4.8){
-    scene.clearAiAgents();
-    finishPreparedScenario("Hmla je zapnutá, ale nenašlo sa vhodné miesto pre vlka. Skús tlačidlo znova.");return;
-  }
-  finishPreparedScenario("TEST 5/6 · Vlk ťa v hmle nesmie zbadať na túto vzdialenosť. Prepni v karte Zvieratá na JASNO a porovnaj jeho dohľad.");
-}
-function prepareTerrainWearScenario(){
-  resetPreparedScenario();
-  const route=findPreparedTerrainRoute(scene.player.x+8,scene.player.y+1,8);
-  if(!route){finishPreparedScenario("Test terénu sa nedá pripraviť: nenašla sa bezpečná rovná trasa s ôsmimi dlaždicami.");return;}
-  if(!placePlayerForPreparedScenario(route.start.x,route.start.y,{facingIndex:2,materials:["grass","forest","dirt"]})){
-    finishPreparedScenario("Test terénu sa nedá pripraviť: štart trasy nie je dostupný.");return;
-  }
-  scene.terrainWearSystem?.clear();
-  terrainWearTestRoute=route;
-  finishPreparedScenario("TEST 6/6 · Trasa je vyznačená ŠTART → CIEĽ. Prebehni ju šprintom tam a späť 4×; chodník sa má zreteľne stmaviť. Potom prejdi rovnakú trasu prikrčený a porovnaj intenzitu.");
+  facePreparedAnimal(wolf,deer);facePreparedAnimal(deer,wolf);
+  animalTestMode="VLK · PRIORITA KORISTI";
+  finishPreparedScenario("TEST 3/3 · Vlk vidí teba aj srnku. Má si vybrať srnku ako korisť a prenasledovať ju; srnka má reagovať stavom ALERT → FLEE. Vlk ťa nemá uprednostniť.");
 }
 for(const [id,prepare] of [
-  ["test-hide-bush",prepareBushHidingScenario],
-  ["test-player-tracks",preparePlayerTrackScenario],
-  ["test-rock-decoy",prepareRockDecoyScenario],
-  ["test-rain-tracks",prepareRainTracksScenario],
-  ["test-fog-vision",prepareFogVisionScenario],
-  ["test-terrain-wear",prepareTerrainWearScenario]
+  ["test-deer-alert",prepareDeerAlertScenario],
+  ["test-herd-signal",prepareHerdSignalScenario],
+  ["test-wolf-prey",prepareWolfPreyPriorityScenario]
 ]){
   document.querySelector("#"+id).addEventListener("click",prepare);
 }

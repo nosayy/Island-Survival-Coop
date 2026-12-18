@@ -588,3 +588,15 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Regresné testy: **421/421**, Node.js 24, workflow run `50264736977`.
 - [ ] Fyzická kontrola na Android mobile/tablete; automatické CI nepotvrdzuje čitateľnosť póz ani správanie v reálnej dotykovej hre.
 - Zdroje: `src/archipelago/systems/AiSystem.js`, `AnimalTrailSystem.js`, `Canvas2DRenderer.js`, `WolfRig.js`, `DeerRig.js`, `src/archipelago/lab.js`, `tests/archipelago-animal-ai.test.js`, `tests/archipelago-wolf-renderer.test.js`.
+
+
+## 32. Pripravené Android scenáre — ekosystém zvierat (2026-12-18)
+
+- [x] Používateľ fyzicky potvrdil úspech všetkých siedmich predchádzajúcich testov: úkryt v kríku, hráčske stopy, odlákanie kameňom, dážď, hmla, vychodený chodník a hod kameňa priamo z kríka.
+- [x] Uzavreté tlačidlá predchádzajúcej série boli odstránené z aktívneho panelu **Situácie**.
+- [x] Pripravená nová séria troch opakovateľných scenárov nad existujúcim Animal AI: reakcia srnky ALERT → FLEE, zdieľanie hrozby v stáde a priorita vlka pri výbere srnky ako koristi.
+- [x] Scenáre používajú existujúce scene.spawnAiAgent, AiSystem a spoločný prevod orientácie; nepridávajú nové herné správanie ani nemenia hlavný herný svet.
+- [x] Regresný test kontroluje tlačidlá, handlery a odstránenie dokončených tlačidiel.
+- [ ] Fyzické Android overenie novej série (body 8–10 v planandroid.md).
+- Zmena je iba testovacia pomôcka Engine Labu; automatické CI nenahrádza fyzické potvrdenie.
+

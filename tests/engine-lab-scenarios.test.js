@@ -6,12 +6,13 @@ const html = await readFile(new URL("../engine-lab.html", import.meta.url), "utf
 const lab = await readFile(new URL("../src/archipelago/lab.js", import.meta.url), "utf8");
 
 const scenarios = [
-  ["test-hide-bush", "prepareBushHidingScenario"],
-  ["test-player-tracks", "preparePlayerTrackScenario"],
-  ["test-rock-decoy", "prepareRockDecoyScenario"],
-  ["test-rain-tracks", "prepareRainTracksScenario"],
-  ["test-fog-vision", "prepareFogVisionScenario"],
-  ["test-terrain-wear", "prepareTerrainWearScenario"]
+  ["test-deer-alert", "prepareDeerAlertScenario"],
+  ["test-herd-signal", "prepareHerdSignalScenario"],
+  ["test-wolf-prey", "prepareWolfPreyPriorityScenario"]
+];
+const retiredScenarios = [
+  "test-hide-bush","test-player-tracks","test-rock-decoy",
+  "test-rain-tracks","test-fog-vision","test-terrain-wear"
 ];
 
 test("prepared Engine Lab scenarios are visible in the Situácie panel", () => {
@@ -31,4 +32,19 @@ test("every prepared scenario button is wired to its scenario setup function", (
     assert.match(lab, new RegExp(`\\["${id}",${handler}\\]`),
       `scenario button has no click handler: ${id}`);
   }
+});
+
+
+test("completed Android scenario buttons are replaced, not left in the active panel", () => {
+  for (const id of retiredScenarios) {
+    assert.doesNotMatch(html, new RegExp('id="' + id + '"'), 'completed scenario button remains: ' + id);
+    assert.doesNotMatch(lab, new RegExp('"' + id + '"'), 'completed scenario handler remains: ' + id);
+  }
+});
+
+test("animal scenarios use the shared AI-facing conversion and real animal spawn helpers", () => {
+  assert.match(lab, /function spawnPreparedDeer\(/);
+  assert.match(lab, /function facePreparedAnimal\(/);
+  assert.match(lab, /getFacingIndexFromWorldVector/);
+  assert.match(lab, /animalTestMode="STÁDO · ZDIEĽANIE HROZBY"/);
 });

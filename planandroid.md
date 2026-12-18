@@ -1,16 +1,20 @@
-## Pripravené situácie — aktuálna séria v Engine Labe
+## Predchádzajúca séria — stealth, počasie a terén (Android)
 
-Použi kartu **Situácie** v testovacom paneli. Potvrdené testy sa po vyhodnotení odstránia z aktívnej série; neúspešné zostávajú otvorené na opravu.
+- [x] **1. Úkryt v kríku + vlk — PASS:** prikrčený hráč zostane skrytý; po postavení ho vlk odhalí.
+- [x] **2. Vlk sleduje moje stopy — PASS.**
+- [x] **3. Odlákanie vlka kameňom — PASS.**
+- [x] **4. Dážď zmýva stopy — PASS.**
+- [x] **5. Hmla a dohľad vlka — PASS.**
+- [x] **6. Vychodený chodník — PASS.**
+- [x] **7. Kameň z kríka — PASS:** vlk ignoruje tichého prikrčeného hráča, ale po dopade kameňa preverí miesto nárazu.
 
-- [x] **1. Úkryt v kríku + vlk — PASS:** používateľ potvrdil, že prikrčený hráč zostane v kríku skrytý a vlk ho po postavení odhalí.
-- [x] **2. Vlk sleduje moje stopy — PASS:** používateľ potvrdil funkčnosť na Androide.
-- [x] **3. Odlákanie vlka kameňom — PASS:** používateľ potvrdil funkčnosť na Androide.
-- [x] **4. Dážď zmýva stopy — PASS:** používateľ potvrdil funkčnosť na Androide.
-- [x] **5. Hmla a dohľad vlka — PASS:** používateľ potvrdil funkčnosť na Androide.
-- [x] **6. Vychodený chodník — PASS:** používateľ potvrdil viditeľné opotrebovanie po opakovanom šprinte po vyznačenej trase.
+**Výsledok:** používateľ potvrdil, že všetkých sedem scenárov funguje na Androide. Predchádzajúca séria je uzavretá a jej tlačidlá boli nahradené ďalšími testami.
 
-**Výsledok fyzického Android testu:** body 1–6 potvrdené. Následne sa našla samostatná chyba: vlk v scenári úkrytu mal vypnutý sluch, preto nereagoval na kameň. Oprava je implementovaná; čaká sa na CI/deploy a nový test kameňa priamo z kríka.
-- [ ] **7. Kameň z kríka — RETEST ČAKÁ:** v scenári úkrytu má vlk počuť hod kameňa (dosah sluchu 18), ale ignorovať tichého prikrčeného hráča; po dopade má ísť preveriť miesto nárazu.
+## Ďalšia séria — ekosystém zvierat
+
+- [ ] **8. Srnka: ALERT → FLEE:** po zaznamenaní vlka najprv stuhne a zdvihne hlavu/chvost; až potom utečie.
+- [ ] **9. Varovanie stáda:** druhá srnka prevezme hrozbu od prvej, aj keď vlka sama nevidí.
+- [ ] **10. Výber koristi:** vlk, ktorý vidí hráča aj srnku, uprednostní srnku; srnka prejde z ALERT do FLEE.
 
 ## Počasie a vietor — Engine Lab (2026-12-18)
 - [ ] Prepínač JASNO / DAŽĎ / HMLA funguje na dotyk a správne mení vizuál.
