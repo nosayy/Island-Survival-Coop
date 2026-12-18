@@ -29,6 +29,11 @@ const panelHideButton=document.querySelector("#panel-hide");
 const panelToggleButton=document.querySelector("#panel-toggle");
 const moveStick=document.querySelector("#move-stick");
 const moveKnob=document.querySelector("#move-knob");
+const crouchButton=document.querySelector("#crouch-toggle");
+const sprintButton=document.querySelector("#sprint-toggle");
+let crouchEnabled=false;
+let sprintToggleEnabled=false;
+let sprintKeyDown=false;
 const renderer = new Canvas2DRenderer(canvas);
 const spriteCache = new SpriteCache();
 const assetPipeline = new AssetPipeline();
@@ -79,6 +84,10 @@ let lastDrawMs = 0;
 let lastUpdateMs = 0;
 let renderScale = 1.5;
 let inputX = 0, inputY = 0;
+scene.player.baseSpeed=scene.player.speed;
+scene.player.crouchBlend=0;
+scene.player.sprintBlend=0;
+scene.player.animationTime=0;
 const collisionCandidates = [];
 const visibleChunks = [];
 const floorQueue = [];
@@ -269,10 +278,13 @@ function isBuildingFading() {
 }
 
 function shouldKeepAnimating() {
+  const player=scene.player;
+  const locomotionTransition=Math.abs((player.crouchBlend??0)-(crouchEnabled?1:0))>.01||
+    Math.abs((player.sprintBlend??0)-((sprintToggleEnabled||sprintKeyDown)&&!crouchEnabled&&Math.hypot(inputX,inputY)>.05?1:0))>.01;
   return followEnabled || pointers.size > 0 || scene.stressEnabled ||
     scene.aiAgents.length > 0 || (scene.trailSystem?.tracks.length ?? 0) > 0 ||
     TIME_PRESETS[timePresetIndex].hours === null ||
-    inputX !== 0 || inputY !== 0 || isBuildingFading();
+    inputX !== 0 || inputY !== 0 || locomotionTransition || isBuildingFading();
 }
 
 function requestDraw() {
@@ -280,7 +292,17 @@ function requestDraw() {
   if (!document.hidden) gameLoop.start();
 }
 
+function updateLocomotionButtons(){
+  const sprintRequested=sprintToggleEnabled||sprintKeyDown;
+  const sprintEffective=sprintRequested&&!crouchEnabled;
+  crouchButton.setAttribute("aria-pressed",String(crouchEnabled));
+  crouchButton.textContent=crouchEnabled?"CROUCH · ON":"CROUCH";
+  sprintButton.setAttribute("aria-pressed",String(sprintEffective));
+  sprintButton.textContent=crouchEnabled?"SPRINT · VSTAŇ":sprintEffective?"SPRINT · ON":"SPRINT";
+  sprintButton.title=crouchEnabled?"Šprint sa aktivuje po postavení.":"Podrž Shift alebo ťukni pre prepnutie šprintu.";
+}
 function updateButtons() {
+  updateLocomotionButtons();
   debugButton.setAttribute("aria-pressed", String(debugEnabled));
   debugButton.textContent = debugEnabled ? "Debug overlay: ON" : "Debug overlay: OFF";
   followButton.setAttribute("aria-pressed", String(followEnabled));
@@ -367,9 +389,20 @@ function updateBuildingVisibilityState(stepSeconds) {
 }
 
 function updateSimulation(stepSeconds) {
+  const player=scene.player;
+  const sprintRequested=sprintToggleEnabled||sprintKeyDown;
+  const hasMoveIntent=Math.hypot(inputX,inputY)>.05;
+  const sprinting=sprintRequested&&!crouchEnabled&&hasMoveIntent;
+  player.speed=player.baseSpeed*(crouchEnabled?.48:sprinting?1.65:1);
+  player.isCrouching=crouchEnabled;
+  player.isSprinting=sprinting;
+  player.animationTime=(player.animationTime??0)+stepSeconds;
+  const blendRate=1-Math.exp(-stepSeconds*12);
+  player.crouchBlend=(player.crouchBlend??0)+((crouchEnabled?1:0)-(player.crouchBlend??0))*blendRate;
+  player.sprintBlend=(player.sprintBlend??0)+((sprinting?1:0)-(player.sprintBlend??0))*blendRate;
   const previousPlayer = {
-    x: scene.player.x, y: scene.player.y,
-    floorLevel: scene.player.floorLevel, wz: scene.player.wz
+    x: player.x, y: player.y,
+    floorLevel: player.floorLevel, wz: player.wz
   };
   // Update even on release so velocity/moving state cannot remain stale.
   if(scene.player.onStairs) {
@@ -746,7 +779,12 @@ function draw(timestamp) {
       const dims={shelter:[112,92],workbench:[64,48],chest:[48,38],campfire:[52,42],collector:[62,66],"drying-rack":[70,58],raft:[96,66]}[entity.type];
       renderer.drawBuilding(entity.type,screen.x,screen.y,entity.scale,...dims);
     } else if(entity.type==="wall") renderer.drawWall(screen.x,screen.y);
-    else if(entity.type==="player") renderer.drawPlayer(screen.x,screen.y,scene.player.terrain,scene.player.rippleTime,scene.player.facingIndex);
+    else if(entity.type==="player") renderer.drawPlayer(screen.x,screen.y,scene.player.terrain,scene.player.rippleTime,scene.player.facingIndex,{
+        time:scene.player.animationTime??0,
+        moving:scene.player.moving,
+        crouchBlend:scene.player.crouchBlend??0,
+        sprintBlend:scene.player.sprintBlend??0
+      });
     visibleEntityCount++;
   }
   const buildingBounds = scene.buildingVisible ? scene.building.bounds : null;
@@ -989,8 +1027,36 @@ function updateKeyboardMovement(){
   const y=(movementKeys.has("s")||movementKeys.has("arrowdown")?1:0)-(movementKeys.has("w")||movementKeys.has("arrowup")?1:0);
   setScreenMovement(x,y);requestDraw();
 }
-window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){movementKeys.add(k);updateKeyboardMovement()}});
-window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(movementKeys.delete(k))updateKeyboardMovement()});
+window.addEventListener("keydown",e=>{
+  const k=e.key.toLowerCase();
+  if(k==="shift"){
+    if(!e.repeat){sprintKeyDown=true;crouchEnabled=false;updateLocomotionButtons();requestDraw()}
+    return;
+  }
+  if(k==="c"&&!e.repeat){crouchEnabled=!crouchEnabled;updateLocomotionButtons();requestDraw();return}
+  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){
+    movementKeys.add(k);updateKeyboardMovement();
+  }
+});
+window.addEventListener("keyup",e=>{
+  const k=e.key.toLowerCase();
+  if(k==="shift"){sprintKeyDown=false;updateLocomotionButtons();requestDraw();return}
+  if(movementKeys.delete(k))updateKeyboardMovement();
+});
+window.addEventListener("blur",()=>{
+  sprintKeyDown=false;movementKeys.clear();updateKeyboardMovement();updateLocomotionButtons();
+});
+crouchButton.addEventListener("click",()=>{
+  crouchEnabled=!crouchEnabled;
+  updateLocomotionButtons();
+  requestDraw();
+});
+sprintButton.addEventListener("click",()=>{
+  sprintToggleEnabled=!sprintToggleEnabled;
+  if(sprintToggleEnabled)crouchEnabled=false;
+  updateLocomotionButtons();
+  requestDraw();
+});
 function setBuildingTestScenario(scenario) {
   const bounds=scene.building.bounds;
   const positions={
