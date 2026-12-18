@@ -13,6 +13,19 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 - Dátum testu: doplň dátum
 - Výsledok: **PASS** = funguje, **FAIL** = chyba, **N/T** = netestované
 
+## Stealth, interakcie a stav hráča — Engine Lab
+- [ ] Hráč zanecháva jelenie odtlačky pri chôdzi aj šprinte; stopy sa postupne vytrácajú.
+- [ ] Pri CROUCH sú odtlačky slabšie a miznú rýchlejšie.
+- [ ] Vlk po strate zraku reálne sleduje čerstvé hráčove stopy cez les alebo otvorené dvere.
+- [ ] Šprint vytvára veľký hlukový kruh a zvieratá ho zachytia aj cez stenu; chôdza menší, CROUCH takmer nulový.
+- [ ] Kontextové tlačidlo otvorí/zavrie dvere, zozbiera drevo/bobule a umožní interakciu s ohniskom.
+- [ ] Zber objektu prehrá krátku animáciu ruky a nepohne hráčom počas interakcie.
+- [ ] TOOL prepína sekeru, baterku, nôž, obväz a prázdnu ruku; sekera poškodzuje vlka, baterka svieti v noci, obväz zastaví krvácanie.
+- [ ] Vlk vie zraniť hráča; krvácanie zanechá viditeľný stav na postave a vlk ho ľahšie vyňuchá.
+- [ ] Nízke HP spôsobí jemné krívanie a škvrnu na nohe.
+- [ ] Vyčerpaná stamina spôsobí predklon a spomalenie; po oddychu sa obnoví.
+- [ ] Batoh vizuálne rastie podľa množstva nazbieraných surovín.
+
 ## Vizuálna kontrola — oceán a pobrežie
 
 Táto kontrola je určená až po nasadení a zobrazení novej vykresľovacej úpravy. Neoznačuj nič bez fyzického zobrazenia na zariadení.

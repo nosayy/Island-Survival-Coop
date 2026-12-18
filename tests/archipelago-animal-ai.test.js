@@ -510,4 +510,6 @@ test("bleeding increases the range at which a wolf can smell the player",()=>{
   assert.equal(getAnimalPerception(wolf,player,{wind}).smell,false);
   player.bleeding=true;
   assert.equal(getAnimalPerception(wolf,player,{wind}).smell,true);
+  const deer={...wolf,species:"deer"};
+  assert.equal(getAnimalPerception(deer,player,{wind}).smell,false,"blood scent range bonus belongs to wolves");
 });

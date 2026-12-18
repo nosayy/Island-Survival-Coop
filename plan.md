@@ -1,3 +1,13 @@
+## Stealth a interakcie hráča — prototyp v Engine Labe (2026-12-18)
+- [x] Hráč zanecháva vlastné stopy v rovnakom štýle ako jelenie odtlačky; bežná chôdza a šprint zanechávajú čitateľné stopy, prikrčenie má silu 0,2 a životnosť 5 s namiesto 18 s.
+- [x] Vlk samostatne vyhľadáva čerstvé hráčove stopy a po strate priameho zraku ich vie sledovať cez existujúci pathfinding; jelenie stopy zostali samostatným zdrojom.
+- [x] Hluk hráča: chôdza 0,28, šprint 0,95, prikrčenie 0,015; pod hráčom sa zobrazuje izometrický priesvitný kruh. Existujúca percepcia tlmí zvuk za stenami a zatvorenými dverami.
+- [x] Kontextové tlačidlo funguje pre dvere, stromy, kríky, naplavené drevo a ohnisko; zber má krátku animáciu ruky. Nástroje sa prepínajú mobilným tlačidlom TOOL alebo Q; sekera útočí, baterka svieti v noci, obväz zastaví krvácanie.
+- [x] Vlk vie zraniť hráča; krvácanie postupne znižuje HP a zvyšuje dosah čuchu vlka. Nízke HP vykresľuje krvavú škvrnu a krívanie; stamina sa míňa pri šprinte, po vyčerpaní sa hráč predkloní a spomalí; batoh vizuálne mení objem podľa nákladu.
+- [x] Automatické CI: 410/410 testov, Node.js 24 (run `50259895315`).
+- [ ] Fyzický Android test: viditeľnosť a zánik stôp, sledovanie hráča vlkom po úteku za prekážku, veľkosť hlukového kruhu, zber/animácia, dvere, baterka v noci, zranenie/obväz a vyčerpanie staminy.
+- Poznámka: ide o hrateľný prototyp v Engine Labe; integrácia do hlavnej survival scény ešte nie je potvrdená.
+
 ## Integrácia používateľovho WolfRig do herného renderera (2026-12-17)
 - [x] `src/archipelago/render/WolfRig.js` nahradený používateľom dodaným objektom `WolfRig` vrátane jeho anatómie, troch farebných paliet, chôdze/behu, idle dýchania, uší, chvosta a útočného postoja.
 - [x] `Canvas2DRenderer.drawWolf` odovzdáva screen-space uhol odvodený z AI smeru/rýchlosti, animationTime, zoom, stav AI a farebnú paletu; renderer zachováva existujúci svetový anchor.
