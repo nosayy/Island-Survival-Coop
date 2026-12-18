@@ -1,14 +1,14 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { screenToWorldMovement } from "./entities/playerMovement.js";
 import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=terrain-wear-hide-fix-1";
-import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js";
+import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js?v=terrain-wear-hide-fix-1";
 import { SpriteCache } from "./engine/spriteCache.js";
 import { AssetPipeline } from "./engine/AssetPipeline.js";
 import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { LightingLayer, getDaylightState, collectSceneLights, normalizeTimeOfDay } from "./render/LightingSystem.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
-import { getAnimalFacingVector, getAnimalSightAssessment, getPlayerConcealment, getPlayerNoiseIntensity, getWindVector } from "./systems/AnimalPerceptionSystem.js";
+import { getAnimalFacingVector, getAnimalSightAssessment, getPlayerConcealment, getPlayerNoiseIntensity, getWindVector } from "./systems/AnimalPerceptionSystem.js?v=terrain-wear-hide-fix-1";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import { EventBus } from "./core/EventBus.js";
 import { MeleeCombatSystem } from "./systems/MeleeCombatSystem.js";
