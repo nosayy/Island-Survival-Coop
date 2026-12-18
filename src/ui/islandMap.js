@@ -39,8 +39,10 @@ export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set
     ctx.stroke();
   }
 
+  const exploredTiles = view.exploredTiles instanceof Set ? view.exploredTiles : null;
   for (const tile of island.tiles) {
     if (!Number.isInteger(tile.x) || !Number.isInteger(tile.y)) continue;
+    if (exploredTiles && !exploredTiles.has(tile.x + "," + tile.y)) continue;
     const x = offsetX + tile.x * cell;
     const y = offsetY + tile.y * cell;
     const inset = Math.max(.35, cell * .035);
@@ -60,6 +62,7 @@ export function drawIslandMap(ctx, island, player, discoveredLandmarks = new Set
   const edge = Math.max(1, cell * .09);
   for (const tile of island.tiles) {
     if (!Number.isInteger(tile.x) || !Number.isInteger(tile.y) || tile.type === "water") continue;
+    if (exploredTiles && !exploredTiles.has(tile.x + "," + tile.y)) continue;
     const x = offsetX + tile.x * cell;
     const y = offsetY + tile.y * cell;
     const neighbors = [[0,-1],[1,0],[0,1],[-1,0]];
