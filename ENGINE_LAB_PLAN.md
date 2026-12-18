@@ -602,3 +602,11 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Fyzické Android overenie novej série (body 8–10 v planandroid.md).
 - Zmena je iba testovacia pomôcka Engine Labu; automatické CI nenahrádza fyzické potvrdenie.
 
+
+
+## 33. Oprava viditeľnosti nových scenárov v karte Situácie (2026-12-18)
+
+- [x] Root cause: HTML obsahoval tri nové tlačidlá, ale allowlist `groups.tests` stále obsahoval iba dve staré ID; `activateTab()` preto nové tlačidlá skryl.
+- [x] Aktualizovaný allowlist na `test-deer-alert`, `test-herd-signal`, `test-wolf-prey`.
+- [x] Regresný test teraz kontroluje skutočný obsah skupiny Situácie, nielen existenciu tlačidiel.
+- [ ] Overiť zobrazenie po nasadení na Android zariadení.
