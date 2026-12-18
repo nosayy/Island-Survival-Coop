@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, hasAnimalLineOfSight, getAnimalPerception, getAnimalSightAssessment, getPlayerNoiseIntensity } from "../src/archipelago/systems/AnimalPerceptionSystem.js";
+import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, hasAnimalLineOfSight, getAnimalPerception, getAnimalSightAssessment, getPlayerConcealment, getPlayerNoiseIntensity } from "../src/archipelago/systems/AnimalPerceptionSystem.js";
 import { AiSystem, needsPathRefresh } from "../src/archipelago/systems/AiSystem.js";
 import { getFacingIndexFromWorldVector } from "../src/archipelago/entities/playerMovement.js";
 import { SpatialGrid } from "../src/archipelago/engine/spatialGrid.js";
@@ -64,6 +64,35 @@ test("perception keeps sight, hearing and smell as separate channels",()=>{
   const player={x:6.5,y:2.5,floorLevel:0,velocityX:2,velocityY:0};
   const p=getAnimalPerception(observer,player,{wind:{x:0,y:-1,strength:1}});
   assert.equal(p.sight,true);assert.equal(p.hearing,true);assert.equal(typeof p.smell,"boolean");assert.equal(p.detected,true);
+});
+
+test("vegetation concealment reduces animal vision but does not erase hearing",()=>{
+  const wolf={x:4.5,y:5.5,floorLevel:0,facingX:1,facingY:0,senses:{visionRange:8,visionHalfAngle:Math.PI/2,hearingRange:500,smellRange:0}};
+  const player={x:10.5,y:5.5,floorLevel:0,velocityX:1,velocityY:0,isCrouching:true};
+  const cover=[{type:"bush",x:10.7,y:5.5,floorLevel:0,scale:1}];
+  player.concealment=getPlayerConcealment(player,cover);
+  const hidden=getAnimalPerception(wolf,player,{wind:{x:1,y:0,strength:1}});
+  assert.ok(player.concealment>.4);
+  assert.equal(hidden.sight,false);
+  assert.equal(hidden.hearing,true);
+  assert.ok(getPlayerConcealment({...player,isCrouching:false},cover)<player.concealment);
+  assert.equal(getPlayerConcealment(player,[]),0);
+});
+
+test("wolf investigates a heard thrown-rock decoy once without replacing it with the player position",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const wolf=ai.createAgent({id:"wolf-rock-decoy",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol",senses:{visionRange:0,visionHalfAngle:Math.PI/2,hearingRange:10,smellRange:0}});
+  const player={x:18.5,y:18.5,floorLevel:0,velocityX:0,velocityY:0};
+  const rock={id:"rock-decoy-test",kind:"rock",x:8.5,y:5.5,floorLevel:0,intensity:.95};
+  grid.insert(wolf);
+  ai.update(.1,{island,player,spatialGrid:grid,noiseEvents:[rock]});
+  assert.equal(wolf.state,"search");
+  assert.deepEqual(wolf.lastKnownTarget,{x:rock.x,y:rock.y,floorLevel:0});
+  assert.equal(wolf.lastDetectionChannel,"návnada · zvuk");
+  const timer=wolf.searchTimer;
+  ai.update(.1,{island,player,spatialGrid:grid,noiseEvents:[rock]});
+  assert.equal(wolf.searchTimer,timer,"the same active sound must not restart the investigation timer");
 });
 
 test("failed animal routes respect the repath cooldown instead of searching every frame",()=>{
