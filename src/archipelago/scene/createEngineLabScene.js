@@ -5,9 +5,9 @@ import { Player } from "../entities/player.js";
 import { getFacingIndexFromWorldVector } from "../entities/playerMovement.js";
 import { createThreeStoreyVilla } from "../world/building/MultiFloorBuilding.js";
 import { BuildingFloorCache } from "../render/BuildingFloorCache.js";
-import { AiSystem } from "../systems/AiSystem.js";
+import { AiSystem } from "../systems/AiSystem.js?v=terrain-wear-hide-fix-1";
 import { AnimalTrailSystem } from "../systems/AnimalTrailSystem.js";
-import { TerrainWearSystem } from "../systems/TerrainWearSystem.js";
+import { TerrainWearSystem } from "../systems/TerrainWearSystem.js?v=terrain-wear-hide-fix-1";
 
 // Interior views keep wall junctions flush; corner posts are an exterior-only detail.
 export function getVisibleBuildingWallCornerPosts(cornerPosts,isInsideBuilding) {
