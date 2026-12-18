@@ -567,7 +567,7 @@ export class AiSystem {
           agent.path = [];
           agent.repathTimer = 0;
         }
-      } else if (animalTrack) {
+      } else if (animalTrack && agent.exhaustedTimer <= 0) {
         agent.targetEntity = null;
         if (agent.trackSourceId && agent.trackSourceId !== animalTrack.sourceId) {
           agent.trackProgressMarkId = null;
@@ -584,7 +584,7 @@ export class AiSystem {
         agent.trackSourceId = animalTrack.sourceId;
         agent.trackMarkId = animalTrack.markId;
         agent.trackLostTimer = 2.2;
-      } else if (playerTrack) {
+      } else if (playerTrack && agent.exhaustedTimer <= 0) {
         agent.targetEntity = null;
         if (agent.trackSourceId && agent.trackSourceId !== playerTrack.sourceId) {
           agent.trackProgressMarkId = null;
@@ -619,7 +619,7 @@ export class AiSystem {
         if (agent.lastSeenTimer <= 0) this._startSearch(agent, agent.lastKnownTarget, 2.6);
       } else if (agent.state === "search") {
         const distance = agent.lastKnownTarget ? Math.hypot(agent.x - agent.lastKnownTarget.x, agent.y - agent.lastKnownTarget.y) : 0;
-        if (distance <= .85) {
+        if (distance <= 1.45) {
           agent.searchTimer = Math.max(0, agent.searchTimer - dt);
           agent.velocityX = 0;
           agent.velocityY = 0;
@@ -805,7 +805,9 @@ export class AiSystem {
           }
           continue;
         }
-        const speedMultiplier = agent.state === "chase" ? 1.34 : agent.state === "track" ? .72 : agent.state === "avoid_fire" ? .58 : 1;
+        const staminaRatio = agent.maxChaseStamina > 0 ? agent.chaseStamina / agent.maxChaseStamina : 1;
+        const chaseFatigue = agent.species === "wolf" && agent.state === "chase" ? .75 + .25 * staminaRatio : 1;
+        const speedMultiplier = agent.state === "chase" ? 1.34 * chaseFatigue : agent.state === "track" ? .72 : agent.state === "avoid_fire" ? .58 : 1;
         const exhaustionMultiplier = agent.species === "wolf" && agent.exhaustedTimer > 0 ? .42 : 1;
         const step = Math.min(dist, agent.speed * speedMultiplier * exhaustionMultiplier * dt);
         const mx = (dx / dist) * step;
