@@ -21,7 +21,7 @@ import { createAudioSynth } from "./audio/synth.js";
 import { getPinchZoom, clampCameraZoom } from "./engine/camera.js";
 import { renderBuildCatalog, setBuildCategoryTabs } from "./ui/buildUI.js";
 import { findNearbyCrabTrap, interactWithCrabTrap } from "./systems/crabTrap.js";
-import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark } from "./systems/exploration.js";
+import { discoverNearbyLandmarks, findNearbyLandmark, searchLandmark, revealNearbyTiles } from "./systems/exploration.js";
 import { findNearbyRaft, getActiveRaft, getRaftDimensions, boardRaft, disembarkRaft, moveRaft, expandRaft, setRaftAnchored, RAFT_UPGRADE_COST, RAFT_SPEED } from "./systems/vehicles.js";
 
 const canvas = document.querySelector("#world");
@@ -40,6 +40,7 @@ const state = {
   buildings: saved?.buildings ?? [],
   nextBuildingId: 1,
   discoveredLandmarks: new Set(saved?.discoveredLandmarks ?? []),
+  exploredTiles: new Set(saved?.exploredTiles ?? []),
   lootedLandmarks: new Set(saved?.lootedLandmarks ?? []),
   mapClue: saved?.mapClue === true,
   nextPlacedObjectId: 1,
@@ -62,6 +63,8 @@ state.nextGroundItemId = state.groundItems.reduce((max, item) => {
   const match = /^drop-(\d+)$/.exec(item.id);
   return match ? Math.max(max, Number(match[1]) + 1) : max;
 }, 1);
+revealNearbyTiles(state);
+
 const controls = setupControls();
 const audioSynth = createAudioSynth();
 let audioUnlocked = false;
@@ -684,7 +687,7 @@ function clampMapView() {
 function updateIslandMap() {
   const mapContext = mapCanvas.getContext("2d");
   clampMapView();
-  drawIslandMap(mapContext, state.island, state.player, state.discoveredLandmarks, state.mapClue, mapView);
+  drawIslandMap(mapContext, state.island, state.player, state.discoveredLandmarks, state.mapClue, { ...mapView, exploredTiles: state.exploredTiles });
   const cache = state.island.landmarks.find((landmark) => landmark.type === "cache");
   const clueActive = state.mapClue && cache && !state.discoveredLandmarks.has(cache.id);
   document.querySelector("#map-clue-legend").hidden = !clueActive;
@@ -1555,11 +1558,12 @@ function frame(now) {
       state.visualEffects.wakeElapsed = 0;
     }
   }
+  const newlyExplored = revealNearbyTiles(state);
   const discoveries = discoverNearbyLandmarks(state);
   if (discoveries.length) {
     for (const landmark of discoveries) toast("Objavil si orientačný bod: " + landmark.name + ".");
-    saveSafely();
   }
+  if (discoveries.length || newlyExplored > 0) saveSafely();
 
   if (!mapPanel.hidden) {
     mapRefreshElapsed += dt;
