@@ -1,6 +1,6 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { screenToWorldMovement } from "./entities/playerMovement.js";
-import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=prepared-scenarios-1";
+import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=terrain-wear-hide-fix-1";
 import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js";
 import { SpriteCache } from "./engine/spriteCache.js";
 import { AssetPipeline } from "./engine/AssetPipeline.js";
@@ -37,6 +37,7 @@ const toolButton=document.querySelector("#tool-toggle");
 const throwButton=document.querySelector("#throw-button");
 const noiseDecoys=[],activeNoiseDecoys=[];
 let throwCooldown=0,decoySequence=0,concealmentScanTimer=0;
+let terrainWearTestRoute=null;
 let crouchEnabled=false;
 let sprintToggleEnabled=false;
 let sprintKeyDown=false;
@@ -744,6 +745,20 @@ function updateSimulation(stepSeconds) {
   if (scene.stressEnabled || inputX || inputY) scene.renderables.sort(sortRenderables);
 }
 
+function drawTerrainWearTestRoute(){
+  if(!terrainWearTestRoute)return;
+  const start=camera.worldToScreen(terrainWearTestRoute.start.x,terrainWearTestRoute.start.y);
+  const end=camera.worldToScreen(terrainWearTestRoute.end.x,terrainWearTestRoute.end.y);
+  const ctx=renderer.context;ctx.save();
+  ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.strokeStyle="rgba(244,214,105,.9)";
+  ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(end.x,end.y);ctx.stroke();ctx.setLineDash([]);
+  for(const [point,label] of [[start,"ŠTART"],[end,"CIEĽ"]]){
+    ctx.fillStyle="rgba(20,36,28,.9)";ctx.strokeStyle="rgba(255,230,142,.98)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(point.x,point.y,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff4c4";ctx.font="bold 11px sans-serif";ctx.textAlign="center";ctx.fillText(label,point.x,point.y-15);
+  }
+  ctx.restore();
+}
 function renderFrame() {
   if (!dirty && !shouldKeepAnimating()) {
     lastRenderTimestamp = 0;
@@ -1005,12 +1020,13 @@ function draw(timestamp) {
   terrainCache.pruneOutside(chunks,3);
   for(const item of scene.renderTiles){
     const wear=scene.terrainWearSystem?.getWearAt(item.tileX,item.tileY)??0;
-    if(wear>.025&&item.tileX>=bounds.minX-1&&item.tileX<=bounds.maxX+1&&item.tileY>=bounds.minY-1&&item.tileY<=bounds.maxY+1){
+    if(wear>.008&&item.tileX>=bounds.minX-1&&item.tileX<=bounds.maxX+1&&item.tileY>=bounds.minY-1&&item.tileY<=bounds.maxY+1){
       const point=camera.worldToScreenInto(screenPoint,item.tileX,item.tileY,item.tile.elevation);
       if(intersectsViewportRect(point.x,point.y,renderer.tileWidth*camera.zoom/2,renderer.tileHeight*camera.zoom/2,width,height))
         renderer.drawTerrainWear(point.x,point.y,wear,item.tile.material);
     }
   }
+  drawTerrainWearTestRoute();
   for(const item of scene.renderTiles){
     if(item.tile.material!=="shallow"&&item.tile.material!=="wetSand")continue;
     if(item.tileX<bounds.minX-1||item.tileX>bounds.maxX+1||item.tileY<bounds.minY-1||item.tileY>bounds.maxY+1)continue;
@@ -1662,6 +1678,8 @@ function resetPreparedScenario(){
   meleeCombat.reset(scene.player);
   animalTestWind=null;
   animalTestMode=null;
+  terrainWearTestRoute=null;
+  scene.terrainWearSystem?.resetTracking();
   setPreparedWeather(0);
   crouchEnabled=false;
   sprintToggleEnabled=false;
@@ -1703,6 +1721,29 @@ function findPreparedPosition(targetX,targetY,{materials=null,maxRadius=12}={}){
         if(Math.max(Math.abs(ox),Math.abs(oy))!==radius)continue;
         const x=Math.floor(targetX)+ox+.5,y=Math.floor(targetY)+oy+.5;
         if(isSafePreparedPosition(x,y,materials))return{x,y,tile:scene.island.getTile(Math.floor(x),Math.floor(y))};
+      }
+    }
+  }
+  return null;
+}
+function findPreparedTerrainRoute(targetX,targetY,length=8){
+  const materials=["grass","forest","dirt"];
+  const directions=[[1,0],[0,1],[-1,0],[0,-1]];
+  for(let radius=0;radius<=14;radius++){
+    for(let oy=-radius;oy<=radius;oy++){
+      for(let ox=-radius;ox<=radius;ox++){
+        if(Math.max(Math.abs(ox),Math.abs(oy))!==radius)continue;
+        const startX=Math.floor(targetX)+ox+.5,startY=Math.floor(targetY)+oy+.5;
+        if(!isSafePreparedPosition(startX,startY,materials))continue;
+        for(const [dx,dy] of directions){
+          const points=[];let valid=true;
+          for(let step=0;step<=length;step++){
+            const x=startX+dx*step,y=startY+dy*step;
+            if(!isSafePreparedPosition(x,y,materials)){valid=false;break;}
+            points.push({x,y});
+          }
+          if(valid)return{start:points[0],end:points[points.length-1],points};
+        }
       }
     }
   }
@@ -1825,10 +1866,14 @@ function prepareFogVisionScenario(){
 }
 function prepareTerrainWearScenario(){
   resetPreparedScenario();
-  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
-    finishPreparedScenario("Test terénu sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
+  const route=findPreparedTerrainRoute(scene.player.x+8,scene.player.y+1,8);
+  if(!route){finishPreparedScenario("Test terénu sa nedá pripraviť: nenašla sa bezpečná rovná trasa s ôsmimi dlaždicami.");return;}
+  if(!placePlayerForPreparedScenario(route.start.x,route.start.y,{facingIndex:2,materials:["grass","forest","dirt"]})){
+    finishPreparedScenario("Test terénu sa nedá pripraviť: štart trasy nie je dostupný.");return;
   }
-  finishPreparedScenario("TEST 6/6 · Vyber si rovnú trasu na tráve. Prebehni ju niekoľkokrát šprintom, potom ju prejdi prikrčený a porovnaj opotrebovanie povrchu.");
+  scene.terrainWearSystem?.clear();
+  terrainWearTestRoute=route;
+  finishPreparedScenario("TEST 6/6 · Trasa je vyznačená ŠTART → CIEĽ. Prebehni ju šprintom tam a späť 4×; chodník sa má zreteľne stmaviť. Potom prejdi rovnakú trasu prikrčený a porovnaj intenzitu.");
 }
 for(const [id,prepare] of [
   ["test-hide-bush",prepareBushHidingScenario],
