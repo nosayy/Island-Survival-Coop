@@ -1,6 +1,6 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { screenToWorldMovement } from "./entities/playerMovement.js";
-import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=wildlife-ecosystem-1";
+import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=weather-environment-1";
 import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js";
 import { SpriteCache } from "./engine/spriteCache.js";
 import { AssetPipeline } from "./engine/AssetPipeline.js";
@@ -8,7 +8,7 @@ import { moveWithSliding } from "./engine/physics.js";
 import { TerrainChunkCache } from "./render/TerrainChunkCache.js";
 import { LightingLayer, getDaylightState, collectSceneLights, normalizeTimeOfDay } from "./render/LightingSystem.js";
 import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
-import { getAnimalFacingVector, getAnimalSightAssessment, getPlayerNoiseIntensity } from "./systems/AnimalPerceptionSystem.js";
+import { getAnimalFacingVector, getAnimalSightAssessment, getPlayerNoiseIntensity, getWindVector } from "./systems/AnimalPerceptionSystem.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import { EventBus } from "./core/EventBus.js";
 import { MeleeCombatSystem } from "./systems/MeleeCombatSystem.js";
@@ -73,6 +73,13 @@ let showAnimalSenses = true;
 let lastAnimalInspectorUpdate = 0;
 let animalTestWind = null;
 let animalTestMode = null;
+const WEATHER_PRESETS=[
+  {id:"clear",label:"JASNO",rain:0,fog:0},
+  {id:"rain",label:"DAŽĎ",rain:1,fog:0},
+  {id:"fog",label:"HMLA",rain:0,fog:1}
+];
+let weatherIndex=0,weatherElapsed=0;
+const getWeather=()=>WEATHER_PRESETS[weatherIndex];
 let contextTargetCache=null;
 let contextScanTimer=0;
 const actionButton = document.querySelector("#action-button");
@@ -311,7 +318,7 @@ function shouldKeepAnimating() {
     Math.abs((player.sprintBlend??0)-((sprintToggleEnabled||sprintKeyDown)&&!crouchEnabled&&Math.hypot(inputX,inputY)>.05?1:0))>.01;
   return followEnabled || pointers.size > 0 || scene.stressEnabled || scene.player.bleeding || scene.player.interactionTimer>0 || scene.player.stamina<scene.player.maxStamina ||
     scene.aiAgents.length > 0 || (scene.trailSystem?.tracks.length ?? 0) > 0 ||
-    TIME_PRESETS[timePresetIndex].hours === null ||
+    TIME_PRESETS[timePresetIndex].hours === null || weatherIndex!==0 ||
     inputX !== 0 || inputY !== 0 || locomotionTransition || meleeCombat.active || isBuildingFading();
 }
 
@@ -585,6 +592,9 @@ function updatePlayerCombat(stepSeconds){
 
 function updateSimulation(stepSeconds) {
   const player=scene.player;
+  weatherElapsed+=stepSeconds;
+  const weather=getWeather();
+  const wind=animalTestWind??getWindVector(weatherElapsed,scene.island.seed??1847);
   const sprintRequested=sprintToggleEnabled||sprintKeyDown;
   const movementX=player.interactionTimer>0?0:inputX,movementY=player.interactionTimer>0?0:inputY;
   const hasMoveIntent=Math.hypot(movementX,movementY)>.05;
@@ -634,8 +644,8 @@ function updateSimulation(stepSeconds) {
   updateBuildingVisibilityState(stepSeconds);
   scene.aiSystem?.update(stepSeconds, {
     island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid,
-    player: animalTestWind ? null : scene.player, trailSystem: scene.trailSystem,
-    wind: animalTestWind, objects: scene.objects
+    player: scene.player, trailSystem: scene.trailSystem,
+    wind, weather, objects: scene.objects
   });
   updateWolfAttacks(stepSeconds);
   updatePlayerInteraction(stepSeconds);
@@ -649,7 +659,7 @@ function updateSimulation(stepSeconds) {
   scene.player.trackLifetimeSeconds=crouchEnabled ? 5 : 18;
   scene.player.trackStepDistance=crouchEnabled ? .52 : sprintingNow ? .82 : .68;
   scene.player.scentStrength=scene.player.bleeding ? 1 : crouchEnabled ? .55 : 1;
-  scene.trailSystem?.update(stepSeconds,trailAgentsScratch);
+  scene.trailSystem?.update(stepSeconds,trailAgentsScratch,{rainIntensity:weather.rain});
 
   if (scene.stressEnabled) {
     for (const entity of scene.dynamicEntities) {
@@ -923,6 +933,8 @@ function draw(timestamp) {
     alpha: daylight.shadowAlpha
   });
   renderer.setZoom(camera.zoom);
+  const weather=getWeather(),wind=animalTestWind??getWindVector(weatherElapsed,scene.island.seed??1847);
+  renderer.setEnvironment({weather,wind,time:weatherElapsed});
   renderer.clear(width, height);
   const bounds = camera.getVisibleWorldBoundsInto(visibleBounds,2);
   visibleTileCount = 0;
@@ -1084,6 +1096,7 @@ function draw(timestamp) {
     nightFactor: daylight.nightFactor
   });
   const activeLights = lightingLayer.render(renderer.context, camera, width, height, daylight, sceneLights);
+  renderer.drawWeatherOverlay(width,height,timestamp/1000,weather,wind);
   lastLightingInfo = { phase: daylight.phase, activeLights, ambientAlpha: daylight.ambientAlpha };
   updateAnimalInspector(timestamp);
 
@@ -1425,6 +1438,17 @@ buildingButton.addEventListener("click",()=>{scene.buildingVisible=!scene.buildi
 document.querySelector("#spawn-villa").addEventListener("click",()=>{scene.spawnVilla();updatePlayerVerticalTraversal(scene.player,scene.building);requestDraw()});
 document.querySelector("#spawn-ai-scout").addEventListener("click",()=>{const agent=scene.spawnAiAgent({type:"scout",x:scene.player.x+2.5,y:scene.player.y+1,floorLevel:scene.player.floorLevel,state:"patrol"});document.querySelector("#scenario-status").textContent=agent?`AI Vyzvedač vytvorený na pozícii ${agent.x.toFixed(1)}, ${agent.y.toFixed(1)}.`:"Nenašlo sa voľné miesto pre AI Vyzvedača.";requestDraw()});
 document.querySelector("#spawn-ai-guard").addEventListener("click",()=>{const agent=scene.spawnAiAgent({type:"guard",x:scene.player.x-2.5,y:scene.player.y-1,floorLevel:scene.player.floorLevel,state:"chase"});document.querySelector("#scenario-status").textContent=agent?`AI Strážnik vytvorený na pozícii ${agent.x.toFixed(1)}, ${agent.y.toFixed(1)}.`:"Nenašlo sa voľné miesto pre AI Strážnika.";requestDraw()});
+document.querySelector("#weather-toggle").addEventListener("click",event=>{
+  weatherIndex=(weatherIndex+1)%WEATHER_PRESETS.length;
+  const weather=getWeather();
+  event.currentTarget.textContent="POČASIE: "+weather.label;
+  event.currentTarget.setAttribute("aria-pressed",String(weather.id!=="clear"));
+  document.querySelector("#scenario-status").textContent=weather.id==="rain"
+    ?"Dážď zmýva stopy rýchlejšie a skracuje dosah čuchu aj sluchu."
+    :weather.id==="fog"?"Hmla skracuje dohľad zvierat a zahaľuje ostrov."
+    :"Jasné počasie · vietor jemne kýva vegetáciou.";
+  requestDraw();
+});
 document.querySelector("#animal-senses-toggle").addEventListener("click",event=>{
   showAnimalSenses=!showAnimalSenses;
   event.currentTarget.setAttribute("aria-pressed",String(showAnimalSenses));
