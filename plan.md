@@ -36,7 +36,7 @@ M1 ani M2 zatiaľ neoznačovať za dokončené. Starý gap audit z 2026-12-16 je
 ## Vizuálna parita Lab → hlavná hra
 
 - [x] Prvý pilot: hlavná hra používa existujúci PlayerRig z Engine Labu; chôdza, beh a plíženie sa odvodzujú z pohybu bez zmeny save schémy.
-- [ ] Automatické regresné testy a CI pre hlavný renderer.
+- [x] Automatické regresné testy a CI pre hlavný renderer — workflow #1796 úspešný, Node.js 24.
 - [ ] Fyzicky overiť na Androide smerovanie, veľkosť, animácie a čitateľnosť postavy pri bežnom zoome.
 - Ďalšie prvky prenášať jednotlivo. Neprenášať celý Lab renderer ani nemeníť hernú logiku pri vizuálnom pilote.
 
