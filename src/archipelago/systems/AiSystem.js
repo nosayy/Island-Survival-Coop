@@ -2,7 +2,7 @@ import { moveWithSliding } from "../engine/physics.js";
 import { getFacingIndexFromWorldVector } from "../entities/playerMovement.js";
 import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 import { findPath } from "./PathfindingSystem.js";
-import { getAnimalPerception } from "./AnimalPerceptionSystem.js";
+import { canAnimalHear, getAnimalPerception } from "./AnimalPerceptionSystem.js";
 
 export function needsPathRefresh(agent) {
   return (agent?.repathTimer ?? 0) <= 0 ||
@@ -321,6 +321,18 @@ export class AiSystem {
     };
     const playerPerception = getAnimalPerception(agent, context.player, windOptions);
     agent.perception = playerPerception;
+    const decoyHearingRange = (agent.senses?.hearingRange ?? 10) *
+      (1 - Math.max(0, Math.min(1, context.weather?.rain ?? 0)) * .22);
+    let heardDecoy = null, heardDecoyScore = Infinity;
+    if (agent.species === "wolf" && !playerPerception.sight) {
+      for (const noise of context.noiseEvents ?? []) {
+        if (!noise || (noise.floorLevel ?? 0) !== (agent.floorLevel ?? 0) ||
+            !canAnimalHear(agent, noise, { building: context.building, range: decoyHearingRange })) continue;
+        const distance = Math.hypot(noise.x - agent.x, noise.y - agent.y);
+        const score = distance / Math.max(.1, noise.intensity ?? 1);
+        if (score < heardDecoyScore) { heardDecoy = noise; heardDecoyScore = score; }
+      }
+    }
 
     // Animals perceive one another through the exact same sight/hearing/smell model.
     const wantedProfile = agent.animalProfile === "shy" ? "threat" : "shy";
@@ -606,6 +618,17 @@ export class AiSystem {
           agent.path = [];
           agent.repathTimer = 0;
         }
+      } else if (heardDecoy && agent.lastHeardDecoyId !== heardDecoy.id && agent.exhaustedTimer <= 0) {
+        agent.lastHeardDecoyId = heardDecoy.id;
+        agent.lastDetectionAt = this.elapsedTime;
+        agent.lastDetectionChannel = "návnada · zvuk";
+        agent.lastDetectionTarget = heardDecoy.id;
+        agent.trackSourceId = null;
+        agent.trackMarkId = null;
+        agent.trackProgressMarkId = null;
+        agent.visitedTracks.clear();
+        this._startSearch(agent, heardDecoy, 3.4);
+        return;
       } else if (animalTrack && agent.exhaustedTimer <= 0) {
         agent.targetEntity = null;
         if (agent.trackSourceId && agent.trackSourceId !== animalTrack.sourceId) {
@@ -708,7 +731,7 @@ export class AiSystem {
       }
     }
   }
-  update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null, wind = null, weather = null, objects = [] } = {}) {
+  update(dt, { island, building = null, spatialGrid = null, player = null, trailSystem = null, wind = null, weather = null, objects = [], noiseEvents = [] } = {}) {
     if (!island || !Number.isFinite(dt) || dt <= 0) return;
     this.elapsedTime += dt;
     const agents = [...this.agents.values()];
@@ -743,7 +766,7 @@ export class AiSystem {
       }
 
       if (agent.animalProfile) {
-        this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player, trailSystem, wind, weather, objects, agents });
+        this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player, trailSystem, wind, weather, objects, noiseEvents, agents });
         if (agent.lastKnownTarget) agent.lastKnownPos = { ...agent.lastKnownTarget };
       }
 
