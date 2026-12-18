@@ -1,3 +1,10 @@
+## Kameň odhodený z úkrytu — Engine Lab (2026-12-18)
+- [x] Koreň problému identifikovaný: scenár úkrytu vytváral vlka s `hearingRange: 0`, takže ignoroval aj hlasný dopad kameňa.
+- [x] V scenári úkrytu má vlk teraz dosah sluchu 18 a nulový čuch; tichý prikrčený hráč zostáva skrytý, ale hlasný kameň sa má stať cieľom vyšetrovania.
+- [x] Pokyny scenára rozšírené o hod kameňa z kríka.
+- [x] Pridaný regresný AI test kombinujúci prikrčenie v kríku, nepočuteľný idle pohyb a zvuk kameňa.
+- [ ] CI a GitHub Pages deploy potvrdiť; Android retest kameňa z kríka čaká.
+
 ## Oprava fyzického úkrytu a viditeľnosti vychodeného chodníka — Engine Lab (2026-12-18)
 - [x] Percepcia vlka používa silnejší násobiteľ krytia: prikrčený hráč v hustej vegetácii výrazne znižuje dosah zraku; státie/šprint v tom istom kríku zostáva odhaliteľné.
 - [x] Regresný AI test simuluje pripravenú vzdialenosť vlka, viacero aktualizácií AI a overuje, že skrytý hráč nespustí CHASE, ale postavený hráč sa znovu stane viditeľným.
