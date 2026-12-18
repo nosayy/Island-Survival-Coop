@@ -97,8 +97,7 @@
     </header>
     <div id="stats" aria-live="off"><span class="stat">Načítavam štatistiky…</span></div>
     <nav id="tabs" role="tablist" aria-label="Kategórie testovacieho menu">
-      <button class="tab-button" id="tab-tests" type="button" role="tab" aria-selected="true" aria-controls="actions" data-tab="tests">Testy</button>
-      <button class="tab-button" id="tab-situations" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="situations">Situácie</button>
+      <button class="tab-button" id="tab-tests" type="button" role="tab" aria-selected="true" aria-controls="actions" data-tab="tests">Situácie</button>
       <button class="tab-button" id="tab-camera" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="camera">Kamera</button>
       <button class="tab-button" id="tab-debug" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="debug">Výkon / Debug</button>
       <button class="tab-button" id="tab-animals" type="button" role="tab" aria-selected="false" aria-controls="actions" data-tab="animals">Zvieratá</button>
@@ -173,8 +172,7 @@
     const tabs=[...document.querySelectorAll("[data-tab]")];
     const actionButtons=[...document.querySelectorAll("#actions > button")];
     const groups={
-      tests:["scenario-inside","scenario-outside","scenario-behind","teleport-floor-1","teleport-floor-2","building-toggle","spawn-villa","spawn-ai-scout","spawn-ai-guard"],
-      situations:["test-hide-bush","test-player-tracks","test-rock-decoy","test-rain-tracks","test-fog-vision","test-terrain-wear"],
+      tests:["scenario-inside","scenario-outside","scenario-behind","teleport-floor-1","teleport-floor-2","building-toggle","spawn-villa","spawn-ai-scout","spawn-ai-guard","test-hide-bush","test-player-tracks","test-rock-decoy","test-rain-tracks","test-fog-vision","test-terrain-wear"],
       camera:["zoom-in","zoom-out","reset","follow-toggle"],
       debug:["scale-1","scale-15","scale-2","debug-toggle","stress-500","stress-2000","copy-report"],
       animals:["weather-toggle","animal-senses-toggle","spawn-animal-threat","spawn-animal-shy","smell-test-downwind","smell-test-upwind","clear-ai"]
