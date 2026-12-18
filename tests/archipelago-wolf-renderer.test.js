@@ -236,3 +236,12 @@ test("player rig shows a fuller backpack and a fatigued forward lean",()=>{
   assert.notDeepEqual(light.filter(c=>c.name==="roundRect").map(c=>c.args),loaded.filter(c=>c.name==="roundRect").map(c=>c.args));
   assert.notDeepEqual(loaded.filter(c=>c.name==="rotate").map(c=>c.args),exhausted.filter(c=>c.name==="rotate").map(c=>c.args));
 });
+
+
+test("campfire flame and flashlight beam render as separate light effects",()=>{
+  const {renderer,calls}=createRendererWithTrace();
+  renderer.drawCampfireFlame(40,30,.4);
+  renderer.drawFlashlightBeam(40,30,1,0,7,.2);
+  assert.ok(calls.some(c=>c.name==="createRadialGradient"),"campfire has a soft radial glow");
+  assert.ok(calls.filter(c=>c.name==="fill").length>=3,"campfire and flashlight produce visible filled effects");
+});
