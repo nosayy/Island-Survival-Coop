@@ -683,7 +683,19 @@ function updateSimulation(stepSeconds) {
   }
   for(let i=noiseDecoys.length-1;i>=0;i--)if(noiseDecoys[i].active&&noiseDecoys[i].expiresAt<=weatherElapsed)noiseDecoys.splice(i,1);
   concealmentScanTimer-=stepSeconds;
-  if(concealmentScanTimer<=0){scene.player.concealment=getPlayerConcealment(scene.player,scene.objects);concealmentScanTimer=.1;}
+  if(concealmentScanTimer<=0){
+    scene.player.concealment=getPlayerConcealment(scene.player,scene.objects);
+    let nearestBush=null,nearestBushDistance=Infinity;
+    for(const object of scene.objects){
+      if(object.type!=="bush"||(object.floorLevel??0)!==(scene.player.floorLevel??0))continue;
+      const distance=Math.hypot(object.x-scene.player.x,object.y-scene.player.y);
+      const hideRadius=1.2+Math.max(0,object.scale??1)*.42;
+      if(distance<hideRadius&&distance<nearestBushDistance){nearestBush=object;nearestBushDistance=distance;}
+    }
+    scene.player.hideBush=nearestBush;
+    scene.player.coverAlpha=nearestBush?(scene.player.isCrouching?.36:scene.player.isSprinting?.86:.62):1;
+    concealmentScanTimer=.1;
+  }
   activeNoiseDecoys.length=0;
   for(const decoy of noiseDecoys)if(decoy.active)activeNoiseDecoys.push(decoy);
   scene.aiSystem?.update(stepSeconds, {
@@ -1072,7 +1084,8 @@ function draw(timestamp) {
         bleeding:player.bleeding,
         staminaRatio:player.stamina/Math.max(1,player.maxStamina),
         exhausted:player.exhausted,
-        backpackLoadRatio:Math.min(1,(player.inventory.wood*1.25+player.inventory.berries*.25)/player.backpackCapacity)
+        backpackLoadRatio:Math.min(1,(player.inventory.wood*1.25+player.inventory.berries*.25)/player.backpackCapacity),
+        alpha:player.coverAlpha??1
       });
     }
     visibleEntityCount++;
@@ -1151,6 +1164,14 @@ function draw(timestamp) {
   if(exteriorFrontQueue.length>0) {
     exteriorFrontQueue.sort(sortByEntityDepth);
     for(const entity of exteriorFrontQueue) drawFloorEntity(entity,0);
+  }
+  // The lower leaf skirt is a true foreground layer: it overlaps the player
+  // only while the survivor is physically inside a bush, making the hiding
+  // action readable instead of relying on an invisible stealth modifier.
+  const hideBush=scene.player.hideBush;
+  if(hideBush&&(scene.player.floorLevel??0)===activeVisualFloor){
+    const bushPoint=camera.worldToScreenInto(screenPoint,hideBush.x,hideBush.y,hideBush.elevation,scene.player.floorLevel??0);
+    renderer.drawBushForeground(bushPoint.x,bushPoint.y,hideBush.scale??1);
   }
 
   const sceneLights = collectSceneLights(scene, timestamp / 1000, {
