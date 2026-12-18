@@ -1,3 +1,27 @@
+## Aktuálne Android overenie — 2026-12-18
+
+### Engine Lab — ekologické scenáre
+Používateľ fyzicky potvrdil PASS pre všetkých 10 pripravených scenárov. Toto potvrdzuje iba tieto konkrétne situácie v Engine Labe, nie celú hlavnú hru.
+- [x] 1–7: úkryt v kríku, hráčske stopy, kameň ako návnada, dážď a stopy, hmla, vychodený chodník, kameň z kríka.
+- [x] 8: srnka ALERT → FLEE.
+- [x] 9: stádo zdieľa hrozbu.
+- [x] 10: vlk uprednostní srnku ako korisť.
+
+### Nový test hlavnej hry — mapa objavovania (čaká na nasadenie a fyzický test)
+- [ ] Nová hra odhalí iba malú oblasť okolo štartu; zvyšok ostrova zostane na mape neznámy.
+- [ ] Pohyb do nového územia postupne odhaľuje iba blízke dlaždice.
+- [ ] Už preskúmané územie zostane viditeľné aj po odchode z oblasti.
+- [ ] Objavené landmarky sa zobrazia až po ich objavení; skryté landmarky nepresakujú do mapy.
+- [ ] Indícia z mapovej fľaše naďalej funguje a neprezrádza iné skryté miesta.
+- [ ] Po manuálnom/autosave a reload-e sa preskúmané územie obnoví.
+- [ ] Starší save v12 sa načíta bez straty existujúceho inventára, landmarkov, stavieb a plte.
+- [ ] Mapa je čitateľná na Android telefóne/tablete v portrait aj landscape; zoom/pan neblokuje zavretie.
+- [ ] Pri pohybe a otváraní mapy nie je citeľný pokles FPS ani nadmerné zahrievanie.
+
+**Pravidlo:** automatické testy a CI nie sú fyzický Android PASS. Tento checklist odškrtne používateľ až po osobnom vyskúšaní.
+
+---
+
 ## Predchádzajúca séria — stealth, počasie a terén (Android)
 
 - [x] **1. Úkryt v kríku + vlk — PASS:** prikrčený hráč zostane skrytý; po postavení ho vlk odhalí.
