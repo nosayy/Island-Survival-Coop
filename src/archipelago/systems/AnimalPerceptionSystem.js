@@ -112,6 +112,23 @@ export function canAnimalSmell(observer,source,wind,options={}){
   if(dot<minimum)return false;
   return distance<=range*scent*windStrength*(.65+Math.max(0,dot)*.35);
 }
+export function getPlayerConcealment(player, vegetation = [], radius = 1.25) {
+  if (!validPoint(player) || !Array.isArray(vegetation)) return 0;
+  const stance = player.isCrouching ? 1 : player.isSprinting ? .22 : .58;
+  let remainingVisibility = 1;
+  for (const object of vegetation) {
+    if (!object || !["bush", "fern", "reeds"].includes(object.type) ||
+        (object.floorLevel ?? 0) !== (player.floorLevel ?? 0)) continue;
+    const distance = Math.hypot(object.x - player.x, object.y - player.y);
+    const reach = radius + Math.max(0, object.scale ?? 1) * .28;
+    if (distance >= reach) continue;
+    const density = object.type === "bush" ? .62 : object.type === "reeds" ? .48 : .38;
+    const falloff = clamp01(1 - distance / reach);
+    remainingVisibility *= 1 - density * falloff;
+  }
+  return clamp01((1 - remainingVisibility) * stance);
+}
+
 export function getPlayerNoiseIntensity(player){
   if(!player)return 0;
   const speed=Math.hypot(player.velocityX??0,player.velocityY??0);
@@ -128,12 +145,13 @@ export function getAnimalPerception(observer,player,options={}){
   const noise=intensity>.001?{x:player.x,y:player.y,floorLevel:player.floorLevel??0,intensity}:null;
   const weather=options.weather??{};
   const rain=clamp01(Number(weather.rain)||0),fog=clamp01(Number(weather.fog)||0);
-  const sightRange=(observer.senses?.visionRange??9)*(1-fog*.48);
+  const concealment = clamp01(Number(player.concealment) || 0);
+  const sightRange=(observer.senses?.visionRange??9)*(1-fog*.48)*(1-concealment*.62);
   const hearingRange=(observer.senses?.hearingRange??10)*(1-rain*.22);
   const smellBase=(observer.senses?.smellRange??13)*(1-rain*.4);
   const sightAssessment=getAnimalSightAssessment(observer,player,{building:options.building,range:sightRange});
   const sight=sightAssessment.visible;
   const hearing=noise?canAnimalHear(observer,noise,{building:options.building,range:hearingRange}):false;
   const smell=canAnimalSmell(observer,player,wind,{range:player.bleeding&&observer.species==="wolf"?smellBase*1.45:smellBase,scentStrength:player.isCrouching&&!player.bleeding?.55:1});
-  return{sight,hearing,smell,detected:sight||hearing||smell,noise,wind,distance:Math.hypot(player.x-observer.x,player.y-observer.y),sightAssessment};
+  return{sight,hearing,smell,detected:sight||hearing||smell,noise,wind,concealment,distance:Math.hypot(player.x-observer.x,player.y-observer.y),sightAssessment};
 }
