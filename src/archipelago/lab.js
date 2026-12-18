@@ -94,6 +94,7 @@ scene.player.animationTime=0;
 scene.player.equippedItem="axe";
 scene.player.attackProgress=0;
 const collisionCandidates = [];
+const meleeTargetsScratch = [];
 const visibleChunks = [];
 const floorQueue = [];
 const exteriorFrontQueue = [];
@@ -416,8 +417,9 @@ function startPlayerAttack(){
   requestDraw();
 }
 function updatePlayerCombat(stepSeconds){
-  const targets=scene.aiAgents.map(item=>item.agent);
-  const hits=meleeCombat.update(stepSeconds,scene.player,targets);
+  meleeTargetsScratch.length=0;
+  for(const item of scene.aiAgents)meleeTargetsScratch.push(item.agent);
+  const hits=meleeCombat.update(stepSeconds,scene.player,meleeTargetsScratch);
   for(const hit of hits){
     const target=hit.target;
     if(hit.killed&&!target.collisionRemoved){

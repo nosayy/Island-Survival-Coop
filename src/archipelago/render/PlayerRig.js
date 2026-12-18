@@ -49,7 +49,7 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   const {flipX,sin}=getIsoFacing(dirAngle);
   const isBackView=sin<-.25;
   const isMoving=speed>.12&&state!=="IDLE";
-  const isRunning=state==="RUN"||speed>3.8;
+  const isRunning=state==="RUN"||(state!=="WALK"&&speed>3.8);
   const isCrouching=state==="CROUCH";
   const isAttacking=state==="ATTACK";
   const gaitFreq=isRunning?12.5:isCrouching?5.2:8.2;
@@ -57,7 +57,7 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   const stride=isMoving?(isRunning?.65:isCrouching?.3:.42):0;
   const bob=isMoving?Math.abs(Math.sin(phase))*(isRunning?2.8:1.6):Math.sin(time*2.1)*.5;
   const cOutline="#292623",cSkin="#cfa88c",cHair="#3e322a";
-  const cJacket="#64716f",cJacketDark="#465451",cPants="#514b40",cPantsDark="#3c3932",cBoot="#292723";
+  const cJacket="#4c5b61",cJacketDark="#364146",cPants="#4b463d",cPantsDark="#36322b",cBoot="#262320";
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   ctx.fillStyle="rgba(12,16,14,.32)";ctx.beginPath();ctx.ellipse(0,2,isCrouching?12.5:10.5,5.2,0,0,Math.PI*2);ctx.fill();
   ctx.scale(flipX,1);
@@ -81,7 +81,7 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   if(hasBackpack&&!isBackView){ctx.save();ctx.rotate(torsoLean);drawBackpack(ctx,-6.5,shoulderY+6.5,cOutline,false);ctx.restore()}
   ctx.save();ctx.rotate(torsoLean);
   const torsoGradient=ctx.createLinearGradient(-5,shoulderY,5,hipY);
-  torsoGradient.addColorStop(0,"#87918a");torsoGradient.addColorStop(.52,cJacket);torsoGradient.addColorStop(1,"#394744");
+  torsoGradient.addColorStop(0,"#87969a");torsoGradient.addColorStop(.52,cJacket);torsoGradient.addColorStop(1,cJacketDark);
   ctx.fillStyle=torsoGradient;ctx.strokeStyle=cOutline;ctx.lineWidth=1.25;
   ctx.beginPath();ctx.roundRect(-5.2,shoulderY,10.4,torsoH+1.5,3.2);ctx.fill();ctx.stroke();
   if(!isBackView){
