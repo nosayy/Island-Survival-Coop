@@ -1,6 +1,6 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { screenToWorldMovement } from "./entities/playerMovement.js";
-import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=weather-environment-1";
+import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=prepared-scenarios-1";
 import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js";
 import { SpriteCache } from "./engine/spriteCache.js";
 import { AssetPipeline } from "./engine/AssetPipeline.js";
@@ -1642,6 +1642,192 @@ document.querySelector("#clear-ai").addEventListener("click",()=>{
   document.querySelector("#scenario-status").textContent="Zvieratá a ich stopy vymazané.";
   updateContextAction();requestDraw();
 });
+
+function syncPreparedWeatherButton(){
+  const button=document.querySelector("#weather-toggle");
+  const weather=getWeather();
+  button.textContent="POČASIE: "+weather.label;
+  button.setAttribute("aria-pressed",String(weather.id!=="clear"));
+}
+function setPreparedWeather(index){
+  weatherIndex=Math.max(0,Math.min(WEATHER_PRESETS.length-1,index));
+  syncPreparedWeatherButton();
+}
+function resetPreparedScenario(){
+  stopMove();
+  scene.clearAiAgents();
+  scene.trailSystem?.clear();
+  noiseDecoys.length=0;
+  activeNoiseDecoys.length=0;
+  meleeCombat.reset(scene.player);
+  animalTestWind=null;
+  animalTestMode=null;
+  setPreparedWeather(0);
+  crouchEnabled=false;
+  sprintToggleEnabled=false;
+  sprintKeyDown=false;
+  scene.player.isCrouching=false;
+  scene.player.isSprinting=false;
+  scene.player.velocityX=0;
+  scene.player.velocityY=0;
+  throwCooldown=0;
+  updateLocomotionButtons();
+}
+function isSafePreparedPosition(x,y,materials=null){
+  const tile=scene.island.getTile(Math.floor(x),Math.floor(y));
+  if(!tile||["water","shallow","deepWater"].includes(tile.material))return false;
+  if(materials&&!materials.includes(tile.material))return false;
+  const bounds=scene.building.bounds;
+  if(x>bounds.minX-.1&&x<bounds.maxX+.1&&y>bounds.minY-.1&&y<bounds.maxY+.1)return false;
+  scene.spatialGrid.queryNeighborhood(x,y,collisionCandidates,0);
+  const playerRadius=scene.player.collisionRadius??.22;
+  for(const obstacle of collisionCandidates){
+    if(!obstacle?.solid||(obstacle.floorLevel??0)!==0)continue;
+    if(obstacle.collisionShape==="box"){
+      const halfW=(obstacle.collisionWidth??.8)/2;
+      const halfH=(obstacle.collisionHeight??.8)/2;
+      const nearX=Math.max(obstacle.x-halfW,Math.min(x,obstacle.x+halfW));
+      const nearY=Math.max(obstacle.y-halfH,Math.min(y,obstacle.y+halfH));
+      if((x-nearX)**2+(y-nearY)**2<playerRadius**2)return false;
+    }else if(Math.hypot(x-obstacle.x,y-obstacle.y)<playerRadius+(obstacle.collisionRadius??.25))return false;
+  }
+  return true;
+}
+function findPreparedPosition(targetX,targetY,{materials=null,maxRadius=12}={}){
+  for(let radius=0;radius<=maxRadius;radius++){
+    for(let oy=-radius;oy<=radius;oy++){
+      for(let ox=-radius;ox<=radius;ox++){
+        if(Math.max(Math.abs(ox),Math.abs(oy))!==radius)continue;
+        const x=Math.floor(targetX)+ox+.5,y=Math.floor(targetY)+oy+.5;
+        if(isSafePreparedPosition(x,y,materials))return{x,y,tile:scene.island.getTile(Math.floor(x),Math.floor(y))};
+      }
+    }
+  }
+  return null;
+}
+function placePlayerForPreparedScenario(targetX,targetY,{crouch=false,facingIndex=2,materials=null}={}){
+  const chosen=findPreparedPosition(targetX,targetY,{materials});
+  if(!chosen)return false;
+  const player=scene.player;
+  player.x=chosen.x;player.y=chosen.y;player.floorLevel=0;player.wz=0;
+  player.elevation=chosen.tile.elevation;player.onStairs=false;
+  player.velocityX=0;player.velocityY=0;player.facingIndex=facingIndex;
+  player.isCrouching=crouch;player.isSprinting=false;
+  crouchEnabled=crouch;sprintToggleEnabled=false;sprintKeyDown=false;
+  player.crouchBlend=crouch?1:0;player.sprintBlend=0;
+  const renderable=scene.playerRenderable;
+  renderable.x=player.x;renderable.y=player.y;
+  renderable.pivotWorldX=player.x;renderable.pivotWorldY=player.y;
+  renderable.floorLevel=0;renderable.wz=0;renderable.elevation=player.elevation;
+  renderable.sortDepth=player.x+player.y;
+  scene.renderables.sort(sortRenderables);
+  updatePlayerVerticalTraversal(player,scene.building,0);
+  updateBuildingVisibilityState(0);
+  player.concealment=getPlayerConcealment(player,scene.objects);
+  concealmentScanTimer=0;contextScanTimer=0;contextTargetCache=null;
+  followEnabled=true;camera.setZoom(.76);
+  camera.updateFollow(player,.5,{smoothing:30,lookAhead:0});
+  updateButtons();fixedStepClock.reset();lastRenderTimestamp=0;
+  return true;
+}
+function spawnPreparedWolf(x,y,{visionRange=10,hearingRange=0,smellRange=0}={}){
+  const wolf=scene.spawnAiAgent({
+    type:"wolf",species:"wolf",animalProfile:"threat",
+    x,y,floorLevel:0,state:"patrol",preferNearestSpawn:true
+  });
+  if(!wolf)return null;
+  Object.assign(wolf.senses,{
+    visionRange,visionHalfAngle:Math.PI*.49,hearingRange,smellRange
+  });
+  wolf.speed=1.35;
+  return wolf;
+}
+function finishPreparedScenario(message){
+  document.querySelector("#scenario-status").textContent=message;
+  updateContextAction();requestDraw();
+}
+function prepareBushHidingScenario(){
+  resetPreparedScenario();
+  const bushes=scene.objects.filter(object=>object.type==="bush"&&(object.floorLevel??0)===0);
+  bushes.sort((a,b)=>Math.hypot(a.x-scene.player.x,a.y-scene.player.y)-Math.hypot(b.x-scene.player.x,b.y-scene.player.y));
+  const bush=bushes.find(object=>isSafePreparedPosition(object.x,object.y));
+  if(!bush){finishPreparedScenario("Test sa nedá pripraviť: na ostrove sa nenašiel bezpečný hustý krík.");return;}
+  if(!placePlayerForPreparedScenario(bush.x,bush.y,{crouch:true,facingIndex:2})){
+    finishPreparedScenario("Test sa nedá pripraviť: hráča sa nepodarilo umiestniť do kríka.");return;
+  }
+  const wolf=spawnPreparedWolf(bush.x+6,bush.y+.5,{visionRange:12,hearingRange:0,smellRange:0});
+  if(!wolf||Math.hypot(wolf.x-scene.player.x,wolf.y-scene.player.y)<4.8){
+    scene.clearAiAgents();
+    finishPreparedScenario("Krík je pripravený, ale nenašlo sa vhodné miesto pre vlka. Skús tlačidlo znova.");return;
+  }
+  finishPreparedScenario("TEST 1/6 · Si prikrčený v kríku. Vlk má zapnutý iba zrak: najprv zostaň skrytý, potom sa postav a porovnaj reakciu.");
+}
+function preparePlayerTrackScenario(){
+  resetPreparedScenario();
+  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
+    finishPreparedScenario("Test stôp sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
+  }
+  const wolf=spawnPreparedWolf(scene.player.x-5,scene.player.y,{visionRange:0,hearingRange:0,smellRange:16});
+  if(!wolf||wolf.x>=scene.player.x-2){
+    scene.clearAiAgents();
+    finishPreparedScenario("Test stôp sa nedá pripraviť: nenašlo sa voľné miesto za hráčom.");return;
+  }
+  const dx=wolf.x-scene.player.x,dy=wolf.y-scene.player.y,distance=Math.hypot(dx,dy)||1;
+  animalTestWind={x:dx/distance,y:dy/distance,strength:1};
+  animalTestMode="SLEDOVANIE HRÁČSKYCH STÔP";
+  finishPreparedScenario("TEST 2/6 · Vlk je za tebou a nevidí ani nepočuje ťa. Choď rovno 8–10 dlaždíc, potom zastav a sleduj, či nájde a sleduje tvoje odtlačky.");
+}
+function prepareRockDecoyScenario(){
+  resetPreparedScenario();
+  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
+    finishPreparedScenario("Test kameňa sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
+  }
+  const wolf=spawnPreparedWolf(scene.player.x+6,scene.player.y,{visionRange:0,hearingRange:18,smellRange:0});
+  if(!wolf||wolf.x<=scene.player.x+3.5){
+    scene.clearAiAgents();
+    finishPreparedScenario("Test kameňa sa nedá pripraviť: nenašlo sa vhodné miesto pred hráčom.");return;
+  }
+  throwCooldown=0;updateLocomotionButtons();
+  finishPreparedScenario("TEST 3/6 · Vlk používa iba sluch. Zostaň stáť a stlač HODIŤ KAMEŇ. Sleduj, či vlk preverí miesto dopadu namiesto tvojej polohy.");
+}
+function prepareRainTracksScenario(){
+  resetPreparedScenario();
+  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
+    finishPreparedScenario("Test dažďa sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
+  }
+  setPreparedWeather(1);
+  finishPreparedScenario("TEST 4/6 · Dážď je zapnutý. Prejdi 8–10 dlaždíc, zastav a sleduj odtlačky. Porovnaj, ako rýchlo miznú oproti suchému počasiu.");
+}
+function prepareFogVisionScenario(){
+  resetPreparedScenario();
+  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
+    finishPreparedScenario("Test hmly sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
+  }
+  setPreparedWeather(2);
+  const wolf=spawnPreparedWolf(scene.player.x+6,scene.player.y,{visionRange:10,hearingRange:0,smellRange:0});
+  if(!wolf||Math.hypot(wolf.x-scene.player.x,wolf.y-scene.player.y)<4.8){
+    scene.clearAiAgents();
+    finishPreparedScenario("Hmla je zapnutá, ale nenašlo sa vhodné miesto pre vlka. Skús tlačidlo znova.");return;
+  }
+  finishPreparedScenario("TEST 5/6 · Vlk ťa v hmle nesmie zbadať na túto vzdialenosť. Prepni v karte Zvieratá na JASNO a porovnaj jeho dohľad.");
+}
+function prepareTerrainWearScenario(){
+  resetPreparedScenario();
+  if(!placePlayerForPreparedScenario(scene.player.x+8,scene.player.y+1,{facingIndex:2,materials:["grass","forest"]})){
+    finishPreparedScenario("Test terénu sa nedá pripraviť: nenašla sa bezpečná trávnatá plocha.");return;
+  }
+  finishPreparedScenario("TEST 6/6 · Vyber si rovnú trasu na tráve. Prebehni ju niekoľkokrát šprintom, potom ju prejdi prikrčený a porovnaj opotrebovanie povrchu.");
+}
+for(const [id,prepare] of [
+  ["test-hide-bush",prepareBushHidingScenario],
+  ["test-player-tracks",preparePlayerTrackScenario],
+  ["test-rock-decoy",prepareRockDecoyScenario],
+  ["test-rain-tracks",prepareRainTracksScenario],
+  ["test-fog-vision",prepareFogVisionScenario],
+  ["test-terrain-wear",prepareTerrainWearScenario]
+]){
+  document.querySelector("#"+id).addEventListener("click",prepare);
+}
 actionButton.addEventListener("click",performContextAction);
 for(const [id,scale] of [["scale-1",1],["scale-15",1.5],["scale-2",2]]){
   document.querySelector("#"+id).addEventListener("click",()=>{renderScale=scale;renderer.setRenderScale(scale);resize();for(const b of ["scale-1","scale-15","scale-2"])document.querySelector("#"+b).setAttribute("aria-pressed",String(b===id))});
