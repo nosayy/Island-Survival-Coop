@@ -112,21 +112,23 @@ export function canAnimalSmell(observer,source,wind,options={}){
   if(dot<minimum)return false;
   return distance<=range*scent*windStrength*(.65+Math.max(0,dot)*.35);
 }
-export function getPlayerConcealment(player, vegetation = [], radius = 1.25) {
+export function getPlayerConcealment(player, vegetation = [], radius = 1.6) {
   if (!validPoint(player) || !Array.isArray(vegetation)) return 0;
-  const stance = player.isCrouching ? 1 : player.isSprinting ? .22 : .58;
+  const stance = player.isCrouching ? 1 : player.isSprinting ? .18 : .58;
   let remainingVisibility = 1;
   for (const object of vegetation) {
     if (!object || !["bush", "fern", "reeds"].includes(object.type) ||
         (object.floorLevel ?? 0) !== (player.floorLevel ?? 0)) continue;
     const distance = Math.hypot(object.x - player.x, object.y - player.y);
-    const reach = radius + Math.max(0, object.scale ?? 1) * .28;
+    const reach = radius + Math.max(0, object.scale ?? 1) * .55;
     if (distance >= reach) continue;
-    const density = object.type === "bush" ? .62 : object.type === "reeds" ? .48 : .38;
+    // Dense shrubs are the primary visual cover; ferns and reeds provide
+    // weaker concealment because their leaves leave more open sight lines.
+    const density = object.type === "bush" ? .84 : object.type === "reeds" ? .46 : .34;
     const falloff = clamp01(1 - distance / reach);
     remainingVisibility *= 1 - density * falloff;
   }
-  return clamp01((1 - remainingVisibility) * stance);
+  return clamp01(Math.min(.94, (1 - remainingVisibility) * stance));
 }
 
 export function getPlayerNoiseIntensity(player){
