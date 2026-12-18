@@ -51,3 +51,15 @@ test("animal scenarios use the shared AI-facing conversion and real animal spawn
   assert.match(lab, /getFacingIndexFromWorldVector/);
   assert.match(lab, /animalTestMode="STÁDO · ZDIEĽANIE HROZBY"/);
 });
+
+
+test("herd scenario only enforces wolf-to-leader sight and deer-to-deer group distance", () => {
+  const start = lab.indexOf("function prepareHerdSignalScenario()");
+  const end = lab.indexOf("function prepareWolfPreyPriorityScenario()", start);
+  assert.ok(start >= 0 && end > start, "herd scenario function must exist");
+  const setup = lab.slice(start, end);
+  assert.match(setup, /visionRange:0/, "the follower must be unable to see the wolf directly");
+  assert.match(setup, /wolfToLead>7/, "the lead deer must remain within the wolf's sight range");
+  assert.match(setup, /herdDistance>7\.5/, "the follower must remain within herd-sharing range");
+  assert.doesNotMatch(setup, /wolfToHerd|wolf.*herdDeer.*<\s*8/, "do not reject a valid herd because the wolf is near the follower; its vision is disabled");
+});
