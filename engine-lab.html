@@ -58,6 +58,7 @@
     #movement-modes #crouch-toggle[aria-pressed="true"]{background:rgba(111,79,43,.96);border-color:#e0b77b}
     #movement-modes #sprint-toggle[aria-pressed="true"]{background:rgba(39,94,67,.96);border-color:#8ad6a6}
     #movement-modes #attack-button{background:rgba(105,43,43,.96);border-color:#c77a72;color:#fff0eb;min-width:74px}
+    #movement-modes #tool-toggle{background:rgba(58,67,78,.96);border-color:#8e9ba8;min-width:58px}
     #movement-modes #attack-button[aria-pressed="true"]{background:rgba(157,57,48,.98);border-color:#ffb09e}
     #hint{position:absolute;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);left:154px;padding:8px 10px;border-radius:10px;background:#10242ccc;color:#d4e5e3;font-size:11px;max-width:calc(100vw - 166px);overflow:hidden;text-overflow:ellipsis}
     @media(max-width:520px){
@@ -71,7 +72,8 @@
       #panel-hide{font-size:10px;min-height:28px;padding:4px 7px}
       #movement-modes{left:150px;bottom:18px;gap:5px}
       #movement-modes button{min-width:58px;min-height:44px;padding:7px 7px;font-size:9px}
-      #movement-modes #attack-button{min-width:66px}
+      #movement-modes #attack-button{min-width:60px}
+      #movement-modes #tool-toggle{min-width:42px;padding-left:4px;padding-right:4px}
       #hint{left:150px;max-width:calc(100vw - 160px);white-space:normal;bottom:76px}
       #animal-inspector{bottom:82px;max-height:27dvh}
       #action-button{right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);min-width:136px;min-height:50px}
@@ -268,6 +270,6 @@
     add("info","Debug konzola pripravená.");
   })();
   </script>
-  <script type="module" src="./src/archipelago/lab.js?v=player-stealth-tracks-1"></script>
+  <script type="module" src="./src/archipelago/lab.js?v=player-vitals-interactions-1"></script>
 </body>
 </html>

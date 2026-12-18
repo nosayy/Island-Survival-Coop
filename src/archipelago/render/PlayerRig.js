@@ -34,10 +34,10 @@ function drawEquippedItem(ctx,x,y,angle,type,outline){
   }
   ctx.restore();
 }
-function drawBackpack(ctx,x,y,outline,isBackView){
+function drawBackpack(ctx,x,y,outline,isBackView,loadRatio=0){
   ctx.save();ctx.translate(x,y);
-  const w=isBackView?12:7,h=13;
-  ctx.fillStyle="#5c664a";ctx.strokeStyle=outline;ctx.lineWidth=1.25;
+  const load=clamp(loadRatio,0,1),w=(isBackView?12:7)+load*3.2,h=13+load*2;
+  ctx.fillStyle=load>.72?"#697052":"#5c664a";ctx.strokeStyle=outline;ctx.lineWidth=1.25;
   ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,3);ctx.fill();ctx.stroke();
   ctx.fillStyle="#474f39";ctx.beginPath();ctx.roundRect(-w/2+1,-h/2+1,w-2,5,2);ctx.fill();
   ctx.fillStyle="#a99573";ctx.fillRect(-1.5,-2,3,2);
@@ -45,16 +45,18 @@ function drawBackpack(ctx,x,y,outline,isBackView){
   ctx.restore();
 }
 export function drawPlayerRig(ctx,x,y,opts={}){
-  const {dirAngle=0,speed=0,time=0,state="IDLE",attackProgress=0,hasBackpack=true,equipped="axe",scale=1}=opts;
+  const {dirAngle=0,speed=0,time=0,state="IDLE",attackProgress=0,hasBackpack=true,equipped="axe",scale=1,healthRatio=1,bleeding=false,staminaRatio=1,exhausted=false,backpackLoadRatio=0}=opts;
   const {flipX,sin}=getIsoFacing(dirAngle);
   const isBackView=sin<-.25;
   const isMoving=speed>.12&&state!=="IDLE";
   const isRunning=state==="RUN"||(state!=="WALK"&&speed>3.8);
   const isCrouching=state==="CROUCH";
-  const isAttacking=state==="ATTACK";
+  const isAttacking=state==="ATTACK",isInteracting=state==="INTERACT";
+  const limp=healthRatio<.55?clamp((.55-healthRatio)/.55,0,1):0;
+  const fatigue=exhausted||staminaRatio<.08;
   const gaitFreq=isRunning?12.5:isCrouching?5.2:8.2;
   const phase=time*gaitFreq;
-  const stride=isMoving?(isRunning?.65:isCrouching?.3:.42):0;
+  const stride=(isMoving?(isRunning?.65:isCrouching?.3:.42):0)*(fatigue?.66:1);
   const bob=isMoving?Math.abs(Math.sin(phase))*(isRunning?2.8:1.6):Math.sin(time*2.1)*.5;
   const cOutline="#292623",cSkin="#cfa88c",cHair="#3e322a";
   const cJacket="#4c5b61",cJacketDark="#364146",cPants="#4b463d",cPantsDark="#36322b",cBoot="#262320";
@@ -64,7 +66,7 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   const crouchDrop=isCrouching?6:0;
   const hipY=-14+crouchDrop-bob,torsoH=isCrouching?12:14.5;
   const shoulderY=hipY-torsoH;
-  const torsoLean=isRunning?.22:isCrouching?.34:isMoving?.08:0;
+  const torsoLean=(isRunning?.22:isCrouching?.34:isMoving?.08:0)+(fatigue?.2:0)+limp*.07;
   const legSwing=isMoving?Math.sin(phase)*stride:0;
   const kneeBendA=isMoving?Math.max(0,-Math.cos(phase))*(isRunning?.7:.4):(isCrouching?.55:.06);
   const kneeBendB=isMoving?Math.max(0,Math.cos(phase))*(isRunning?.7:.4):(isCrouching?.55:.06);
@@ -75,10 +77,14 @@ export function drawPlayerRig(ctx,x,y,opts={}){
     const p=clamp(attackProgress,0,1);
     armSwingNear=lerp(-1.35,1.15,p);
     elbowNear=lerp(-.8,-.1,p);
+  }else if(isInteracting){
+    const p=clamp(attackProgress,0,1);
+    armSwingNear=lerp(-.2,.7,p);
+    elbowNear=lerp(-.22,-.82,p);
   }else if(equipped==="flashlight"){armSwingNear=.85;elbowNear=-.35}
   drawLimb(ctx,-1.5,hipY,-legSwing+(isCrouching?.2:0),isCrouching?7.5:8.5,kneeBendA,8.2,4.4,cPantsDark,cOutline,cBoot);
   drawLimb(ctx,1,shoulderY+2.5,armSwingFar,6.8,-.25,6.2,3.5,cJacketDark,cOutline,cSkin);
-  if(hasBackpack&&!isBackView){ctx.save();ctx.rotate(torsoLean);drawBackpack(ctx,-6.5,shoulderY+6.5,cOutline,false);ctx.restore()}
+  if(hasBackpack&&!isBackView){ctx.save();ctx.rotate(torsoLean);drawBackpack(ctx,-6.5,shoulderY+6.5,cOutline,false,backpackLoadRatio);ctx.restore()}
   ctx.save();ctx.rotate(torsoLean);
   const torsoGradient=ctx.createLinearGradient(-5,shoulderY,5,hipY);
   torsoGradient.addColorStop(0,"#87969a");torsoGradient.addColorStop(.52,cJacket);torsoGradient.addColorStop(1,cJacketDark);
@@ -98,9 +104,10 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   else{ctx.arc(0,headY-1.2,5.3,Math.PI*.85,Math.PI*2.15);ctx.quadraticCurveTo(-2,headY+1,-4.6,headY+.5);ctx.closePath()}
   ctx.fill();ctx.stroke();
   if(!isBackView){ctx.fillStyle="#1b1d1e";ctx.fillRect(2.6,headY-.8,1.3,1.5)}
-  if(hasBackpack&&isBackView)drawBackpack(ctx,0,shoulderY+7.2,cOutline,true);
+  if(hasBackpack&&isBackView)drawBackpack(ctx,0,shoulderY+7.2,cOutline,true,backpackLoadRatio);
   ctx.restore();
-  drawLimb(ctx,1.5,hipY,legSwing+(isCrouching?.25:0),isCrouching?7.5:8.5,kneeBendB,8.2,4.6,cPants,cOutline,cBoot);
+  drawLimb(ctx,1.5,hipY,legSwing+(isCrouching?.25:0)+limp*Math.abs(Math.sin(phase))*.22,isCrouching?7.5:8.5,kneeBendB,8.2,4.6,cPants,cOutline,cBoot);
+  if(bleeding||healthRatio<.4){ctx.fillStyle="rgba(142,35,30,.88)";ctx.beginPath();ctx.ellipse(2.5,hipY+10,1.55,2.35,.22,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(70,24,22,.72)";ctx.lineWidth=.55;ctx.stroke();}
   const hand=drawLimb(ctx,0,shoulderY+3,armSwingNear,7,-.0+elbowNear,6.4,3.7,cJacket,cOutline,cSkin);
   drawEquippedItem(ctx,hand.ex,hand.ey,hand.endAngle,equipped,cOutline);
   ctx.restore();

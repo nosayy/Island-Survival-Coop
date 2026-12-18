@@ -68,6 +68,8 @@ export class AiSystem {
       health: species==="wolf"||type==="wolf"?100:null,
       isDead: false,
       hitFlashTimer: 0,
+      attackCooldown: 0,
+      attackPoseTimer: 0,
       senses: animalProfile ? { visionRange: 9, visionHalfAngle: Math.PI * 0.31, hearingRange: 10, smellRange: 13, ...(senses ?? {}) } : null,
       perception: null,
       animalPerception: null,

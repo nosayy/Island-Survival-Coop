@@ -33,6 +33,7 @@ const moveKnob=document.querySelector("#move-knob");
 const crouchButton=document.querySelector("#crouch-toggle");
 const sprintButton=document.querySelector("#sprint-toggle");
 const attackButton=document.querySelector("#attack-button");
+const toolButton=document.querySelector("#tool-toggle");
 let crouchEnabled=false;
 let sprintToggleEnabled=false;
 let sprintKeyDown=false;
@@ -92,6 +93,7 @@ scene.player.crouchBlend=0;
 scene.player.sprintBlend=0;
 scene.player.animationTime=0;
 scene.player.equippedItem="axe";
+scene.player.inventory={wood:0,berries:0};
 scene.player.attackProgress=0;
 const collisionCandidates = [];
 const meleeTargetsScratch = [];
@@ -317,7 +319,8 @@ function updateLocomotionButtons(){
   sprintButton.setAttribute("aria-pressed",String(sprintEffective));
   sprintButton.textContent=crouchEnabled?"SPRINT · VSTAŇ":sprintEffective?"SPRINT · ON":"SPRINT";
   sprintButton.title=crouchEnabled?"Šprint sa aktivuje po postavení.":"Podrž Shift alebo ťukni pre prepnutie šprintu.";
-  attackButton.textContent=meleeCombat.active?"SWING…":"ATTACK";
+  attackButton.textContent=meleeCombat.active?"SWING…":scene.player.equippedItem==="bandage"?"USE BANDAGE":"ATTACK";
+  if(toolButton){toolButton.textContent="TOOL";toolButton.title="V ruke: "+(scene.player.equippedItem??"none");}
   attackButton.setAttribute("aria-pressed",String(meleeCombat.active));
 }
 function updateButtons() {
@@ -452,13 +455,16 @@ function updateSimulation(stepSeconds) {
   const sprintRequested=sprintToggleEnabled||sprintKeyDown;
   const hasMoveIntent=Math.hypot(inputX,inputY)>.05;
   const sprinting=sprintRequested&&!crouchEnabled&&hasMoveIntent;
-  player.speed=player.baseSpeed*(crouchEnabled ? 0.48 : sprinting ? 1.65 : 1);
+  const sprintAllowed=player.stamina>0.5;
+  const sprintingNow=sprinting&&sprintAllowed;
+  player.speed=player.baseSpeed*(crouchEnabled ? 0.48 : sprintingNow ? 1.65 : player.exhausted ? .72 : 1);
   player.isCrouching=crouchEnabled;
-  player.isSprinting=sprinting;
+  player.isSprinting=sprintingNow;
   player.animationTime=(player.animationTime??0)+stepSeconds;
   const blendRate=1-Math.exp(-stepSeconds*12);
   player.crouchBlend=(player.crouchBlend??0)+((crouchEnabled?1:0)-(player.crouchBlend??0))*blendRate;
-  player.sprintBlend=(player.sprintBlend??0)+((sprinting?1:0)-(player.sprintBlend??0))*blendRate;
+  player.sprintBlend=(player.sprintBlend??0)+((sprintingNow?1:0)-(player.sprintBlend??0))*blendRate;
+  updatePlayerVitals(stepSeconds,sprintingNow);
   const previousPlayer = {
     x: player.x, y: player.y,
     floorLevel: player.floorLevel, wz: player.wz
@@ -496,14 +502,16 @@ function updateSimulation(stepSeconds) {
     island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid,
     player: animalTestWind ? null : scene.player, trailSystem: scene.trailSystem, wind: animalTestWind
   });
+  updateWolfAttacks(stepSeconds);
+  updatePlayerInteraction(stepSeconds);
   updateContextAction();
   trailAgentsScratch.length=0;
   trailAgentsScratch.push(scene.player);
   for(const item of scene.aiAgents)trailAgentsScratch.push(item.agent);
-  scene.player.trackStrength=crouchEnabled ? .2 : sprinting ? .95 : .82;
+  scene.player.trackStrength=crouchEnabled ? .2 : sprintingNow ? .95 : .82;
   scene.player.trackLifetimeSeconds=crouchEnabled ? 5 : 18;
-  scene.player.trackStepDistance=crouchEnabled ? .52 : sprinting ? .82 : .68;
-  scene.player.scentStrength=crouchEnabled ? .55 : 1;
+  scene.player.trackStepDistance=crouchEnabled ? .52 : sprintingNow ? .82 : .68;
+  scene.player.scentStrength=scene.player.bleeding ? 1 : crouchEnabled ? .55 : 1;
   scene.trailSystem?.update(stepSeconds,trailAgentsScratch);
 
   if (scene.stressEnabled) {
@@ -848,7 +856,7 @@ function draw(timestamp) {
     } else if(entity.type==="wall") renderer.drawWall(screen.x,screen.y);
     else if(entity.type==="player") {
       const player=scene.player;
-      const state=meleeCombat.active?"ATTACK":player.isCrouching?"CROUCH":player.isSprinting?"RUN":player.moving?"WALK":"IDLE";
+      const state=meleeCombat.active?"ATTACK":player.interactionTimer>0?"INTERACT":player.isCrouching?"CROUCH":player.isSprinting?"RUN":player.moving?"WALK":"IDLE";
       renderer.drawPlayer(screen.x,screen.y,player.terrain,player.rippleTime,player.facingIndex,{
         time:player.animationTime??0,
         speed:Math.hypot(player.velocityX??0,player.velocityY??0),
@@ -856,7 +864,12 @@ function draw(timestamp) {
         state,
         attackProgress:player.attackProgress??0,
         equipped:player.equippedItem??"axe",
-        hasBackpack:true
+        hasBackpack:true,
+        healthRatio:player.health/Math.max(1,player.maxHealth),
+        bleeding:player.bleeding,
+        staminaRatio:player.stamina/Math.max(1,player.maxStamina),
+        exhausted:player.exhausted,
+        backpackLoadRatio:Math.min(1,(player.inventory.wood*1.25+player.inventory.berries*.25)/player.backpackCapacity)
       });
     }
     visibleEntityCount++;

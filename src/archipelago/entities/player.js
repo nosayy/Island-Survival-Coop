@@ -4,6 +4,9 @@ import { getFacingIndexFromWorldVector, getFacingSprite } from "./playerMovement
 export class Player {
   constructor(x,y,elevation=0,floorLevel=0) {
     this.id="player";this.type="player";this.trackSource=true;this.x=x;this.y=y;this.elevation=elevation;
+    this.maxHealth=100;this.health=100;this.bleeding=false;this.bleedTimer=0;this.hitFlashTimer=0;
+    this.maxStamina=100;this.stamina=100;this.exhausted=false;this.staminaRegenDelay=0;
+    this.backpackCapacity=16;this.inventory={wood:0,berries:0};this.interactionTimer=0;this.interactionProgress=0;this.pendingInteraction=null;
     this.floorLevel=floorLevel;this.wz=floorLevel*68;
     this.onStairs=false;this.stairProgress=0;this.stairFromFloor=floorLevel;this.stairToFloor=floorLevel;
     this.stairTargetFloor=floorLevel;this.stairRoomState=null;this.stairTransitionCooldown=0;this.stairMoveIntent=0;
