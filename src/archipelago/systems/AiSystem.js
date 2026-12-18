@@ -105,6 +105,7 @@ export class AiSystem {
       maxChaseStamina: 100,
       exhaustedTimer: 0,
       groupSourceId: null,
+      groupSignalTimer: 0,
       fireTarget: null,
       fireTargetEntity: null,
       fireOrbitAngle: 0,
@@ -290,6 +291,7 @@ export class AiSystem {
       if (source.state === "alert" || source.state === "flee") {
         member.alertTimer = Math.max(member.alertTimer, source.alertTimer, .22);
       }
+      if (source.state === "chase") member.groupSignalTimer = 1.2;
       if (changed) {
         this._setState(member, source.state);
         member.path = [];
@@ -565,6 +567,13 @@ export class AiSystem {
 
     if (agent.animalProfile === "threat") {
       const hasTrail = (playerPerception.hearing || playerPerception.smell) && agent.ignoreTrailTimer <= 0;
+      if (agent.state === "chase" && !playerPerception.sight && hasTrail && playerPerception.sightAssessment?.reason === "blocked") {
+        const doorApproach = this._getDoorApproachTarget(agent, playerPerception.sightAssessment, context.building);
+        if (doorApproach) {
+          this._startSearch(agent, doorApproach, 2.6);
+          return;
+        }
+      }
       if (playerPerception.sight && agent.exhaustedTimer <= 0) {
         agent.targetEntity = context.player;
         agent.lastKnownTarget = {
@@ -625,7 +634,7 @@ export class AiSystem {
           agent.trackPathFound = null;
         }
       } else if (agent.state === "chase") {
-        agent.targetEntity = null;
+        if (agent.groupSignalTimer <= 0) agent.targetEntity = null;
         if (hasTrail && playerPerception.sightAssessment?.reason === "blocked") {
           const doorApproach = this._getDoorApproachTarget(agent, playerPerception.sightAssessment, context.building);
           if (doorApproach) {
@@ -695,6 +704,7 @@ export class AiSystem {
       agent.waitTimer = Math.max(0, agent.waitTimer - dt);
       agent.ignoreTrailTimer = Math.max(0, agent.ignoreTrailTimer - dt);
       agent.fireCooldown = Math.max(0, agent.fireCooldown - dt);
+      agent.groupSignalTimer = Math.max(0, agent.groupSignalTimer - dt);
       agent.rippleTime += dt;
       agent.animationTime += dt;
 
