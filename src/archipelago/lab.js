@@ -589,7 +589,7 @@ function updateSimulation(stepSeconds) {
   const movementX=player.interactionTimer>0?0:inputX,movementY=player.interactionTimer>0?0:inputY;
   const hasMoveIntent=Math.hypot(movementX,movementY)>.05;
   const sprinting=sprintRequested&&!crouchEnabled&&hasMoveIntent;
-  const sprintAllowed=player.stamina>0.5;
+  const sprintAllowed=!player.exhausted&&player.stamina>0.5;
   const sprintingNow=sprinting&&sprintAllowed;
   player.speed=player.baseSpeed*(crouchEnabled ? 0.48 : sprintingNow ? 1.65 : player.exhausted ? .72 : 1);
   player.isCrouching=crouchEnabled;
