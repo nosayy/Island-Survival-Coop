@@ -13,6 +13,7 @@
 - [x] Vlk pri súbežnom náleze uprednostňuje čerstvé srnčie stopy/pach pred hráčskou stopou; po prečítaní odtlačku eviduje jeho ID v `visitedTracks` a pokračuje iba na novšie stopy.
 - [x] Srnka po zachytení hrozby na 1 sekundu stuhne v stave ALERT so zdvihnutou hlavou a chvostom; až potom prejde do FLEE.
 - [x] Srnky v krátkom dosahu preberajú ALERT/FLEE; vlky preberajú spoločný CHASE cieľ a držia ho bez resetovania pathfindingu.
+- [x] Opravené zdieľanie ALERT v stáde: časovač sa kopíruje iba pri skutočnej zmene stavu, takže členovia stáda si navzájom neobnovujú odpočet a nezostávajú zaseknutí v ALERT.
 - [x] Vlk po strate priameho zraku uchová `lastKnownPos`, dôjde na dostupné miesto pri poslednom cieli a 2,6 s prehľadáva okolie; zatvorené dvere ho navedú na prístupový bod z jeho strany.
 - [x] Vlk sa vyhýba ohnisku, drží sa približne 2,8 jednotky od stredu a krúži po okraji svetla; vizuálny vrčivý výraz používa otvorenú papuľu.
 - [x] Stamina vlka sa míňa pri dlhom CHASE, rýchlosť postupne klesá a vyčerpanie ho prepne do SEARCH s krátkou obnovou.
