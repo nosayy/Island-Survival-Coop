@@ -4,7 +4,7 @@
 - [x] Opotrebovanie terénu sa počíta podľa skutočne prejdenej vzdialenosti, nie času snímky; šprint zanecháva výraznejšie stopy než chôdza a prikrčenie.
 - [x] Vykreslenie chodníka má čitateľnejší kontrast a reaguje už na nízke hodnoty opotrebovania.
 - [x] Test 6 automaticky vyhľadá bezpečnú rovnú 8-dlaždicovú trasu, vyznačí ŠTART/CIEĽ a vyčistí staré opotrebovanie; reset scenára zároveň zabráni falošnej stope pri teleportovaní.
-- [ ] CI a GitHub Pages deployment pre túto opravu potvrdiť; následne používateľ znovu otestuje body 1 a 6 na Androide.
+- [x] CI: **433/433 testov úspešných** na Node.js 24 (run `50273580238`); produkčný build a GitHub Pages deploy úspešné (run `50273580322`, deployment run #1486).
 - [ ] Fyzické Android potvrdenie úkrytu a viditeľnosti chodníka čaká.
 
 ## Pripravené testovacie situácie v Engine Labe (2026-12-18)
