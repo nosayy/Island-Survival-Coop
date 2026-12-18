@@ -1054,6 +1054,11 @@ export class Canvas2DRenderer {
       attackProgress:motion.attackProgress??0,
       hasBackpack:motion.hasBackpack!==false,
       equipped:motion.equipped??"axe",
+      healthRatio:motion.healthRatio??1,
+      bleeding:Boolean(motion.bleeding),
+      staminaRatio:motion.staminaRatio??1,
+      exhausted:Boolean(motion.exhausted),
+      backpackLoadRatio:motion.backpackLoadRatio??0,
       scale:this.zoom*1.15
     });
     this.lastDrawCount++;

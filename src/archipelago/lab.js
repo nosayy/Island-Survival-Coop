@@ -437,7 +437,7 @@ function completePlayerInteraction(kind,entity){
     inventory.berries+=2;removeWorldResource(entity);
     document.querySelector("#scenario-status").textContent="Bobule získané · "+inventory.berries+" ks.";
   }else if(kind==="campfire"){
-    if(inventory.wood>0){
+    if(entity.isLit){entity.isLit=false;document.querySelector("#scenario-status").textContent="Ohnisko zhasnuté.";}else if(inventory.wood>0){
       inventory.wood--;entity.fuel=(entity.fuel??0)+60;entity.isLit=true;
       document.querySelector("#scenario-status").textContent="Priložil si drevo do ohniska · palivo 60 s.";
     }else if((entity.fuel??0)>0){
@@ -585,7 +585,8 @@ function updatePlayerCombat(stepSeconds){
 function updateSimulation(stepSeconds) {
   const player=scene.player;
   const sprintRequested=sprintToggleEnabled||sprintKeyDown;
-  const hasMoveIntent=Math.hypot(inputX,inputY)>.05;
+  const movementX=player.interactionTimer>0?0:inputX,movementY=player.interactionTimer>0?0:inputY;
+  const hasMoveIntent=Math.hypot(movementX,movementY)>.05;
   const sprinting=sprintRequested&&!crouchEnabled&&hasMoveIntent;
   const sprintAllowed=player.stamina>0.5;
   const sprintingNow=sprinting&&sprintAllowed;
@@ -607,9 +608,9 @@ function updateSimulation(stepSeconds) {
     if(stair) {
       const directions={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};
       const [dx,dy]=directions[stair.stairGeometry.direction];
-      scene.player.updateOnStairs(inputX,inputY,stepSeconds,-dx,-dy,scene.island,scene.spatialGrid,collisionCandidates);
+      scene.player.updateOnStairs(movementX,movementY,stepSeconds,-dx,-dy,scene.island,scene.spatialGrid,collisionCandidates);
     } else {
-      scene.player.update(inputX,inputY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
+      scene.player.update(movementX,movementY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);
     }
   } else {
     scene.player.update(inputX,inputY,stepSeconds,scene.island,scene.spatialGrid,collisionCandidates);

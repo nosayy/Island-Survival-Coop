@@ -501,3 +501,13 @@ test("wolf follows fresh player footprints after losing direct sight",()=>{
   assert.ok(wolf.lastKnownTarget);
   assert.equal(wolf.animalTrackDebug.playerTrackFound,true);
 });
+
+
+test("bleeding increases the range at which a wolf can smell the player",()=>{
+  const wolf={x:0,y:0,floorLevel:0,senses:{visionRange:0,hearingRange:0,smellRange:10}};
+  const player={type:"player",x:13,y:0,floorLevel:0,velocityX:0,velocityY:0,isCrouching:false,bleeding:false};
+  const wind={x:1,y:0,strength:1};
+  assert.equal(getAnimalPerception(wolf,player,{wind}).smell,false);
+  player.bleeding=true;
+  assert.equal(getAnimalPerception(wolf,player,{wind}).smell,true);
+});
