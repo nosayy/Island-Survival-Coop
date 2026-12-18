@@ -566,7 +566,7 @@ export class AiSystem {
     if (agent.animalProfile === "threat") {
       const hasTrail = (playerPerception.hearing || playerPerception.smell) && agent.ignoreTrailTimer <= 0;
       if (playerPerception.sight && agent.exhaustedTimer <= 0) {
-        agent.targetEntity = null;
+        agent.targetEntity = context.player;
         agent.lastKnownTarget = {
           x: context.player.x, y: context.player.y,
           floorLevel: context.player.floorLevel ?? 0
