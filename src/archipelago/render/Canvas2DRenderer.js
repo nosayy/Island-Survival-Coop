@@ -449,7 +449,8 @@ export class Canvas2DRenderer {
       ? Math.atan2((agent.velocityX+agent.velocityY)*0.5,agent.velocityX-agent.velocityY)
       : directionIndex*Math.PI/4-Math.PI/2;
     const state=agent.state==="chase"||agent.state==="attack"?"CHASE":
-      ["track","investigate"].includes(agent.state)?"TRACK":"PATROL";
+      ["track","search","investigate"].includes(agent.state)?"TRACK":
+      ["alert","avoid_fire"].includes(agent.state)?"ALERT":"PATROL";
     WolfRig.draw(this.context,x,y,{
       angle,
       speed:agent.isDead?0:movingSpeed,
@@ -483,7 +484,9 @@ export class Canvas2DRenderer {
       ? Math.atan2((agent.velocityX+agent.velocityY)*0.5,agent.velocityX-agent.velocityY)
       : directionIndex*Math.PI/4-Math.PI/2;
     const state=agent.state==="flee"?"FLEE":
-      ["alert","track","investigate","chase","attack"].includes(agent.state)?"ALERT":"PATROL";
+      agent.state==="alert"?"ALERT":
+      ["track","search","investigate"].includes(agent.state)?"TRACK":
+      ["chase","attack"].includes(agent.state)?"CHASE":"PATROL";
     DeerRig.draw(this.context,x,y,{
       angle,
       speed:movingSpeed,
