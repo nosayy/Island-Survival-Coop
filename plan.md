@@ -1,3 +1,12 @@
+## Počasie a vietor — Engine Lab prototyp (2026-12-18)
+- [x] Prepínač JASNO / DAŽĎ / HMLA v karte Zvieratá; vizuál dažďa tvorí šikmé Canvas čiary, hmla jemné viacvrstvové závoje a dážď scénu mierne stmaví.
+- [x] Dážď urýchľuje starnutie existujúcich aj nových zvieracích a ľudských stôp (2,1× pri plnej intenzite), znižuje dosah čuchu o 40 % a sluchu o 22 %.
+- [x] Hmla znižuje dosah zraku zvierat o 48 %; základné nastavenia zmyslov zostávajú nezmenené.
+- [x] Zdieľaný smer vetra sa zobrazuje pohybom stromov, paliem, kríkov, papradí, trstiny a tráv; animácia používa deterministický čas a amplitúdu podľa druhu vegetácie.
+- [x] Environmentálne efekty sú renderované nad osvetlením; v suchom počasí sa existujúce AI a stopovanie nemenia.
+- [ ] Fyzický Android test: prepínanie počasia, čitateľnosť dažďa/hmly, rýchlosť miznutia stôp, reakcie zvierat na skrátené zmysly, smer a intenzita kývania vegetácie, FPS/batéria.
+- Poznámka: iba Engine Lab prototyp; hlavná survival scéna zatiaľ nemení správanie ani renderer.
+
 ## Ekosystém zvierat — Engine Lab prototyp (2026-12-18)
 - [x] Vlk pri súbežnom náleze uprednostňuje čerstvé srnčie stopy/pach pred hráčskou stopou; po prečítaní odtlačku eviduje jeho ID v `visitedTracks` a pokračuje iba na novšie stopy.
 - [x] Srnka po zachytení hrozby na 1 sekundu stuhne v stave ALERT so zdvihnutou hlavou a chvostom; až potom prejde do FLEE.
