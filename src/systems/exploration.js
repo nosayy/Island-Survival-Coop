@@ -15,6 +15,9 @@ export function revealNearbyTiles(state, radius = 4.5) {
       !(state.exploredTiles instanceof Set) || !state.player ||
       !Number.isFinite(state.player.x) || !Number.isFinite(state.player.y) ||
       !Number.isFinite(radius) || radius <= 0) return 0;
+  const anchor = state.explorationAnchor;
+  if (anchor && Math.hypot(state.player.x - anchor.x, state.player.y - anchor.y) < 0.35) return 0;
+  state.explorationAnchor = { x: state.player.x, y: state.player.y };
   const minX = Math.floor(state.player.x - radius);
   const maxX = Math.ceil(state.player.x + radius);
   const minY = Math.floor(state.player.y - radius);
