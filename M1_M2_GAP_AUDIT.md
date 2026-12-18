@@ -1,3 +1,11 @@
+## Dodatok — zmena vízie (2026-12-18)
+
+Používateľ schválil nový dizajn: živý prírodný survival s objavovaním ako hlavnou motiváciou. Pôvodná sci-fi progresia, technologické monštrá, EMP, mechanickí bossovia a ponorka ako povinný endgame už nie sú aktívnym cieľom. Nový zdroj dizajnu je `GAME_DESIGN_DOCUMENT.md`; pôvodná verzia je zachovaná v `GAME_DESIGN_LEGACY.md`.
+
+Tento audit je datovaný 2026-12-16 a porovnával vtedajší kód so starým GDD. Niektoré jeho tvrdenia (napr. počet hotbar slotov alebo landmarky) môžu byť po neskorších commitoch neaktuálne. **Nepoužívať jeho staré tabuľky ako dnešný stav bez opätovnej kontroly zdrojového kódu.** Ďalší audit musí znovu prečítať M1/M2 kód a porovnať ho s novou víziou, pričom M1/M2 zostávajú otvorené až do fyzickej Android akceptácie.
+
+---
+
 # M1–M2 Gap Audit — Archipelago Survival
 
 Audit date: 2026-12-16  
