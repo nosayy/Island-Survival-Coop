@@ -84,7 +84,7 @@ test("failed animal routes respect the repath cooldown instead of searching ever
   assert.equal(needsPathRefresh(wolf),false);
   ai.update(.81,{island,player,spatialGrid:grid});
   assert.ok(attempts>firstAttempts);
-  assert.equal(needsPathRefresh({...deer,path:[{x:1,y:1}],pathIndex:1,repathTimer:10}),true);
+  assert.equal(needsPathRefresh({...wolf,path:[{x:1,y:1}],pathIndex:1,repathTimer:10}),true);
 });
 
 test("Threat chases and Shy warns before fleeing when both see the player",()=>{
