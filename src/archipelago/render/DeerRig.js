@@ -31,7 +31,7 @@ export function drawDeerRig(ctx,x,y,opts={}){
   const blKnee=isMoving?Math.max(0,Math.cos(phase+Math.PI+.3))*.58*runFactor:-.04;
   drawLeg(ctx,hipX+1.5,torsoY+3,blSwing,blKnee,10.5,10.5,2.4,cFarLeg,cHoof,cOutline);
   drawLeg(ctx,shoulderX-1,torsoY+3,flSwing,flKnee,10.5,10.5,2.3,cFarLeg,cHoof,cOutline);
-  ctx.save();ctx.translate(hipX-4*bodyLenScale,torsoY-1);ctx.rotate(isAlert?-.9:.25);ctx.fillStyle=isAlert?"#e8e2d5":cBelly;ctx.strokeStyle=cOutline;ctx.lineWidth=1;
+  ctx.save();ctx.translate(hipX-4*bodyLenScale,torsoY-1);ctx.rotate(isAlert||isFlee?-.9:.25);ctx.fillStyle=isAlert?"#e8e2d5":cBelly;ctx.strokeStyle=cOutline;ctx.lineWidth=1;
   ctx.beginPath();ctx.ellipse(-2.5,.5,4.2,2.2,.2,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
   ctx.fillStyle=cBody;ctx.strokeStyle=cOutline;ctx.lineWidth=1.15;ctx.beginPath();
   ctx.moveTo(hipX-5*bodyLenScale,torsoY-2.5);ctx.quadraticCurveTo(0,torsoY-6.5,shoulderX+5.5*bodyLenScale,torsoY-4.5);
@@ -44,7 +44,7 @@ export function drawDeerRig(ctx,x,y,opts={}){
   ctx.quadraticCurveTo(0,torsoY-2.2,hipX-3*bodyLenScale,torsoY-.5);ctx.closePath();ctx.fill();
   drawLeg(ctx,hipX,torsoY+3.5,brSwing,brKnee,10.8,10.8,2.7,cNearLeg,cHoof,cOutline);
   drawLeg(ctx,shoulderX,torsoY+3.5,frSwing,frKnee,10.8,10.8,2.6,cNearLeg,cHoof,cOutline);
-  const neckLift=isAlert?-16:isTracking?-5.5:-11.5,headX=shoulderX+(isAlert?6.5:isTracking?9:8)*bodyLenScale,headY=torsoY+neckLift;
+  const neckLift=isAlert?-16:isTracking?-5.5:isFlee?-9.5:-11.5,headX=shoulderX+(isAlert?6.5:isTracking?9:8)*bodyLenScale,headY=torsoY+neckLift;
   ctx.fillStyle=cBody;ctx.strokeStyle=cOutline;ctx.lineWidth=1.15;ctx.beginPath();
   ctx.moveTo(shoulderX-1.5,torsoY-4.5);ctx.lineTo(headX-2.5,headY-2);ctx.lineTo(headX+.5,headY+3);ctx.lineTo(shoulderX+4.5,torsoY+3.5);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.save();ctx.translate(headX,headY);ctx.rotate(isAlert?-.32:isTracking?.38:.08);
