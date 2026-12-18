@@ -644,7 +644,7 @@ function updateSimulation(stepSeconds) {
   updateBuildingVisibilityState(stepSeconds);
   scene.aiSystem?.update(stepSeconds, {
     island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid,
-    player: scene.player, trailSystem: scene.trailSystem,
+    player: animalTestWind ? null : scene.player, trailSystem: scene.trailSystem,
     wind, weather, objects: scene.objects
   });
   updateWolfAttacks(stepSeconds);
