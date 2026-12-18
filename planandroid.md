@@ -7,7 +7,10 @@ Používateľ fyzicky potvrdil PASS pre všetkých 10 pripravených scenárov. T
 - [x] 9: stádo zdieľa hrozbu.
 - [x] 10: vlk uprednostní srnku ako korisť.
 
-### Nový test hlavnej hry — mapa objavovania (čaká na nasadenie a fyzický test)
+### Nový test hlavnej hry — mapa objavovania (nasadené, čaká na fyzický test)
+
+Verzia: https://nosayy.github.io/Island-Survival-Coop/?v=exploration-fog-1
+CI: 443/443 úspešných (Node.js 24, run #1784). GitHub Pages deploy úspešný (run #1524).
 - [ ] Nová hra odhalí iba malú oblasť okolo štartu; zvyšok ostrova zostane na mape neznámy.
 - [ ] Pohyb do nového územia postupne odhaľuje iba blízke dlaždice.
 - [ ] Už preskúmané územie zostane viditeľné aj po odchode z oblasti.
