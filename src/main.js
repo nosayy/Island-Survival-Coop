@@ -1558,12 +1558,12 @@ function frame(now) {
       state.visualEffects.wakeElapsed = 0;
     }
   }
-  const newlyExplored = revealNearbyTiles(state);
+  revealNearbyTiles(state);
   const discoveries = discoverNearbyLandmarks(state);
   if (discoveries.length) {
     for (const landmark of discoveries) toast("Objavil si orientačný bod: " + landmark.name + ".");
   }
-  if (discoveries.length || newlyExplored > 0) saveSafely();
+  if (discoveries.length) saveSafely();
 
   if (!mapPanel.hidden) {
     mapRefreshElapsed += dt;
