@@ -440,7 +440,7 @@ test("wolf advances its scent cursor only after walking to a reachable waypoint"
     findNextTrack(observer,species,range,wind,progress){
       if(species!=="deer")return null;
       calls.push(progress?.afterMarkId??null);
-      if(!progress) return {x:8.5,y:5.5,floorLevel:0,sourceId:deer.id,markId:10,distance:3,age:.2,remainingMarks:2};
+      if(progress?.afterMarkId==null) return {x:8.5,y:5.5,floorLevel:0,sourceId:deer.id,markId:10,distance:3,age:.2,remainingMarks:2};
       if(progress.afterMarkId===10) return {x:11.5,y:5.5,floorLevel:0,sourceId:deer.id,markId:11,distance:3,age:.1,remainingMarks:1};
       return null;
     }
