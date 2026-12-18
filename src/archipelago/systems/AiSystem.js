@@ -829,7 +829,7 @@ export class AiSystem {
         }
         const staminaRatio = agent.maxChaseStamina > 0 ? agent.chaseStamina / agent.maxChaseStamina : 1;
         const chaseFatigue = agent.species === "wolf" && agent.state === "chase" ? .75 + .25 * staminaRatio : 1;
-        const speedMultiplier = agent.state === "chase" ? 1.34 * chaseFatigue : agent.state === "track" ? .72 : agent.state === "avoid_fire" ? .58 : 1;
+        const speedMultiplier = agent.state === "chase" ? 1.34 * chaseFatigue : agent.state === "track" ? 1 : agent.state === "avoid_fire" ? .58 : 1;
         const exhaustionMultiplier = agent.species === "wolf" && agent.exhaustedTimer > 0 ? .42 : 1;
         const step = Math.min(dist, agent.speed * speedMultiplier * exhaustionMultiplier * dt);
         const mx = (dx / dist) * step;
