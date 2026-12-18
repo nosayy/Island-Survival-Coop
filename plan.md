@@ -3,7 +3,8 @@
 - [x] V scenári úkrytu má vlk teraz dosah sluchu 18 a nulový čuch; tichý prikrčený hráč zostáva skrytý, ale hlasný kameň sa má stať cieľom vyšetrovania.
 - [x] Pokyny scenára rozšírené o hod kameňa z kríka.
 - [x] Pridaný regresný AI test kombinujúci prikrčenie v kríku, nepočuteľný idle pohyb a zvuk kameňa.
-- [ ] CI a GitHub Pages deploy potvrdiť; Android retest kameňa z kríka čaká.
+- [x] CI: **434/434 testov úspešných** na Node.js 24 (run `50274506339`, #1752); Android retest kameňa z kríka čaká.
+- [ ] GitHub Pages deploy run `50274506357` (#1493) ešte prebieha.
 
 ## Oprava fyzického úkrytu a viditeľnosti vychodeného chodníka — Engine Lab (2026-12-18)
 - [x] Percepcia vlka používa silnejší násobiteľ krytia: prikrčený hráč v hustej vegetácii výrazne znižuje dosah zraku; státie/šprint v tom istom kríku zostáva odhaliteľné.
