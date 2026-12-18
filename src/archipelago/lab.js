@@ -1808,12 +1808,12 @@ function prepareBushHidingScenario(){
   if(!placePlayerForPreparedScenario(bush.x,bush.y,{crouch:true,facingIndex:2})){
     finishPreparedScenario("Test sa nedá pripraviť: hráča sa nepodarilo umiestniť do kríka.");return;
   }
-  const wolf=spawnPreparedWolf(bush.x+6,bush.y+.5,{visionRange:12,hearingRange:0,smellRange:0});
+  const wolf=spawnPreparedWolf(bush.x+6,bush.y+.5,{visionRange:12,hearingRange:18,smellRange:0});
   if(!wolf||Math.hypot(wolf.x-scene.player.x,wolf.y-scene.player.y)<4.8){
     scene.clearAiAgents();
     finishPreparedScenario("Krík je pripravený, ale nenašlo sa vhodné miesto pre vlka. Skús tlačidlo znova.");return;
   }
-  finishPreparedScenario("TEST 1/6 · Si prikrčený v kríku. Vlk má zapnutý iba zrak: najprv zostaň skrytý, potom sa postav a porovnaj reakciu.");
+  finishPreparedScenario("TEST 1/6 · Si prikrčený v kríku. Najprv zostaň skrytý a over, že ťa vlk nevidí. Potom z kríka hoď kameň: vlk má preveriť miesto dopadu. Nakoniec sa postav a over, že ťa dokáže zbadať.");
 }
 function preparePlayerTrackScenario(){
   resetPreparedScenario();
