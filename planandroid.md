@@ -1,3 +1,12 @@
+## Počasie a vietor — Engine Lab (2026-12-18)
+- [ ] Prepínač JASNO / DAŽĎ / HMLA funguje na dotyk a správne mení vizuál.
+- [ ] Dážď je čitateľný, mierne stmaví scénu a neskrýva hráča ani zvieratá.
+- [ ] V daždi ľudské a zvieracie stopy miznú rýchlejšie; vlk má kratší dosah čuchu a sluchu.
+- [ ] V hmle sa zníži dohľad zvierat, ale objekty a kolízie zostanú nezmenené.
+- [ ] Vegetácia sa jemne kýva v rovnakom smere ako vietor; pohyb nepôsobí trhane.
+- [ ] Skontrolovať FPS a zahrievanie/batériu pri daždi a hmle na skutočnom Android zariadení.
+- Poznámka: automatické testy nenahrádzajú fyzický Android test.
+
 # Android testovací plán — Archipelago Survival
 
 Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobile/tablete. Odškrtávaj iba to, čo si osobne vyskúšal/a na zariadení. Automatické CI testy neznamenajú, že ovládanie a vizuál fungujú na Androide.
