@@ -1,3 +1,15 @@
+## Ekosystém zvierat — Engine Lab prototyp (2026-12-18)
+- [x] Vlk pri súbežnom náleze uprednostňuje čerstvé srnčie stopy/pach pred hráčskou stopou; po prečítaní odtlačku eviduje jeho ID v `visitedTracks` a pokračuje iba na novšie stopy.
+- [x] Srnka po zachytení hrozby na 1 sekundu stuhne v stave ALERT so zdvihnutou hlavou a chvostom; až potom prejde do FLEE.
+- [x] Srnky v krátkom dosahu preberajú ALERT/FLEE; vlky preberajú spoločný CHASE cieľ a držia ho bez resetovania pathfindingu.
+- [x] Vlk po strate priameho zraku uchová `lastKnownPos`, dôjde na dostupné miesto pri poslednom cieli a 2,6 s prehľadáva okolie; zatvorené dvere ho navedú na prístupový bod z jeho strany.
+- [x] Vlk sa vyhýba ohnisku, drží sa približne 2,8 jednotky od stredu a krúži po okraji svetla; vizuálny vrčivý výraz používa otvorenú papuľu.
+- [x] Stamina vlka sa míňa pri dlhom CHASE, rýchlosť postupne klesá a vyčerpanie ho prepne do SEARCH s krátkou obnovou.
+- [x] Canvas2D rozlišuje PATROL, TRACK, ALERT, CHASE a FLEE čitateľnou pózou bez debug textu.
+- [x] Automatické CI: **421/421 testov**, Node.js 24 (run `50264736977`).
+- [ ] Fyzický Android test správania, animácií, ohňa, dverí, stáda/svorky a únavy vlka.
+- Poznámka: ide o prototyp v Engine Labe; integrácia do hlavnej survival scény ešte nie je potvrdená.
+
 ## Stealth a interakcie hráča — prototyp v Engine Labe (2026-12-18)
 - [x] Hráč zanecháva vlastné ľudské stopy (päta, klenba, predná časť chodidla a päť prstov); ľavá/pravá noha sa strieda a zrkadlí. Chôdza/šprint majú čitateľné odtlačky, prikrčenie silu 0,2 a životnosť 5 s namiesto 18 s.
 - [x] Vlk samostatne vyhľadáva čerstvé hráčove stopy a po strate priameho zraku ich vie sledovať cez existujúci pathfinding; jelenie stopy zostali samostatným zdrojom.
