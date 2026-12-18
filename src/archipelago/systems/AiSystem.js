@@ -280,8 +280,7 @@ export class AiSystem {
           (member.floorLevel ?? 0) !== (source.floorLevel ?? 0)) continue;
       if (Math.hypot(member.x - source.x, member.y - source.y) > radius) continue;
       if (source.state === "chase" && !source.targetEntity) continue;
-      const changed = member.state !== source.state || member.groupSourceId !== source.id ||
-        member.targetEntity !== source.targetEntity;
+      const changed = member.state !== source.state || member.targetEntity !== source.targetEntity;
       member.groupSourceId = source.id;
       member.targetEntity = source.targetEntity ?? null;
       if (source.lastKnownTarget) {
