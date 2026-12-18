@@ -129,6 +129,6 @@ export function getAnimalPerception(observer,player,options={}){
   const sightAssessment=getAnimalSightAssessment(observer,player,{building:options.building});
   const sight=sightAssessment.visible;
   const hearing=noise?canAnimalHear(observer,noise,{building:options.building}):false;
-  const smell=canAnimalSmell(observer,player,wind,{scentStrength:player.isCrouching?.55:1});
+  const smell=canAnimalSmell(observer,player,wind,{range:player.bleeding?(observer.senses?.smellRange??13)*1.45:undefined,scentStrength:player.isCrouching&&!player.bleeding?.55:1});
   return{sight,hearing,smell,detected:sight||hearing||smell,noise,wind,distance:Math.hypot(player.x-observer.x,player.y-observer.y),sightAssessment};
 }

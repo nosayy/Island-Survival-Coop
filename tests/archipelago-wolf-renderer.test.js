@@ -220,3 +220,19 @@ test("player footprints reuse the deer hoofprint visual",()=>{
   player.renderer.drawAnimalTrack(120,80,{species:"player",facingX:1,facingY:0},.8);
   assert.deepEqual(player.calls.map(c=>c.name),deer.calls.map(c=>c.name));
 });
+
+
+test("player rig shows a blood mark and changes gait when health is low",()=>{
+  const healthy=drawPlayerPose({time:.5,moving:true,state:"WALK",healthRatio:1}).calls;
+  const injured=drawPlayerPose({time:.5,moving:true,state:"WALK",healthRatio:.25,bleeding:true}).calls;
+  assert.notDeepEqual(healthy.filter(c=>c.name==="lineTo").map(c=>c.args),injured.filter(c=>c.name==="lineTo").map(c=>c.args));
+  assert.ok(injured.some(c=>c.name==="ellipse"&&c.args[2]<2),"blood stain is drawn on the leg");
+});
+
+test("player rig shows a fuller backpack and a fatigued forward lean",()=>{
+  const light=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:0,staminaRatio:1}).calls;
+  const loaded=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:1,staminaRatio:1}).calls;
+  const exhausted=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:1,staminaRatio:0,exhausted:true}).calls;
+  assert.notDeepEqual(light.filter(c=>c.name==="roundRect").map(c=>c.args),loaded.filter(c=>c.name==="roundRect").map(c=>c.args));
+  assert.notDeepEqual(loaded.filter(c=>c.name==="rotate").map(c=>c.args),exhausted.filter(c=>c.name==="rotate").map(c=>c.args));
+});

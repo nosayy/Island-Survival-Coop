@@ -300,7 +300,7 @@ function shouldKeepAnimating() {
   const player=scene.player;
   const locomotionTransition=Math.abs((player.crouchBlend??0)-(crouchEnabled?1:0))>.01||
     Math.abs((player.sprintBlend??0)-((sprintToggleEnabled||sprintKeyDown)&&!crouchEnabled&&Math.hypot(inputX,inputY)>.05?1:0))>.01;
-  return followEnabled || pointers.size > 0 || scene.stressEnabled ||
+  return followEnabled || pointers.size > 0 || scene.stressEnabled || scene.player.bleeding || scene.player.interactionTimer>0 || scene.player.stamina<scene.player.maxStamina ||
     scene.aiAgents.length > 0 || (scene.trailSystem?.tracks.length ?? 0) > 0 ||
     TIME_PRESETS[timePresetIndex].hours === null ||
     inputX !== 0 || inputY !== 0 || locomotionTransition || meleeCombat.active || isBuildingFading();
@@ -337,59 +337,172 @@ function updateButtons() {
 }
 
 function getNearestDoor() {
-  let nearest = null, best = Infinity;
-  for (const door of scene.building.doors) {
-    if (door.floorLevel !== scene.player.floorLevel) continue;
-    const doorX = door.gx + (door.orientation === "E" ? 1 : door.orientation === "W" ? 0 : 0.5);
-    const doorY = door.gy + (door.orientation === "S" ? 1 : door.orientation === "N" ? 0 : 0.5);
-    const distance = Math.hypot(doorX - scene.player.x, doorY - scene.player.y);
-    if (distance < best) { best = distance; nearest = door; }
+  let nearest=null,best=Infinity;
+  for(const door of scene.building.doors){
+    if(door.floorLevel!==scene.player.floorLevel)continue;
+    const x=door.gx+(door.orientation==="E"?1:door.orientation==="W"?0:.5);
+    const y=door.gy+(door.orientation==="S"?1:door.orientation==="N"?0:.5);
+    const distance=Math.hypot(x-scene.player.x,y-scene.player.y);
+    if(distance<best){best=distance;nearest=door;}
   }
-  return nearest ? { door: nearest, distance: best } : null;
+  return nearest?{door:nearest,distance:best}:null;
 }
-
-function updateContextAction() {
-  if (!actionButton) return;
-  const nearest = getNearestDoor();
-  if (!nearest || nearest.distance > 2.7) {
-    actionButton.hidden = true;
-    if (hint) hint.hidden = false;
-    const status = document.querySelector("#door-status");
-    if (status) status.textContent = "Dvere: mimo dosahu";
+function getNearestResourceObject(){
+  let nearest=null,best=2.2;
+  const types=new Set(["tree","palm","pine","bush","driftwood","campfire"]);
+  for(const entity of scene.renderables){
+    if(!types.has(entity.type)||(entity.floorLevel??0)!==(scene.player.floorLevel??0))continue;
+    const distance=Math.hypot(entity.x-scene.player.x,entity.y-scene.player.y);
+    if(distance<best){best=distance;nearest=entity;}
+  }
+  return nearest?{entity:nearest,distance:best}:null;
+}
+function getNearestContextTarget(){
+  const door=getNearestDoor(),object=getNearestResourceObject();
+  const doorValid=door&&door.distance<=2.7;
+  const objectValid=Boolean(object);
+  if(doorValid&&(!objectValid||door.distance<=object.distance))return{kind:"door",...door};
+  if(objectValid)return{kind:"object",...object};
+  return null;
+}
+function updateContextAction(){
+  if(!actionButton)return;
+  const target=getNearestContextTarget();
+  if(!target){
+    actionButton.hidden=true;actionButton.disabled=false;
+    if(hint)hint.hidden=false;
+    const status=document.querySelector("#door-status");if(status)status.textContent="Akcia: mimo dosahu";
     return;
   }
-  const blocked = nearest.door.isOpen && !canCloseBuildingDoor(nearest.door, scene.player);
-  actionButton.disabled = blocked;
-  actionButton.textContent = blocked ? "UVOĽNI PRIECHOD" :
-    (nearest.door.isOpen ? "ZAVRIEŤ DVERE" : "OTVORIŤ DVERE");
-  actionButton.setAttribute("aria-label", actionButton.textContent + " · " + (nearest.door.label ?? "dvere"));
-  actionButton.hidden = false;
-  if (hint) hint.hidden = true;
-  const status = document.querySelector("#door-status");
-  if (status) status.textContent = (nearest.door.label ?? "Dvere") + " · " +
-    (blocked ? "priechod blokuješ" : nearest.door.isOpen ? "otvorené" : "zatvorené");
-}
-
-function performContextAction() {
-  const nearest = getNearestDoor();
-  if (!nearest || nearest.distance > 2.7) { updateContextAction(); return; }
-  const door = nearest.door;
-  if (door.isOpen && !canCloseBuildingDoor(door, scene.player)) {
-    document.querySelector("#door-status").textContent = "Zavrieť dvere nejde — stojíš v priechode.";
-    updateContextAction();
-    return;
+  if(target.kind==="door"){
+    const blocked=target.door.isOpen&&!canCloseBuildingDoor(target.door,scene.player);
+    actionButton.disabled=blocked||scene.player.interactionTimer>0;
+    actionButton.textContent=blocked?"UVOĽNI PRIECHOD":target.door.isOpen?"ZAVRIEŤ DVERE":"OTVORIŤ DVERE";
+    actionButton.setAttribute("aria-label",actionButton.textContent+" · "+(target.door.label??"dvere"));
+    const status=document.querySelector("#door-status");
+    if(status)status.textContent=(target.door.label??"Dvere")+" · "+(blocked?"priechod blokuješ":target.door.isOpen?"otvorené":"zatvorené");
+  }else{
+    const type=target.entity.type;
+    const labels={tree:"SEKAŤ STROM",palm:"SEKAŤ PALMU",pine:"SEKAŤ BOROVICU",bush:"ZBIERAŤ BOBULE",driftwood:"ZOBRAŤ DREVO",campfire:"INTERAGOVAŤ S OHNISKOM"};
+    const needsAxe=["tree","palm","pine"].includes(type)&&scene.player.equippedItem!=="axe";
+    const noCampFuel=type==="campfire"&&(target.entity.fuel??0)<=0&&scene.player.inventory.wood<=0;
+    actionButton.disabled=needsAxe||noCampFuel||scene.player.interactionTimer>0;
+    actionButton.textContent=needsAxe?"POTREBUJEŠ SEKERU":noCampFuel?"CHÝBA DREVO":labels[type]??"INTERAGOVAŤ";
+    actionButton.setAttribute("aria-label",actionButton.textContent);
+    const status=document.querySelector("#door-status");
+    if(status)status.textContent=type==="campfire"?"Ohnisko · "+((target.entity.isLit)?"horí":"zhasnuté"):"Okolie · "+type;
   }
-  toggleBuildingDoor(scene.building, door.id, !door.isOpen);
-  const entity = scene.buildingEntities.find(item => item.modelPiece === door);
-  if (entity) { entity.solid = door.blocksMovement; scene.spatialGrid.update(entity); }
-  for (const item of scene.buildingEntities) item.roomId = item.modelPiece.roomId;
-  eventBus.emit("building:doorToggled", {
-    doorId: door.id, label: door.label, isOpen: door.isOpen, floorLevel: door.floorLevel
-  });
-  document.querySelector("#door-status").textContent =
-    (door.label ?? "Dvere") + " · " + (door.isOpen ? "otvorené" : "zatvorené");
-  updateContextAction();
+  actionButton.hidden=false;
+  if(hint)hint.hidden=true;
+}
+function removeWorldResource(entity){
+  scene.spatialGrid.remove(entity);
+  for(const list of [scene.renderables,scene.staticEntities]){
+    const index=list.indexOf(entity);if(index>=0)list.splice(index,1);
+  }
+  const sourceIndex=scene.objects.findIndex(item=>item.type===entity.type&&Math.abs(item.x-entity.x)<.001&&Math.abs(item.y-entity.y)<.001);
+  if(sourceIndex>=0)scene.objects.splice(sourceIndex,1);
+}
+function startPlayerInteraction(kind,entity){
+  const player=scene.player;
+  if(player.interactionTimer>0)return;
+  player.pendingInteraction={kind,entity};
+  player.interactionTimer=.52;
+  player.interactionProgress=0;
+  actionButton.disabled=true;
+  document.querySelector("#scenario-status").textContent="Interakcia…";
   requestDraw();
+}
+function completePlayerInteraction(kind,entity){
+  const player=scene.player,inventory=player.inventory;
+  if(!scene.renderables.includes(entity))return;
+  if(kind==="wood"){
+    inventory.wood+=entity.type==="driftwood"?1:2;
+    removeWorldResource(entity);
+    document.querySelector("#scenario-status").textContent="Drevo získané · "+inventory.wood+" ks.";
+  }else if(kind==="berries"){
+    inventory.berries+=2;removeWorldResource(entity);
+    document.querySelector("#scenario-status").textContent="Bobule získané · "+inventory.berries+" ks.";
+  }else if(kind==="campfire"){
+    if(inventory.wood>0){
+      inventory.wood--;entity.fuel=(entity.fuel??0)+60;entity.isLit=true;
+      document.querySelector("#scenario-status").textContent="Priložil si drevo do ohniska · palivo 60 s.";
+    }else if((entity.fuel??0)>0){
+      entity.isLit=!entity.isLit;
+      document.querySelector("#scenario-status").textContent=entity.isLit?"Ohnisko zapálené.":"Ohnisko zhasnuté.";
+    }
+  }
+  requestDraw();
+}
+function updatePlayerInteraction(dt){
+  const player=scene.player;
+  if(player.interactionTimer<=0||!player.pendingInteraction)return;
+  player.interactionTimer=Math.max(0,player.interactionTimer-dt);
+  player.interactionProgress=1-player.interactionTimer/.52;
+  if(player.interactionTimer<=0){
+    const pending=player.pendingInteraction;player.pendingInteraction=null;player.interactionProgress=0;
+    completePlayerInteraction(pending.kind,pending.entity);
+  }
+}
+function performContextAction(){
+  if(scene.player.interactionTimer>0)return;
+  const target=getNearestContextTarget();
+  if(!target){updateContextAction();return;}
+  if(target.kind==="door"){
+    const door=target.door;
+    if(door.isOpen&&!canCloseBuildingDoor(door,scene.player)){
+      document.querySelector("#door-status").textContent="Zavrieť dvere nejde — stojíš v priechode.";
+      updateContextAction();return;
+    }
+    toggleBuildingDoor(scene.building,door.id,!door.isOpen);
+    const entity=scene.buildingEntities.find(item=>item.modelPiece===door);
+    if(entity){entity.solid=door.blocksMovement;scene.spatialGrid.update(entity);}
+    for(const item of scene.buildingEntities)item.roomId=item.modelPiece.roomId;
+    eventBus.emit("building:doorToggled",{doorId:door.id,label:door.label,isOpen:door.isOpen,floorLevel:door.floorLevel});
+    document.querySelector("#door-status").textContent=(door.label??"Dvere")+" · "+(door.isOpen?"otvorené":"zatvorené");
+    requestDraw();updateContextAction();return;
+  }
+  const type=target.entity.type;
+  if(["tree","palm","pine"].includes(type)){
+    if(scene.player.equippedItem!=="axe"){updateContextAction();return;}
+    startPlayerInteraction("wood",target.entity);
+  }else if(type==="driftwood")startPlayerInteraction("wood",target.entity);
+  else if(type==="bush")startPlayerInteraction("berries",target.entity);
+  else if(type==="campfire")startPlayerInteraction("campfire",target.entity);
+}
+function updatePlayerVitals(dt,sprinting){
+  const player=scene.player;
+  if(sprinting){player.stamina=Math.max(0,player.stamina-25*dt);player.staminaRegenDelay=.7;}
+  else{
+    player.staminaRegenDelay=Math.max(0,player.staminaRegenDelay-dt);
+    if(player.staminaRegenDelay<=0)player.stamina=Math.min(player.maxStamina,player.stamina+(inputX||inputY?9:16)*dt);
+  }
+  if(player.stamina<=.01)player.exhausted=true;
+  else if(player.stamina>=28)player.exhausted=false;
+  if(player.bleeding){
+    player.bleedTimer=Math.max(0,player.bleedTimer-dt);
+    player.health=Math.max(0,player.health-1.15*dt);
+    if(player.bleedTimer<=0)player.bleeding=false;
+  }
+  player.hitFlashTimer=Math.max(0,(player.hitFlashTimer??0)-dt);
+}
+function updateWolfAttacks(dt){
+  const player=scene.player;
+  for(const item of scene.aiAgents){
+    const wolf=item.agent;
+    if(wolf.species!=="wolf"||wolf.isDead)continue;
+    wolf.attackCooldown=Math.max(0,(wolf.attackCooldown??0)-dt);
+    wolf.attackPoseTimer=Math.max(0,(wolf.attackPoseTimer??0)-dt);
+    if(wolf.state!=="chase"||(wolf.floorLevel??0)!==(player.floorLevel??0))continue;
+    const distance=Math.hypot(wolf.x-player.x,wolf.y-player.y);
+    if(distance>.82||wolf.attackCooldown>0)continue;
+    player.health=Math.max(0,player.health-13);
+    player.bleeding=true;player.bleedTimer=7;
+    player.hitFlashTimer=.24;
+    wolf.attackCooldown=1.45;wolf.attackPoseTimer=.28;
+    document.querySelector("#scenario-status").textContent="Vlk ťa uhryzol · krvácanie aktívne. Použi obväz.";
+    requestDraw();
+  }
 }
 
 function updateBuildingVisibilityState(stepSeconds) {
@@ -425,6 +538,10 @@ function startPlayerAttack(){
   const player=scene.player;
   const target=getNearestAttackWolf();
   if(target)player.updateFacing(target.x-player.x,target.y-player.y);
+  if(player.equippedItem==="bandage"){
+    if(player.bleeding||player.health<player.maxHealth){player.health=Math.min(player.maxHealth,player.health+18);player.bleeding=false;player.bleedTimer=0;player.equippedItem="none";updateLocomotionButtons();document.querySelector("#scenario-status").textContent="Obväz použitý · krvácanie zastavené.";requestDraw();}
+    return;
+  }
   if(!meleeCombat.start(player))return;
   crouchEnabled=false;
   updateLocomotionButtons();
@@ -862,7 +979,7 @@ function draw(timestamp) {
         speed:Math.hypot(player.velocityX??0,player.velocityY??0),
         moving:player.moving,
         state,
-        attackProgress:player.attackProgress??0,
+        attackProgress:meleeCombat.active?(player.attackProgress??0):(player.interactionProgress??0),
         equipped:player.equippedItem??"axe",
         hasBackpack:true,
         healthRatio:player.health/Math.max(1,player.maxHealth),
@@ -1147,6 +1264,16 @@ sprintButton.addEventListener("click",()=>{
   requestDraw();
 });
 attackButton.addEventListener("click",startPlayerAttack);
+toolButton.addEventListener("click",()=>{
+  const tools=["axe","flashlight","knife","bandage","none"];
+  const index=tools.indexOf(scene.player.equippedItem??"axe");
+  scene.player.equippedItem=tools[(index+1)%tools.length];
+  updateLocomotionButtons();requestDraw();
+});
+window.addEventListener("keydown",event=>{
+  if(event.code==="KeyE"&&!event.repeat){event.preventDefault();performContextAction();}
+  if(event.code==="KeyQ"&&!event.repeat){event.preventDefault();toolButton.click();}
+});
 function setBuildingTestScenario(scenario) {
   const bounds=scene.building.bounds;
   const positions={

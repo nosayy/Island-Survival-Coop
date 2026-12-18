@@ -328,6 +328,14 @@ export class Canvas2DRenderer {
   }
   drawTree(x,y,scale=1){this.drawSprite("tree",x,y,scale,64,78)}
   drawBuilding(name,x,y,scale=1,width=64,height=56){this.drawSprite(name,x,y,scale,width,height)}
+  drawCampfireFlame(x,y,time=0){
+    const c=this.context,n=this.zoom,pulse=.9+Math.sin(time*8)*.1;
+    c.save();const glow=c.createRadialGradient(x,y-5*n,1*n,x,y-5*n,24*n);
+    glow.addColorStop(0,"rgba(255,174,76,.32)");glow.addColorStop(1,"rgba(255,115,38,0)");
+    c.fillStyle=glow;c.beginPath();c.ellipse(x,y-4*n,24*n,16*n,0,0,Math.PI*2);c.fill();
+    c.fillStyle="#f28a38";c.beginPath();c.moveTo(x-5*n,y-2*n);c.quadraticCurveTo(x-9*n,y-13*n,x,y-21*n*pulse);c.quadraticCurveTo(x+8*n,y-12*n,x+5*n,y-2*n);c.closePath();c.fill();
+    c.fillStyle="#ffd36c";c.beginPath();c.moveTo(x-2*n,y-2*n);c.quadraticCurveTo(x-4*n,y-10*n,x+1*n,y-15*n*pulse);c.quadraticCurveTo(x+5*n,y-8*n,x+3*n,y-2*n);c.closePath();c.fill();c.restore();this.lastDrawCount++;
+  }
   drawPalm(x,y,scale=1){this.drawSprite("palm",x,y,scale,68,82)}
   drawPine(x,y,scale=1){this.drawSprite("pine",x,y,scale,60,88)}
   drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,52,36)}
