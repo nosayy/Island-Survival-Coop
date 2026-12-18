@@ -240,10 +240,10 @@ test("player rig shows a blood mark and changes gait when health is low",()=>{
   assert.ok(injured.some(c=>c.name==="ellipse"&&c.args[2]<2),"blood stain is drawn on the leg");
 });
 
-test("player rig shows a fuller backpack and a fatigued forward lean",()=>{
-  const light=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:0,staminaRatio:1}).calls;
-  const loaded=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:1,staminaRatio:1}).calls;
-  const exhausted=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:1,staminaRatio:0,exhausted:true}).calls;
+test("player rig shows a fuller backpack from the back and a fatigued forward lean",()=>{
+  const light=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:0,staminaRatio:1},0).calls;
+  const loaded=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:1,staminaRatio:1},0).calls;
+  const exhausted=drawPlayerPose({time:.5,moving:true,state:"WALK",backpackLoadRatio:1,staminaRatio:0,exhausted:true},0).calls;
   assert.notDeepEqual(light.filter(c=>c.name==="roundRect").map(c=>c.args),loaded.filter(c=>c.name==="roundRect").map(c=>c.args));
   assert.notDeepEqual(loaded.filter(c=>c.name==="rotate").map(c=>c.args),exhausted.filter(c=>c.name==="rotate").map(c=>c.args));
 });
