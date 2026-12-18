@@ -108,9 +108,11 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
             type: palm ? "palm" : "tree", x: x + 0.5, y: y + 0.5, elevation: tile.elevation,
             scale: palm ? 0.92 + roll * 8 : 0.76 + roll * 3.8
           });
-        } else if (roll >= 0.18 && roll < 0.225) {
-          objects.push({ type: roll < 0.185 ? "bush" : "fern", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.72 + scaleJitter });
-        } else if (tile.material === "grass" && roll >= 0.235 && roll < 0.265) {
+        } else if (roll >= 0.17 && roll < 0.245) {
+          // Shrubs are common enough to form usable hiding patches, while
+          // ferns remain a lighter secondary ground-cover layer.
+          objects.push({ type: roll < 0.205 ? "bush" : "fern", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: roll < 0.205 ? 0.92 + scaleJitter * 0.8 : 0.78 + scaleJitter });
+        } else if (tile.material === "grass" && roll >= 0.255 && roll < 0.285) {
           objects.push({ type: "flowers", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.76 + scaleJitter });
         } else if (roll > 0.84 && roll < 0.93) {
           objects.push({ type: "grass-tuft", x: x + 0.5, y: y + 0.5, elevation: tile.elevation, scale: 0.58 + ((x + y) % 4) * 0.1 });
@@ -305,7 +307,7 @@ export function createEngineLabScene({ seed = 1847, width = 64, height = 64 } = 
     collisionShape: object.footprintW ? "box" : "circle",
     collisionWidth: object.footprintW ?? 0, collisionHeight: object.footprintH ?? 0,
     collisionRadius: (object.type === "boulder" ? 0.34 : object.type === "rock" ? 0.24 : object.type === "tree" || object.type === "palm" || object.type === "pine" ? 0.27 : 0.18) * object.scale,
-    scale: object.scale, solid: !["shell","pebble","grass-tuft","root","reeds","driftwood","flowers"].includes(object.type)
+    scale: object.scale, solid: !["shell","pebble","grass-tuft","root","reeds","driftwood","flowers","bush","fern"].includes(object.type)
   }));
   renderables.push(...buildingEntities);
   if (wall) {
