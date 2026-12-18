@@ -17,8 +17,8 @@ function drawShadow(ctx,rx,ry,offsetY=0){ctx.save();ctx.fillStyle="rgba(12,16,14
 export function drawDeerRig(ctx,x,y,opts={}){
   const {dirAngle=0,speed=0,time=0,state="PATROL",hasAntlers=true,scale=1}=opts;
   const {flipX,sideAmount}=getIsoFacing(dirAngle),isMoving=speed>.15,runFactor=clamp(speed/5,0,1);
-  const isAlert=state==="ALERT"||state==="FLEE";
-  const phase=time*(state==="FLEE"?14:isMoving?7.5:1.5),stride=isMoving?lerp(.26,.72,runFactor):0;
+  const isFlee=state==="FLEE",isAlert=state==="ALERT",isTracking=state==="TRACK";
+  const phase=time*(isFlee?14:isMoving?7.5:1.5),stride=isMoving?lerp(.26,.72,runFactor):0;
   const bob=isMoving?Math.abs(Math.sin(phase))*lerp(1.2,4,runFactor):Math.sin(time*1.9)*.4;
   const cBack="#6f4e37",cBody="#966f4d",cBelly="#cbb59a",cFarLeg="#6e5038",cNearLeg="#8f6948",cHoof="#2b241f",cOutline="#2e2219";
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);const bodyLenScale=lerp(.74,1,sideAmount);drawShadow(ctx,16*bodyLenScale,7,2);ctx.scale(flipX,1);
@@ -44,10 +44,10 @@ export function drawDeerRig(ctx,x,y,opts={}){
   ctx.quadraticCurveTo(0,torsoY-2.2,hipX-3*bodyLenScale,torsoY-.5);ctx.closePath();ctx.fill();
   drawLeg(ctx,hipX,torsoY+3.5,brSwing,brKnee,10.8,10.8,2.7,cNearLeg,cHoof,cOutline);
   drawLeg(ctx,shoulderX,torsoY+3.5,frSwing,frKnee,10.8,10.8,2.6,cNearLeg,cHoof,cOutline);
-  const neckLift=isAlert?-15:-11.5,headX=shoulderX+(isAlert?6.5:8)*bodyLenScale,headY=torsoY+neckLift;
+  const neckLift=isAlert?-16:isTracking?-5.5:-11.5,headX=shoulderX+(isAlert?6.5:isTracking?9:8)*bodyLenScale,headY=torsoY+neckLift;
   ctx.fillStyle=cBody;ctx.strokeStyle=cOutline;ctx.lineWidth=1.15;ctx.beginPath();
   ctx.moveTo(shoulderX-1.5,torsoY-4.5);ctx.lineTo(headX-2.5,headY-2);ctx.lineTo(headX+.5,headY+3);ctx.lineTo(shoulderX+4.5,torsoY+3.5);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.save();ctx.translate(headX,headY);ctx.rotate(isAlert?-.15:.08);
+  ctx.save();ctx.translate(headX,headY);ctx.rotate(isAlert?-.32:isTracking?.38:.08);
   ctx.fillStyle=cBody;ctx.beginPath();ctx.moveTo(-3.5,-3);ctx.lineTo(2.5,-2.5);ctx.lineTo(7.5,-.2);ctx.lineTo(7.2,2);ctx.lineTo(1.5,2.5);ctx.lineTo(-3.8,2.2);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle=cBack;ctx.beginPath();ctx.ellipse(-2.8,-5.8,1.8,4.2,-.35,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(hasAntlers){ctx.strokeStyle="#d4c8b4";ctx.lineWidth=1.4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-1,-3);ctx.lineTo(-2.5,-9.5);ctx.lineTo(-5.5,-13);ctx.moveTo(-2.5,-9.5);ctx.lineTo(.8,-12.5);ctx.moveTo(-1.8,-6.5);ctx.lineTo(1.2,-8);ctx.stroke()}
