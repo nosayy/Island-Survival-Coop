@@ -3,7 +3,7 @@ import { createInventory, ITEM_DATA } from "./inventory.js";
 import { createHotbar, normalizeHotbar } from "./hotbar.js";
 
 const SAVE_KEY = "archipelago-survival-save-v1";
-const SAVE_VERSION = 12;
+const SAVE_VERSION = 13;
 
 function finiteNumber(value, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -125,6 +125,13 @@ function normalizeBuildings(value) {
   }));
 }
 
+function normalizeExploredTiles(value) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((key) =>
+    typeof key === "string" && /^\d{1,5},\d{1,5}$/.test(key)
+  ))].slice(0, 10000);
+}
+
 function normalizeLandmarkIds(value) {
   return Array.isArray(value)
     ? [...new Set(value.filter((id) => typeof id === "string" && /^(wreck|lookout|camp|cache|cave|map|suitcase)-\d+$/.test(id)))].slice(0, 100)
@@ -166,6 +173,7 @@ export function saveGame(state) {
       discoveredLandmarks: normalizeLandmarkIds(Array.from(state.discoveredLandmarks || [])),
       lootedLandmarks: normalizeLandmarkIds(Array.from(state.lootedLandmarks || [])),
       mapClue: state.mapClue === true,
+      exploredTiles: normalizeExploredTiles(Array.from(state.exploredTiles || [])),
       tutorial: normalizeTutorial(state.tutorial),
       worldTime: finiteNumber(state.worldTime, 0)
     };
@@ -182,7 +190,7 @@ export function loadGame() {
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object" || Array.isArray(data) ||
-        ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, SAVE_VERSION].includes(data.version)) return null;
+        ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, SAVE_VERSION].includes(data.version)) return null;
     return {
       version: SAVE_VERSION,
       savedAt: finiteNumber(data.savedAt, 0),
@@ -200,6 +208,7 @@ export function loadGame() {
       discoveredLandmarks: normalizeLandmarkIds(data.discoveredLandmarks),
       lootedLandmarks: normalizeLandmarkIds(data.lootedLandmarks),
       mapClue: data.mapClue === true,
+      exploredTiles: normalizeExploredTiles(data.exploredTiles),
       tutorial: normalizeTutorial(data.tutorial),
       worldTime: finiteNumber(data.worldTime, 0)
     };
