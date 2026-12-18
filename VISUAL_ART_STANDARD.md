@@ -1,3 +1,18 @@
+## 13. Prírodný smer a čitateľnosť objavovania — 2026-12-18
+
+Aktívny kreatívny smer hry je prírodný, mierne štylizovaný realizmus. Vizuály majú podporovať orientáciu, pozorovanie a objavovanie, nie futuristický sci-fi motív.
+
+- Biomy musia byť čitateľné podľa siluety terénu, vegetácie, farieb, materiálov a orientačných bodov; nie iba podľa farebného filtra.
+- Landmarky musia mať odlišnú siluetu a byť čitateľné z bežného herného zoomu bez trvalých veľkých menoviek.
+- Neznáme územie na mape nesmie zobrazovať detaily, landmarky ani zdroje, ktoré hráč ešte neobjavil.
+- Objavené miesta a vlastné mapové značky majú mať konzistentné symboly a kontrast pre deň aj noc.
+- Zvieratá musia byť rozpoznateľné podľa siluety a pózy; ich animácie a správanie musia pomáhať hráčovi čítať PATROL, ALERT, FLEE, TRACK a CHASE.
+- Futuristické monštrá, technologické zariadenia a sci-fi boss art nie sú súčasťou aktívnej vízie, pokiaľ používateľ výslovne neschváli samostatnú výnimku.
+
+Tento dodatok nemení izometrickú geometriu, vrstvenie, tiene, svetlo, cache ani ostatné už schválené vizuálne pravidlá.
+
+---
+
 # VIZUÁLNY A TECHNICKÝ ŠTANDARD 2.5D — PROJEKT OSTROV
 
 **Stav:** záväzný cieľový štandard a pracovné pravidlá; nejde o tvrdenie, že súčasné assety alebo systémy už štandard spĺňajú.
