@@ -350,6 +350,13 @@ export class Canvas2DRenderer {
   drawGrassTuft(x,y,scale=1){this.drawSprite("grass-tuft",x,y,scale,28,26)}
   drawRoots(x,y,scale=1){this.drawSprite("root",x,y,scale,52,24)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
+  drawFlashlightBeam(x,y,dirX,dirY,worldRange=7,alpha=.16){
+    const c=this.context,n=this.zoom,length=Math.hypot(dirX,dirY)||1;
+    const vx=(dirX/length-dirY/length)*this.tileWidth*.5*n,vy=(dirX/length+dirY/length)*this.tileHeight*.5*n;
+    const mag=Math.hypot(vx,vy)||1,ux=vx/mag,uy=vy/mag,reach=worldRange*this.tileWidth*.5*n,side=reach*.24;
+    c.save();c.fillStyle="rgba(255,224,151,"+Math.max(0,Math.min(.3,alpha)).toFixed(3)+")";
+    c.beginPath();c.moveTo(x,y);c.lineTo(x+ux*reach-uy*side,y+uy*reach+ux*side);c.lineTo(x+ux*reach+uy*side,y+uy*reach-ux*side);c.closePath();c.fill();c.restore();this.lastDrawCount++;
+  }
   drawNoiseRadius(x,y,worldRadius){
     if(!Number.isFinite(worldRadius)||worldRadius<=.01)return;
     const c=this.context,n=this.zoom,rx=worldRadius*this.tileWidth*.5*n,ry=worldRadius*this.tileHeight*.5*n;

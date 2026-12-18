@@ -73,6 +73,8 @@ let showAnimalSenses = true;
 let lastAnimalInspectorUpdate = 0;
 let animalTestWind = null;
 let animalTestMode = null;
+let contextTargetCache=null;
+let contextScanTimer=0;
 const actionButton = document.querySelector("#action-button");
 const hint = document.querySelector("#hint");
 let followEnabled = false;
@@ -122,6 +124,13 @@ function getElevationAtWorld(wx, wy) {
   return scene.island.getTile(Math.round(wx), Math.round(wy))?.elevation ?? 0;
 }
 
+function drawPlayerFlashlightOverlay(nightFactor){
+  const player=scene.player;
+  if(player.equippedItem!=="flashlight"||nightFactor<.12)return;
+  const facing=getAnimalFacingVector(player);
+  const center=camera.worldToScreen(player.x,player.y,{elevation:getElevationAtWorld(player.x,player.y),floorLevel:player.floorLevel??0});
+  renderer.drawFlashlightBeam(center.x,center.y,facing.x,facing.y,7,.08+nightFactor*.12);
+}
 function drawPlayerNoiseOverlay(){
   const player=scene.player;
   const intensity=getPlayerNoiseIntensity(player);
@@ -357,13 +366,14 @@ function getNearestResourceObject(){
   }
   return nearest?{entity:nearest,distance:best}:null;
 }
-function getNearestContextTarget(){
+function getNearestContextTarget(force=false){
+  if(!force&&contextScanTimer>0)return contextTargetCache;
+  contextScanTimer=.12;
   const door=getNearestDoor(),object=getNearestResourceObject();
   const doorValid=door&&door.distance<=2.7;
   const objectValid=Boolean(object);
-  if(doorValid&&(!objectValid||door.distance<=object.distance))return{kind:"door",...door};
-  if(objectValid)return{kind:"object",...object};
-  return null;
+  contextTargetCache=doorValid&&(!objectValid||door.distance<=object.distance)?{kind:"door",...door}:objectValid?{kind:"object",...object}:null;
+  return contextTargetCache;
 }
 function updateContextAction(){
   if(!actionButton)return;
@@ -417,10 +427,13 @@ function completePlayerInteraction(kind,entity){
   const player=scene.player,inventory=player.inventory;
   if(!scene.renderables.includes(entity))return;
   if(kind==="wood"){
-    inventory.wood+=entity.type==="driftwood"?1:2;
+    const amount=entity.type==="driftwood"?1:2;
+    if(inventory.wood*1.25+inventory.berries*.25+amount*1.25>player.backpackCapacity){document.querySelector("#scenario-status").textContent="Batoh je plný.";return;}
+    inventory.wood+=amount;
     removeWorldResource(entity);
     document.querySelector("#scenario-status").textContent="Drevo získané · "+inventory.wood+" ks.";
   }else if(kind==="berries"){
+    if(inventory.wood*1.25+inventory.berries*.25+.5>player.backpackCapacity){document.querySelector("#scenario-status").textContent="Batoh je plný.";return;}
     inventory.berries+=2;removeWorldResource(entity);
     document.querySelector("#scenario-status").textContent="Bobule získané · "+inventory.berries+" ks.";
   }else if(kind==="campfire"){
@@ -432,6 +445,7 @@ function completePlayerInteraction(kind,entity){
       document.querySelector("#scenario-status").textContent=entity.isLit?"Ohnisko zapálené.":"Ohnisko zhasnuté.";
     }
   }
+  contextScanTimer=0;contextTargetCache=null;
   requestDraw();
 }
 function updatePlayerInteraction(dt){
@@ -446,7 +460,7 @@ function updatePlayerInteraction(dt){
 }
 function performContextAction(){
   if(scene.player.interactionTimer>0)return;
-  const target=getNearestContextTarget();
+  const target=getNearestContextTarget(true);
   if(!target){updateContextAction();return;}
   if(target.kind==="door"){
     const door=target.door;
@@ -459,6 +473,7 @@ function performContextAction(){
     if(entity){entity.solid=door.blocksMovement;scene.spatialGrid.update(entity);}
     for(const item of scene.buildingEntities)item.roomId=item.modelPiece.roomId;
     eventBus.emit("building:doorToggled",{doorId:door.id,label:door.label,isOpen:door.isOpen,floorLevel:door.floorLevel});
+    contextScanTimer=0;contextTargetCache=null;
     document.querySelector("#door-status").textContent=(door.label??"Dvere")+" · "+(door.isOpen?"otvorené":"zatvorené");
     requestDraw();updateContextAction();return;
   }
@@ -495,7 +510,7 @@ function updateWolfAttacks(dt){
     wolf.attackPoseTimer=Math.max(0,(wolf.attackPoseTimer??0)-dt);
     if(wolf.state!=="chase"||(wolf.floorLevel??0)!==(player.floorLevel??0))continue;
     const distance=Math.hypot(wolf.x-player.x,wolf.y-player.y);
-    if(distance>.82||wolf.attackCooldown>0)continue;
+    if(distance>1.15||wolf.attackCooldown>0)continue;
     player.health=Math.max(0,player.health-13);
     player.bleeding=true;player.bleedTimer=7;
     player.hitFlashTimer=.24;
@@ -621,10 +636,12 @@ function updateSimulation(stepSeconds) {
   });
   updateWolfAttacks(stepSeconds);
   updatePlayerInteraction(stepSeconds);
+  contextScanTimer=Math.max(0,contextScanTimer-stepSeconds);
   updateContextAction();
   trailAgentsScratch.length=0;
   trailAgentsScratch.push(scene.player);
   for(const item of scene.aiAgents)trailAgentsScratch.push(item.agent);
+  for(const entity of scene.renderables)if(entity.type==="campfire"&&entity.isLit){entity.fuel=Math.max(0,(entity.fuel??0)-stepSeconds);entity.animationTime=(entity.animationTime??0)+stepSeconds;if(entity.fuel<=0)entity.isLit=false;}
   scene.player.trackStrength=crouchEnabled ? .2 : sprintingNow ? .95 : .82;
   scene.player.trackLifetimeSeconds=crouchEnabled ? 5 : 18;
   scene.player.trackStepDistance=crouchEnabled ? .52 : sprintingNow ? .82 : .68;
@@ -970,6 +987,7 @@ function draw(timestamp) {
     else if(["shelter","workbench","chest","campfire","collector","drying-rack","raft"].includes(entity.type)) {
       const dims={shelter:[112,92],workbench:[64,48],chest:[48,38],campfire:[52,42],collector:[62,66],"drying-rack":[70,58],raft:[96,66]}[entity.type];
       renderer.drawBuilding(entity.type,screen.x,screen.y,entity.scale,...dims);
+      if(entity.type==="campfire"&&entity.isLit)renderer.drawCampfireFlame(screen.x,screen.y,entity.animationTime??0);
     } else if(entity.type==="wall") renderer.drawWall(screen.x,screen.y);
     else if(entity.type==="player") {
       const player=scene.player;
@@ -1008,7 +1026,7 @@ function draw(timestamp) {
       const animal = item.agent;
       if ((animal.floorLevel ?? 0) === renderFloor) drawAnimalSensesOverlay(animal);
     }
-    if((scene.player.floorLevel??0)===renderFloor)drawPlayerNoiseOverlay();
+    if((scene.player.floorLevel??0)===renderFloor){drawPlayerNoiseOverlay();drawPlayerFlashlightOverlay(daylight.nightFactor);}
     // Animal tracks are ground decals: draw them after terrain/floor and before entities.
     // This keeps prints visible while allowing trees, rocks and animals to overlap them naturally.
     if (!scene.isInsideBuilding || renderFloor === activeVisualFloor) {
