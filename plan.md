@@ -1,3 +1,11 @@
+## Taktické skrývanie, odhodený kameň a opotrebovanie terénu — Engine Lab (2026-12-18)
+- [x] Vegetácia (kríky, paprade, trstina) poskytuje odstupňované krytie; prikrčenie ho zosilňuje a šprint oslabuje. Krytie skracuje iba dosah zraku, nie sluchu ani čuchu.
+- [x] Hodený kameň má krátku letovú animáciu, dopad vytvorí samostatnú zvukovú udalosť a vlk ju môže preveriť bez znalosti polohy hráča; ten istý dopad neresetuje časovač vyšetrovania.
+- [x] Opakovaný pohyb vytvára obmedzené a pomaly sa obnovujúce stopy vychodenia na tráve, lese, hline a piesku; šprint opotrebúva terén rýchlejšie, prikrčenie pomalšie.
+- [x] Regresné testy pokrývajú krytie, jednorazovú reakciu vlka na návnadu a limity opotrebovania.
+- [ ] Fyzický Android test: skrytie v kríkoch pri státí/prikrčení, hodenie kameňa počas pozorovania vlkom, správanie vlka po dopade, čitateľnosť vychodených chodníkov a FPS.
+- Poznámka: iba Engine Lab prototyp; hlavná survival scéna nemení správanie ani renderer.
+
 ## Počasie a vietor — Engine Lab prototyp (2026-12-18)
 - [x] Prepínač JASNO / DAŽĎ / HMLA v karte Zvieratá; vizuál dažďa tvorí šikmé Canvas čiary, hmla jemné viacvrstvové závoje a dážď scénu mierne stmaví.
 - [x] Dážď urýchľuje starnutie existujúcich aj nových zvieracích a ľudských stôp (2,1× pri plnej intenzite), znižuje dosah čuchu o 40 % a sluchu o 22 %.
