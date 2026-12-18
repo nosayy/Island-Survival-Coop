@@ -14,7 +14,7 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 - Výsledok: **PASS** = funguje, **FAIL** = chyba, **N/T** = netestované
 
 ## Stealth, interakcie a stav hráča — Engine Lab
-- [ ] Hráč zanecháva jelenie odtlačky pri chôdzi aj šprinte; stopy sa postupne vytrácajú.
+- [ ] Hráč zanecháva ľudské odtlačky (päta, klenba a päť prstov) pri chôdzi aj šprinte; striedajú sa ľavá/pravá noha a stopy sa postupne vytrácajú.
 - [ ] Pri CROUCH sú odtlačky slabšie a miznú rýchlejšie.
 - [ ] Vlk po strate zraku reálne sleduje čerstvé hráčove stopy cez les alebo otvorené dvere.
 - [ ] Šprint vytvára veľký hlukový kruh a zvieratá ho zachytia aj cez stenu; chôdza menší, CROUCH takmer nulový.
