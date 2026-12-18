@@ -1,6 +1,6 @@
 import { Camera2D } from "./camera/Camera2D.js";
 import { screenToWorldMovement } from "./entities/playerMovement.js";
-import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=human-footprints-1";
+import { Canvas2DRenderer, getTerrainCullVerticalBounds, getTerrainCullVerticalBoundsInto, intersectsViewportRect, getPlayerBuildingOcclusion, getRenderEntityDepth, isExteriorInFrontOfBuilding } from "./render/Canvas2DRenderer.js?v=wildlife-ecosystem-1";
 import { createEngineLabScene, getTileCornerHeights, getVisibleBuildingWallCornerPosts } from "./scene/createEngineLabScene.js";
 import { SpriteCache } from "./engine/spriteCache.js";
 import { AssetPipeline } from "./engine/AssetPipeline.js";
