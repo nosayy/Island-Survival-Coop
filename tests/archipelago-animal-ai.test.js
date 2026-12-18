@@ -66,17 +66,23 @@ test("perception keeps sight, hearing and smell as separate channels",()=>{
   assert.equal(p.sight,true);assert.equal(p.hearing,true);assert.equal(typeof p.smell,"boolean");assert.equal(p.detected,true);
 });
 
-test("vegetation concealment reduces animal vision but does not erase hearing",()=>{
+test("dense bushes provide real crouched concealment while the player remains audible",()=>{
   const wolf={x:4.5,y:5.5,floorLevel:0,facingX:1,facingY:0,senses:{visionRange:8,visionHalfAngle:Math.PI/2,hearingRange:500,smellRange:0}};
   const player={x:10.5,y:5.5,floorLevel:0,velocityX:1,velocityY:0,isCrouching:true};
-  const cover=[{type:"bush",x:10.7,y:5.5,floorLevel:0,scale:1}];
+  const cover=[{type:"bush",x:10.5,y:5.5,floorLevel:0,scale:1}];
   player.concealment=getPlayerConcealment(player,cover);
   const hidden=getAnimalPerception(wolf,player,{wind:{x:1,y:0,strength:1}});
-  assert.ok(player.concealment>.4);
+  assert.ok(player.concealment>.8,"standing in the center of a dense bush should provide strong cover");
   assert.equal(hidden.sight,false);
-  assert.equal(hidden.hearing,true);
-  assert.ok(getPlayerConcealment({...player,isCrouching:false},cover)<player.concealment);
+  assert.equal(hidden.hearing,true,"foliage must not make the survivor silent");
+  const standing=getPlayerConcealment({...player,isCrouching:false},cover);
+  const sprinting=getPlayerConcealment({...player,isCrouching:false,isSprinting:true},cover);
+  assert.ok(standing<player.concealment,"crouching should improve cover");
+  assert.ok(sprinting<standing,"sprinting should expose the survivor");
+  assert.ok(getPlayerConcealment(player,[{...cover[0],type:"fern"}])<player.concealment,
+    "a fern should provide less cover than a dense bush");
   assert.equal(getPlayerConcealment(player,[]),0);
+  assert.equal(getPlayerConcealment({...player,x:15},cover),0,"cover must not work from outside the bush");
 });
 
 test("wolf investigates a heard thrown-rock decoy once without replacing it with the player position",()=>{
