@@ -85,6 +85,26 @@ test("dense bushes provide real crouched concealment while the player remains au
   assert.equal(getPlayerConcealment({...player,x:15},cover),0,"cover must not work from outside the bush");
 });
 
+test("wolf cannot visually acquire a crouched survivor hidden in a dense bush",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const bush={type:"bush",x:10.5,y:10.5,floorLevel:0,scale:1};
+  const player={id:"player",type:"player",x:10.5,y:10.5,floorLevel:0,velocityX:0,velocityY:0,isCrouching:true,isSprinting:false};
+  player.concealment=getPlayerConcealment(player,[bush]);
+  const wolf=ai.createAgent({id:"wolf-bush-occlusion",type:"wolf",species:"wolf",animalProfile:"threat",
+    x:16.5,y:11,floorLevel:0,state:"patrol",
+    senses:{visionRange:12,visionHalfAngle:Math.PI*.49,hearingRange:0,smellRange:0}});
+  const dx=player.x-wolf.x,dy=player.y-wolf.y,distance=Math.hypot(dx,dy);
+  wolf.facingX=dx/distance;wolf.facingY=dy/distance;grid.insert(wolf);
+  for(let i=0;i<5;i++)ai.update(.1,{island,player,spatialGrid:grid,wind:{x:1,y:0,strength:1},objects:[bush]});
+  assert.equal(wolf.perception.sight,false,"a crouched survivor centered in dense cover must not be visually acquired");
+  assert.equal(wolf.state,"patrol","the wolf must not enter CHASE while the survivor remains hidden");
+  player.isCrouching=false;player.concealment=getPlayerConcealment(player,[bush]);
+  for(let i=0;i<5;i++)ai.update(.1,{island,player,spatialGrid:grid,wind:{x:1,y:0,strength:1},objects:[bush]});
+  assert.equal(wolf.perception.sight,true,"standing in the same bush must expose the survivor at the prepared test distance");
+  assert.equal(wolf.state,"chase","the wolf should reacquire the standing survivor");
+});
+
 test("wolf investigates a heard thrown-rock decoy once without replacing it with the player position",()=>{
   const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),grid=new SpatialGrid();
