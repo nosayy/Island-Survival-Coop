@@ -428,6 +428,20 @@ export class Canvas2DRenderer {
     c.save();c.fillStyle="rgba(111,190,205,.045)";c.strokeStyle="rgba(142,218,224,.32)";c.lineWidth=Math.max(.8,.9*n);
     c.beginPath();c.ellipse(x,y+1*n,rx,ry,0,0,Math.PI*2);c.fill();c.stroke();c.restore();this.lastDrawCount++;
   }
+  drawTerrainWear(x,y,wear,material="grass"){
+    const amount=Math.max(0,Math.min(1,wear));
+    if(amount<=.02)return;
+    const c=this.context,n=this.zoom,rx=this.tileWidth*.31*n,ry=this.tileHeight*.26*n;
+    c.save();
+    const gradient=c.createRadialGradient(x,y,0,x,y,Math.max(rx,ry));
+    const alpha=(.08+amount*.28).toFixed(3);
+    gradient.addColorStop(0,material==="sand"?"rgba(91,72,48,"+alpha+")":"rgba(49,62,43,"+alpha+")");
+    gradient.addColorStop(.72,material==="sand"?"rgba(91,72,48,"+(amount*.12).toFixed(3)+")":"rgba(49,62,43,"+(amount*.12).toFixed(3)+")");
+    gradient.addColorStop(1,"rgba(35,45,34,0)");
+    c.fillStyle=gradient;c.beginPath();c.ellipse(x,y+1*n,rx,ry,0,0,Math.PI*2);c.fill();
+    if(amount>.38){c.strokeStyle="rgba(31,43,33,"+(amount*.22).toFixed(3)+")";c.lineWidth=Math.max(.6,n*.55);c.beginPath();c.moveTo(x-rx*.48,y);c.quadraticCurveTo(x,y+ry*.28,x+rx*.48,y-ry*.08);c.stroke();}
+    c.restore();this.lastDrawCount++;
+  }
   drawAnimalTrack(x,y,mark,alpha=1){
     const c=this.context;
     const n=Math.max(.72,this.zoom*1.45);
