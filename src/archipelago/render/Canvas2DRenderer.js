@@ -182,6 +182,33 @@ function drawWolfPaw(ctx,x,y,angle,scale=1,alpha=.35){
   ctx.restore();
 }
 
+function drawDeerHoof(ctx,x,y,angle,scale=1,alpha=.35){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.scale(scale,scale*.72);
+  ctx.fillStyle=`rgba(22, 32, 24, ${alpha})`;
+
+  // Left half of the cloven hoof.
+  ctx.beginPath();
+  ctx.moveTo(-2.6,-.45);
+  ctx.quadraticCurveTo(-2.2,-2,-.1,-1.85);
+  ctx.quadraticCurveTo(1.8,-1.5,2.9,-.35);
+  ctx.quadraticCurveTo(.8,-.25,-2.6,-.45);
+  ctx.closePath();
+  ctx.fill();
+
+  // Right half of the cloven hoof.
+  ctx.beginPath();
+  ctx.moveTo(-2.6,.45);
+  ctx.quadraticCurveTo(-2.2,2,-.1,1.85);
+  ctx.quadraticCurveTo(1.8,1.5,2.9,.35);
+  ctx.quadraticCurveTo(.8,.25,-2.6,.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawHumanFootprint(ctx,x,y,angle,scale=1,alpha=.35,side=1){
   ctx.save();
   ctx.translate(x,y);
