@@ -105,3 +105,40 @@ test("deer hoofprints remain split into two halves",()=>{
   assert.equal(calls.filter(c=>c.name==="fill").length,2);
   assert.equal(calls.filter(c=>c.name==="quadraticCurveTo").length,6);
 });
+
+
+function drawPlayerPose(motion={},facingIndex=4){
+  const {renderer,calls}=createRendererWithTrace();
+  renderer.drawPlayer(120,80,"grass",0,facingIndex,motion);
+  return {renderer,calls};
+}
+test("Engine Lab player has a layered articulated astronaut rig",()=>{
+  const {renderer,calls}=drawPlayerPose({time:.4,moving:false});
+  assert.equal(renderer.lastDrawCount,1);
+  assert.ok(calls.some(c=>c.name==="createLinearGradient"),"helmet and suit use directional gradients");
+  assert.ok(calls.some(c=>c.name==="quadraticCurveTo"),"limbs and torso use articulated curves");
+  assert.ok(calls.some(c=>c.name==="ellipse"),"the player has a grounded contact shadow and helmet");
+  assert.ok(calls.some(c=>c.name==="roundRect"),"the backpack and chest panel are separate details");
+});
+test("crouch lowers the helmet and changes the player silhouette",()=>{
+  const idle=drawPlayerPose({time:.3,moving:false}).calls;
+  const crouch=drawPlayerPose({time:.3,moving:false,crouchBlend:1}).calls;
+  const idleHelmet=idle.filter(c=>c.name==="ellipse")[1].args;
+  const crouchHelmet=crouch.filter(c=>c.name==="ellipse")[1].args;
+  assert.ok(crouchHelmet[1]>idleHelmet[1],"crouched helmet is visibly lower");
+  assert.notDeepEqual(idle.filter(c=>c.name==="lineTo").map(c=>c.args),crouch.filter(c=>c.name==="lineTo").map(c=>c.args));
+});
+test("sprint has a distinct faster arm and leg cycle from walking",()=>{
+  const walk=drawPlayerPose({time:.37,moving:true}).calls;
+  const sprint=drawPlayerPose({time:.37,moving:true,sprintBlend:1}).calls;
+  assert.notDeepEqual(walk.filter(c=>c.name==="lineTo").map(c=>c.args),sprint.filter(c=>c.name==="lineTo").map(c=>c.args));
+  assert.notDeepEqual(walk.filter(c=>c.name==="quadraticCurveTo").map(c=>c.args),sprint.filter(c=>c.name==="quadraticCurveTo").map(c=>c.args));
+});
+test("player rig rotates to all eight isometric directions",()=>{
+  const rotations=[];
+  for(let direction=0;direction<8;direction++){
+    const {calls}=drawPlayerPose({time:0,moving:false},direction);
+    rotations.push(calls.find(c=>c.name==="rotate").args[0]);
+  }
+  assert.equal(new Set(rotations.map(value=>value.toFixed(4))).size,8);
+});
