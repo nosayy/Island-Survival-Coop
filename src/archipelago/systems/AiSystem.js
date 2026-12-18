@@ -277,7 +277,7 @@ export class AiSystem {
     if (!source?.animalProfile || !["alert", "flee", "chase"].includes(source.state)) return;
     const radius = source.animalProfile === "shy" ? 7.5 : 6.5;
     for (const member of agents) {
-      if (member === source || member.animalProfile !== source.animalProfile ||
+      if (member === source || member.state === "avoid_fire" || member.animalProfile !== source.animalProfile ||
           (member.floorLevel ?? 0) !== (source.floorLevel ?? 0)) continue;
       if (Math.hypot(member.x - source.x, member.y - source.y) > radius) continue;
       if (source.state === "chase" && !source.targetEntity) continue;
@@ -407,7 +407,7 @@ export class AiSystem {
       agent.repathTimer = 0;
     }
 
-    const sensedTarget = animalTarget ?? (playerPerception.detected ? context.player : null);
+    const sensedTarget = animalTarget ?? (playerPerception.detected ? context.player : null) ?? (agent.state === "chase" ? agent.targetEntity : null);
     if (agent.species === "wolf" && agent.fireCooldown <= 0 && sensedTarget) {
       const fire = this._findCampfire(agent, context.objects);
       if (fire && Math.hypot(agent.x - fire.x, agent.y - fire.y) <= 4.8 &&
@@ -415,6 +415,20 @@ export class AiSystem {
         this._enterFireAvoidance(agent, fire, sensedTarget);
         return;
       }
+    }
+
+    const hasPackChase = agent.species === "wolf" && agent.state === "chase" &&
+      agent.groupSignalTimer > 0 && Boolean(agent.targetEntity);
+    if (hasPackChase) {
+      const sharedTargetVisible = agent.targetEntity === context.player
+        ? playerPerception.sight
+        : animalTarget === agent.targetEntity && animalPerception?.sight;
+      if (sharedTargetVisible) {
+        agent.lastKnownTarget = { x: agent.targetEntity.x, y: agent.targetEntity.y, floorLevel: agent.targetEntity.floorLevel ?? agent.floorLevel };
+        agent.lastKnownPos = { ...agent.lastKnownTarget };
+        agent.lastSeenTimer = 2.4;
+      }
+      return;
     }
 
     // Deer prioritize a detected wolf; wolves prioritize a detected deer over the player.
