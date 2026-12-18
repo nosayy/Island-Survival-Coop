@@ -15,6 +15,7 @@ import { findNearbyItem } from "../src/systems/foraging.js";
 import { createTutorial, advanceTutorialTime, recordTutorialCraft, recordTutorialRaftLaunch, getTutorialMetrics, getTutorialStatus } from "../src/systems/tutorial.js";
 import { render, getNightOpacity, getTerrainPalette, drawGroundContact, getPlayerRenderMotion } from "../src/engine/renderer.js";
 import { compareIsoDepth, fromScreen } from "../src/engine/iso.js";
+import { getPlayerFacingPose } from "../src/archipelago/render/PlayerRig.js";
 import { clampCameraZoom, getPinchZoom, getCameraViewBounds, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM } from "../src/engine/camera.js";
 import { isWithinFieldOfView } from "../src/engine/lighting.js";
 import { hasLineOfSight, canSee, canHear, getWindVector, canSmell } from "../src/systems/senses.js";
@@ -1676,6 +1677,23 @@ test("landmark and pickup ground contact share the same soft rim and shadow rend
   ));
   assert.ok(calls.some(([type, value]) => type === "strokeStyle" && value === "rgba(224, 232, 207, 0.24)"));
   assert.ok(calls.some(([type, value]) => type === "fillStyle" && value === "rgba(18, 35, 29, 0.12)"));
+});
+
+test("survivor rig defines eight distinct directional poses with continuous turn blending", () => {
+  const poses = Array.from({ length: 8 }, (_, index) => getPlayerFacingPose(index * Math.PI / 4));
+  assert.deepEqual(poses.map((pose) => pose.directionName), ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]);
+  assert.deepEqual(poses.map((pose) => pose.view), [
+    "side", "front-quarter", "front", "front-quarter",
+    "side", "back-quarter", "back", "back-quarter"
+  ]);
+  assert.equal(poses[0].mirrorX, 1);
+  assert.equal(poses[4].mirrorX, -1);
+  assert.equal(poses[2].backpackVisibility, 0, "front view hides the backpack behind the torso");
+  assert.equal(poses[6].backpackVisibility, 1, "back view exposes the backpack");
+  const beforeBoundary = getPlayerFacingPose(Math.PI / 4 - .001);
+  const afterBoundary = getPlayerFacingPose(Math.PI / 4 + .001);
+  assert.ok(Math.abs(beforeBoundary.torsoWidth - afterBoundary.torsoWidth) < .01);
+  assert.ok(Math.abs(beforeBoundary.backpackVisibility - afterBoundary.backpackVisibility) < .01);
 });
 
 test("main-game survivor rig derives idle, walk, run and crouch poses without changing saved player data", () => {
