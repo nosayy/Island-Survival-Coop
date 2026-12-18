@@ -403,7 +403,8 @@ export class Canvas2DRenderer {
   }
   drawPalm(x,y,scale=1){this.drawSprite("palm",x,y,scale,68,82,.07)}
   drawPine(x,y,scale=1){this.drawSprite("pine",x,y,scale,60,88,.028)}
-  drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,52,36,.055)}
+  drawBush(x,y,scale=1){this.drawSprite("bush",x,y,scale,88,64,.055)}
+  drawBushForeground(x,y,scale=1){this.drawSprite("bush-front",x,y,scale,88,36,.045)}
   drawFern(x,y,scale=1){this.drawSprite("fern",x,y,scale,42,44,.12)}
   drawReeds(x,y,scale=1){this.drawSprite("reeds",x,y,scale,36,46,.15)}
   drawDriftwood(x,y,scale=1){this.drawSprite("driftwood",x,y,scale,56,26)}
@@ -1162,7 +1163,10 @@ export class Canvas2DRenderer {
       const pulse=(rippleTime*2.4)%1,c=this.context,n=this.zoom;
       c.save();c.strokeStyle="rgba(160,245,245,.75)";c.lineWidth=1;c.beginPath();c.ellipse(x,y+2*n,(8+pulse*8)*n,(3+pulse*3)*n,0,0,Math.PI*2);c.stroke();c.restore();
     }
-    drawPlayerRig(this.context,x,y,{
+    const playerAlpha=Number.isFinite(motion.alpha)?Math.max(.18,Math.min(1,motion.alpha)):1;
+    const ctx=this.context;
+    if(playerAlpha<.999){ctx.save();ctx.globalAlpha*=playerAlpha;}
+    drawPlayerRig(ctx,x,y,{
       dirAngle:Math.atan2(faceY,faceX),
       speed:Number.isFinite(motion.speed)?motion.speed:(motion.moving?1:0),
       time:Number.isFinite(motion.time)?motion.time:0,
@@ -1177,6 +1181,7 @@ export class Canvas2DRenderer {
       backpackLoadRatio:motion.backpackLoadRatio??0,
       scale:this.zoom*1.15
     });
+    if(playerAlpha<.999)ctx.restore();
     this.lastDrawCount++;
   }
 }
