@@ -563,19 +563,33 @@ test("a nearby deer inherits another deer's alert and then its flee signal",()=>
   assert.ok(follower.path.length>0,"the follower should choose its own escape route");
 });
 
-test("herd alert sharing does not continually reset a member's one-second warning timer",()=>{
+test("herd alert sharing only resets the warning timer on an actual state transition",()=>{
+  const island={width:20,height:20,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem();
   const source=ai.createAgent({id:"deer-alert-source",type:"deer",species:"deer",animalProfile:"shy",x:4,y:4,state:"alert"});
   const member=ai.createAgent({id:"deer-alert-member",type:"deer",species:"deer",animalProfile:"shy",x:5,y:4,state:"alert"});
+  const firstThreat={id:"wolf-first",x:3,y:4,floorLevel:0};
+  const newThreat={id:"wolf-second",x:3,y:5,floorLevel:0};
+  source.targetEntity=firstThreat;
+  member.targetEntity=firstThreat;
   source.alertTimer=.04;
   member.alertTimer=.015;
-  ai._shareGroupState(source,[source,member],{});
+  ai._shareGroupState(source,[source,member],{island});
   assert.equal(member.alertTimer,.015,"an unchanged ALERT state must keep counting down instead of being refreshed");
+
+  source.targetEntity=newThreat;
+  source.alertTimer=.03;
+  ai._shareGroupState(source,[source,member],{island});
+  assert.equal(member.targetEntity,newThreat,"a changed threat target should still be shared");
+  assert.equal(member.alertTimer,.015,"changing the target must not restart the ALERT timer");
+
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:agent.x+1,y:agent.y,floorLevel:0}];agent.pathIndex=0;return true;};
   source.state="flee";
   source.alertTimer=2.5;
-  ai._shareGroupState(source,[source,member],{});
+  ai._shareGroupState(source,[source,member],{island});
   assert.equal(member.state,"flee");
   assert.equal(member.alertTimer,2.5,"a genuine state transition must copy the new flee duration");
+  assert.ok(member.path.length>0,"the herd member should receive its own escape route");
 });
 
 test("wolf prefers fresh deer tracks over player tracks when both are available",()=>{
