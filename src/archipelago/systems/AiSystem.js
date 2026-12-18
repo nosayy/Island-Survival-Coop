@@ -288,12 +288,12 @@ export class AiSystem {
         member.lastKnownTarget = { ...source.lastKnownTarget };
         member.lastKnownPos = { ...source.lastKnownTarget };
       }
-      if (source.state === "alert" || source.state === "flee") {
-        member.alertTimer = Math.max(member.alertTimer, source.alertTimer, .22);
-      }
       if (source.state === "chase") member.groupSignalTimer = 1.2;
       if (changed) {
         this._setState(member, source.state);
+        if (source.state === "alert" || source.state === "flee") {
+          member.alertTimer = Math.max(source.alertTimer, source.state === "alert" ? 1 : .22);
+        }
         member.path = [];
         member.pathIndex = 0;
         member.repathTimer = 0;
