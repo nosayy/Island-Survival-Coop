@@ -46,8 +46,9 @@ function drawBackpack(ctx,x,y,outline,isBackView,loadRatio=0){
 }
 export function drawPlayerRig(ctx,x,y,opts={}){
   const {dirAngle=0,speed=0,time=0,state="IDLE",attackProgress=0,hasBackpack=true,equipped="axe",scale=1,healthRatio=1,bleeding=false,staminaRatio=1,exhausted=false,backpackLoadRatio=0}=opts;
-  const {flipX,sin}=getIsoFacing(dirAngle);
-  const isBackView=sin<-.25;
+  const {flipX,sin,cos}=getIsoFacing(dirAngle);
+  const isSideView=Math.abs(cos)>0.72;
+  const isBackView=sin<-.25&&!isSideView;
   const isMoving=speed>.12&&state!=="IDLE";
   const isRunning=state==="RUN"||(state!=="WALK"&&speed>3.8);
   const isCrouching=state==="CROUCH";
@@ -55,9 +56,12 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   const limp=healthRatio<.55?clamp((.55-healthRatio)/.55,0,1):0;
   const fatigue=exhausted||staminaRatio<.08;
   const gaitFreq=isRunning?12.5:isCrouching?5.2:8.2;
-  const phase=time*gaitFreq;
-  const stride=(isMoving?(isRunning?.65:isCrouching?.3:.42):0)*(fatigue?.66:1);
-  const bob=isMoving?Math.abs(Math.sin(phase))*(isRunning?2.8:1.6):Math.sin(time*2.1)*.5;
+  const phase=Number.isFinite(opts.gaitPhase)?opts.gaitPhase:time*gaitFreq;
+  const gaitBlend=clamp(Number.isFinite(opts.gaitBlend)?opts.gaitBlend:(isMoving?1:0),0,1);
+  const stride=(isMoving?(isRunning?.65:isCrouching?.3:.42):0)*gaitBlend*(fatigue?.66:1);
+  const movingBob=Math.abs(Math.sin(phase))*(isRunning?2.8:1.6);
+  const idleBob=Math.sin(time*2.1)*.5;
+  const bob=lerp(idleBob,movingBob,gaitBlend);
   const cOutline="#292623",cSkin="#cfa88c",cHair="#3e322a";
   const cJacket="#4c5b61",cJacketDark="#364146",cPants="#4b463d",cPantsDark="#36322b",cBoot="#262320";
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
@@ -66,8 +70,8 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   const crouchDrop=isCrouching?6:0;
   const hipY=-14+crouchDrop-bob,torsoH=isCrouching?12:14.5;
   const shoulderY=hipY-torsoH;
-  const torsoLean=(isRunning?.22:isCrouching?.34:isMoving?.08:0)+(fatigue?.2:0)+limp*.07;
-  const legSwing=isMoving?Math.sin(phase)*stride:0;
+  const torsoLean=((isRunning?.22:isCrouching?.34:isMoving?.08:0)*gaitBlend)+(fatigue?.2:0)+limp*.07;
+  const legSwing=Math.sin(phase)*stride;
   const kneeBendA=isMoving?Math.max(0,-Math.cos(phase))*(isRunning?.7:.4):(isCrouching?.55:.06);
   const kneeBendB=isMoving?Math.max(0,Math.cos(phase))*(isRunning?.7:.4):(isCrouching?.55:.06);
   const armSwingFar=isMoving?Math.sin(phase)*stride*.85:.08;
@@ -84,7 +88,7 @@ export function drawPlayerRig(ctx,x,y,opts={}){
   }else if(equipped==="flashlight"){armSwingNear=.85;elbowNear=-.35}
   drawLimb(ctx,-1.5,hipY,-legSwing+(isCrouching?.2:0),isCrouching?7.5:8.5,kneeBendA,8.2,4.4,cPantsDark,cOutline,cBoot);
   drawLimb(ctx,1,shoulderY+2.5,armSwingFar,6.8,-.25,6.2,3.5,cJacketDark,cOutline,cSkin);
-  if(hasBackpack&&!isBackView){ctx.save();ctx.rotate(torsoLean);drawBackpack(ctx,-6.5,shoulderY+6.5,cOutline,false,backpackLoadRatio);ctx.restore()}
+  if(hasBackpack&&!isBackView){ctx.save();ctx.rotate(torsoLean+Math.sin(phase-.55)*.07*gaitBlend);drawBackpack(ctx,-6.5,shoulderY+6.5,cOutline,false,backpackLoadRatio);ctx.restore()}
   ctx.save();ctx.rotate(torsoLean);
   const torsoGradient=ctx.createLinearGradient(-5,shoulderY,5,hipY);
   torsoGradient.addColorStop(0,"#87969a");torsoGradient.addColorStop(.52,cJacket);torsoGradient.addColorStop(1,cJacketDark);
@@ -95,15 +99,28 @@ export function drawPlayerRig(ctx,x,y,opts={}){
     ctx.fillStyle="#8c795c";ctx.fillRect(-3.7,shoulderY+4,2.1,2.3);
   }
   const headY=shoulderY-5.2;
+  const headX=isSideView?1.2:.5;
   const skinGradient=ctx.createLinearGradient(-4,headY-4,4,headY+4);
   skinGradient.addColorStop(0,"#e3c2a5");skinGradient.addColorStop(1,cSkin);
   ctx.fillStyle=skinGradient;ctx.strokeStyle=cOutline;ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.arc(.5,headY,5.2,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.fillStyle=cHair;ctx.beginPath();
-  if(isBackView)ctx.arc(.2,headY-.5,5.3,0,Math.PI*2);
-  else{ctx.arc(0,headY-1.2,5.3,Math.PI*.85,Math.PI*2.15);ctx.quadraticCurveTo(-2,headY+1,-4.6,headY+.5);ctx.closePath()}
+  ctx.beginPath();
+  if(isSideView)ctx.ellipse(headX,headY,4.7,5.2,0,0,Math.PI*2);
+  else ctx.arc(headX,headY,5.2,0,Math.PI*2);
   ctx.fill();ctx.stroke();
-  if(!isBackView){ctx.fillStyle="#1b1d1e";ctx.fillRect(2.6,headY-.8,1.3,1.5)}
+  ctx.fillStyle=cHair;ctx.beginPath();
+  if(isBackView)ctx.arc(headX,headY-.5,5.3,0,Math.PI*2);
+  else if(isSideView){
+    ctx.arc(headX-.4,headY-1.2,5.1,Math.PI*.82,Math.PI*2.08);
+    ctx.quadraticCurveTo(headX+4.8,headY-.3,headX+4.1,headY+1.1);
+    ctx.quadraticCurveTo(headX+1.2,headY+.2,headX-.4,headY+1.1);
+    ctx.closePath();
+  }else{ctx.arc(headX,headY-1.2,5.3,Math.PI*.85,Math.PI*2.15);ctx.quadraticCurveTo(-2,headY+1,-4.6,headY+.5);ctx.closePath()}
+  ctx.fill();ctx.stroke();
+  if(!isBackView){
+    ctx.fillStyle="#1b1d1e";
+    ctx.fillRect(isSideView?headX+2.6:headX+2.1,headY-.8,1.3,1.5);
+    if(isSideView){ctx.fillStyle="#d8ad90";ctx.beginPath();ctx.ellipse(headX+4.1,headY+.9,1.2,.7,.15,0,Math.PI*2);ctx.fill();}
+  }
   if(hasBackpack&&isBackView)drawBackpack(ctx,0,shoulderY+7.2,cOutline,true,backpackLoadRatio);
   ctx.restore();
   drawLimb(ctx,1.5,hipY,legSwing+(isCrouching?.25:0)+limp*Math.abs(Math.sin(phase))*.22,isCrouching?7.5:8.5,kneeBendB,8.2,4.6,cPants,cOutline,cBoot);
