@@ -1,3 +1,12 @@
+## Oprava fyzického úkrytu a viditeľnosti vychodeného chodníka — Engine Lab (2026-12-18)
+- [x] Percepcia vlka používa silnejší násobiteľ krytia: prikrčený hráč v hustej vegetácii výrazne znižuje dosah zraku; státie/šprint v tom istom kríku zostáva odhaliteľné.
+- [x] Regresný AI test simuluje pripravenú vzdialenosť vlka, viacero aktualizácií AI a overuje, že skrytý hráč nespustí CHASE, ale postavený hráč sa znovu stane viditeľným.
+- [x] Opotrebovanie terénu sa počíta podľa skutočne prejdenej vzdialenosti, nie času snímky; šprint zanecháva výraznejšie stopy než chôdza a prikrčenie.
+- [x] Vykreslenie chodníka má čitateľnejší kontrast a reaguje už na nízke hodnoty opotrebovania.
+- [x] Test 6 automaticky vyhľadá bezpečnú rovnú 8-dlaždicovú trasu, vyznačí ŠTART/CIEĽ a vyčistí staré opotrebovanie; reset scenára zároveň zabráni falošnej stope pri teleportovaní.
+- [ ] CI a GitHub Pages deployment pre túto opravu potvrdiť; následne používateľ znovu otestuje body 1 a 6 na Androide.
+- [ ] Fyzické Android potvrdenie úkrytu a viditeľnosti chodníka čaká.
+
 ## Pripravené testovacie situácie v Engine Labe (2026-12-18)
 - [x] Panel „Situácie“ obsahuje jedným ťuknutím spustiteľné pripravené scenáre; každý nastaví pozíciu hráča, počasie a potrebné zvieratá.
 - [x] Aktuálna séria: úkryt v kríku + vlk, sledovanie hráčskych stôp, odlákanie vlka kameňom, dážď a miznutie stôp, hmla a dohľad vlka, vychodený chodník.
