@@ -11,7 +11,7 @@ const LANDMARK_REWARDS = {
 };
 
 export function revealNearbyTiles(state, radius = 4.5) {
-  if (!state?.island || !Array.isArray(state.island.tiles) ||
+  if (!state?.island?.landKeys || !(state.island.landKeys instanceof Set) ||
       !(state.exploredTiles instanceof Set) || !state.player ||
       !Number.isFinite(state.player.x) || !Number.isFinite(state.player.y) ||
       !Number.isFinite(radius) || radius <= 0) return 0;
@@ -20,18 +20,18 @@ export function revealNearbyTiles(state, radius = 4.5) {
   const minY = Math.floor(state.player.y - radius);
   const maxY = Math.ceil(state.player.y + radius);
   let revealed = 0;
-  for (const tile of state.island.tiles) {
-    if (tile.x < minX || tile.x > maxX || tile.y < minY || tile.y > maxY) continue;
-    if (Math.hypot(tile.x + 0.5 - state.player.x, tile.y + 0.5 - state.player.y) > radius) continue;
-    const key = tile.x + "," + tile.y;
-    if (!state.exploredTiles.has(key)) {
+  for (let y = minY; y <= maxY; y += 1) {
+    for (let x = minX; x <= maxX; x += 1) {
+      const key = x + "," + y;
+      if (!state.island.landKeys.has(key) ||
+          Math.hypot(x + 0.5 - state.player.x, y + 0.5 - state.player.y) > radius ||
+          state.exploredTiles.has(key)) continue;
       state.exploredTiles.add(key);
       revealed += 1;
     }
   }
   return revealed;
 }
-
 export function discoverNearbyLandmarks(state, range = DISCOVERY_RANGE) {
   if (!state?.island || !Array.isArray(state.island.landmarks) ||
       !state.player || !(state.discoveredLandmarks instanceof Set) ||
