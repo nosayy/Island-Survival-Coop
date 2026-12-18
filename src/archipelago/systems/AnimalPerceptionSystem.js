@@ -148,7 +148,8 @@ export function getAnimalPerception(observer,player,options={}){
   const weather=options.weather??{};
   const rain=clamp01(Number(weather.rain)||0),fog=clamp01(Number(weather.fog)||0);
   const concealment = clamp01(Number(player.concealment) || 0);
-  const sightRange=(observer.senses?.visionRange??9)*(1-fog*.48)*(1-concealment*.62);
+  // Dense cover sharply breaks visual acquisition; standing/sprinting in the same bush remains detectable.
+  const sightRange=(observer.senses?.visionRange??9)*(1-fog*.48)*(1-concealment*.9);
   const hearingRange=(observer.senses?.hearingRange??10)*(1-rain*.22);
   const smellBase=(observer.senses?.smellRange??13)*(1-rain*.4);
   const sightAssessment=getAnimalSightAssessment(observer,player,{building:options.building,range:sightRange});
