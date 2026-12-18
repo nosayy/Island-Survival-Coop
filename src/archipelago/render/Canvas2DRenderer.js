@@ -1010,6 +1010,17 @@ export class Canvas2DRenderer {
   drawPlayer(x,y,terrain="grass",rippleTime=0,facingIndex=4,motion={}){
     const vectors=[[0,-1],[Math.SQRT1_2,-Math.SQRT1_2],[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[-Math.SQRT1_2,Math.SQRT1_2],[-1,0],[-Math.SQRT1_2,-Math.SQRT1_2]];
     const [faceX,faceY]=vectors[((facingIndex%8)+8)%8];
+    const crouch=motion.state==="CROUCH"?1:0;
+    const sun=this.sunShadow??{offsetX:3.5,offsetY:2.2,alpha:.25};
+    if(sun.alpha>.01){
+      const ctx=this.context,n=this.zoom;
+      ctx.save();
+      ctx.fillStyle="rgba(10,14,18,"+sun.alpha.toFixed(3)+")";
+      ctx.beginPath();
+      ctx.ellipse(x+sun.offsetX*n,y+sun.offsetY*n,(6.2+crouch*.8)*n,3.1*n,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
     if(terrain==="shallow"){
       const pulse=(rippleTime*2.4)%1,c=this.context,n=this.zoom;
       c.save();c.strokeStyle="rgba(160,245,245,.75)";c.lineWidth=1;c.beginPath();c.ellipse(x,y+2*n,(8+pulse*8)*n,(3+pulse*3)*n,0,0,Math.PI*2);c.stroke();c.restore();
