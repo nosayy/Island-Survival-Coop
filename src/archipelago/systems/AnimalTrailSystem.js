@@ -24,9 +24,12 @@ export class AnimalTrailSystem {
     this.lastPositions.clear();
   }
 
-  update(dt, agents = []) {
+  update(dt, agents = [], environment = {}) {
     if (!Number.isFinite(dt) || dt <= 0) return;
     this.elapsed += dt;
+    const rainIntensity=Math.max(0,Math.min(1,Number(environment.rainIntensity)||0));
+    const washSeconds=dt*rainIntensity*1.1;
+    if(washSeconds>0)for(const mark of this.tracks)mark.washedSeconds=(mark.washedSeconds??0)+washSeconds;
 
     for (const agent of agents) {
       const sourceId=agent?.id??(agent?.type==="player"?"player":null);
@@ -77,7 +80,7 @@ export class AnimalTrailSystem {
 
     for(let i=this.tracks.length-1;i>=0;i--){
       const mark=this.tracks[i];
-      if(this.elapsed-mark.createdAt>=(mark.lifetimeSeconds??this.lifetimeSeconds))this._removeTrackAt(i);
+      if(this.elapsed-mark.createdAt+(mark.washedSeconds??0)>=(mark.lifetimeSeconds??this.lifetimeSeconds))this._removeTrackAt(i);
     }
     while (this.tracks.length > this.maxTracks) {
       this._removeOldestTrack();
@@ -111,7 +114,8 @@ export class AnimalTrailSystem {
       stepIndex,
       createdAt: this.elapsed,
       strength: Math.max(0,Math.min(1,agent.trackStrength??1)),
-      lifetimeSeconds: Math.max(1,agent.trackLifetimeSeconds??this.lifetimeSeconds)
+      lifetimeSeconds: Math.max(1,agent.trackLifetimeSeconds??this.lifetimeSeconds),
+      washedSeconds: 0
     };
     this.tracks.push(mark);
     if (!this.sources.has(agent.id)) this.sources.set(agent.id, []);
@@ -119,7 +123,7 @@ export class AnimalTrailSystem {
   }
 
   getAlpha(mark) {
-    const age = Math.max(0, this.elapsed - mark.createdAt);
+    const age = Math.max(0, this.elapsed - mark.createdAt + (mark.washedSeconds??0));
     const lifetime=mark.lifetimeSeconds??this.lifetimeSeconds;
     const fadeStart = lifetime * this.fadeStartRatio;
     const temporalAlpha=age<=fadeStart?1:Math.max(0,1-(age-fadeStart)/Math.max(.001,lifetime-fadeStart));
