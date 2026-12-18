@@ -693,7 +693,7 @@ function updateSimulation(stepSeconds) {
       if(distance<hideRadius&&distance<nearestBushDistance){nearestBush=object;nearestBushDistance=distance;}
     }
     scene.player.hideBush=nearestBush;
-    scene.player.coverAlpha=nearestBush?(scene.player.isCrouching?.36:scene.player.isSprinting?.86:.62):1;
+    scene.player.coverAlpha=nearestBush?(scene.player.isCrouching?0.36:scene.player.isSprinting?0.86:0.62):1;
     concealmentScanTimer=.1;
   }
   activeNoiseDecoys.length=0;
