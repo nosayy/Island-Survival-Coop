@@ -295,7 +295,7 @@ export class AiSystem {
         member.path = [];
         member.pathIndex = 0;
         member.repathTimer = 0;
-        if (source.state === "flee") {
+        if (source.state === "flee" && (changed || needsPathRefresh(member))) {
           member.fleeTarget = null;
           this._setFleePath(member, member.targetEntity ?? source, context);
           member.repathTimer = 0.8;
