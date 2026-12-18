@@ -7,10 +7,11 @@ Používateľ fyzicky potvrdil PASS pre všetkých 10 pripravených scenárov. T
 - [x] 9: stádo zdieľa hrozbu.
 - [x] 10: vlk uprednostní srnku ako korisť.
 
-### Nový test hlavnej hry — mapa objavovania (nasadené, čaká na fyzický test)
+### Mapa objavovania — hlavná hra (základný Android PASS, 2026-12-18)
 
 Verzia: https://nosayy.github.io/Island-Survival-Coop/?v=exploration-fog-1
 CI: 443/443 úspešných (Node.js 24, run #1784). GitHub Pages deploy úspešný (run #1524).
+**Používateľ potvrdil: „mapa funguje“ — základná fyzická Android kontrola PASS.** Jednotlivé doplňujúce prípady nižšie neboli osobitne nahlásené, preto ich zatiaľ neoznačujeme ako PASS.
 - [ ] Nová hra odhalí iba malú oblasť okolo štartu; zvyšok ostrova zostane na mape neznámy.
 - [ ] Pohyb do nového územia postupne odhaľuje iba blízke dlaždice.
 - [ ] Už preskúmané územie zostane viditeľné aj po odchode z oblasti.
