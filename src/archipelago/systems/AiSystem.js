@@ -272,7 +272,7 @@ export class AiSystem {
     this._setState(agent, "avoid_fire");
   }
 
-  _shareGroupState(source, agents) {
+  _shareGroupState(source, agents, context) {
     if (!source?.animalProfile || !["alert", "flee", "chase"].includes(source.state)) return;
     const radius = source.animalProfile === "shy" ? 7.5 : 6.5;
     for (const member of agents) {
@@ -296,7 +296,11 @@ export class AiSystem {
         member.path = [];
         member.pathIndex = 0;
         member.repathTimer = 0;
-        if (source.state === "flee") member.fleeTarget = null;
+        if (source.state === "flee") {
+          member.fleeTarget = null;
+          this._setFleePath(member, member.targetEntity ?? source, context);
+          member.repathTimer = 0.8;
+        }
         if (source.state === "chase") member.lastSeenTimer = Math.max(member.lastSeenTimer, 1.2);
       }
     }
@@ -697,7 +701,6 @@ export class AiSystem {
       if (agent.animalProfile) {
         this._updateAnimalBehavior(agent, dt, { island, building, spatialGrid, player, trailSystem, wind, objects, agents });
         if (agent.lastKnownTarget) agent.lastKnownPos = { ...agent.lastKnownTarget };
-        this._shareGroupState(agent, agents);
       }
 
       if (!agent.animalProfile && agent.aggroRadius > 0 && player && (player.floorLevel ?? 0) === agent.floorLevel) {
@@ -843,5 +846,7 @@ export class AiSystem {
         agent.velocityY = 0;
       }
     }
+    const groupContext = { island, building, spatialGrid };
+    for (const source of agents) this._shareGroupState(source, agents, groupContext);
   }
 }
