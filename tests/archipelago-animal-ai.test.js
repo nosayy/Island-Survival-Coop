@@ -87,7 +87,7 @@ test("failed animal routes respect the repath cooldown instead of searching ever
   assert.equal(needsPathRefresh({...deer,path:[{x:1,y:1}],pathIndex:1,repathTimer:10}),true);
 });
 
-test("Threat pursues and Shy flees when both see the player",()=>{
+test("Threat chases and Shy warns before fleeing when both see the player",()=>{
   const island={width:40,height:40,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),grid=new SpatialGrid(),player={x:12.5,y:10.5,floorLevel:0,velocityX:0,velocityY:0};
   const threat=ai.createAgent({id:"wolf-test",type:"wolf",animalProfile:"threat",x:10.5,y:10.5,floorLevel:0,state:"patrol",senses:{visionRange:9,visionHalfAngle:Math.PI/2}});
@@ -96,8 +96,10 @@ test("Threat pursues and Shy flees when both see the player",()=>{
   shy.facingIndex=getFacingIndexFromWorldVector(player.x-shy.x,player.y-shy.y);
   grid.insert(threat);grid.insert(shy);
   ai.update(.3,{island,player,spatialGrid:grid});
-  assert.equal(threat.state,"chase");assert.equal(shy.state,"flee");
+  assert.equal(threat.state,"chase");assert.equal(shy.state,"alert");
   assert.ok(threat.perception.sight&&shy.perception.sight);
+  ai.update(1,{island,player,spatialGrid:grid});
+  assert.equal(shy.state,"flee");
 });
 
 
@@ -233,7 +235,7 @@ test("wolf detects and prioritizes a visible deer over the player after its reac
   assert.equal(wolf.animalPerception.sight,true);
 });
 
-test("deer detects a visible wolf and flees after a short reaction delay",()=>{
+test("deer detects a visible wolf, holds ALERT, then flees",()=>{
   const island={width:40,height:40,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
   const ai=new AiSystem(),grid=new SpatialGrid();
   const deer=ai.createAgent({id:"deer-flee",type:"deer",species:"deer",animalProfile:"shy",x:8.5,y:5.5,floorLevel:0,state:"patrol",senses:{visionRange:12,visionHalfAngle:Math.PI*.5,hearingRange:12,smellRange:15}});
@@ -245,8 +247,11 @@ test("deer detects a visible wolf and flees after a short reaction delay",()=>{
   assert.equal(deer.state,"patrol");
   assert.ok(deer.reactionTimer>0);
   ai.update(.12,{island,player:null,spatialGrid:grid});
-  assert.equal(deer.state,"flee");
+  assert.equal(deer.state,"alert");
+  assert.equal(deer.velocityX,0);
   assert.equal(deer.targetEntity,wolf);
+  ai.update(1.0,{island,player:null,spatialGrid:grid});
+  assert.equal(deer.state,"flee");
   assert.equal(deer.animalPerception.sight,true);
 });
 
