@@ -151,7 +151,8 @@ export class AnimalTrailSystem {
       if (index >= 0) {
         for (let i = index + 1; i < list.length; i += 1) {
           const mark = list[i];
-          if (!validMark(mark)) continue;
+          if (progress.visitedTracks?.has(mark.id) || mark.id <= progress.afterMarkId ||
+              mark.createdAt <= (list[index]?.createdAt ?? -Infinity) || !validMark(mark)) continue;
           const scored = scoreMark(mark);
           if (!scored) continue;
           const age = Math.max(0, this.elapsed - mark.createdAt);
@@ -172,7 +173,8 @@ export class AnimalTrailSystem {
       if (!list.length || list[0].species !== species) continue;
       for (let i = 0; i < list.length; i += 1) {
         const mark = list[i];
-        if (mark.floorLevel !== (observer.floorLevel ?? 0) || this.getAlpha(mark) <= 0.08) continue;
+        if (progress?.visitedTracks?.has(mark.id) ||
+            mark.floorLevel !== (observer.floorLevel ?? 0) || this.getAlpha(mark) <= 0.08) continue;
         const dx = observer.x - mark.x, dy = observer.y - mark.y;
         const distance = Math.hypot(dx, dy);
         if (distance > range) continue;
