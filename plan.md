@@ -2,6 +2,7 @@
 - [x] Panel „Situácie“ obsahuje jedným ťuknutím spustiteľné pripravené scenáre; každý nastaví pozíciu hráča, počasie a potrebné zvieratá.
 - [x] Aktuálna séria: úkryt v kríku + vlk, sledovanie hráčskych stôp, odlákanie vlka kameňom, dážď a miznutie stôp, hmla a dohľad vlka, vychodený chodník.
 - [x] Príprava scenára najprv vyčistí predchádzajúce AI, stopy, návnady a testovací vietor; zachováva herný svet a existujúce opotrebovanie terénu.
+- [x] Regresný test kontroluje, že všetkých šesť tlačidiel je v karte Situácie a každé je pripojené na konkrétnu funkciu prípravy scenára.
 - [ ] Fyzické Android testy potvrdí používateľ; po jeho spätnej väzbe sa dokončené tlačidlá odstránia a nahradia ďalšou sériou.
 - Poznámka: ide o testovacie pomôcky Engine Labu, nemenia hlavnú survival scénu.
 
