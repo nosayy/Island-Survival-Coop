@@ -15,6 +15,7 @@ export class SpriteCache {
     this.buildRock();
     this.buildBoulder();
     this.buildBush();
+    this.buildBushFront();
     this.buildFern();
     this.buildReeds();
     this.buildDriftwood();
@@ -121,14 +122,58 @@ export class SpriteCache {
   }
 
   buildBush() {
-    const c = surface(52, 36), x = c.getContext("2d");
-    x.fillStyle = "rgba(0,0,0,.22)";
-    x.beginPath(); x.ellipse(27, 31, 23, 4, 0, 0, Math.PI * 2); x.fill();
-    for (const [cx, cy, r, col] of [[15, 22, 12, "#315d3d"], [27, 16, 15, "#477b49"], [39, 23, 11, "#376b43"]]) {
-      x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    const c = surface(88, 64), x = c.getContext("2d");
+    x.fillStyle = "rgba(12,20,15,.34)";
+    x.beginPath(); x.ellipse(44, 58, 39, 6, 0, 0, Math.PI * 2); x.fill();
+
+    // Woody stems are visible only through small gaps in the dense leaf mass.
+    x.lineCap = "round";
+    x.strokeStyle = "#604b32"; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(43, 57); x.quadraticCurveTo(37, 39, 22, 26); x.moveTo(44, 57); x.quadraticCurveTo(48, 36, 66, 23); x.moveTo(43, 54); x.quadraticCurveTo(43, 34, 43, 17); x.stroke();
+    x.strokeStyle = "#9a7950"; x.lineWidth = 1.2;
+    x.beginPath(); x.moveTo(42, 52); x.quadraticCurveTo(37, 37, 24, 27); x.moveTo(45, 52); x.quadraticCurveTo(50, 35, 65, 24); x.stroke();
+
+    // Deep rear foliage, overlapping leaf clusters and a shaded inner core.
+    x.fillStyle = "#203f30";
+    x.beginPath(); x.moveTo(7, 48); x.bezierCurveTo(4, 31, 15, 15, 29, 17); x.bezierCurveTo(35, 5, 53, 8, 58, 18); x.bezierCurveTo(76, 11, 86, 29, 80, 46); x.bezierCurveTo(75, 58, 18, 61, 7, 48); x.fill();
+    const clusters = [
+      [17,38,15,"#315d3d"],[30,27,17,"#477b49"],[47,25,18,"#3d7044"],
+      [65,34,16,"#315f3d"],[24,47,15,"#376b43"],[45,44,18,"#2f5b3b"],[64,48,14,"#274f37"]
+    ];
+    for (const [cx,cy,r,color] of clusters) {
+      x.fillStyle=color; x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fill();
+      x.strokeStyle="rgba(24,52,35,.72)"; x.lineWidth=1.2; x.stroke();
     }
-    x.fillStyle = "#83a85b"; x.beginPath(); x.arc(22, 10, 5, 0, Math.PI * 2); x.fill();
+
+    // Top-left light, individual leaves and small gaps give the bush a readable silhouette.
+    const highlights = [[17,25,6],[28,17,7],[43,15,6],[57,20,7],[72,29,5],[34,35,5],[54,39,6],[18,44,5]];
+    for (const [cx,cy,r] of highlights) {
+      x.fillStyle="#6f9c55"; x.beginPath(); x.ellipse(cx,cy,r,r*.62,-.42,0,Math.PI*2); x.fill();
+      x.strokeStyle="rgba(29,65,39,.7)"; x.lineWidth=.8; x.stroke();
+      x.strokeStyle="rgba(190,211,133,.48)"; x.lineWidth=.9;
+      x.beginPath(); x.moveTo(cx-r*.55,cy); x.lineTo(cx+r*.55,cy-r*.2); x.stroke();
+    }
+    x.fillStyle="rgba(177,205,121,.7)";
+    for (const [cx,cy] of [[29,12],[48,11],[61,17],[12,32],[76,39],[39,31]]) {
+      x.beginPath(); x.ellipse(cx,cy,2.4,1.3,-.4,0,Math.PI*2); x.fill();
+    }
     this.sprites.set("bush", c);
+  }
+
+  buildBushFront() {
+    const c = surface(88, 36), x = c.getContext("2d");
+    // Separate foreground leaf skirt: drawn over the survivor inside the bush.
+    x.fillStyle="#254b34";
+    x.beginPath(); x.moveTo(4,31); x.bezierCurveTo(5,16,17,8,28,15); x.bezierCurveTo(34,2,50,5,55,14); x.bezierCurveTo(67,5,82,15,84,29); x.bezierCurveTo(72,38,18,38,4,31); x.fill();
+    const leaves=[[12,25,10],[25,20,12],[39,23,12],[54,18,12],[69,24,11],[80,29,7],[31,30,10],[49,29,11],[64,30,9]];
+    for(let i=0;i<leaves.length;i++){
+      const [cx,cy,r]=leaves[i],colors=["#315f3d","#3e7547","#477f4b","#2d5939"];
+      x.fillStyle=colors[i%colors.length];x.beginPath();x.ellipse(cx,cy,r,r*.72,(i%3-1)*.18,0,Math.PI*2);x.fill();
+      x.strokeStyle="rgba(22,52,34,.72)";x.lineWidth=1;x.stroke();
+      x.strokeStyle="rgba(184,210,130,.42)";x.lineWidth=.8;
+      x.beginPath();x.moveTo(cx-r*.55,cy+1);x.lineTo(cx+r*.55,cy-r*.18);x.stroke();
+    }
+    this.sprites.set("bush-front",c);
   }
 
   buildFern() {
