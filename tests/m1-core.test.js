@@ -1697,6 +1697,13 @@ test("main-game survivor rig derives idle, walk, run and crouch poses without ch
   const walking = getPlayerRenderMotion(state);
   assert.equal(walking.state, "WALK");
   assert.ok(Math.abs(walking.speed - 3.2) < 1e-8);
+  assert.ok(walking.gaitPhase > 0, "gait phase advances with actual travelled distance");
+  assert.ok(walking.gaitBlend > 0 && walking.gaitBlend < 1, "movement blends smoothly out of idle");
+  const phaseAfterWalk = walking.gaitPhase;
+  state.worldTime += 0.02;
+  const standing = getPlayerRenderMotion(state);
+  assert.equal(standing.state, "IDLE");
+  assert.equal(standing.gaitPhase, phaseAfterWalk, "feet stop cycling when the player stops");
 
   state.player.x += 0.096;
   state.worldTime += 0.02;
