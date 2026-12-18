@@ -9,8 +9,18 @@ Projekt nevyžaduje herný engine ani externé runtime závislosti. Súbory treb
 - Lokálne: ľubovoľný jednoduchý statický HTTP server.
 - Debug režim: pridaj k URL `?debug=1`.
 
-## Aktuálny rozsah
-M1/M2 základ obsahuje izometrický štartovací ostrov, mobilný HUD, päťslotový hotbar, zber surovín, inventár, crafting, tutoriál, orientačné body, Save/Load, základňu s truhlicou a plť Tier 1. Nie všetky systémy cieľového dizajnu sú hotové; presný implementačný stav určuje [plan.md](plan.md).
+## Aktuálna vízia
+
+Archipelago Survival je 2.5D izometrická survival-exploration hra o spoznávaní živého prírodného súostrovia. Hlavnou motiváciou je objavovanie; prežitie, tábor, výbava a ekosystém podporujú plánovanie expedícií. Sci-fi progresia a technologické monštrá už nie sú súčasťou aktívnej vízie.
+
+## Plány a overovanie
+
+- `GAME_DESIGN_DOCUMENT.md` — záväzný herný koncept a roadmapa.
+- `GAME_DESIGN_LEGACY.md` — archivovaný pôvodný dizajn, zachovaný kvôli histórii.
+- `plan.md` — aktuálny implementačný stav a ďalšie úlohy.
+- `planandroid.md` — fyzické Android testy používateľa.
+- `ENGINE_LAB_PLAN.md` — samostatný technický plán laboratória.
+- `M1_M2_GAP_AUDIT.md` — historický audit z 2026-12-16; vyžaduje opätovné overenie podľa nového GDD.
 
 ## Ovládanie
 - Mobil: ľavý joystick; pravé tlačidlá pre kontextovú akciu, plíženie, úskok a rýchle akcie.
