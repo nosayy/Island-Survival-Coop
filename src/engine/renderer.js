@@ -143,27 +143,43 @@ export function getPlayerRenderMotion(state) {
   const time = Number.isFinite(state.worldTime) ? state.worldTime : 0;
   const previous = effects.playerRenderSample;
   let speed = 0;
+  let distance = 0;
+  let frameDelta = 0;
 
-  if (previous && !state.activeRaftId) {
-    const dt = time - previous.time;
-    const distance = Math.hypot(player.x - previous.x, player.y - previous.y);
-    // Reject pauses, stale frames and teleports; only ordinary movement drives gait.
-    if (dt > 0.0001 && dt <= 0.25 && distance <= 0.4) {
-      speed = Math.min(6, distance / dt);
+  if (previous) {
+    frameDelta = time - previous.time;
+    distance = Math.hypot(player.x - previous.x, player.y - previous.y);
+    // A render pause, teleport or raft movement must never become a footstep.
+    if (!state.activeRaftId && frameDelta > 0.0001 && frameDelta <= 0.25 && distance <= 0.4) {
+      speed = Math.min(6, distance / frameDelta);
+    } else {
+      distance = 0;
     }
   }
-
-  effects.playerRenderSample = { x: player.x, y: player.y, time };
 
   if (speed < 0.12) speed = 0;
   const facing = player.facing && Number.isFinite(player.facing.x) && Number.isFinite(player.facing.y)
     ? player.facing : { x: 0, y: 1 };
-  // Convert the main game's world-facing vector to the same 2:1 screen-space
-  // direction used by PlayerRig in Engine Lab.
+  // Convert world movement to the isometric screen-space direction used by the rig.
   const screenX = facing.x - facing.y;
   const screenY = (facing.x + facing.y) * 0.5;
   const dirAngle = Math.atan2(screenY, screenX);
   const pose = player.stealth ? "CROUCH" : speed > 3.8 ? "RUN" : speed > 0 ? "WALK" : "IDLE";
+
+  // Advance the feet from actual travelled distance, not the world's absolute clock.
+  // This keeps foot plants in sync with movement and prevents idle leg cycling.
+  const phasePerWorldUnit = pose === "RUN" ? 2.45 : pose === "CROUCH" ? 2.9 : 2.55;
+  const gaitPhase = (previous?.gaitPhase ?? 0) + distance * phasePerWorldUnit;
+  const targetBlend = speed > 0 ? 1 : 0;
+  const blendDelta = frameDelta > 0 && frameDelta <= 0.25 ? frameDelta : 0;
+  const blendFactor = blendDelta > 0 ? 1 - Math.exp(-blendDelta * 12) : 0;
+  const gaitBlend = previous
+    ? (previous.gaitBlend ?? 0) + (targetBlend - (previous.gaitBlend ?? 0)) * blendFactor
+    : 0;
+  effects.playerRenderSample = {
+    x: player.x, y: player.y, time, gaitPhase,
+    gaitBlend: state.activeRaftId ? 0 : gaitBlend
+  };
   const equipped = player.equippedItem === "stone_axe" ? "axe" :
     ["axe", "knife", "flashlight"].includes(player.equippedItem) ? player.equippedItem : "none";
 
@@ -171,6 +187,8 @@ export function getPlayerRenderMotion(state) {
     dirAngle,
     speed,
     time,
+    gaitPhase,
+    gaitBlend: state.activeRaftId ? 0 : gaitBlend,
     state: pose,
     equipped,
     hasBackpack: true,
