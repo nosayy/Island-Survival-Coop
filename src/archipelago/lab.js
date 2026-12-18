@@ -123,7 +123,7 @@ function getElevationAtWorld(wx, wy) {
 function drawPlayerNoiseOverlay(){
   const player=scene.player;
   const intensity=getPlayerNoiseIntensity(player);
-  if(intensity<=.001||(player.floorLevel??0)!==(scene.player.floorLevel??0))return;
+  if(intensity<=.001)return;
   const radius=(player.senses?.hearingRange??10)*intensity;
   if(radius<=.05)return;
   const center=camera.worldToScreen(player.x,player.y,{elevation:getElevationAtWorld(player.x,player.y),floorLevel:player.floorLevel??0});
@@ -497,7 +497,14 @@ function updateSimulation(stepSeconds) {
     player: animalTestWind ? null : scene.player, trailSystem: scene.trailSystem, wind: animalTestWind
   });
   updateContextAction();
-  scene.trailSystem?.update(stepSeconds, scene.aiAgents.map(item => item.agent));
+  trailAgentsScratch.length=0;
+  trailAgentsScratch.push(scene.player);
+  for(const item of scene.aiAgents)trailAgentsScratch.push(item.agent);
+  scene.player.trackStrength=crouchEnabled ? .2 : sprinting ? .95 : .82;
+  scene.player.trackLifetimeSeconds=crouchEnabled ? 5 : 18;
+  scene.player.trackStepDistance=crouchEnabled ? .52 : sprinting ? .82 : .68;
+  scene.player.scentStrength=crouchEnabled ? .55 : 1;
+  scene.trailSystem?.update(stepSeconds,trailAgentsScratch);
 
   if (scene.stressEnabled) {
     for (const entity of scene.dynamicEntities) {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, hasAnimalLineOfSight, getAnimalPerception, getAnimalSightAssessment } from "../src/archipelago/systems/AnimalPerceptionSystem.js";
+import { canAnimalSee, canAnimalHear, canAnimalSmell, getAnimalFacingVector, hasAnimalLineOfSight, getAnimalPerception, getAnimalSightAssessment, getPlayerNoiseIntensity } from "../src/archipelago/systems/AnimalPerceptionSystem.js";
 import { AiSystem, needsPathRefresh } from "../src/archipelago/systems/AiSystem.js";
 import { getFacingIndexFromWorldVector } from "../src/archipelago/entities/playerMovement.js";
 import { SpatialGrid } from "../src/archipelago/engine/spatialGrid.js";
@@ -445,4 +445,58 @@ test("wolf advances its scent cursor only after walking to a reachable waypoint"
   assert.ok(calls.includes(10),"after reaching the first print, query must request the next newer print");
   assert.equal(wolf.trackMarkId,11);
   assert.ok(wolf.path.length>0,"wolf should already be walking toward the next print");
+});
+
+
+test("player leaves deer-style footprints with crouch-specific strength and lifetime",()=>{
+  const trails=new AnimalTrailSystem({stepDistance:.5,lifetimeSeconds:30});
+  const player={id:"player",type:"player",trackSource:true,x:2,y:3,floorLevel:0,trackStrength:.2,trackLifetimeSeconds:5,trackStepDistance:.5};
+  trails.update(.1,[player]);player.x=3.4;trails.update(.1,[player]);
+  assert.ok(trails.tracks.length>0);
+  assert.ok(trails.tracks.every(mark=>mark.species==="player"));
+  assert.ok(trails.tracks.every(mark=>mark.strength===.2&&mark.lifetimeSeconds===5));
+  assert.ok(trails.getAlpha(trails.tracks[0])<=.2);
+  trails.update(5,[]);
+  assert.equal(trails.tracks.length,0);
+});
+
+test("player footstep noise is loud when sprinting, small when walking and nearly silent when crouched",()=>{
+  const player={type:"player",velocityX:4.2,velocityY:0,isCrouching:false,isSprinting:false};
+  const walking=getPlayerNoiseIntensity(player);
+  player.isSprinting=true;
+  const sprinting=getPlayerNoiseIntensity(player);
+  player.isCrouching=true;player.isSprinting=false;
+  const crouching=getPlayerNoiseIntensity(player);
+  assert.equal(walking,.28);
+  assert.equal(sprinting,.95);
+  assert.equal(crouching,.015);
+  assert.ok(sprinting>walking*3);
+  assert.ok(crouching<walking*.1);
+});
+
+test("wolves hear sprinting farther than walking and crouching suppresses footsteps",()=>{
+  const wolf={x:0,y:0,floorLevel:0,senses:{hearingRange:10,visionRange:0,smellRange:0}};
+  const player={id:"player",type:"player",x:5,y:0,floorLevel:0,velocityX:4.2,velocityY:0,isCrouching:false,isSprinting:false};
+  assert.equal(getAnimalPerception(wolf,player,{wind:{x:1,y:0,strength:1}}).hearing,false);
+  player.isSprinting=true;
+  assert.equal(getAnimalPerception(wolf,player,{wind:{x:1,y:0,strength:1}}).hearing,true);
+  player.isCrouching=true;player.isSprinting=false;
+  assert.equal(getAnimalPerception(wolf,player,{wind:{x:1,y:0,strength:1}}).hearing,false);
+});
+
+test("wolf follows fresh player footprints after losing direct sight",()=>{
+  const island={width:30,height:30,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const trails=new AnimalTrailSystem({stepDistance:.4,lifetimeSeconds:30});
+  const player={id:"player",type:"player",trackSource:true,x:2,y:5,floorLevel:0,velocityX:0,velocityY:0,scentStrength:.5};
+  trails.update(.1,[player]);player.x=5;trails.update(.1,[player]);
+  assert.ok(trails.tracks.some(mark=>mark.species==="player"));
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const wolf=ai.createAgent({id:"wolf-player-trail",type:"wolf",species:"wolf",animalProfile:"threat",x:3.5,y:5,floorLevel:0,senses:{visionRange:0,hearingRange:0,smellRange:10}});
+  grid.insert(wolf);
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(.1,{island,player,spatialGrid:grid,trailSystem:trails,wind:{x:1,y:0,strength:1}});
+  assert.equal(wolf.state,"track");
+  assert.equal(wolf.trackSourceId,"player");
+  assert.ok(wolf.lastKnownTarget);
+  assert.equal(wolf.animalTrackDebug.playerTrackFound,true);
 });

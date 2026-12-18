@@ -203,3 +203,20 @@ test("repeated swings reduce wolf health and mark it dead at zero",()=>{
   assert.equal(wolf.state,"dead");
   assert.equal(runMelee(system,player,[wolf]).length,0);
 });
+
+
+test("player movement noise is drawn as a soft isometric ground ring",()=>{
+  const {renderer,calls}=createRendererWithTrace();
+  renderer.drawNoiseRadius(120,80,8);
+  assert.ok(calls.some(call=>call.name==="ellipse"),"noise range uses an isometric ellipse");
+  assert.ok(calls.some(call=>call.name==="fill"),"noise range has a subtle translucent fill");
+  assert.ok(calls.some(call=>call.name==="stroke"),"noise range has a readable soft outline");
+});
+
+test("player footprints reuse the deer hoofprint visual",()=>{
+  const deer=createRendererWithTrace();
+  const player=createRendererWithTrace();
+  deer.renderer.drawAnimalTrack(120,80,{species:"deer",facingX:1,facingY:0},.8);
+  player.renderer.drawAnimalTrack(120,80,{species:"player",facingX:1,facingY:0},.8);
+  assert.deepEqual(player.calls.map(c=>c.name),deer.calls.map(c=>c.name));
+});
