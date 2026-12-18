@@ -17,6 +17,9 @@ const retiredScenarios = [
 
 test("prepared Engine Lab scenarios are visible in the Situácie panel", () => {
   assert.match(html, /data-tab="tests">Situácie<\/button>/);
+  const testsTabGroup = html.match(/tests:\[([^\]]+)\]/)?.[1] ?? "";
+  for (const [id] of scenarios) assert.ok(testsTabGroup.includes(`"${id}"`), `scenario is missing from Situácie tab: ${id}`);
+  assert.doesNotMatch(testsTabGroup, /test-hide-bush|test-terrain-wear/);
   for (const [id] of scenarios) {
     assert.match(html, new RegExp(`<button id="${id}"[^>]*hidden>`),
       `missing prepared scenario button: ${id}`);
