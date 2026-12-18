@@ -511,6 +511,7 @@ function updateWolfAttacks(dt){
     if(wolf.state!=="chase"||(wolf.floorLevel??0)!==(player.floorLevel??0))continue;
     const distance=Math.hypot(wolf.x-player.x,wolf.y-player.y);
     if(distance>1.15||wolf.attackCooldown>0)continue;
+    if(!getAnimalSightAssessment(wolf,player,{building:scene.building}).lineOfSight)continue;
     player.health=Math.max(0,player.health-13);
     player.bleeding=true;player.bleedTimer=7;
     player.hitFlashTimer=.24;
