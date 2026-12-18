@@ -445,7 +445,7 @@ test("wolf advances its scent cursor only after walking to a reachable waypoint"
       return null;
     }
   };
-  for(let i=0;i<50;i++) ai.update(.05,{island,player:null,spatialGrid:grid,trailSystem});
+  for(let i=0;i<35;i++) ai.update(.05,{island,player:null,spatialGrid:grid,trailSystem});
   assert.ok(wolf.x>7.1,"wolf must physically reach the free waypoint beside the occupied deer tile");
   assert.equal(wolf.trackProgressMarkId,10);
   assert.ok(calls.includes(10),"after reaching the first print, query must request the next newer print");
