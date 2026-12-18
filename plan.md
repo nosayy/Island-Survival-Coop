@@ -4,6 +4,8 @@
 - [x] Hmla znižuje dosah zraku zvierat o 48 %; základné nastavenia zmyslov zostávajú nezmenené.
 - [x] Zdieľaný smer vetra sa zobrazuje pohybom stromov, paliem, kríkov, papradí, trstiny a tráv; animácia používa deterministický čas a amplitúdu podľa druhu vegetácie.
 - [x] Environmentálne efekty sú renderované nad osvetlením; v suchom počasí sa existujúce AI a stopovanie nemenia.
+- [x] Automatické CI: **423/423 testov**, Node.js 24 (run `50266152219`); produkčný build a GitHub Pages deploy úspešné (run `50266152196`).
+- [x] Terén už používa `TerrainChunkCache`, ktorý predkresľuje statické chunky do `OffscreenCanvas` (s HTMLCanvas fallbackom); duplicitná terénna cache sa nepridávala.
 - [ ] Fyzický Android test: prepínanie počasia, čitateľnosť dažďa/hmly, rýchlosť miznutia stôp, reakcie zvierat na skrátené zmysly, smer a intenzita kývania vegetácie, FPS/batéria.
 - Poznámka: iba Engine Lab prototyp; hlavná survival scéna zatiaľ nemení správanie ani renderer.
 
