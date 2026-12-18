@@ -597,6 +597,8 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Pripravená nová séria troch opakovateľných scenárov nad existujúcim Animal AI: reakcia srnky ALERT → FLEE, zdieľanie hrozby v stáde a priorita vlka pri výbere srnky ako koristi.
 - [x] Scenáre používajú existujúce scene.spawnAiAgent, AiSystem a spoločný prevod orientácie; nepridávajú nové herné správanie ani nemenia hlavný herný svet.
 - [x] Regresný test kontroluje tlačidlá, handlery a odstránenie dokončených tlačidiel.
+- [x] M1 core checks prešli na Node.js 24 (run `50275812907`, workflow #1754).
+- [x] GitHub Pages deploy pre tento commit úspešne dokončený (run `50275812871`, deployment #1495).
 - [ ] Fyzické Android overenie novej série (body 8–10 v planandroid.md).
 - Zmena je iba testovacia pomôcka Engine Labu; automatické CI nenahrádza fyzické potvrdenie.
 
