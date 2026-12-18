@@ -1,5 +1,5 @@
 ## Stealth a interakcie hráča — prototyp v Engine Labe (2026-12-18)
-- [x] Hráč zanecháva vlastné stopy v rovnakom štýle ako jelenie odtlačky; bežná chôdza a šprint zanechávajú čitateľné stopy, prikrčenie má silu 0,2 a životnosť 5 s namiesto 18 s.
+- [x] Hráč zanecháva vlastné ľudské stopy (päta, klenba, predná časť chodidla a päť prstov); ľavá/pravá noha sa strieda a zrkadlí. Chôdza/šprint majú čitateľné odtlačky, prikrčenie silu 0,2 a životnosť 5 s namiesto 18 s.
 - [x] Vlk samostatne vyhľadáva čerstvé hráčove stopy a po strate priameho zraku ich vie sledovať cez existujúci pathfinding; jelenie stopy zostali samostatným zdrojom.
 - [x] Hluk hráča: chôdza 0,28, šprint 0,95, prikrčenie 0,015; pod hráčom sa zobrazuje izometrický priesvitný kruh. Existujúca percepcia tlmí zvuk za stenami a zatvorenými dverami.
 - [x] Kontextové tlačidlo funguje pre dvere, stromy, kríky, naplavené drevo a ohnisko; zber má krátku animáciu ruky. Nástroje sa prepínajú mobilným tlačidlom TOOL alebo Q; sekera útočí, baterka svieti v noci, obväz zastaví krvácanie.
