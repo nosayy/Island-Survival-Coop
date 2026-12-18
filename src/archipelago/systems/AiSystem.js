@@ -2,7 +2,7 @@ import { moveWithSliding } from "../engine/physics.js";
 import { getFacingIndexFromWorldVector } from "../entities/playerMovement.js";
 import { FLOOR_HEIGHT_PX } from "../math/isometric.js";
 import { findPath } from "./PathfindingSystem.js";
-import { canAnimalHear, getAnimalPerception } from "./AnimalPerceptionSystem.js";
+import { canAnimalHear, getAnimalPerception } from "./AnimalPerceptionSystem.js?v=terrain-wear-hide-fix-1";
 
 export function needsPathRefresh(agent) {
   return (agent?.repathTimer ?? 0) <= 0 ||
