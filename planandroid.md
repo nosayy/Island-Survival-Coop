@@ -13,7 +13,7 @@
 ## Ďalšia séria — ekosystém zvierat
 
 - [ ] **8. Srnka: ALERT → FLEE:** po zaznamenaní vlka najprv stuhne a zdvihne hlavu/chvost; až potom utečie.
-- [ ] **9. Varovanie stáda:** druhá srnka prevezme hrozbu od prvej, aj keď vlka sama nevidí.
+- [ ] **9. Varovanie stáda — FAIL (prvá príprava):** tlačidlo scenár nevytvorilo; po oprave prípravy treba test zopakovať. Druhá srnka má prevziať hrozbu od prvej, aj keď vlka sama nevidí.
 - [ ] **10. Výber koristi:** vlk, ktorý vidí hráča aj srnku, uprednostní srnku; srnka prejde z ALERT do FLEE.
 
 ## Počasie a vietor — Engine Lab (2026-12-18)
