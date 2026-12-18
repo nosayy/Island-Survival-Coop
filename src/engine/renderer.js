@@ -160,10 +160,15 @@ export function getPlayerRenderMotion(state) {
   if (speed < 0.12) speed = 0;
   const facing = player.facing && Number.isFinite(player.facing.x) && Number.isFinite(player.facing.y)
     ? player.facing : { x: 0, y: 1 };
-  // Convert world movement to the isometric screen-space direction used by the rig.
+  // Convert world-facing to screen space; retain and ease the rendered angle so
+  // sector changes never snap the character between directional poses.
   const screenX = facing.x - facing.y;
   const screenY = (facing.x + facing.y) * 0.5;
-  const dirAngle = Math.atan2(screenY, screenX);
+  const targetDirAngle = Math.atan2(screenY, screenX);
+  const shortestAngle = (targetDirAngle - (previous?.facingAngle ?? targetDirAngle) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+  const turnDelta = frameDelta > 0 && frameDelta <= 0.25 ? frameDelta : 0;
+  const turnBlend = turnDelta > 0 ? 1 - Math.exp(-turnDelta * 13) : 1;
+  const dirAngle = (previous?.facingAngle ?? targetDirAngle) + shortestAngle * turnBlend;
   const pose = player.stealth ? "CROUCH" : speed > 3.8 ? "RUN" : speed > 0 ? "WALK" : "IDLE";
 
   // Advance the feet from actual travelled distance, not the world's absolute clock.
@@ -177,7 +182,7 @@ export function getPlayerRenderMotion(state) {
     ? (previous.gaitBlend ?? 0) + (targetBlend - (previous.gaitBlend ?? 0)) * blendFactor
     : 0;
   effects.playerRenderSample = {
-    x: player.x, y: player.y, time, gaitPhase,
+    x: player.x, y: player.y, time, gaitPhase, facingAngle: dirAngle,
     gaitBlend: state.activeRaftId ? 0 : gaitBlend
   };
   const equipped = player.equippedItem === "stone_axe" ? "axe" :
@@ -185,6 +190,7 @@ export function getPlayerRenderMotion(state) {
 
   return {
     dirAngle,
+    facingIndex: Math.round(((dirAngle / (Math.PI / 4)) % 8 + 8) % 8),
     speed,
     time,
     gaitPhase,
