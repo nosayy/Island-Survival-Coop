@@ -33,6 +33,13 @@ M1 ani M2 zatiaľ neoznačovať za dokončené. Starý gap audit z 2026-12-16 je
 4. **Až potom integrovať M3 — živý ekosystém do hlavnej hry.**
    - Engine Lab prototyp sa automaticky nepovažuje za produkčnú integráciu.
 
+## Vizuálna parita Lab → hlavná hra
+
+- [x] Prvý pilot: hlavná hra používa existujúci PlayerRig z Engine Labu; chôdza, beh a plíženie sa odvodzujú z pohybu bez zmeny save schémy.
+- [ ] Automatické regresné testy a CI pre hlavný renderer.
+- [ ] Fyzicky overiť na Androide smerovanie, veľkosť, animácie a čitateľnosť postavy pri bežnom zoome.
+- Ďalšie prvky prenášať jednotlivo. Neprenášať celý Lab renderer ani nemeníť hernú logiku pri vizuálnom pilote.
+
 ## Ďalšie míľniky
 - **M3:** stabilná fauna a ekologické vzťahy v hlavnej hre.
 - **M4:** hlbšie prežitie, počasie, únava, zranenia a rybolov.
