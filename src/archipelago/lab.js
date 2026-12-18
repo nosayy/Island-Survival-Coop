@@ -1735,7 +1735,7 @@ function placePlayerForPreparedScenario(targetX,targetY,{crouch=false,facingInde
     if(distance<hideRadius&&distance<nearestBushDistance){nearestBush=object;nearestBushDistance=distance;}
   }
   player.hideBush=nearestBush;
-  player.coverAlpha=nearestBush?(crouch?.36:.62):1;
+  player.coverAlpha=nearestBush?(crouch ? 0.36 : 0.62):1;
   concealmentScanTimer=0;contextScanTimer=0;contextTargetCache=null;
   followEnabled=true;camera.setZoom(.76);
   camera.updateFollow(player,.5,{smoothing:30,lookAhead:0});
