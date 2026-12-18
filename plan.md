@@ -1,3 +1,44 @@
+## NOVÝ ZÁVÄZNÝ PLÁN — ŽIVÝ OSTROV A OBJAVOVANIE (2026-12-18)
+
+**Toto je aktuálny zdroj ďalšieho postupu.** Nahrádza staršie „ďalšie kroky“ a sci-fi roadmapu. Historické záznamy nižšie sa zachovávajú ako história implementácie, nie ako aktívne zadanie.
+
+### Schválený smer
+- Hra je 2.5D izometrický prírodný survival-exploration sandbox.
+- Hlavná motivácia: objavovanie živého súostrovia.
+- Rozsah je veľký, ale buduje sa po dokončených hrateľných celkoch.
+- Android mobil/tablet je primárna platforma; Canvas2D + ES moduly zostávajú.
+- Sci-fi ostrovy, technologické monštrá, EMP, mechanickí bossovia a ponorka ako povinný endgame sú vyradené z aktívneho dizajnu. Pôvodný dokument je archivovaný v `GAME_DESIGN_LEGACY.md`.
+
+### Herná slučka
+Príprava výpravy → cesta do neznámeho → pozorovanie a objav → rozhodnutie pokračovať alebo sa vrátiť → návrat do tábora → spracovanie nálezov a plán ďalšej výpravy.
+Každá nová funkcia musí priamo podporiť objavovanie, prežitie počas výpravy alebo dôsledok objavovania.
+
+### Nová roadmapa
+1. **M1 — Dokončený štartovací ostrov:** ovládanie, zber, inventár, crafting, tábor, survival základ, landmarky, mapa/zápisník, save/resume a Android akceptácia.
+2. **M2 — Objavovanie súostrovia:** funkčná plť, nové ostrovy, odlišné biomy, navigácia, návrat, rozvoj základne a uloženie postupu.
+3. **M3 — Živý ekosystém:** fauna a ekologické vzťahy integrované do hlavnej hry; najprv optimalizácia a malý počet kvalitných druhov.
+4. **M4 — Hlbšie prežitie:** dôsledky počasia, únava, zranenia, rybolov, spracovanie a dlhé expedície.
+5. **M5 — Rozšírený svet:** ďalšie ostrovy, lokality, zvieratá a dlhodobé ciele.
+6. **M6 — Kooperácia a dokončenie:** multiplayer až po stabilnom singleplayeri a ukladaní.
+
+### Aktuálny stav a najbližšie bloky
+- [x] Používateľ schválil nový smer: living, explore, rozsah both.
+- [x] GDD prepísaný; starý sci-fi GDD zachovaný ako archív.
+- [x] Mapa hlavnej hry začala používať lokálne odhaľovanie terénu; explored tiles sa ukladajú v save v13.
+- [ ] CI overenie fog-of-war, save v13 a regresií; opraviť všetky zistené chyby.
+- [ ] Fyzický Android test mapy: štartovacia oblasť, postupné odhaľovanie, návrat na už objavené miesto a zachovanie po reload-e.
+- [ ] Znovu auditovať M1/M2 podľa nového GDD a aktuálneho kódu; starý `M1_M2_GAP_AUDIT.md` je historický audit z 2026-12-16 a nie je automaticky aktuálny.
+- [ ] Uzavrieť najmenší kompletný herný celok M1 pred ďalším rozširovaním ekosystému.
+
+### Pracovné pravidlá
+- M1 → M2 → M3; Engine Lab nie je hlavná hra.
+- Každá zmena: celý relevantný súbor prečítať, pomenovať presný subsystém, implementovať malý celok, pridať regresné testy, aktualizovať tento plán a Android checklist.
+- [x] znamená automaticky/kódom overené; [~] implementované, čaká na Android; [ ] chýba.
+- Android PASS označí iba používateľ po fyzickom teste.
+- Žiadne nové zvieratá ani izolované AI scenáre pred stabilným M1/M2 a výkonnostným auditom.
+
+---
+
 ## Kameň odhodený z úkrytu — Engine Lab (2026-12-18)
 - [x] Koreň problému identifikovaný: scenár úkrytu vytváral vlka s `hearingRange: 0`, takže ignoroval aj hlasný dopad kameňa.
 - [x] V scenári úkrytu má vlk teraz dosah sluchu 18 a nulový čuch; tichý prikrčený hráč zostáva skrytý, ale hlasný kameň sa má stať cieľom vyšetrovania.
