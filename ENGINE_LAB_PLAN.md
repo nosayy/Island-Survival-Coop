@@ -539,3 +539,15 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [x] Otváranie/zatváranie dverí sa presunulo z testovacieho menu na kontextové tlačidlo ACTION, ktoré sa zobrazí iba v dosahu dverí a rešpektuje blokovanie priechodu.
 - [ ] Android manuálne overenie: po vetre má vlk zachytiť jeleňa čuchom napriek stene; proti vetru ho nemá zachytiť. Pri dverách sa zobrazí správna akcia a otvorenie/zatvorenie funguje dotykom.
 - [ ] Skontrolovať čitateľnosť rozloženia na mobile na výšku aj na šírku. Automatické screenshoty sa nespúšťajú.
+
+
+### Zvieracie rigy — používateľský Canvas2D návrh (2026-12-18)
+
+- [x] V Engine Labe boli nahradené procedurálne modely vlka a jeleňa/srnky používateľom dodanými artikulovanými Canvas2D návrhmi.
+- [x] Zachované verejné rozhrania WolfRig.draw() a DeerRig.draw(); prevod smeru z AI facingIndex zostáva v Canvas2DRenderer.
+- [x] Vlk pri stave TRACK/investigate skláňa hlavu k zemi; CHASE/ATTACK používa aktívnejšiu pózu.
+- [x] Jeleň pri FLEE zdvíha chvost a mení postoj; parohy možno vypnúť cez antlers: false pre srnku.
+- [x] Zachované menšie schválené mierky vlka 0.66 a jeleňa 0.72, AI, navigácia, kolízie, stopy a pachové systémy sa nemenia.
+- [x] Aktualizované regresné testy pre vykreslenie, orientáciu, pózy, veľkosť a stopy; Engine Lab cache token obnovený.
+- [ ] Vizuálne potvrdiť na Androide vzhľad oboch zvierat pri bežnom zoome a počas chôdze/úteku. Automatické testy nenahrádzajú kontrolu používateľa.
+- Zdroje: src/archipelago/render/WolfRig.js, src/archipelago/render/DeerRig.js, src/archipelago/render/Canvas2DRenderer.js, tests/archipelago-wolf-renderer.test.js.
