@@ -1,3 +1,19 @@
+## Aktualizácia kreatívneho smeru — 2026-12-18
+
+Nový záväzný smer: **živý prírodný svet, objavovanie ako hlavná motivácia, veľký rozsah budovaný po dokončených hrateľných celkoch.** Staršie porovnanie hier a mobilného UX zostáva referenčným výskumom ovládania a kvality, ale sci-fi progresia a technologické monštrá zo starých návrhov sa rušia.
+
+Z konkurenčných princípov zachovať:
+- odlišné biomy a zmysluplné dôvody cestovať medzi nimi;
+- výbavu, ktorá otvára nové oblasti a spôsoby prieskumu;
+- environmentálne rozprávanie a lokality, ktoré hráč objaví vlastným pozorovaním;
+- čitateľné survival stavy a mobilné ovládanie bez preplnenia HUD.
+
+Referenčné zdroje k progresii objavovania: Valheim opisuje biomy s vlastným prostredím, výzvami a tajomstvami (<https://valheim.com/faq/>); Subnautica viaže hlbší prieskum na výbavu a zdroje a využíva ekologické vzťahy (<https://store.steampowered.com/app/264710/Subnautica/>). Tieto princípy adaptovať, nekopírovať.
+
+Výkon: Android Developers odporúča merať CPU, pamäť a grafické zaťaženie samostatne a sledovať priemerné aj pomalé snímky; 60 FPS je cieľ pre vhodné zariadenia, nie univerzálny sľub. Referencie: <https://developer.android.com/games/tools>, <https://developer.android.com/games/optimize/framerate>.
+
+---
+
 # Android Survival Games — konkurenčný audit a záväzný UX/art smer
 
 Dátum prieskumu: 2026-12-16  
