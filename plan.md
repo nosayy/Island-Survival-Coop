@@ -1,3 +1,10 @@
+## Pripravené testovacie situácie v Engine Labe (2026-12-18)
+- [x] Panel „Situácie“ obsahuje jedným ťuknutím spustiteľné pripravené scenáre; každý nastaví pozíciu hráča, počasie a potrebné zvieratá.
+- [x] Aktuálna séria: úkryt v kríku + vlk, sledovanie hráčskych stôp, odlákanie vlka kameňom, dážď a miznutie stôp, hmla a dohľad vlka, vychodený chodník.
+- [x] Príprava scenára najprv vyčistí predchádzajúce AI, stopy, návnady a testovací vietor; zachováva herný svet a existujúce opotrebovanie terénu.
+- [ ] Fyzické Android testy potvrdí používateľ; po jeho spätnej väzbe sa dokončené tlačidlá odstránia a nahradia ďalšou sériou.
+- Poznámka: ide o testovacie pomôcky Engine Labu, nemenia hlavnú survival scénu.
+
 ## Fyzické skrývanie v hustých kríkoch — Engine Lab (2026-12-18)
 - [x] Kríky majú väčší vrstvený sprite s konármi, tieňovaným jadrom, viacerými masami lístia, mikrodetailmi a samostatnou prednou vrstvou lístia.
 - [x] Hráč môže vojsť do kríka; kríky a paprade už neblokujú pohyb.
