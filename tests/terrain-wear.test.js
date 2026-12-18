@@ -20,6 +20,17 @@ test("sprinting wears terrain faster than crouch movement",()=>{
   sprint.update(.1,a,island);crouch.update(.1,b,island);
   assert.ok(sprint.getWearAt(1,2)>crouch.getWearAt(1,2));
 });
+test("terrain wear is distance-based and becomes visible after repeated passes",()=>{
+  const wear=new TerrainWearSystem({recoveryPerSecond:0});
+  const player={x:1.2,y:4.2,floorLevel:0,isSprinting:true,isCrouching:false};
+  wear.update(1/60,player,island);
+  for(let pass=0;pass<4;pass++){player.x=9.2;wear.update(.5,player,island);player.x=1.2;wear.update(.5,player,island);}
+  assert.ok(wear.getWearAt(4,4)>.25,"repeated sprint passes should accumulate clearly visible wear");
+  const before=wear.getWearAt(4,4);wear.resetTracking();player.x=30.2;wear.update(.01,player,island);
+  assert.equal(wear.getWearAt(20,4),0,"resetting tracking must prevent a false wear trail after a scenario teleport");
+  assert.equal(wear.getWearAt(4,4),before);
+});
+
 test("terrain wear ignores indoor floors and stationary players",()=>{
   const wear=new TerrainWearSystem({recoveryPerSecond:0});
   const player={x:2.2,y:2.2,floorLevel:1,isSprinting:false,isCrouching:false};
