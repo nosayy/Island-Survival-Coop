@@ -1,7 +1,7 @@
 const WALKABLE_MATERIALS = new Set(["grass", "forest", "dirt", "sand"]);
 
 export class TerrainWearSystem {
-  constructor({ maxTiles = 1200, recoveryPerSecond = 0.00008 } = {}) {
+  constructor({ maxTiles = 1200, recoveryPerSecond = 0.000025 } = {}) {
     this.maxTiles = Math.max(64, Math.floor(maxTiles));
     this.recoveryPerSecond = Math.max(0, recoveryPerSecond);
     this.cells = new Map();
@@ -10,8 +10,12 @@ export class TerrainWearSystem {
   }
   clear() {
     this.cells.clear();
-    this.lastPosition = null;
+    this.resetTracking();
     this.elapsed = 0;
+  }
+  resetTracking() {
+    // Scenario teleports must not create a false wear trail across the island.
+    this.lastPosition = null;
   }
   update(dt, player, island) {
     if (!Number.isFinite(dt) || dt <= 0 || !player || !island) return;
@@ -21,7 +25,7 @@ export class TerrainWearSystem {
       if (cell.wear < 0.008) this.cells.delete(key);
     }
     if ((player.floorLevel ?? 0) !== 0 || !Number.isFinite(player.x) || !Number.isFinite(player.y)) {
-      this.lastPosition = null;
+      this.resetTracking();
       return;
     }
     const previous = this.lastPosition;
@@ -30,9 +34,11 @@ export class TerrainWearSystem {
     const dx = player.x - previous.x, dy = player.y - previous.y;
     const distance = Math.hypot(dx, dy);
     if (distance < 0.015) return;
+    // Wear is based on actual ground covered, not frame time. This makes it
+    // consistent across frame rates and ensures repeated short passes accumulate.
     const steps = Math.max(1, Math.ceil(distance / 0.24));
-    const rate = player.isCrouching ? 0.012 : player.isSprinting ? 0.105 : 0.052;
-    const increment = dt * rate / steps;
+    const ratePerWorldUnit = player.isCrouching ? 0.065 : player.isSprinting ? 0.30 : 0.14;
+    const increment = distance * ratePerWorldUnit / steps;
     for (let i = 1; i <= steps; i += 1) {
       const t = i / steps;
       const gx = Math.floor(previous.x + dx * t), gy = Math.floor(previous.y + dy * t);
@@ -41,7 +47,8 @@ export class TerrainWearSystem {
       const key = gx + "," + gy;
       let cell = this.cells.get(key);
       if (!cell) { cell = { x: gx, y: gy, wear: 0, touchedAt: this.elapsed }; this.cells.set(key, cell); }
-      cell.wear = Math.min(1, cell.wear + increment);
+      const materialFactor = tile.material === "dirt" ? 1.15 : tile.material === "forest" ? 0.9 : tile.material === "sand" ? 0.78 : 1;
+      cell.wear = Math.min(1, cell.wear + increment * materialFactor);
       cell.touchedAt = this.elapsed;
     }
     if (this.cells.size > this.maxTiles) {
