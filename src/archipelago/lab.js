@@ -1324,7 +1324,7 @@ function setBuildingTestScenario(scenario) {
   }
 
   buildingTestScenario=scenario;
-  scene.player.x=chosen.x;scene.player.y=chosen.y;
+  scene.player.x=chosen.x;scene.player.y=chosen.y;contextScanTimer=0;contextTargetCache=null;
   scene.player.velocityX=0;scene.player.velocityY=0;
   scene.player.floorLevel=0;scene.player.wz=0;scene.player.elevation=chosen.tile.elevation;
   updatePlayerVerticalTraversal(scene.player,scene.building);
@@ -1364,7 +1364,7 @@ function teleportToFloor(floorLevel) {
   }
 
   stopMove();
-  scene.player.x = landing.gx + 0.5;
+  scene.player.x = landing.gx + 0.5;contextScanTimer=0;contextTargetCache=null;
   scene.player.y = landing.gy + 0.5;
   scene.player.velocityX = 0;
   scene.player.velocityY = 0;
