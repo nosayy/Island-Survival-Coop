@@ -11,6 +11,7 @@ import { FLOOR_HEIGHT_PX } from "./math/isometric.js";
 import { getAnimalFacingVector, getAnimalSightAssessment } from "./systems/AnimalPerceptionSystem.js";
 import { FixedStepClock } from "./core/FixedStepClock.js";
 import { EventBus } from "./core/EventBus.js";
+import { MeleeCombatSystem } from "./systems/MeleeCombatSystem.js";
 import { GameLoop } from "./core/GameLoop.js";
 import {
   updatePlayerVerticalTraversal, updateBuildingXRay, toggleBuildingDoor,
@@ -31,6 +32,7 @@ const moveStick=document.querySelector("#move-stick");
 const moveKnob=document.querySelector("#move-knob");
 const crouchButton=document.querySelector("#crouch-toggle");
 const sprintButton=document.querySelector("#sprint-toggle");
+const attackButton=document.querySelector("#attack-button");
 let crouchEnabled=false;
 let sprintToggleEnabled=false;
 let sprintKeyDown=false;
@@ -41,6 +43,7 @@ assetPipeline.mountSpriteCache(spriteCache);
 renderer.setSpriteCache(spriteCache);
 renderer.setAssetPipeline(assetPipeline);
 const scene = createEngineLabScene();
+const meleeCombat = new MeleeCombatSystem();
 const terrainCache = new TerrainChunkCache(scene,{tileWidth:renderer.tileWidth,tileHeight:renderer.tileHeight,elevationStep:renderer.elevationStep,lazy:true,maxEntries:24});
 const lightingLayer = new LightingLayer({ scale: 0.25 });
 const camera = new Camera2D({
@@ -88,6 +91,8 @@ scene.player.baseSpeed=scene.player.speed;
 scene.player.crouchBlend=0;
 scene.player.sprintBlend=0;
 scene.player.animationTime=0;
+scene.player.equippedItem="axe";
+scene.player.attackProgress=0;
 const collisionCandidates = [];
 const visibleChunks = [];
 const floorQueue = [];
@@ -284,7 +289,7 @@ function shouldKeepAnimating() {
   return followEnabled || pointers.size > 0 || scene.stressEnabled ||
     scene.aiAgents.length > 0 || (scene.trailSystem?.tracks.length ?? 0) > 0 ||
     TIME_PRESETS[timePresetIndex].hours === null ||
-    inputX !== 0 || inputY !== 0 || locomotionTransition || isBuildingFading();
+    inputX !== 0 || inputY !== 0 || locomotionTransition || meleeCombat.active || isBuildingFading();
 }
 
 function requestDraw() {
@@ -300,6 +305,8 @@ function updateLocomotionButtons(){
   sprintButton.setAttribute("aria-pressed",String(sprintEffective));
   sprintButton.textContent=crouchEnabled?"SPRINT · VSTAŇ":sprintEffective?"SPRINT · ON":"SPRINT";
   sprintButton.title=crouchEnabled?"Šprint sa aktivuje po postavení.":"Podrž Shift alebo ťukni pre prepnutie šprintu.";
+  attackButton.textContent=meleeCombat.active?"SWING…":"ATTACK";
+  attackButton.setAttribute("aria-pressed",String(meleeCombat.active));
 }
 function updateButtons() {
   updateLocomotionButtons();
@@ -431,6 +438,7 @@ function updateSimulation(stepSeconds) {
     updatePlayerVerticalTraversal(scene.player, scene.building, 0);
   }
 
+  updatePlayerCombat(stepSeconds);
   updateBuildingVisibilityState(stepSeconds);
   scene.aiSystem?.update(stepSeconds, {
     island: scene.island, building: scene.building, spatialGrid: scene.spatialGrid,
@@ -779,12 +787,19 @@ function draw(timestamp) {
       const dims={shelter:[112,92],workbench:[64,48],chest:[48,38],campfire:[52,42],collector:[62,66],"drying-rack":[70,58],raft:[96,66]}[entity.type];
       renderer.drawBuilding(entity.type,screen.x,screen.y,entity.scale,...dims);
     } else if(entity.type==="wall") renderer.drawWall(screen.x,screen.y);
-    else if(entity.type==="player") renderer.drawPlayer(screen.x,screen.y,scene.player.terrain,scene.player.rippleTime,scene.player.facingIndex,{
-        time:scene.player.animationTime??0,
-        moving:scene.player.moving,
-        crouchBlend:scene.player.crouchBlend??0,
-        sprintBlend:scene.player.sprintBlend??0
+    else if(entity.type==="player") {
+      const player=scene.player;
+      const state=meleeCombat.active?"ATTACK":player.isCrouching?"CROUCH":player.isSprinting?"RUN":player.moving?"WALK":"IDLE";
+      renderer.drawPlayer(screen.x,screen.y,player.terrain,player.rippleTime,player.facingIndex,{
+        time:player.animationTime??0,
+        speed:Math.hypot(player.velocityX??0,player.velocityY??0),
+        moving:player.moving,
+        state,
+        attackProgress:player.attackProgress??0,
+        equipped:player.equippedItem??"axe",
+        hasBackpack:true
       });
+    }
     visibleEntityCount++;
   }
   const buildingBounds = scene.buildingVisible ? scene.building.bounds : null;
@@ -1029,6 +1044,7 @@ function updateKeyboardMovement(){
 }
 window.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
+  if(e.code==="Space"&&!e.repeat){e.preventDefault();startPlayerAttack();return}
   if(k==="shift"){
     if(!e.repeat){sprintKeyDown=true;crouchEnabled=false;updateLocomotionButtons();requestDraw()}
     return;
@@ -1057,6 +1073,7 @@ sprintButton.addEventListener("click",()=>{
   updateLocomotionButtons();
   requestDraw();
 });
+attackButton.addEventListener("click",startPlayerAttack);
 function setBuildingTestScenario(scenario) {
   const bounds=scene.building.bounds;
   const positions={
@@ -1195,6 +1212,7 @@ document.querySelector("#animal-senses-toggle").addEventListener("click",event=>
 });
 function startAnimalSmellTest(mode) {
   scene.clearAiAgents();
+  meleeCombat.reset(scene.player);
   scene.trailSystem?.clear();
   const building = scene.building;
   const row = building.y + building.size * 0.5 + 0.5;
@@ -1288,6 +1306,7 @@ document.querySelector("#smell-test-downwind").addEventListener("click",()=>star
 document.querySelector("#smell-test-upwind").addEventListener("click",()=>startAnimalSmellTest("upwind"));
 document.querySelector("#clear-ai").addEventListener("click",()=>{
   scene.clearAiAgents();scene.trailSystem?.clear();
+  meleeCombat.reset(scene.player);
   animalTestWind=null;animalTestMode=null;
   document.querySelector("#scenario-status").textContent="Zvieratá a ich stopy vymazané.";
   updateContextAction();requestDraw();

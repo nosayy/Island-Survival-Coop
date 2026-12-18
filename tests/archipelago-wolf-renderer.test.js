@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Canvas2DRenderer } from "../src/archipelago/render/Canvas2DRenderer.js";
 import { WolfRig } from "../src/archipelago/render/WolfRig.js";
 import { DeerRig } from "../src/archipelago/render/DeerRig.js";
+import { MeleeCombatSystem } from "../src/archipelago/systems/MeleeCombatSystem.js";
 
 function createRendererWithTrace(){
   const calls=[];
@@ -112,20 +113,21 @@ function drawPlayerPose(motion={},facingIndex=4){
   renderer.drawPlayer(120,80,"grass",0,facingIndex,motion);
   return {renderer,calls};
 }
-test("Engine Lab player has a layered articulated astronaut rig",()=>{
+test("Engine Lab player uses the supplied layered human survival rig",()=>{
   const {renderer,calls}=drawPlayerPose({time:.4,moving:false});
   assert.equal(renderer.lastDrawCount,1);
-  assert.ok(calls.some(c=>c.name==="createLinearGradient"),"helmet and suit use directional gradients");
+  assert.ok(calls.some(c=>c.name==="createLinearGradient"),"skin and jacket use directional gradients");
   assert.ok(calls.some(c=>c.name==="quadraticCurveTo"),"limbs and torso use articulated curves");
   assert.ok(calls.some(c=>c.name==="ellipse"),"the player has a grounded contact shadow and helmet");
-  assert.ok(calls.some(c=>c.name==="roundRect"),"the backpack and chest panel are separate details");
+  assert.ok(calls.some(c=>c.name==="roundRect"),"the backpack and jacket are separate details");
+  assert.ok(calls.some(c=>c.name==="arc"),"the survivor has a human head and hair silhouette");
 });
 test("crouch lowers the helmet and changes the player silhouette",()=>{
   const idle=drawPlayerPose({time:.3,moving:false}).calls;
   const crouch=drawPlayerPose({time:.3,moving:false,crouchBlend:1}).calls;
-  const idleHelmet=idle.filter(c=>c.name==="ellipse")[1].args;
-  const crouchHelmet=crouch.filter(c=>c.name==="ellipse")[1].args;
-  assert.ok(crouchHelmet[1]>idleHelmet[1],"crouched helmet is visibly lower");
+  const idleHead=idle.filter(c=>c.name==="arc")[0].args;
+  const crouchHead=crouch.filter(c=>c.name==="arc")[0].args;
+  assert.ok(crouchHead[1]>idleHead[1],"crouched head is visibly lower");
   assert.notDeepEqual(idle.filter(c=>c.name==="lineTo").map(c=>c.args),crouch.filter(c=>c.name==="lineTo").map(c=>c.args));
 });
 test("sprint has a distinct faster arm and leg cycle from walking",()=>{
@@ -134,11 +136,70 @@ test("sprint has a distinct faster arm and leg cycle from walking",()=>{
   assert.notDeepEqual(walk.filter(c=>c.name==="lineTo").map(c=>c.args),sprint.filter(c=>c.name==="lineTo").map(c=>c.args));
   assert.notDeepEqual(walk.filter(c=>c.name==="quadraticCurveTo").map(c=>c.args),sprint.filter(c=>c.name==="quadraticCurveTo").map(c=>c.args));
 });
-test("player rig rotates to all eight isometric directions",()=>{
-  const rotations=[];
+test("human player rig preserves front/back and left/right facing across eight directions",()=>{
+  const mirrored=[];
   for(let direction=0;direction<8;direction++){
     const {calls}=drawPlayerPose({time:0,moving:false},direction);
-    rotations.push(calls.find(c=>c.name==="rotate").args[0]);
+    mirrored.push(calls.some(c=>c.name==="scale"&&c.args[0]===-1));
   }
-  assert.equal(new Set(rotations.map(value=>value.toFixed(4))).size,8);
+  assert.deepEqual(mirrored,[false,false,false,false,false,true,true,true]);
+});
+test("player attack animation moves the armed arm through a distinct swing",()=>{
+  const ready=drawPlayerPose({time:.2,moving:false,state:"IDLE",equipped:"axe"}).calls;
+  const swing=drawPlayerPose({time:.2,moving:false,state:"ATTACK",attackProgress:.62,equipped:"axe"}).calls;
+  assert.notDeepEqual(ready.filter(c=>c.name==="lineTo").map(c=>c.args),swing.filter(c=>c.name==="lineTo").map(c=>c.args));
+  assert.ok(swing.some(c=>c.name==="fillRect"),"equipped axe has a visible handle/blade detail");
+});
+test("wolf renderer displays health and hit feedback",()=>{
+  const {calls}=drawWolf(4,0,0,0,"patrol");
+  const {renderer:damagedRenderer,calls:damaged}=createRendererWithTrace();
+  damagedRenderer.drawAiAgent(120,80,{type:"wolf",species:"wolf",state:"patrol",facingIndex:4,animationTime:0,velocityX:0,velocityY:0,maxHealth:100,health:66,hitFlashTimer:.15});
+  assert.ok(damaged.some(c=>c.name==="fillRect"),"wolf health bar is rendered");
+  assert.ok(damaged.some(c=>c.name==="ellipse"),"wolf hit feedback is rendered over the rig");
+});
+
+
+function runMelee(system,player,targets,steps=50){
+  const hits=[];
+  for(let i=0;i<steps;i++)hits.push(...system.update(1/60,player,targets));
+  return hits;
+}
+function meleePlayer(facingIndex=4,equippedItem="axe"){
+  return {x:0,y:0,floorLevel:0,facingIndex,equippedItem,attackProgress:0};
+}
+function meleeWolf(x=1,y=1){
+  return {type:"wolf",species:"wolf",x,y,floorLevel:0,health:100,maxHealth:100,isDead:false};
+}
+test("axe attack damages a wolf once during the swing window",()=>{
+  const system=new MeleeCombatSystem(),player=meleePlayer(),wolf=meleeWolf();
+  assert.equal(system.start(player),true);
+  const hits=runMelee(system,player,[wolf]);
+  assert.equal(hits.length,1);
+  assert.equal(hits[0].damage,34);
+  assert.equal(wolf.health,66);
+  assert.equal(system.active,false);
+});
+test("melee attack cannot hit a wolf behind the player",()=>{
+  const system=new MeleeCombatSystem(),player=meleePlayer(),wolf=meleeWolf(-1,-1);
+  system.start(player);
+  assert.equal(runMelee(system,player,[wolf]).length,0);
+  assert.equal(wolf.health,100);
+});
+test("melee attack respects weapon reach",()=>{
+  const system=new MeleeCombatSystem(),player=meleePlayer(),wolf=meleeWolf(2.2,2.2);
+  system.start(player);
+  assert.equal(runMelee(system,player,[wolf]).length,0);
+  assert.equal(wolf.health,100);
+});
+test("repeated swings reduce wolf health and mark it dead at zero",()=>{
+  const system=new MeleeCombatSystem(),player=meleePlayer(),wolf=meleeWolf();
+  for(let swing=0;swing<3;swing++){
+    assert.equal(system.start(player),true);
+    runMelee(system,player,[wolf]);
+    if(swing<2)for(let i=0;i<20;i++)system.update(1/60,player,[wolf]);
+  }
+  assert.equal(wolf.health,0);
+  assert.equal(wolf.isDead,true);
+  assert.equal(wolf.state,"dead");
+  assert.equal(runMelee(system,player,[wolf]).length,0);
 });

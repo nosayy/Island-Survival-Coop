@@ -57,6 +57,8 @@
     #movement-modes button{min-width:68px;min-height:48px;padding:8px 10px;border-radius:12px;background:rgba(22,45,52,.94);border-color:#718b91;box-shadow:0 4px 14px #0007;font-size:10px;font-weight:850;letter-spacing:.03em}
     #movement-modes #crouch-toggle[aria-pressed="true"]{background:rgba(111,79,43,.96);border-color:#e0b77b}
     #movement-modes #sprint-toggle[aria-pressed="true"]{background:rgba(39,94,67,.96);border-color:#8ad6a6}
+    #movement-modes #attack-button{background:rgba(105,43,43,.96);border-color:#c77a72;color:#fff0eb;min-width:74px}
+    #movement-modes #attack-button[aria-pressed="true"]{background:rgba(157,57,48,.98);border-color:#ffb09e}
     #hint{position:absolute;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);left:154px;padding:8px 10px;border-radius:10px;background:#10242ccc;color:#d4e5e3;font-size:11px;max-width:calc(100vw - 166px);overflow:hidden;text-overflow:ellipsis}
     @media(max-width:520px){
       #panel{height:min(68dvh,520px);max-height:calc(100dvh - 16px);padding:7px;gap:6px}
@@ -68,7 +70,8 @@
       #panel-footer{font-size:9px;gap:4px;padding:4px 5px}
       #panel-hide{font-size:10px;min-height:28px;padding:4px 7px}
       #movement-modes{left:150px;bottom:18px;gap:5px}
-      #movement-modes button{min-width:62px;min-height:44px;padding:7px 8px;font-size:9px}
+      #movement-modes button{min-width:58px;min-height:44px;padding:7px 7px;font-size:9px}
+      #movement-modes #attack-button{min-width:66px}
       #hint{left:150px;max-width:calc(100vw - 160px);white-space:normal;bottom:76px}
       #animal-inspector{bottom:82px;max-height:27dvh}
       #action-button{right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);min-width:136px;min-height:50px}
@@ -137,8 +140,9 @@
   <div id="movement-modes" role="group" aria-label="Pohybové režimy hráča">
     <button id="crouch-toggle" type="button" aria-pressed="false" title="Prepnúť prikrčenie">CROUCH</button>
     <button id="sprint-toggle" type="button" aria-pressed="false" title="Prepnúť šprint">SPRINT</button>
+    <button id="attack-button" type="button" aria-pressed="false" aria-label="Zaútočiť zbraňou">ATTACK</button>
   </div>
-  <div id="hint">Joystick/WASD: pohyb · C: crouch · Shift: sprint · ACTION: dvere · ťahaj obrazovku: kamera · 2 prsty: zoom</div>
+  <div id="hint">Joystick/WASD: pohyb · C: crouch · Shift: sprint · SPACE: útok · ACTION: dvere · ťahaj obrazovku: kamera · 2 prsty: zoom</div>
   <script>
   (() => {
     const panel=document.getElementById("panel");
@@ -264,6 +268,6 @@
     add("info","Debug konzola pripravená.");
   })();
   </script>
-  <script type="module" src="./src/archipelago/lab.js?v=player-crouch-sprint-2"></script>
+  <script type="module" src="./src/archipelago/lab.js?v=player-melee-wolf-health-1"></script>
 </body>
 </html>

@@ -564,3 +564,16 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Vizuálne overiť na Androide čitateľnosť prikrčenia a šprintu pri bežnom zoome; skontrolovať ovládacie tlačidlá v orientácii na výšku aj na šírku.
 - [ ] Fyzicky overiť rozdiel rýchlosti pri rovnakej dĺžke vstupu a správanie na schodoch/pri kolíziách.
 - Zdroje: src/archipelago/render/Canvas2DRenderer.js, src/archipelago/lab.js, engine-lab.html, tests/archipelago-wolf-renderer.test.js.
+
+
+### Hráčsky rig, útok a životy vlka v Engine Labe (2026-12-18)
+
+- [x] Pôvodný astronautský placeholder nahradený používateľom dodaným ľudským survival rigom: hlava/vlasy, bunda, nohavice, batoh, ruky/nohy a kontaktný tieň.
+- [x] Zachované režimy IDLE/WALK/RUN/CROUCH; doplnená animácia útoku so švihom vybavenej sekery/noža/baterky.
+- [x] Pridané dotykové tlačidlo ATTACK a kláves SPACE; útok sa automaticky natočí na najbližšieho živého vlka v okolí.
+- [x] Vlk má 100 HP, prijíma poškodenie podľa vybavenej zbrane, má krátky zásahový flash a viditeľný health bar; po vyčerpaní HP sa zastaví a zostane v scéne.
+- [x] Zásah je jednorazový v úderovej fáze animácie, kontroluje dosah, smerový kužeľ a rovnaké podlažie.
+- [x] Pridané regresné testy animácie, HP, dosahu, smeru zásahu a smrti vlka.
+- [ ] Android vizuálna kontrola hráčskej siluety a animácie útoku pri bežnom zoome.
+- [ ] Android fyzický test: priblíženie k vlkovi, tri zásahy sekerou, health bar 100 → 66 → 32 → 0 HP a overenie, že mŕtvy vlk už neprenasleduje hráča.
+- Zmenené: src/archipelago/render/PlayerRig.js, src/archipelago/systems/MeleeCombatSystem.js, src/archipelago/render/Canvas2DRenderer.js, src/archipelago/systems/AiSystem.js, src/archipelago/lab.js, engine-lab.html, tests/archipelago-wolf-renderer.test.js.

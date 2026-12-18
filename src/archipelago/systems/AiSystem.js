@@ -476,6 +476,12 @@ export class AiSystem {
     this.elapsedTime += dt;
     const agents = [...this.agents.values()];
     for (const agent of agents) {
+      agent.hitFlashTimer = Math.max(0, (agent.hitFlashTimer ?? 0) - dt);
+      if (agent.isDead) {
+        agent.velocityX = 0;
+        agent.velocityY = 0;
+        continue;
+      }
       agent.trackScanTimer = Math.max(0, agent.trackScanTimer - dt);
       agent.repathTimer = Math.max(0, agent.repathTimer - dt);
       agent.waitTimer = Math.max(0, agent.waitTimer - dt);
