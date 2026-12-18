@@ -688,8 +688,8 @@ test("rain accelerates the fading of existing footprints", async () => {
   const { AnimalTrailSystem } = await import("../src/archipelago/systems/AnimalTrailSystem.js");
   const dry = new AnimalTrailSystem({ lifetimeSeconds: 10, fadeStartRatio: 0.45 });
   const wet = new AnimalTrailSystem({ lifetimeSeconds: 10, fadeStartRatio: 0.45 });
-  const walker = { id: "player", type: "player", species: "player", x: 0, y: 0, trackSource: true };
   for (const system of [dry, wet]) {
+    const walker = { id: "player", type: "player", species: "player", x: 0, y: 0, trackSource: true };
     system.update(1 / 60, [walker]);
     walker.x = 1;
     system.update(1 / 60, [walker]);
