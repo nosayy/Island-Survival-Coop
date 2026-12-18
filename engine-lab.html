@@ -53,6 +53,10 @@
     #move-stick{position:fixed;z-index:20;pointer-events:auto;left:18px;bottom:18px;width:124px;height:124px;border:1px solid #9bb9bd88;border-radius:50%;background:rgba(9,27,34,.58);backdrop-filter:blur(5px);touch-action:none;user-select:none}
     #move-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:1px solid #b9d8d8;border-radius:50%;background:rgba(67,125,133,.88);box-shadow:0 3px 12px #0008;pointer-events:none}
     #move-stick:focus-visible{outline:2px solid #9de4c2;outline-offset:3px}
+    #movement-modes{position:fixed;z-index:21;left:154px;bottom:20px;display:flex;gap:7px;align-items:flex-end}
+    #movement-modes button{min-width:68px;min-height:48px;padding:8px 10px;border-radius:12px;background:rgba(22,45,52,.94);border-color:#718b91;box-shadow:0 4px 14px #0007;font-size:10px;font-weight:850;letter-spacing:.03em}
+    #movement-modes #crouch-toggle[aria-pressed="true"]{background:rgba(111,79,43,.96);border-color:#e0b77b}
+    #movement-modes #sprint-toggle[aria-pressed="true"]{background:rgba(39,94,67,.96);border-color:#8ad6a6}
     #hint{position:absolute;bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);left:154px;padding:8px 10px;border-radius:10px;background:#10242ccc;color:#d4e5e3;font-size:11px;max-width:calc(100vw - 166px);overflow:hidden;text-overflow:ellipsis}
     @media(max-width:520px){
       #panel{height:min(68dvh,520px);max-height:calc(100dvh - 16px);padding:7px;gap:6px}
@@ -63,7 +67,9 @@
       #actions button{min-height:36px;font-size:10px}
       #panel-footer{font-size:9px;gap:4px;padding:4px 5px}
       #panel-hide{font-size:10px;min-height:28px;padding:4px 7px}
-      #hint{left:150px;max-width:calc(100vw - 160px);white-space:normal}
+      #movement-modes{left:150px;bottom:18px;gap:5px}
+      #movement-modes button{min-width:62px;min-height:44px;padding:7px 8px;font-size:9px}
+      #hint{left:150px;max-width:calc(100vw - 160px);white-space:normal;bottom:76px}
       #animal-inspector{bottom:82px;max-height:27dvh}
       #action-button{right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);min-width:136px;min-height:50px}
     }
@@ -128,7 +134,11 @@
   <section id="debug-console" aria-label="Debug konzola" hidden><div id="console-head"><strong>DEBUG CONSOLE</strong><span id="console-count">0 záznamov</span><button id="console-copy" type="button">Kopírovať</button><button id="console-clear" type="button">Vymazať</button><button id="console-close" type="button" aria-label="Zavrieť konzolu">✕</button></div><div id="console-entries" aria-live="polite"><div id="console-empty">Zatiaľ bez chýb. Zachytávam chyby stránky…</div></div></section>
   <aside id="animal-inspector" aria-live="off">Zatiaľ bez zvierat. Spawnni vlka a jeleňa.</aside>
   <div id="move-stick" role="application" aria-label="Joystick na pohyb hráča" tabindex="0"><div id="move-knob"></div></div>
-  <div id="hint">Joystick/WASD: pohyb · ACTION: dvere · ťahaj obrazovku: kamera · 2 prsty: zoom</div>
+  <div id="movement-modes" role="group" aria-label="Pohybové režimy hráča">
+    <button id="crouch-toggle" type="button" aria-pressed="false" title="Prepnúť prikrčenie">CROUCH</button>
+    <button id="sprint-toggle" type="button" aria-pressed="false" title="Prepnúť šprint">SPRINT</button>
+  </div>
+  <div id="hint">Joystick/WASD: pohyb · C: crouch · Shift: sprint · ACTION: dvere · ťahaj obrazovku: kamera · 2 prsty: zoom</div>
   <script>
   (() => {
     const panel=document.getElementById("panel");
@@ -254,6 +264,6 @@
     add("info","Debug konzola pripravená.");
   })();
   </script>
-  <script type="module" src="./src/archipelago/lab.js?v=user-animal-rigs-1"></script>
+  <script type="module" src="./src/archipelago/lab.js?v=player-crouch-sprint-1"></script>
 </body>
 </html>
