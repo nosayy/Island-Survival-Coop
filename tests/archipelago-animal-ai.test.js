@@ -659,3 +659,26 @@ test("a closed door gives a wolf a reachable search point on its own side",()=>{
   assert.equal(target.floorLevel,0);
 });
 
+test("a nearby wolf inherits and maintains its pack leader's chase target",()=>{
+  const island={width:32,height:32,seed:1,isBlocked:()=>false,getTile:()=>({material:"grass",elevation:0})};
+  const ai=new AiSystem(),grid=new SpatialGrid();
+  const leader=ai.createAgent({id:"wolf-pack-leader",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:12,visionHalfAngle:Math.PI/2,hearingRange:0,smellRange:0}});
+  const follower=ai.createAgent({id:"wolf-pack-follower",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:9.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:0,hearingRange:0,smellRange:0}});
+  const deer=ai.createAgent({id:"deer-pack-prey",type:"deer",species:"deer",animalProfile:"shy",x:9.5,y:5.5,floorLevel:0,state:"patrol",
+    senses:{visionRange:0,hearingRange:0,smellRange:0}});
+  leader.facingIndex=getFacingIndexFromWorldVector(deer.x-leader.x,deer.y-leader.y);
+  grid.insert(leader);grid.insert(follower);grid.insert(deer);
+  ai.setTargetPath=(agent,target)=>{agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
+  ai.update(.1,{island,player:null,spatialGrid:grid});
+  ai.update(.2,{island,player:null,spatialGrid:grid});
+  assert.equal(leader.state,"chase");
+  assert.equal(follower.state,"chase");
+  assert.equal(follower.targetEntity,deer);
+  ai.update(.1,{island,player:null,spatialGrid:grid});
+  assert.equal(follower.state,"chase","pack member should not drop the inherited target between updates");
+  assert.equal(follower.targetEntity,deer);
+  assert.ok(follower.path.length>0,"pack member should follow the same prey");
+});
+
