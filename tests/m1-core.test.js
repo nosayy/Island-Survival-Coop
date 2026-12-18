@@ -1719,7 +1719,7 @@ test("main-game survivor rig derives idle, walk, run and crouch poses without ch
   state.worldTime += 0.02;
   assert.equal(getPlayerRenderMotion(state).state, "IDLE", "Movement of an occupied raft must not animate the player as walking.");
 
-  assert.deepEqual(Object.keys(state.player).sort(), ["equippedItem", "facing", "health", "speed", "stealth", "x", "y"].sort().filter(key => key !== "equippedItem"));
+  assert.deepEqual(Object.keys(state.player).sort(), ["facing", "health", "speed", "stealth", "x", "y"]);
   assert.equal(state.visualEffects.playerRenderSample.x, state.player.x);
 });
 
