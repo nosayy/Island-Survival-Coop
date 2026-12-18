@@ -25,6 +25,15 @@ Tento súbor je praktický kontrolný zoznam pre testovanie hry na Android mobil
 - [ ] Nízke HP spôsobí jemné krívanie a škvrnu na nohe.
 - [ ] Vyčerpaná stamina spôsobí predklon a spomalenie; po oddychu sa obnoví.
 - [ ] Batoh vizuálne rastie podľa množstva nazbieraných surovín.
+- [ ] Srnka po zaznamenaní hráča/vlka na sekundu stuhne v ALERT, zdvihne hlavu a chvost, až potom vyštartuje opačným smerom.
+- [ ] Druhá srnka v dosahu preberie ALERT/FLEE; pri dvoch vlkoch si svorka preberie spoločný CHASE cieľ.
+- [ ] Vlk pri súbežných stopách uprednostní čerstvé srnčie odtlačky; nevracia sa k už navštíveným stopám a pokračuje po novších.
+- [ ] Po strate LOS vlk dôjde na posledné známe miesto, 2–3 sekundy očucháva okolie a až potom sa vráti k patrolovaniu.
+- [ ] Pri zatvorených dverách vlk zostane na prístupnej strane a neprechádza cez stenu/dvere.
+- [ ] Pri horiacom ohnisku vlk zastane pri okraji svetla, zobrazí vrčivý postoj a krúži okolo; nevbehne do ohňa.
+- [ ] Pri dlhom naháňaní vlk postupne spomalí, vyčerpá sa a po úniku hráča prejde do SEARCH/odpočinku.
+- [ ] Bez debug panelu sú z pózy čitateľné PATROL, TRACK, ALERT, CHASE a FLEE.
+- Poznámka: Engine Lab prototyp; fyzické Android potvrdenie čaká na používateľa.
 
 ## Vizuálna kontrola — oceán a pobrežie
 
