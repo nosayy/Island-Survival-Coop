@@ -1202,6 +1202,7 @@ export function render(ctx, canvas, state) {
   const playerScreenX = playerPoint.x + offsetX;
   const playerScreenY = playerPoint.y + offsetY;
   const playerRenderMotion = getPlayerRenderMotion(state);
+  // Keep the main-game survivor visually aligned with the articulated Engine Lab rig.
   drawPlayerRig(ctx, playerScreenX, playerScreenY, playerRenderMotion);
 
   // Outside the structure, reveal only the avatar when its screen position is
