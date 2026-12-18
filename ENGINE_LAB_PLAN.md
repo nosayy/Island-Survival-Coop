@@ -577,3 +577,14 @@ Po splnení kritéria sa ďalší obsah a gameplay skladajú priamo v hlavnej hr
 - [ ] Android vizuálna kontrola hráčskej siluety a animácie útoku pri bežnom zoome.
 - [ ] Android fyzický test: priblíženie k vlkovi, tri zásahy sekerou, health bar 100 → 66 → 32 → 0 HP a overenie, že mŕtvy vlk už neprenasleduje hráča.
 - Zmenené: src/archipelago/render/PlayerRig.js, src/archipelago/systems/MeleeCombatSystem.js, src/archipelago/render/Canvas2DRenderer.js, src/archipelago/systems/AiSystem.js, src/archipelago/lab.js, engine-lab.html, tests/archipelago-wolf-renderer.test.js.
+
+
+### Ekosystém zvierat — Engine Lab prototyp (2026-12-18; bez novej LAB etapy)
+
+- [x] `AiSystem` rozlišuje deer ALERT/FLEE, wolf deer-track tracking, shared herd/pack signals, last-known SEARCH, closed-door approach, campfire avoidance/orbit and chase stamina.
+- [x] `AnimalTrailSystem.findNextTrack` preskakuje navštívené ID a pokračuje iba na novší odtlačok rovnakého zdroja; po zmene zdroja sa kurzor resetuje.
+- [x] `Canvas2DRenderer`, `WolfRig` a `DeerRig` mapujú AI stavy na odlišné pózy: head-down TRACK, raised-head/tail ALERT, galloping CHASE/FLEE a pokojný PATROL.
+- [x] Engine Lab odovzdáva objekty ohnísk do AI; cache tokeny rendereru a labu sú obnovené.
+- [x] Regresné testy: **421/421**, Node.js 24, workflow run `50264736977`.
+- [ ] Fyzická kontrola na Android mobile/tablete; automatické CI nepotvrdzuje čitateľnosť póz ani správanie v reálnej dotykovej hre.
+- Zdroje: `src/archipelago/systems/AiSystem.js`, `AnimalTrailSystem.js`, `Canvas2DRenderer.js`, `WolfRig.js`, `DeerRig.js`, `src/archipelago/lab.js`, `tests/archipelago-animal-ai.test.js`, `tests/archipelago-wolf-renderer.test.js`.
