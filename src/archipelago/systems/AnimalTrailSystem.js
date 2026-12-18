@@ -43,10 +43,11 @@ export class AnimalTrailSystem {
       if (distance > 1e-5) {
         const directionX = dx / distance;
         const directionY = dy / distance;
-        const accumulated = previous.carry + distance;
         const stepDistance=Math.max(.2,agent.trackStepDistance??this.stepDistance);
+        const carry=Math.min(previous.carry,stepDistance*.999);
+        const accumulated = carry + distance;
         const footfalls = Math.floor(accumulated / stepDistance);
-        const firstFootfallDistance = stepDistance - previous.carry;
+        const firstFootfallDistance = stepDistance - carry;
         const species = agent.species || (agent.animalProfile === "threat" ? "wolf" : agent.type==="player"?"player":"deer");
         const lateralOffset = species === "wolf" ? 0.15 : 0.19;
 

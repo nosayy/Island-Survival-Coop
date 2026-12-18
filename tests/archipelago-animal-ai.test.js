@@ -311,12 +311,12 @@ test("wolf trail scans are throttled instead of scanning every simulation frame"
   let scans=0;
   const trailSystem={findNextTrack:()=>{scans+=1;return null;}};
   ai.update(1/60,{island,player:null,trailSystem});
-  assert.equal(scans,1);
+  assert.equal(scans,2,"each throttled scan checks deer and player trails");
   ai.update(1/60,{island,player:null,trailSystem});
   ai.update(1/60,{island,player:null,trailSystem});
-  assert.equal(scans,1);
-  ai.update(.2,{island,player:null,trailSystem});
   assert.equal(scans,2);
+  ai.update(.2,{island,player:null,trailSystem});
+  assert.equal(scans,4);
 });
 
 test("wolf follows deer tracks while the player-trail cooldown is active",()=>{
@@ -324,7 +324,7 @@ test("wolf follows deer tracks while the player-trail cooldown is active",()=>{
   const ai=new AiSystem(),wolf=ai.createAgent({id:"wolf-track-cooldown",type:"wolf",species:"wolf",animalProfile:"threat",x:5.5,y:5.5,floorLevel:0,state:"patrol"});
   const grid=new SpatialGrid();grid.insert(wolf);
   wolf.ignoreTrailTimer=4;
-  const trailSystem={findNextTrack:()=>({x:8.5,y:5.5,floorLevel:0,sourceId:"deer-source",markId:4,distance:2,age:1,downwindDot:-.2,remainingMarks:3})};
+  const trailSystem={findNextTrack:(observer,species)=>species==="deer"?({x:8.5,y:5.5,floorLevel:0,sourceId:"deer-source",markId:4,distance:2,age:1,downwindDot:-.2,remainingMarks:3}):null};
   ai.setTargetPath=(agent,target)=>{agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
   ai.update(.3,{island,player:null,trailSystem,spatialGrid:grid});
   assert.equal(wolf.state,"track");assert.equal(wolf.trackSourceId,"deer-source");assert.ok(wolf.ignoreTrailTimer>0);
@@ -336,7 +336,7 @@ test("wolf continues to the next print when it is less than one tile away",()=>{
   const grid=new SpatialGrid();grid.insert(wolf);
   wolf.trackSourceId="deer-source";let pathCalls=0;
   ai.setTargetPath=(agent,target)=>{pathCalls++;agent.path=[{x:target.x,y:target.y,floorLevel:0}];agent.pathIndex=0;return true;};
-  const trailSystem={findNextTrack:()=>({x:6.5,y:5.5,floorLevel:0,sourceId:"deer-source",markId:5,distance:.8,age:.5,downwindDot:.5,remainingMarks:2})};
+  const trailSystem={findNextTrack:(observer,species)=>species==="deer"?({x:6.5,y:5.5,floorLevel:0,sourceId:"deer-source",markId:5,distance:.8,age:.5,downwindDot:.5,remainingMarks:2}):null};
   ai.update(1/60,{island,player:null,trailSystem,spatialGrid:grid});
   assert.equal(wolf.state,"track");assert.equal(pathCalls,1);
 });
@@ -433,6 +433,7 @@ test("wolf advances its scent cursor only after walking to a reachable waypoint"
   const calls=[];
   const trailSystem={
     findNextTrack(observer,species,range,wind,progress){
+      if(species!=="deer")return null;
       calls.push(progress?.afterMarkId??null);
       if(!progress) return {x:8.5,y:5.5,floorLevel:0,sourceId:deer.id,markId:10,distance:3,age:.2,remainingMarks:2};
       if(progress.afterMarkId===10) return {x:11.5,y:5.5,floorLevel:0,sourceId:deer.id,markId:11,distance:3,age:.1,remainingMarks:1};
