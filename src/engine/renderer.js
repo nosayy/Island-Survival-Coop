@@ -1,6 +1,7 @@
 import { TILE_W, TILE_H, toScreen, drawDiamond, drawGhostDiamond, compareIsoDepth } from "./iso.js";
 import { drawLightingOverlay, getNightOpacity } from "./lighting.js";
 import { getCameraViewBounds } from "./camera.js";
+import { drawPlayerRig } from "../archipelago/render/PlayerRig.js";
 export { getNightOpacity } from "./lighting.js";
 
 function drawCampfireGlows(ctx, width, height, state, offsetX, offsetY, zoom) {
@@ -125,6 +126,61 @@ function drawPickupGround(ctx, radiusX = 10) {
     shadowAlpha: 0.32,
     rimAlpha: 0.24
   });
+}
+
+/**
+ * Adapts the main game's compact player state to the articulated survivor rig.
+ * Motion is derived from consecutive render positions, so no save data or
+ * gameplay movement contract needs to change.
+ */
+export function getPlayerRenderMotion(state) {
+  const player = state?.player;
+  if (!player) {
+    return { dirAngle: Math.atan2(0.5, -1), speed: 0, time: 0, state: "IDLE", equipped: "none", scale: 1.15 };
+  }
+
+  const effects = state.visualEffects ?? (state.visualEffects = {});
+  const time = Number.isFinite(state.worldTime) ? state.worldTime : 0;
+  const previous = effects.playerRenderSample;
+  let speed = 0;
+
+  if (previous && !state.activeRaftId) {
+    const dt = time - previous.time;
+    const distance = Math.hypot(player.x - previous.x, player.y - previous.y);
+    // Reject pauses, stale frames and teleports; only ordinary movement drives gait.
+    if (dt > 0.0001 && dt <= 0.25 && distance <= 0.4) {
+      speed = Math.min(6, distance / dt);
+    }
+  }
+
+  effects.playerRenderSample = { x: player.x, y: player.y, time };
+
+  if (speed < 0.12) speed = 0;
+  const facing = player.facing && Number.isFinite(player.facing.x) && Number.isFinite(player.facing.y)
+    ? player.facing : { x: 0, y: 1 };
+  // Convert the main game's world-facing vector to the same 2:1 screen-space
+  // direction used by PlayerRig in Engine Lab.
+  const screenX = facing.x - facing.y;
+  const screenY = (facing.x + facing.y) * 0.5;
+  const dirAngle = Math.atan2(screenY, screenX);
+  const pose = player.stealth ? "CROUCH" : speed > 3.8 ? "RUN" : speed > 0 ? "WALK" : "IDLE";
+  const equipped = player.equippedItem === "stone_axe" ? "axe" :
+    ["axe", "knife", "flashlight"].includes(player.equippedItem) ? player.equippedItem : "none";
+
+  return {
+    dirAngle,
+    speed,
+    time,
+    state: pose,
+    equipped,
+    hasBackpack: true,
+    healthRatio: Number.isFinite(player.health) ? Math.max(0, Math.min(1, player.health / 100)) : 1,
+    bleeding: false,
+    staminaRatio: 1,
+    exhausted: false,
+    backpackLoadRatio: 0,
+    scale: 1.15
+  };
 }
 
 function drawTerrainTile(ctx, x, y, tile) {
@@ -1145,38 +1201,25 @@ export function render(ctx, canvas, state) {
   const playerPoint = toScreen(state.player.x, state.player.y);
   const playerScreenX = playerPoint.x + offsetX;
   const playerScreenY = playerPoint.y + offsetY;
-  ctx.save();
-  ctx.translate(playerScreenX, playerScreenY);
-  ctx.fillStyle = "#0005";
-  ctx.beginPath();
-  ctx.ellipse(0, 8, 10, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#d8e6dd";
-  ctx.beginPath();
-  ctx.arc(0, -7, 7, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#3b6870";
-  ctx.fillRect(-6, -2, 12, 14);
-  ctx.fillStyle = "#172b30";
-  ctx.fillRect(-5, 9, 4, 7);
-  ctx.fillRect(2, 9, 4, 7);
-  ctx.restore();
+  const playerRenderMotion = getPlayerRenderMotion(state);
+  drawPlayerRig(ctx, playerScreenX, playerScreenY, playerRenderMotion);
 
   // Outside the structure, reveal only the avatar when its screen position is
   // covered by the roof silhouette. The roof and all interior objects remain opaque.
   if (playerRoofOcclusion) {
+    const revealY = playerScreenY - 19;
     ctx.save();
-    const glow = ctx.createRadialGradient(playerScreenX, playerScreenY - 7, 3, playerScreenX, playerScreenY - 7, 25);
+    const glow = ctx.createRadialGradient(playerScreenX, revealY, 3, playerScreenX, revealY, 28);
     glow.addColorStop(0, "rgba(211, 239, 230, 0.24)");
     glow.addColorStop(1, "rgba(211, 239, 230, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(playerScreenX, playerScreenY - 7, 25, 0, Math.PI * 2);
+    ctx.arc(playerScreenX, revealY, 28, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "rgba(218, 244, 235, 0.88)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.ellipse(playerScreenX, playerScreenY - 7, 10, 15, 0, 0, Math.PI * 2);
+    ctx.ellipse(playerScreenX, revealY, 10, 22, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
