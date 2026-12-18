@@ -3,7 +3,7 @@ import { getFacingIndexFromWorldVector, getFacingSprite } from "./playerMovement
 
 export class Player {
   constructor(x,y,elevation=0,floorLevel=0) {
-    this.type="player";this.x=x;this.y=y;this.elevation=elevation;
+    this.id="player";this.type="player";this.trackSource=true;this.x=x;this.y=y;this.elevation=elevation;
     this.floorLevel=floorLevel;this.wz=floorLevel*68;
     this.onStairs=false;this.stairProgress=0;this.stairFromFloor=floorLevel;this.stairToFloor=floorLevel;
     this.stairTargetFloor=floorLevel;this.stairRoomState=null;this.stairTransitionCooldown=0;this.stairMoveIntent=0;

@@ -29,10 +29,11 @@ export class AnimalTrailSystem {
     this.elapsed += dt;
 
     for (const agent of agents) {
-      if (!agent?.animalProfile || !Number.isFinite(agent.x) || !Number.isFinite(agent.y)) continue;
-      const previous = this.lastPositions.get(agent.id);
+      const sourceId=agent?.id??(agent?.type==="player"?"player":null);
+      if ((!agent?.animalProfile&&!agent?.trackSource) || !sourceId || !Number.isFinite(agent.x) || !Number.isFinite(agent.y)) continue;
+      const previous = this.lastPositions.get(sourceId);
       if (!previous) {
-        this.lastPositions.set(agent.id, { x: agent.x, y: agent.y, carry: 0, stepIndex: 0 });
+        this.lastPositions.set(sourceId, { x: agent.x, y: agent.y, carry: 0, stepIndex: 0 });
         continue;
       }
 
@@ -43,10 +44,11 @@ export class AnimalTrailSystem {
         const directionX = dx / distance;
         const directionY = dy / distance;
         const accumulated = previous.carry + distance;
-        const footfalls = Math.floor(accumulated / this.stepDistance);
-        const firstFootfallDistance = this.stepDistance - previous.carry;
-        const species = agent.species || (agent.animalProfile === "threat" ? "wolf" : "deer");
-        const lateralOffset = species === "deer" ? 0.19 : 0.15;
+        const stepDistance=Math.max(.2,agent.trackStepDistance??this.stepDistance);
+        const footfalls = Math.floor(accumulated / stepDistance);
+        const firstFootfallDistance = stepDistance - previous.carry;
+        const species = agent.species || (agent.animalProfile === "threat" ? "wolf" : agent.type==="player"?"player":"deer");
+        const lateralOffset = species === "wolf" ? 0.15 : 0.19;
 
         for (let i = 0; i < footfalls; i += 1) {
           const along = firstFootfallDistance + i * this.stepDistance;
@@ -57,32 +59,34 @@ export class AnimalTrailSystem {
           // Perpendicular offset produces alternating left/right footfalls around the travel line.
           const x = centerX - directionY * lateralOffset * side;
           const y = centerY + directionX * lateralOffset * side;
-          this._addTrack(agent, x, y, directionX, directionY, side, previous.stepIndex);
+          this._addTrack(agent, sourceId, species, x, y, directionX, directionY, side, previous.stepIndex);
           previous.stepIndex += 1;
         }
-        previous.carry = accumulated - footfalls * this.stepDistance;
+        previous.carry = accumulated - footfalls * stepDistance;
       }
 
       previous.x = agent.x;
       previous.y = agent.y;
     }
 
-    const activeIds = new Set(agents.map(agent => agent?.id));
+    const activeIds = new Set(agents.map(agent => agent?.id??(agent?.type==="player"?"player":null)).filter(Boolean));
     this.lastPositions.forEach((_, id) => {
       if (!activeIds.has(id)) this.lastPositions.delete(id);
     });
 
-    const cutoff = this.elapsed - this.lifetimeSeconds;
-    while (this.tracks.length && this.tracks[0].createdAt <= cutoff) {
-      this._removeOldestTrack();
+    for(let i=this.tracks.length-1;i>=0;i--){
+      const mark=this.tracks[i];
+      if(this.elapsed-mark.createdAt>=(mark.lifetimeSeconds??this.lifetimeSeconds))this._removeTrackAt(i);
     }
     while (this.tracks.length > this.maxTracks) {
       this._removeOldestTrack();
     }
   }
 
-  _removeOldestTrack() {
-    const removed = this.tracks.shift();
+  _removeOldestTrack() { this._removeTrackAt(0); }
+
+  _removeTrackAt(index) {
+    const [removed] = this.tracks.splice(index,1);
     if (!removed) return;
     const list = this.sources.get(removed.sourceId);
     if (!list) return;
@@ -91,11 +95,10 @@ export class AnimalTrailSystem {
     if (!list.length) this.sources.delete(removed.sourceId);
   }
 
-  _addTrack(agent, x, y, facingX, facingY, side, stepIndex) {
-    const species = agent.species || (agent.animalProfile === "threat" ? "wolf" : "deer");
+  _addTrack(agent, sourceId, species, x, y, facingX, facingY, side, stepIndex) {
     const mark = {
       id: ++this.sequence,
-      sourceId: agent.id,
+      sourceId,
       species,
       x,
       y,
@@ -105,7 +108,9 @@ export class AnimalTrailSystem {
       facingY,
       side,
       stepIndex,
-      createdAt: this.elapsed
+      createdAt: this.elapsed,
+      strength: Math.max(0,Math.min(1,agent.trackStrength??1)),
+      lifetimeSeconds: Math.max(1,agent.trackLifetimeSeconds??this.lifetimeSeconds)
     };
     this.tracks.push(mark);
     if (!this.sources.has(agent.id)) this.sources.set(agent.id, []);
@@ -114,9 +119,10 @@ export class AnimalTrailSystem {
 
   getAlpha(mark) {
     const age = Math.max(0, this.elapsed - mark.createdAt);
-    const fadeStart = this.lifetimeSeconds * this.fadeStartRatio;
-    if (age <= fadeStart) return 1;
-    return Math.max(0, 1 - (age - fadeStart) / Math.max(0.001, this.lifetimeSeconds - fadeStart));
+    const lifetime=mark.lifetimeSeconds??this.lifetimeSeconds;
+    const fadeStart = lifetime * this.fadeStartRatio;
+    const temporalAlpha=age<=fadeStart?1:Math.max(0,1-(age-fadeStart)/Math.max(.001,lifetime-fadeStart));
+    return temporalAlpha*Math.max(0,Math.min(1,mark.strength??1));
   }
 
   findNextTrack(observer, species = "deer", range = 13, wind = null, progress = null) {

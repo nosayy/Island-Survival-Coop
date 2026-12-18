@@ -342,6 +342,12 @@ export class Canvas2DRenderer {
   drawGrassTuft(x,y,scale=1){this.drawSprite("grass-tuft",x,y,scale,28,26)}
   drawRoots(x,y,scale=1){this.drawSprite("root",x,y,scale,52,24)}
   drawTestEntity(x,y,phase=0){const c=this.context,n=this.zoom;c.fillStyle="#f0b75b";c.beginPath();c.arc(x,y-4*n,4*n,0,Math.PI*2);c.fill();c.strokeStyle="#ffe4a8";c.lineWidth=1;c.beginPath();c.arc(x,y-4*n,(6+Math.sin(phase)*1.2)*n,0,Math.PI*2);c.stroke();this.lastDrawCount++}
+  drawNoiseRadius(x,y,worldRadius){
+    if(!Number.isFinite(worldRadius)||worldRadius<=.01)return;
+    const c=this.context,n=this.zoom,rx=worldRadius*this.tileWidth*.5*n,ry=worldRadius*this.tileHeight*.5*n;
+    c.save();c.fillStyle="rgba(111,190,205,.045)";c.strokeStyle="rgba(142,218,224,.32)";c.lineWidth=Math.max(.8,.9*n);
+    c.beginPath();c.ellipse(x,y+1*n,rx,ry,0,0,Math.PI*2);c.fill();c.stroke();c.restore();this.lastDrawCount++;
+  }
   drawAnimalTrack(x,y,mark,alpha=1){
     const c=this.context;
     const n=Math.max(.72,this.zoom*1.45);

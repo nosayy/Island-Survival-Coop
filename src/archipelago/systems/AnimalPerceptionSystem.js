@@ -112,14 +112,23 @@ export function canAnimalSmell(observer,source,wind,options={}){
   if(dot<minimum)return false;
   return distance<=range*scent*windStrength*(.65+Math.max(0,dot)*.35);
 }
+export function getPlayerNoiseIntensity(player){
+  if(!player)return 0;
+  const speed=Math.hypot(player.velocityX??0,player.velocityY??0);
+  if(speed<=.08)return 0;
+  if(player.isCrouching)return .015;
+  if(player.isSprinting)return .95;
+  return .28;
+}
 export function getAnimalPerception(observer,player,options={}){
   const wind=options.wind??getWindVector(options.worldTime,options.windSeed);
   if(!player||!validPoint(player))return{sight:false,hearing:false,smell:false,detected:false,noise:null,wind};
   const speed=Math.hypot(player.velocityX??0,player.velocityY??0);
-  const noise=speed>.08?{x:player.x,y:player.y,floorLevel:player.floorLevel??0,intensity:clamp01(speed/4.2)}:null;
+  const intensity=player.type==="player"?getPlayerNoiseIntensity(player):clamp01(speed/4.2);
+  const noise=intensity>.001?{x:player.x,y:player.y,floorLevel:player.floorLevel??0,intensity}:null;
   const sightAssessment=getAnimalSightAssessment(observer,player,{building:options.building});
   const sight=sightAssessment.visible;
   const hearing=noise?canAnimalHear(observer,noise,{building:options.building}):false;
-  const smell=canAnimalSmell(observer,player,wind);
+  const smell=canAnimalSmell(observer,player,wind,{scentStrength:player.isCrouching?.55:1});
   return{sight,hearing,smell,detected:sight||hearing||smell,noise,wind,distance:Math.hypot(player.x-observer.x,player.y-observer.y),sightAssessment};
 }
